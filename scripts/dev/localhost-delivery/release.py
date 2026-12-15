@@ -11,8 +11,8 @@ from datetime import datetime, timezone
 ROOT = Path(os.environ["LOCALAPPDATA"]) / "PDO" / "localhost-delivery"
 SLOTS = ROOT.parent / "ld"
 # Existing slots retain the canonical origin for identification. Releases transfer over the local filesystem.
-REMOTE = "https://github.com/prophetto1/platform-operations.git"
-PRIMARY = Path(__file__).resolve().parents[3]
+REMOTE = "https://github.com/prophetto1/pdo.git"
+PRIMARY = Path("C:/Work/PDO")
 WEB_MODE = "primary-worktree"
 DEFAULT_PROFILE = ROOT.parent / "development-adoption-20261203" / "runtime-profile.json"
 FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0)

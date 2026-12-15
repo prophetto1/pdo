@@ -338,3 +338,11 @@ dod/status/platform/evidence/ACT-20261205-pdo-windows-project-bootstrap/owner-in
 dod/status/platform/evidence/ACT-20261207-pdo-project-navigation/owner-instruction-transcript.jsonl text eol=lf
 dod/status/platform/evidence/ACT-20261208-pdo-threads-entry/owner-instruction-transcript.jsonl text eol=lf
 dod/status/platform/evidence/ACT-20261211-pdo-zero-project-follow-up/owner-instruction-transcript.jsonl text eol=lf
+
+# Pipecat TTS custody inputs and generated voice catalogs are byte-hash pinned; keep LF on Windows.
+services/api/third_party/pipecat/tts-services.source.json text eol=lf
+services/api/third_party/pipecat/LICENSE.docs.txt text eol=lf
+services/api/third_party/pipecat/TTS_CATALOG_PROVENANCE.json text eol=lf
+services/api/tests/fixtures/voice/tts-service-constructor-cases.v1.json text eol=lf
+services/api/app/catalogs/voice-services.v1.json text eol=lf
+services/api/app/catalogs/voice-runtime-manifest.v1.json text eol=lf

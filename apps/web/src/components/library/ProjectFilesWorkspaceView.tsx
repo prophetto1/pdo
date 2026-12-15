@@ -92,7 +92,7 @@ function FileViewTabs({ surface, onSurfaceChange }: {
             ['changes', 'Changes'],
           ] as const).map(([value, label]) => (
             <TabsTrigger
-              className="!inline-flex h-full min-h-0 items-center justify-start gap-1 rounded-none border-0 bg-transparent px-2.5 py-0 text-left text-xs font-normal leading-none text-muted-foreground shadow-none after:!hidden hover:bg-muted hover:text-foreground focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-[inset_0_1px_0_0_var(--border)]"
+              className="!inline-flex h-full min-h-0 items-center justify-start gap-1 rounded-none border-0 bg-transparent px-2.5 py-0 text-left text-xs font-normal leading-none text-muted-foreground shadow-none after:!hidden hover:bg-muted hover:text-foreground focus-visible:z-10 focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-[inset_0_1px_0_0_var(--border)] dark:data-active:bg-[var(--surface-content-page)]"
               key={value}
               style={{ flex: '0 0 auto' }}
               value={value}
@@ -336,7 +336,7 @@ function ExplorerSurface({ scope, tabs }: { scope: LibraryScope; tabs: ReactNode
             />
           )}
         </aside>
-        <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background" data-testid="project-files-preview">
+        <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background dark:bg-[var(--surface-content-page)]" data-testid="project-files-preview">
           {tabs}
           <div className="min-h-0 flex-1 overflow-hidden">
             {treeErrorMessage ? (
@@ -423,7 +423,7 @@ function ChangesSurface({ scope, tabs }: { scope: LibraryScope; tabs: ReactNode 
           />
         )}
       </aside>
-      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background" data-testid="project-files-preview">
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background dark:bg-[var(--surface-content-page)]" data-testid="project-files-preview">
         {tabs}
         <div className="min-h-0 flex-1 overflow-hidden">
           {changesError ? (

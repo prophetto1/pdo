@@ -96,10 +96,19 @@ export function shouldCheckLocalOwnerSetup(
   return isLocalPdoRuntime(pageUrl, setupUrl)
 }
 
-export function fetchLocalOwnerSetupStatus(): Promise<LocalOwnerSetupStatus> {
-  return authFetch<LocalOwnerSetupStatus>(localOwnerSetupStatusPath, {
-    method: 'GET',
-  })
+export async function fetchLocalOwnerSetupStatus(): Promise<LocalOwnerSetupStatus> {
+  try {
+    return await authFetch<LocalOwnerSetupStatus>(localOwnerSetupStatusPath, { method: 'GET' })
+  } catch (error) {
+    if (
+      error instanceof AuthError &&
+      error.status === 403 &&
+      error.message === 'single-owner setup is disabled'
+    ) {
+      return { setup_required: false }
+    }
+    throw error
+  }
 }
 
 export async function setupLocalOwner(input: {

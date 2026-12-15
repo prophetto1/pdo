@@ -11,6 +11,9 @@
   color: var(--foreground);
   background: var(--background);
 }
+.dark .pdo-thread-list {
+  background: var(--surface-content-page);
+}
 .pdo-thread-list-header, .pdo-thread-heading {
   display: flex;
   align-items: center;

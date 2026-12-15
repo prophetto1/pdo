@@ -21,6 +21,7 @@ from tests.postgres_support import (
     get_shared_test_engine,
     require_test_database_url,
     reset_shared_test_database,
+    set_alembic_database_url,
     truncate_application_tables,
     validate_disposable_supabase_test_database_url,
 )
@@ -32,6 +33,15 @@ def _current_alembic_head() -> str:
     alembic_cfg = Config(str(_SERVICE_ROOT / "alembic.ini"))
     alembic_cfg.set_main_option("script_location", str(_SERVICE_ROOT / "migrations"))
     return ScriptDirectory.from_config(alembic_cfg).get_current_head()
+
+
+def test_set_alembic_database_url_preserves_percent_encoded_credentials():
+    cfg = Config()
+    url = "postgresql://fixture:part%40part%25@localhost:5432/pdo_test_fixture"
+
+    set_alembic_database_url(cfg, url)
+
+    assert cfg.get_main_option("sqlalchemy.url") == url
 
 
 def test_require_test_database_url_raises_when_unset(monkeypatch):
@@ -144,7 +154,7 @@ def test_pdo_schema_column_migration_preserves_canonical_data_across_downgrade(
     url = os.environ[TEST_DATABASE_URL_ENV]
     alembic_cfg = Config(str(_SERVICE_ROOT / "alembic.ini"))
     alembic_cfg.set_main_option("script_location", str(_SERVICE_ROOT / "migrations"))
-    alembic_cfg.set_main_option("sqlalchemy.url", url)
+    set_alembic_database_url(alembic_cfg, url)
     monkeypatch.setenv("PDO_DATABASE_URL", url)
     monkeypatch.setenv("PDO_MIGRATION_DATABASE_URL", url)
 
@@ -323,7 +333,7 @@ def test_active_context_migration_downgrade_preserves_project_room_pdo_and_agent
     url = os.environ[TEST_DATABASE_URL_ENV]
     alembic_cfg = Config(str(_SERVICE_ROOT / "alembic.ini"))
     alembic_cfg.set_main_option("script_location", str(_SERVICE_ROOT / "migrations"))
-    alembic_cfg.set_main_option("sqlalchemy.url", url)
+    set_alembic_database_url(alembic_cfg, url)
     monkeypatch.setenv("PDO_DATABASE_URL", url)
     monkeypatch.setenv("PDO_MIGRATION_DATABASE_URL", url)
 
@@ -369,21 +379,20 @@ def test_alembic_renames_single_non_pdo_version_table(
     monkeypatch,
 ):
     url = os.environ[TEST_DATABASE_URL_ENV]
-    with postgres_module_engine.begin() as connection:
-        connection.execute(
-            text(
-                "ALTER TABLE pdo_alembic_version "
-                "RENAME TO legacy_alembic_version"
-            )
-        )
-
     alembic_cfg = Config(str(_SERVICE_ROOT / "alembic.ini"))
     alembic_cfg.set_main_option("script_location", str(_SERVICE_ROOT / "migrations"))
-    alembic_cfg.set_main_option("sqlalchemy.url", url)
+    set_alembic_database_url(alembic_cfg, url)
     monkeypatch.setenv("PDO_DATABASE_URL", url)
     monkeypatch.setenv("PDO_MIGRATION_DATABASE_URL", url)
 
     try:
+        with postgres_module_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE pdo_alembic_version "
+                    "RENAME TO legacy_alembic_version"
+                )
+            )
         command.upgrade(alembic_cfg, "head")
         inspector = inspect(postgres_module_engine)
         assert inspector.has_table("pdo_alembic_version")
@@ -409,27 +418,26 @@ def test_alembic_refuses_unrecognized_predecessor_version_table(
     monkeypatch,
 ):
     url = os.environ[TEST_DATABASE_URL_ENV]
-    with postgres_module_engine.begin() as connection:
-        connection.execute(
-            text(
-                "ALTER TABLE pdo_alembic_version "
-                "RENAME TO unrelated_alembic_version"
-            )
-        )
-        connection.execute(
-            text(
-                "UPDATE unrelated_alembic_version "
-                "SET version_num = 'not_a_pdo_revision'"
-            )
-        )
-
     alembic_cfg = Config(str(_SERVICE_ROOT / "alembic.ini"))
     alembic_cfg.set_main_option("script_location", str(_SERVICE_ROOT / "migrations"))
-    alembic_cfg.set_main_option("sqlalchemy.url", url)
+    set_alembic_database_url(alembic_cfg, url)
     monkeypatch.setenv("PDO_DATABASE_URL", url)
     monkeypatch.setenv("PDO_MIGRATION_DATABASE_URL", url)
 
     try:
+        with postgres_module_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "ALTER TABLE pdo_alembic_version "
+                    "RENAME TO unrelated_alembic_version"
+                )
+            )
+            connection.execute(
+                text(
+                    "UPDATE unrelated_alembic_version "
+                    "SET version_num = 'not_a_pdo_revision'"
+                )
+            )
         with pytest.raises(
             RuntimeError,
             match="does not contain PDO migration revisions",
@@ -460,21 +468,20 @@ def test_alembic_refuses_unrecognized_predecessor_version_table(
 
 def test_alembic_refuses_dual_version_tables(postgres_module_engine, monkeypatch):
     url = os.environ[TEST_DATABASE_URL_ENV]
-    with postgres_module_engine.begin() as connection:
-        connection.execute(
-            text(
-                "CREATE TABLE legacy_alembic_version "
-                "(version_num VARCHAR(32) NOT NULL)"
-            )
-        )
-
     alembic_cfg = Config(str(_SERVICE_ROOT / "alembic.ini"))
     alembic_cfg.set_main_option("script_location", str(_SERVICE_ROOT / "migrations"))
-    alembic_cfg.set_main_option("sqlalchemy.url", url)
+    set_alembic_database_url(alembic_cfg, url)
     monkeypatch.setenv("PDO_DATABASE_URL", url)
     monkeypatch.setenv("PDO_MIGRATION_DATABASE_URL", url)
 
     try:
+        with postgres_module_engine.begin() as connection:
+            connection.execute(
+                text(
+                    "CREATE TABLE legacy_alembic_version "
+                    "(version_num VARCHAR(32) NOT NULL)"
+                )
+            )
         with pytest.raises(
             RuntimeError,
             match="both a non-PDO version table and pdo_alembic_version",

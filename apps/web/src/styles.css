@@ -224,6 +224,10 @@ select {
   --trees-selected-bg-override: var(--accent);
 }
 
+.dark .pdo-thread-workspace file-tree-container {
+  --trees-bg-override: var(--surface-content-page);
+}
+
 /* Rail itself: no chrome box ΓÇö icons play off the stage edge */
 .pdo-app-shell-rail-frame > .workbench-compact-rail {
   border: 0 !important;
@@ -372,6 +376,10 @@ select {
   border-right: 0 !important;
   border-bottom: 0 !important;
   border-left: 0 !important;
+}
+
+.dark .pdo-app-shell[data-shell-frame] :is(.pdo-workbench-chat, .pdo-workbench-dock) {
+  background-color: var(--surface-content-page);
 }
 
 /*

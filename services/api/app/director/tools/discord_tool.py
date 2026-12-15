@@ -106,7 +106,7 @@ def _discord_request(
         headers={
             "Authorization": f"Bot {token}",
             "Content-Type": "application/json",
-            "User-Agent": "PDO-Director (https://github.com/prophetto1/platform-operations)",
+            "User-Agent": "PDO-Director (https://github.com/prophetto1/pdo)",
         },
     )
 

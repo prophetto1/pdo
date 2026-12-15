@@ -27,6 +27,7 @@ from app.schemas.provider_connections import (
     ProviderConnectionPatch,
     ProviderCredentialReplace,
 )
+from tests.postgres_support import set_alembic_database_url
 
 
 ORG = "11111111-1111-1111-1111-111111111111"
@@ -313,7 +314,7 @@ def _alembic_config() -> Config:
     os.environ["PDO_MIGRATION_DATABASE_URL"] = test_database_url
     config = Config(str(root / "alembic.ini"))
     config.set_main_option("script_location", str(root / "migrations"))
-    config.set_main_option("sqlalchemy.url", test_database_url)
+    set_alembic_database_url(config, test_database_url)
     return config
 
 

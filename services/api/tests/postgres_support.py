@@ -133,6 +133,15 @@ def _rebuild_public_schema(engine: Engine) -> None:
         connection.execute(text("GRANT ALL ON SCHEMA public TO public"))
 
 
+def escape_alembic_config_url(url: str) -> str:
+    """Escape percent signs for Alembic's ConfigParser-interpolated option."""
+    return url.replace("%", "%%")
+
+
+def set_alembic_database_url(alembic_cfg: Config, url: str) -> None:
+    alembic_cfg.set_main_option("sqlalchemy.url", escape_alembic_config_url(url))
+
+
 def ensure_migrated(engine: Engine | None = None) -> None:
     global _migrated
     if _migrated:
@@ -141,7 +150,7 @@ def ensure_migrated(engine: Engine | None = None) -> None:
     url = require_test_database_url()
     alembic_cfg = Config(str(_SERVICE_ROOT / "alembic.ini"))
     alembic_cfg.set_main_option("script_location", str(_SERVICE_ROOT / "migrations"))
-    alembic_cfg.set_main_option("sqlalchemy.url", url)
+    set_alembic_database_url(alembic_cfg, url)
 
     previous_db_url = os.environ.get("PDO_DATABASE_URL")
     previous_migration_url = os.environ.get("PDO_MIGRATION_DATABASE_URL")

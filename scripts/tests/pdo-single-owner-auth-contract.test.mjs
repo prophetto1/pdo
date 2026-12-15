@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
 
-test('local owner discovery requires a loopback page and a loopback API', async () => {
+test('local owner discovery and setup status preserve ordinary sign-in', async (t) => {
   const web = new URL('../../apps/web/', import.meta.url)
   const requireWeb = createRequire(new URL('package.json', web))
   const { createServer } = await import(pathToFileURL(requireWeb.resolve('vite')).href)
@@ -18,7 +18,7 @@ test('local owner discovery requires a loopback page and a loopback API', async 
     server: { middlewareMode: true },
   })
   try {
-    const { shouldCheckLocalOwnerSetup } = await server.ssrLoadModule('/src/lib/auth-api.ts')
+    const { AuthError, fetchLocalOwnerSetupStatus, shouldCheckLocalOwnerSetup } = await server.ssrLoadModule('/src/lib/auth-api.ts')
     const hostedPage = 'https://pdo101.pages.dev/login'
     const hostedApi = 'https://pdo-leg10bench-api.fly.dev/auth/local-owner/setup-status'
     const localPage = 'http://127.0.0.1:8800/login'
@@ -40,6 +40,30 @@ test('local owner discovery requires a loopback page and a loopback API', async 
     ]) {
       assert.equal(shouldCheckLocalOwnerSetup(page, api), expected, `${page} → ${api}`)
     }
+    let status = 403
+    let body = { detail: 'single-owner setup is disabled' }
+    t.mock.method(globalThis, 'fetch', async (url, init) => {
+      assert.match(String(url), /\/auth\/local-owner\/setup-status$/)
+      assert.equal(init.method, 'GET')
+      return Response.json(body, { status })
+    })
+
+    assert.deepEqual(await fetchLocalOwnerSetupStatus(), { setup_required: false })
+
+    body = { detail: 'permission denied' }
+    await assert.rejects(fetchLocalOwnerSetupStatus(), error =>
+      error instanceof AuthError && error.status === 403 && error.message === 'permission denied',
+    )
+
+    status = 503
+    body = { detail: 'service unavailable' }
+    await assert.rejects(fetchLocalOwnerSetupStatus(), error =>
+      error instanceof AuthError && error.status === 503,
+    )
+
+    status = 200
+    body = { setup_required: true }
+    assert.deepEqual(await fetchLocalOwnerSetupStatus(), { setup_required: true })
   } finally {
     await server.close()
   }

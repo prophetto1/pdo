@@ -17,7 +17,7 @@ function define(entry) {
 function pdo(entry) {
   return define({
     project: 'PDO',
-    projectRoot: 'platform-operations',
+    projectRoot: 'PDO',
     owner: pdoOwnerByPort.get(entry.port),
     source: 'scripts/lib/pdo-dev-ports.mjs',
     ...entry,
