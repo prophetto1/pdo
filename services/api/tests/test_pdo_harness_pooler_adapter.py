@@ -1,12 +1,17 @@
 """No-DB contracts for the local harness Windows Dev pooler adapter."""
 from __future__ import annotations
 
+import contextlib
+from datetime import UTC, datetime, timedelta
 import hashlib
+import importlib.util
 import io
 import json
 import os
 from pathlib import Path
 import subprocess
+import sys
+from types import SimpleNamespace
 from urllib.error import HTTPError
 import uuid
 
@@ -217,12 +222,6 @@ def test_role_state_happy_path_and_terminal_digest_across_db_state_change(tmp_pa
 
 
 # ---------------- Tasker adapter/role lifecycle no-DB contracts ----------------
-
-import contextlib
-import importlib.util
-import sys
-from datetime import UTC, datetime, timedelta
-from types import SimpleNamespace
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 _TASKER_SPEC = importlib.util.spec_from_file_location(

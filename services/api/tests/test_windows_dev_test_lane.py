@@ -7,8 +7,6 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import threading
-import time
 import uuid
 import xml.etree.ElementTree as ET
 
@@ -16,7 +14,6 @@ import pytest
 
 from scripts import pdo_test_run_receipt as lane
 from scripts import classify_pdo_gate_results as classifier
-from scripts import supabase_test_database as manager
 from tests import postgres_support
 
 
@@ -666,7 +663,8 @@ def test_real_pytest_narrowed_full_collection_cannot_become_go(tmp_path):
     }
     start = tmp_path / "start.json"
     end = tmp_path / "end.json"
-    start.write_text(json.dumps(manifest, sort_keys=True)); end.write_bytes(start.read_bytes())
+    start.write_text(json.dumps(manifest, sort_keys=True))
+    end.write_bytes(start.read_bytes())
     receipt = tmp_path / "receipt.json"
     receipt.write_text(json.dumps({
         "schema_version": "pdo.test-run-receipt.v1", "run_id": "narrow", "lane": "windows-dev-pooler",
