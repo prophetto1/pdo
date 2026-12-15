@@ -1,86 +1,10 @@
-name: Deploy API to Fly
+name: Renew production Files credentials
 
 on:
   schedule:
     - cron: '23 4,16 * * *'
-  workflow_call:
-jobs:
-  deploy:
-    if: github.repository == 'prophetto1/pdo' && github.event_name != 'schedule' && github.ref == 'refs/heads/main'
-    environment: production
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    concurrency:
-      group: pdo-api-${{ github.ref_name }}
-      queue: max
-    permissions:
-      contents: read
-    env:
-      FLY_APP: pdo-leg10bench-api
-      FLY_CONFIG: services/api/fly.prod.toml
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-      - name: Gate - requirements.txt must match pyproject.toml
-        run: python3 governance/gates/check-python-requirements-sync.py
-      - name: Build the API image from this revision
-        run: >-
-          docker build --file services/api/Dockerfile --platform linux/amd64 --provenance=false
-          --label "org.opencontainers.image.revision=$GITHUB_SHA"
-          --tag "registry.fly.io/$FLY_APP:git-$GITHUB_SHA" .
-      - uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be # 1.5
-        with:
-          version: '0.5.16'
-      - &install-uv
-        uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
-      - &install-files-client
-        name: Install the Files client from the API lock
-        shell: bash
-        run: |
-          uv export --project services/api --frozen --no-dev --no-hashes --no-emit-project > "$RUNNER_TEMP/pdo-constraints.txt"
-          uv venv "$RUNNER_TEMP/pdo-files"
-          uv pip install --python "$RUNNER_TEMP/pdo-files/bin/python" --constraint "$RUNNER_TEMP/pdo-constraints.txt" boto3
-          echo "$RUNNER_TEMP/pdo-files/bin" >> "$GITHUB_PATH"
-      - &check-branch
-        name: Verify the branch head before releasing the API
-        shell: bash
-        run: |
-          current=$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)
-          if [[ "$current" != "$GITHUB_SHA" ]]; then
-            echo "::error::A newer commit has reached $GITHUB_REF. Use its release run."
-            exit 1
-          fi
-      - name: Stage production Files credentials for this release
-        env: &files-supply
-          FLY_API_TOKEN: ${{ secrets.FLY_PDO_PROD_DEPLOY_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          PDO_R2_PARENT_ACCESS_KEY_ID: ${{ secrets.PDO_R2_PARENT_ACCESS_KEY_ID }}
-        run: python scripts/deploy/renew-r2-credentials.py stage
-      - name: Apply and verify PDO Prod migrations, then deploy the exact API image
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_PDO_PROD_DEPLOY_TOKEN }}
-        shell: bash
-        run: |
-          : "${FLY_API_TOKEN:?A deployment token for this branch is required}"
-          volume=$(node scripts/deploy/verify-fly-production.mjs before)
-          image="registry.fly.io/$FLY_APP:git-$GITHUB_SHA"
-          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")" = "$GITHUB_SHA"
-          flyctl auth docker
-          docker push "$image"
-          digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")
-          flyctl deploy . --image "$digest" --config "$FLY_CONFIG" --app "$FLY_APP" --ha=false --yes
-          node scripts/deploy/verify-fly-production.mjs after "$volume" "$digest"
-          printf "PDO API %s: %s\n" "$GITHUB_SHA" "$digest" >> "$GITHUB_STEP_SUMMARY"
-      - name: Check the public API and PostgreSQL readiness
-        shell: bash
-        run: |
-          curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 5 --max-time 30 \
-            "https://$FLY_APP.fly.dev/healthz" | jq -e '.service == "pdo-api" and .ok == true and .database_mode == "postgres" and .database_ready == true'
-      - name: Verify production Files credentials reached the Machine
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_PDO_PROD_DEPLOY_TOKEN }}
-        run: python scripts/deploy/renew-r2-credentials.py verify
 
+jobs:
   renew-files:
     name: Renew production Files credentials
     if: github.repository == 'prophetto1/pdo' && github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.PDO_PRODUCTION_READY == 'true'
@@ -97,9 +21,26 @@ jobs:
       - uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be # 1.5
         with:
           version: '0.5.16'
-      - *install-uv
-      - *install-files-client
-      - *check-branch
+      - uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+      - name: Install the Files client from the API lock
+        shell: bash
+        run: |
+          uv export --project services/api --frozen --no-dev --no-hashes --no-emit-project > "$RUNNER_TEMP/pdo-constraints.txt"
+          uv venv "$RUNNER_TEMP/pdo-files"
+          uv pip install --python "$RUNNER_TEMP/pdo-files/bin/python" --constraint "$RUNNER_TEMP/pdo-constraints.txt" boto3
+          echo "$RUNNER_TEMP/pdo-files/bin" >> "$GITHUB_PATH"
+      - name: Verify the branch head before releasing the API
+        shell: bash
+        run: |
+          current=$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            echo "::error::A newer commit has reached $GITHUB_REF. Use its release run."
+            exit 1
+          fi
       - name: Renew the scoped grant when due
-        env: *files-supply
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_PDO_PROD_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PDO_R2_PARENT_ACCESS_KEY_ID: ${{ secrets.PDO_R2_PARENT_ACCESS_KEY_ID }}
         run: python scripts/deploy/renew-r2-credentials.py renew
