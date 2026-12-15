@@ -1,0 +1,10 @@
+diff --git a/services/api/app/director/agent/turn_context.py b/services/api/app/director/agent/turn_context.py
+index 47dade1..53a8ad8 100644
+--- a/services/api/app/director/agent/turn_context.py
++++ b/services/api/app/director/agent/turn_context.py
+@@ -519 +519 @@ def build_turn_context(
+-            # Import-cost gate: ``tools.mcp_tool`` pulls in the whole ``mcp``
++            # Import-cost gate: ``app.director.tools.mcp_tool`` pulls in the whole ``mcp``
+@@ -522 +522 @@ def build_turn_context(
+-            # already imported ``tools.mcp_tool`` (discovery, /reload-mcp,
++            # already imported ``app.director.tools.mcp_tool`` (discovery, /reload-mcp,

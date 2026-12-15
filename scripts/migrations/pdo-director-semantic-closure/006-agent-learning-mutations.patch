@@ -1,0 +1,10 @@
+diff --git a/services/api/app/director/agent/learning_mutations.py b/services/api/app/director/agent/learning_mutations.py
+index 988134b..a2a21ae 100644
+--- a/services/api/app/director/agent/learning_mutations.py
++++ b/services/api/app/director/agent/learning_mutations.py
+@@ -37 +37 @@ def _memories_dir() -> Path:
+-    from app.director.pdo_constants import get_pdo_home
++    from app.director.pdo_constants import get_memory_dir
+@@ -39 +39 @@ def _memories_dir() -> Path:
+-    return get_pdo_home() / "memories"
++    return get_memory_dir()

@@ -1,0 +1,8 @@
+diff --git a/services/api/app/director/tools/cronjob_tools.py b/services/api/app/director/tools/cronjob_tools.py
+index 24ff012..a134e4c 100644
+--- a/services/api/app/director/tools/cronjob_tools.py
++++ b/services/api/app/director/tools/cronjob_tools.py
+@@ -20 +19,0 @@ import time
+-from pathlib import Path
+@@ -43 +41,0 @@ _CRON_RUN_HEARTBEAT_CEILING = 6 * 3600.0
+-

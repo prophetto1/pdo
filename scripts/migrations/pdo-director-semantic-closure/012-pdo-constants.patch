@@ -1,0 +1,102 @@
+diff --git a/services/api/app/director/pdo_constants.py b/services/api/app/director/pdo_constants.py
+index 1e2ff65..b4724e3 100644
+--- a/services/api/app/director/pdo_constants.py
++++ b/services/api/app/director/pdo_constants.py
+@@ -59,2 +59,8 @@ def get_pdo_home_override() -> str | None:
+-def _get_platform_default_pdo_home() -> Path:
+-    """Return the platform-native default PDO home path."""
++def get_platform_default_pdo_home() -> Path:
++    """Return the platform-native default PDO home path.
++
++    Resolve the process user's home without ``Path.home()`` so test fixtures
++    that monkeypatch ``Path.home`` cannot redirect safety guards away from the
++    real platform-default credential store.
++    """
++    user_home = Path(os.path.expanduser("~"))
+@@ -63 +69 @@ def _get_platform_default_pdo_home() -> Path:
+-        base = Path(local_appdata) if local_appdata else Path.home() / "AppData" / "Local"
++        base = Path(local_appdata) if local_appdata else user_home / "AppData" / "Local"
+@@ -65 +71 @@ def _get_platform_default_pdo_home() -> Path:
+-    return Path.home() / ".pdo"
++    return user_home / ".pdo"
+@@ -80 +86 @@ def _pdo_home_from_env() -> Path:
+-    return _get_platform_default_pdo_home()
++    return get_platform_default_pdo_home()
+@@ -93 +99 @@ def _warn_profile_fallback_once() -> None:
+-        fallback_home = _get_platform_default_pdo_home()
++        fallback_home = get_platform_default_pdo_home()
+@@ -184 +190 @@ def get_default_pdo_root() -> Path:
+-    native_home = _get_platform_default_pdo_home()
++    native_home = get_platform_default_pdo_home()
+@@ -224,4 +230,4 @@ def get_optional_mcps_dir(default: Path | None = None) -> Path:
+-    Mirrors :func:`get_optional_skills_dir` for the MCP catalog (Nous-approved
+-    Model Context Protocol servers shipped with the repo but disabled by
+-    default). Packaged installs may ship ``optional-mcps`` outside the Python
+-    package tree and expose it via ``PDO_OPTIONAL_MCPS``.
++    Mirrors :func:`get_optional_skills_dir` for the bundled Model Context
++    Protocol catalog shipped with the PDO repository but disabled by default.
++    Packaged installs may ship ``optional-mcps`` outside the Python package
++    tree and expose it via ``PDO_OPTIONAL_MCPS``.
+@@ -1010,2 +1016,5 @@ def _canonical_model_variants(model: str) -> list[str]:
+-    _dash_to_dot = lambda s: re.sub(r'(\d)-(\d)', r'\1.\2', s)
+-    _dot_to_dash = lambda s: re.sub(r'(\d)\.(\d)', r'\1-\2', s)
++    def _dash_to_dot(value):
++        return re.sub(r'(\d)-(\d)', r'\1.\2', value)
++
++    def _dot_to_dash(value):
++        return re.sub(r'(\d)\.(\d)', r'\1-\2', value)
+@@ -1318,0 +1328,15 @@ def get_env_path() -> Path:
++def get_state_path() -> Path:
++    """Return the Director session-state database path under PDO_HOME."""
++    return get_pdo_home() / "state.db"
++
++
++def get_memory_dir() -> Path:
++    """Return the Director durable-memory directory under PDO_HOME."""
++    return get_pdo_home() / "memories"
++
++
++def get_logs_dir() -> Path:
++    """Return the Director log directory under PDO_HOME."""
++    return get_pdo_home() / "logs"
++
++
+@@ -1417 +1441 @@ def venv_python_path(venv_dir, *, windows: bool | None = None) -> Path:
+-# Top-level packages/modules that ship as part of PDO itself. An ImportError
++# Canonical packages/modules that ship as part of PDO itself. An ImportError
+@@ -1422,17 +1446 @@ def venv_python_path(venv_dir, *, windows: bool | None = None) -> Path:
+-FIRST_PARTY_MODULE_ROOTS = frozenset(
+-    {
+-        "agent",
+-        "acp_adapter",
+-        "cli",
+-        "cron",
+-        "gateway",
+-        "model_tools",
+-        "plugins",
+-        "providers",
+-        "tools",
+-        "toolsets",
+-        "run_agent",
+-        "tui_gateway",
+-        "utils",
+-    }
+-)
++FIRST_PARTY_MODULE_PREFIXES = ("app.director",)
+@@ -1444,3 +1452,2 @@ def is_first_party_module(name: str | None) -> bool:
+-    Matches on the first dotted segment against an exact set — a substring or
+-    ``startswith`` test would also claim third-party ``agents``, ``agentops``,
+-    and ``toolsets_x``.
++    Matches the canonical Director package boundary. Bare donor roots are not
++    runtime authority after the namespace refactor.
+@@ -1448,2 +1455,2 @@ def is_first_party_module(name: str | None) -> bool:
+-    root = str(name).split(".")[0] if name else ""
+-    if not root:
++    module = str(name or "")
++    if not module:
+@@ -1451 +1458,4 @@ def is_first_party_module(name: str | None) -> bool:
+-    return root in FIRST_PARTY_MODULE_ROOTS or root.startswith("pdo_")
++    return any(
++        module == prefix or module.startswith(f"{prefix}.")
++        for prefix in FIRST_PARTY_MODULE_PREFIXES
++    )

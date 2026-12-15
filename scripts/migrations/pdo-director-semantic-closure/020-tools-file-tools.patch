@@ -1,0 +1,20 @@
+diff --git a/services/api/app/director/tools/file_tools.py b/services/api/app/director/tools/file_tools.py
+index ad5ac23..acb1241 100644
+--- a/services/api/app/director/tools/file_tools.py
++++ b/services/api/app/director/tools/file_tools.py
+@@ -674,5 +674,2 @@ def _get_pdo_config_resolved() -> str | None:
+-    except Exception:
+-        try:
+-            _pdo_config_resolved = str(Path(_expand_tilde("~/.pdo/config.yaml")).resolve())
+-        except Exception:
+-            _pdo_config_resolved = None
++    except (OSError, RuntimeError):
++        _pdo_config_resolved = None
+@@ -751,5 +748,2 @@ def _get_real_pdo_home() -> str | None:
+-    except Exception:
+-        try:
+-            _real_pdo_home_cached = os.path.realpath(_expand_tilde("~/.pdo"))
+-        except Exception:
+-            _real_pdo_home_cached = None
++    except (OSError, RuntimeError):
++        _real_pdo_home_cached = None

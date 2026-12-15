@@ -1,0 +1,24 @@
+diff --git a/services/api/app/director/tools/browser_tool.py b/services/api/app/director/tools/browser_tool.py
+index 6191983..9906713 100644
+--- a/services/api/app/director/tools/browser_tool.py
++++ b/services/api/app/director/tools/browser_tool.py
+@@ -415 +415 @@ def _format_browser_timeout_error(
+-                "missing. Pull the latest image: "
++                "missing. Rebuild the current PDO image with Chromium, or run: "
+@@ -1149 +1149 @@ def _run_chrome_fallback_command(
+-                "You're running in Docker — pull the latest image: "
++                "Rebuild the current PDO image with Chromium, or run: "
+@@ -2496,3 +2496,2 @@ def _run_browser_command(
+-                "Chromium browser is missing. You're running in Docker — pull "
+-                "the latest image to get the bundled Chromium: "
+-                "npx agent-browser install --with-deps"
++                "Chromium browser is missing. Rebuild the current PDO image "
++                "with Chromium, or run: npx agent-browser install --with-deps"
+@@ -4990,5 +4989,2 @@ if __name__ == "__main__":
+-                    print(
+-                        "     Docker: pull the latest image — the current one "
+-                        "predates the bundled Chromium install"
+-                    )
+-                    print("       npx agent-browser install --with-deps")
++                    print("     Docker: rebuild the current PDO image with Chromium")
++                    print("     Or run: npx agent-browser install --with-deps")

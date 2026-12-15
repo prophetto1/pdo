@@ -1,0 +1,10 @@
+diff --git a/services/api/app/director/agent/auxiliary_client.py b/services/api/app/director/agent/auxiliary_client.py
+index 8950a7f..35535e2 100644
+--- a/services/api/app/director/agent/auxiliary_client.py
++++ b/services/api/app/director/agent/auxiliary_client.py
+@@ -55 +54,0 @@ import contextvars
+-import copy
+@@ -122,2 +121 @@ from app.director.agent.model_metadata import MINIMUM_CONTEXT_LENGTH, get_model_
+-from app.director.pdo_constants import get_pdo_home
+-from app.director.pdo_constants import OPENROUTER_BASE_URL
++from app.director.pdo_constants import OPENROUTER_BASE_URL, get_pdo_home

@@ -1,0 +1,32 @@
+diff --git a/services/api/app/director/agent/monitoring/gateway_health.py b/services/api/app/director/agent/monitoring/gateway_health.py
+index 18a086b..bf3556f 100644
+--- a/services/api/app/director/agent/monitoring/gateway_health.py
++++ b/services/api/app/director/agent/monitoring/gateway_health.py
+@@ -48 +48,3 @@ _SUPERVISION_MODES = {"systemd", "s6", "container", "launchd", "manual", "unknow
+-_SOURCE_LOGGER_RE = re.compile(r"^gateway(?:\.[A-Za-z_][A-Za-z0-9_]*)*$")
++_SOURCE_LOGGER_RE = re.compile(
++    r"^app\.director\.pdo_gateway(?:\.[A-Za-z_][A-Za-z0-9_]*)*$"
++)
+@@ -52 +54,3 @@ def _allowed_logger(name: str) -> bool:
+-    return name == "gateway" or name.startswith("gateway.")
++    return name == "app.director.pdo_gateway" or name.startswith(
++        "app.director.pdo_gateway."
++    )
+@@ -149 +153 @@ def subsystem_for_logger(logger_name: str) -> str:
+-    if logger_name == "gateway.relay" or logger_name.startswith("gateway.relay."):
++    if logger_name == "app.director.pdo_gateway.relay" or logger_name.startswith("app.director.pdo_gateway.relay."):
+@@ -151,5 +155,6 @@ def subsystem_for_logger(logger_name: str) -> str:
+-    if logger_name.startswith("gateway.platforms."):
+-        parts = logger_name.split(".")
+-        if len(parts) >= 3 and parts[2]:
+-            return f"platform.{parts[2]}"
+-    if logger_name.startswith("gateway.platforms"):
++    platform_prefix = "app.director.pdo_gateway.platforms."
++    if logger_name.startswith(platform_prefix):
++        platform = logger_name[len(platform_prefix):].partition(".")[0]
++        if platform:
++            return f"platform.{platform}"
++    if logger_name.startswith("app.director.pdo_gateway.platforms"):
+@@ -157 +161 @@ def subsystem_for_logger(logger_name: str) -> str:
+-    if logger_name.startswith("gateway"):
++    if logger_name.startswith("app.director.pdo_gateway"):

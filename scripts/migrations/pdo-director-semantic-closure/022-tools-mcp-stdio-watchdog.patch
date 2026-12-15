@@ -1,0 +1,7 @@
+diff --git a/services/api/app/director/tools/mcp_stdio_watchdog.py b/services/api/app/director/tools/mcp_stdio_watchdog.py
+index d8f7d6f..1aaea2b 100644
+--- a/services/api/app/director/tools/mcp_stdio_watchdog.py
++++ b/services/api/app/director/tools/mcp_stdio_watchdog.py
+@@ -43 +43 @@ and can't itself become a resource leak.
+-Usage (see ``tools/mcp_tool.py::_run_stdio``)::
++Usage (see ``app.director.tools.mcp_tool::_run_stdio``)::

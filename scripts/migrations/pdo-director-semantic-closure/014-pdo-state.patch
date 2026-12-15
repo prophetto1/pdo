@@ -1,0 +1,18 @@
+diff --git a/services/api/app/director/pdo_state.py b/services/api/app/director/pdo_state.py
+index 26a8b88..e56332a 100644
+--- a/services/api/app/director/pdo_state.py
++++ b/services/api/app/director/pdo_state.py
+@@ -43,6 +43 @@ from app.director.agent.message_sanitization import _sanitize_surrogates
+-from app.director.agent.skill_commands import (
+-    SKILL_EXCERPT_JOINT,
+-    SKILL_SCAFFOLD_SQL_LIKE,
+-    describe_skill_invocation,
+-)
+-from app.director.pdo_constants import get_pdo_home
++from app.director.pdo_constants import get_pdo_home, get_state_path
+@@ -339 +334 @@ T = TypeVar("T")
+-DEFAULT_DB_PATH = get_pdo_home() / "state.db"
++DEFAULT_DB_PATH = get_state_path()
+@@ -363 +358 @@ def _default_db_path() -> Path:
+-    return get_pdo_home() / "state.db"
++    return get_state_path()

@@ -1,0 +1,51 @@
+diff --git a/services/api/app/director/tools/registry.py b/services/api/app/director/tools/registry.py
+index dedced5..d404373 100644
+--- a/services/api/app/director/tools/registry.py
++++ b/services/api/app/director/tools/registry.py
+@@ -34,0 +35,10 @@ logger = logging.getLogger(__name__)
++_PLUGIN_NAMESPACE_PREFIX = "app.director.pdo_plugins."
++
++
++def _plugin_package_root(module_name: str) -> str:
++    """Return the canonical root for one qualified plugin module."""
++    if not module_name.startswith(_PLUGIN_NAMESPACE_PREFIX):
++        return ""
++    plugin_id = module_name[len(_PLUGIN_NAMESPACE_PREFIX):].split(".", 1)[0]
++    return f"{_PLUGIN_NAMESPACE_PREFIX}{plugin_id}" if plugin_id else ""
++
+@@ -524,0 +535,6 @@ class ToolRegistry:
++        canonical_root = _plugin_package_root(module_namespace)
++        if not canonical_root:
++            raise ValueError(
++                f"Plugin namespace must start with {_PLUGIN_NAMESPACE_PREFIX!r}: "
++                f"{module_namespace!r}"
++            )
+@@ -526 +542 @@ class ToolRegistry:
+-            self._plugin_override_policy[module_namespace] = bool(allowed)
++            self._plugin_override_policy[canonical_root] = bool(allowed)
+@@ -544,2 +560,3 @@ class ToolRegistry:
+-        if mod in self._plugin_override_policy:
+-            return mod
++        plugin_root = _plugin_package_root(mod) if isinstance(mod, str) else ""
++        if plugin_root in self._plugin_override_policy:
++            return plugin_root
+@@ -548,2 +565,2 @@ class ToolRegistry:
+-        if isinstance(mod, str) and mod.startswith("pdo_plugins."):
+-            return mod
++        if isinstance(mod, str) and mod.startswith(_PLUGIN_NAMESPACE_PREFIX):
++            return plugin_root
+@@ -676,3 +693,3 @@ class ToolRegistry:
+-                # (``pdo_plugins.{name}``), not the exact module string.
+-                # A handler defined in ``pdo_plugins.pkg.handlers`` is
+-                # still owned by the ``pdo_plugins.pkg`` package — exact
++                # (``app.director.pdo_plugins.{name}``), not the exact module
++                # string. A handler defined in a plugin submodule is still
++                # owned by the same plugin package — exact
+@@ -682,2 +699,2 @@ class ToolRegistry:
+-                caller_root = ".".join(caller_mod.split(".")[:2])
+-                owner_root = ".".join(owner.split(".")[:2]) if owner else ""
++                caller_root = _plugin_package_root(caller_mod)
++                owner_root = _plugin_package_root(owner) if owner else ""
+@@ -686 +703 @@ class ToolRegistry:
+-                    caller_mod.startswith("pdo_plugins.")
++                    caller_mod.startswith(_PLUGIN_NAMESPACE_PREFIX)

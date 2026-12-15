@@ -1,0 +1,9 @@
+diff --git a/services/api/app/director/agent/transports/codex_app_server.py b/services/api/app/director/agent/transports/codex_app_server.py
+index 12b9124..67509d9 100644
+--- a/services/api/app/director/agent/transports/codex_app_server.py
++++ b/services/api/app/director/agent/transports/codex_app_server.py
+@@ -33,0 +34 @@ from typing import Any, Optional
++from app.director.pdo_constants import get_pdo_home
+@@ -116 +117 @@ class CodexAppServerClient:
+-                        spawn_env.get("PDO_HOME", os.path.expanduser("~/.pdo")),
++                        spawn_env.get("PDO_HOME") or str(get_pdo_home()),

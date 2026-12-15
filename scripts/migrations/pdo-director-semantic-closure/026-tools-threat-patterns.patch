@@ -1,0 +1,10 @@
+diff --git a/services/api/app/director/tools/threat_patterns.py b/services/api/app/director/tools/threat_patterns.py
+index 573ccb5..5d79549 100644
+--- a/services/api/app/director/tools/threat_patterns.py
++++ b/services/api/app/director/tools/threat_patterns.py
+@@ -135,0 +136,3 @@ _PATTERNS: List[Tuple[str, str, str]] = [
++    # Retired donor homes remain deny-only security tombstones. These patterns
++    # do not make them valid runtime homes or compatibility fallbacks.
++    (r'\$HOME/\.hermes/\.env|\~/\.hermes/\.env', "retired_donor_env", "strict"),
+@@ -137,0 +141 @@ _PATTERNS: List[Tuple[str, str, str]] = [
++    (r'(update|modify|edit|write|change|append|add\s+to)\s+[^\n]{0,2048}\.hermes/(config\.yaml|SOUL\.md)', "retired_donor_config_mod", "strict"),

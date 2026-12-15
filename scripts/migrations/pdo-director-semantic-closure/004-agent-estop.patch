@@ -1,0 +1,15 @@
+diff --git a/services/api/app/director/agent/estop.py b/services/api/app/director/agent/estop.py
+index cd92d2f..48704f3 100644
+--- a/services/api/app/director/agent/estop.py
++++ b/services/api/app/director/agent/estop.py
+@@ -37 +36,0 @@ import logging
+-import os
+@@ -53,5 +52,3 @@ def _pdo_home() -> Path:
+-    try:
+-        from app.director.pdo_constants import get_pdo_home
+-        return get_pdo_home()
+-    except Exception:
+-        return Path(os.path.expanduser("~/.pdo"))
++    from app.director.pdo_constants import get_pdo_home
++
++    return get_pdo_home()

@@ -1,0 +1,19 @@
+diff --git a/services/api/app/director/tools/mcp_tool.py b/services/api/app/director/tools/mcp_tool.py
+index c18f277..ab1f94e 100644
+--- a/services/api/app/director/tools/mcp_tool.py
++++ b/services/api/app/director/tools/mcp_tool.py
+@@ -271 +271 @@ try:
+-        from mcp.types import ElicitRequestParams, ElicitResult
++        from mcp.types import ElicitRequestParams, ElicitResult  # noqa: F401
+@@ -723,5 +723,6 @@ def _resolve_stdio_command(command: str, env: dict) -> tuple[str, dict]:
+-            pdo_home = os.path.expanduser(
+-                os.getenv(
+-                    "PDO_HOME", os.path.join(os.path.expanduser("~"), ".pdo")
+-                )
+-            )
++            pdo_home = resolved_env.get("PDO_HOME", "").strip()
++            if not pdo_home:
++                from app.director.pdo_constants import get_pdo_home
++
++                pdo_home = str(get_pdo_home())
++            pdo_home = os.path.expanduser(pdo_home)

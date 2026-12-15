@@ -1,0 +1,109 @@
+diff --git a/services/api/app/director/agent/file_safety.py b/services/api/app/director/agent/file_safety.py
+index b03c40c..18cad47 100644
+--- a/services/api/app/director/agent/file_safety.py
++++ b/services/api/app/director/agent/file_safety.py
+@@ -14,0 +15 @@ from typing import Optional
++from app.director.pdo_constants import get_default_pdo_root, get_pdo_home
+@@ -16,7 +17,28 @@ from typing import Optional
+-def _pdo_home_path() -> Path:
+-    """Resolve the active PDO_HOME (profile-aware) without circular imports."""
+-    try:
+-        from app.director.pdo_constants import get_pdo_home  # local import to avoid cycles
+-        return get_pdo_home()
+-    except Exception:
+-        return Path(os.path.expanduser("~/.pdo"))
++
++def _retired_donor_roots() -> tuple[Path, ...]:
++    """Return exact legacy homes that remain deny-only security tombstones.
++
++    This deliberately does not read a retired environment override, inspect
++    either path, or make either path part of PDO resolution. The old native defaults may
++    still contain credentials and state, so generic file tools must never
++    regain access merely because the active product home moved to PDO.
++    """
++    user_home = Path.home()
++    roots = {user_home / ".hermes"}
++    local_appdata = os.environ.get("LOCALAPPDATA", "").strip()
++    windows_local = Path(local_appdata) if local_appdata else user_home / "AppData" / "Local"
++    roots.add(windows_local / "hermes")
++    return tuple(sorted(roots, key=lambda candidate: str(candidate).casefold()))
++
++
++def _resolved_pdo_and_retired_roots() -> list[str]:
++    """Return unique active PDO and deny-only retired roots without I/O."""
++    roots: list[str] = []
++    for base in (*(get_pdo_home(), get_default_pdo_root()), *_retired_donor_roots()):
++        try:
++            real = os.path.realpath(base)
++            if real not in roots:
++                roots.append(real)
++        except Exception:
++            continue
++    return roots
+@@ -25,2 +47,2 @@ def _pdo_home_path() -> Path:
+-def _pdo_root_path() -> Path:
+-    """Resolve the PDO root dir (always the parent of any profile, never per-profile)."""
++def _is_within(resolved: str, root: str) -> bool:
++    """Return whether *resolved* is *root* or a strict descendant."""
+@@ -28,4 +50,5 @@ def _pdo_root_path() -> Path:
+-        from app.director.pdo_constants import get_default_pdo_root  # local import to avoid cycles
+-        return get_default_pdo_root()
+-    except Exception:
+-        return Path(os.path.expanduser("~/.pdo"))
++        candidate = os.path.normcase(os.path.realpath(resolved))
++        boundary = os.path.normcase(os.path.realpath(root))
++        return os.path.commonpath([candidate, boundary]) == boundary
++    except (OSError, ValueError):
++        return False
+@@ -36,2 +59,3 @@ def build_write_denied_paths(home: str) -> set[str]:
+-    pdo_home = _pdo_home_path()
+-    pdo_root = _pdo_root_path()
++    pdo_home = get_pdo_home()
++    pdo_root = get_default_pdo_root()
++    retired_roots = _retired_donor_roots()
+@@ -57,0 +82,3 @@ def build_write_denied_paths(home: str) -> set[str]:
++            *[str(root / ".env") for root in retired_roots],
++            *[str(root / ".anthropic_oauth.json") for root in retired_roots],
++            *[str(root / "cache" / "bws_cache.enc.json") for root in retired_roots],
+@@ -117,0 +145,7 @@ def _classify_write_denial(path: str) -> Optional[str]:
++    # Deny the entire retired donor home. This is a security tombstone only:
++    # no existence check, migration, fallback, or read occurs here.
++    for legacy_root in _retired_donor_roots():
++        legacy_real = os.path.realpath(legacy_root)
++        if _is_within(resolved, legacy_real):
++            return "credential"
++
+@@ -120,8 +154 @@ def _classify_write_denial(path: str) -> Optional[str]:
+-    pdo_dirs = []
+-    for base in (_pdo_home_path(), _pdo_root_path()):
+-        try:
+-            real = os.path.realpath(base)
+-            if real not in pdo_dirs:
+-                pdo_dirs.append(real)
+-        except Exception:
+-            continue
++    pdo_dirs = _resolved_pdo_and_retired_roots()
+@@ -246,0 +274,12 @@ def get_read_block_error(path: str) -> Optional[str]:
++    # The retired donor home is not a PDO input or fallback. Keep it wholly
++    # inaccessible through generic file reads because it may retain secrets,
++    # OAuth tokens, transcripts, or state from the previous installation.
++    for legacy_root in _retired_donor_roots():
++        if _is_within(str(resolved), str(legacy_root)):
++            return (
++                f"Access denied: {path} is inside a retired donor application home "
++                "that remains deny-only. PDO does not read or migrate this tree. "
++                "(Defense-in-depth — not a security boundary; the terminal tool "
++                "can still bypass.)"
++            )
++
+@@ -253 +292 @@ def get_read_block_error(path: str) -> Optional[str]:
+-    for base in (_pdo_home_path(), _pdo_root_path()):
++    for base in (get_pdo_home(), get_default_pdo_root()):
+@@ -408,2 +447,2 @@ def _resolve_active_profile_name() -> str:
+-        home_real = _pdo_home_path().resolve()
+-        root_real = _pdo_root_path().resolve()
++        home_real = get_pdo_home().resolve()
++        root_real = get_default_pdo_root().resolve()
+@@ -442 +481 @@ def classify_cross_profile_target(path: str) -> Optional[dict]:
+-        root_real = _pdo_root_path().resolve()
++        root_real = get_default_pdo_root().resolve()

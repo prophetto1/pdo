@@ -1,0 +1,12 @@
+diff --git a/services/api/app/director/tools/memory_tool.py b/services/api/app/director/tools/memory_tool.py
+index 31adfcd..7ca5e3d 100644
+--- a/services/api/app/director/tools/memory_tool.py
++++ b/services/api/app/director/tools/memory_tool.py
+@@ -37 +37 @@ from pathlib import Path
+-from app.director.pdo_constants import get_pdo_home
++from app.director.pdo_constants import get_memory_dir as _get_pdo_memory_dir
+@@ -61 +61 @@ def get_memory_dir() -> Path:
+-    return get_pdo_home() / "memories"
++    return _get_pdo_memory_dir()
+@@ -1254 +1253,0 @@ registry.register(
+-

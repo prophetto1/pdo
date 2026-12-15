@@ -1,0 +1,7 @@
+diff --git a/services/api/app/director/tools/mcp_oauth.py b/services/api/app/director/tools/mcp_oauth.py
+index 004a4f1..f3ad4c3 100644
+--- a/services/api/app/director/tools/mcp_oauth.py
++++ b/services/api/app/director/tools/mcp_oauth.py
+@@ -781 +781 @@ def _make_redirect_handler(port: int, redirect_uri: str | None = None):
+-                f"  See: https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh\n",
++                f"  Consult the current PDO repository guidance for remote OAuth callbacks.\n",

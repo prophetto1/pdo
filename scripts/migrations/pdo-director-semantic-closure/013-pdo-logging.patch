@@ -1,0 +1,33 @@
+diff --git a/services/api/app/director/pdo_logging.py b/services/api/app/director/pdo_logging.py
+index eba1748..f090e9a 100644
+--- a/services/api/app/director/pdo_logging.py
++++ b/services/api/app/director/pdo_logging.py
+@@ -78 +78 @@ else:
+-from app.director.pdo_constants import get_config_path, get_pdo_home
++from app.director.pdo_constants import get_config_path, get_logs_dir
+@@ -247,5 +247,13 @@ COMPONENT_PREFIXES = {
+-    "gateway": ("gateway", "pdo_plugins", "plugins.platforms"),
+-    "agent": ("agent", "run_agent", "model_tools", "batch_runner"),
+-    "tools": ("tools",),
+-    "cli": ("pdo_cli", "cli"),
+-    "cron": ("cron",),
++    "gateway": (
++        "app.director.pdo_gateway",
++        "app.director.pdo_plugins.platforms",
++    ),
++    "agent": (
++        "app.director.agent",
++        "app.director.run_agent",
++        "app.director.model_tools",
++        "app.director.batch_runner",
++    ),
++    "tools": ("app.director.tools",),
++    "cli": ("app.director.pdo_cli",),
++    "cron": ("app.director.pdo_cron",),
+@@ -255 +263 @@ COMPONENT_PREFIXES = {
+-        "tui_gateway",
++        "app.director.pdo_tui_gateway",
+@@ -309,2 +317 @@ def setup_logging(
+-    home = pdo_home or get_pdo_home()
+-    log_dir = home / "logs"
++    log_dir = pdo_home / "logs" if pdo_home is not None else get_logs_dir()

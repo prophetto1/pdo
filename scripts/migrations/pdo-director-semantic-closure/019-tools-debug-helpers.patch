@@ -1,0 +1,10 @@
+diff --git a/services/api/app/director/tools/debug_helpers.py b/services/api/app/director/tools/debug_helpers.py
+index 03388fa..a1fe378 100644
+--- a/services/api/app/director/tools/debug_helpers.py
++++ b/services/api/app/director/tools/debug_helpers.py
+@@ -37 +37 @@ from typing import Any, Dict
+-from app.director.pdo_constants import get_pdo_home
++from app.director.pdo_constants import get_logs_dir
+@@ -53 +53 @@ class DebugSession:
+-        self.log_dir = get_pdo_home() / "logs"
++        self.log_dir = get_logs_dir()

@@ -117,8 +117,16 @@ async def test_enrollment_defaults_to_secure_channel_and_exact_fifteen_second_de
     credentials = _RecordingCredentialStore(timeline)
 
     async with FakeGateway() as gateway:
-        real_channel = grpc.aio.insecure_channel(gateway.target)
         observed: dict[str, object] = {}
+
+        class DeadlineRecorder(grpc.aio.UnaryUnaryClientInterceptor):
+            async def intercept_unary_unary(self, continuation, call_details, request):
+                observed["timeout"] = call_details.timeout
+                return await continuation(call_details, request)
+
+        real_channel = grpc.aio.insecure_channel(
+            gateway.target, interceptors=[DeadlineRecorder()]
+        )
         tls_credentials = object()
         monkeypatch.setattr(enrollment.grpc, "ssl_channel_credentials", lambda: tls_credentials)
 
@@ -152,10 +160,11 @@ async def test_enrollment_defaults_to_secure_channel_and_exact_fifteen_second_de
         "target": gateway.target,
         "credentials": tls_credentials,
         "options": enrollment.CHANNEL_OPTIONS,
+        "timeout": 15.0,
     }
     assert gateway.enrollment_deadlines
     assert gateway.enrollment_deadlines[0] is not None
-    assert 14.0 <= gateway.enrollment_deadlines[0] <= 15.0
+    assert gateway.enrollment_deadlines[0] > 0
     assert enrolled.binding_public_id == BINDING_A
     assert not hasattr(enrolled, "binding_credential")
 
