@@ -11,7 +11,17 @@
     "web:build": "pnpm --dir apps/web run build",
     "web:preview": "pnpm --dir apps/web run preview",
     "runtime:verify": "uv run --project services/local-runtime --frozen pytest -q services/local-runtime/tests",
-    "check:provider-custody": "node scripts/check-provider-runtime-custody.mjs"
+    "check:provider-custody": "node scripts/check-provider-runtime-custody.mjs",
+    "test:no-api-session-contract": "node --test scripts/tests/pdo-no-api-session-contract.test.mjs",
+    "test:api:windows-dev": "sops exec-env secrets/dev/pdo-supabase.yaml \"powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev/run-api-tests-on-postgres.ps1 -TestDatabaseLane windows-dev-pooler\"",
+    "test:endpoint-contracts": "sops exec-env secrets/dev/pdo-supabase.yaml \"powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev/run-api-tests-on-postgres.ps1 -Profile endpoint-contracts\"",
+    "check:api-contracts": "pnpm run test:endpoint-contracts",
+    "check:api-auth": "pnpm run test:single-owner-auth-contract && pnpm run test:no-api-session-contract",
+    "check:api-surface": "node --test scripts/tests/pdo-api-surface-contract.test.mjs",
+    "check:api-clients": "pnpm --dir apps/web run typecheck:all",
+    "test:single-owner-auth-contract": "node --test scripts/tests/pdo-single-owner-auth-contract.test.mjs",
+    "test:windows-api-listener": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev/run-windows-api-listener-tests.ps1",
+    "test:api": "pnpm run test:api:windows-dev"
   },
   "dependencies": {
     "@agentclientprotocol/codex-acp": "1.1.9",

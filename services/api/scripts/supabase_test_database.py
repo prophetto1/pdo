@@ -21,6 +21,7 @@ from app.database import normalize_database_url  # noqa: E402
 TEST_DATABASE_ADMIN_URL_ENV = "PDO_TEST_DATABASE_ADMIN_URL"
 TEST_DATABASE_LANE_ENV = "PDO_TEST_DATABASE_LANE"
 LOOPBACK_LANE = "ci-container"
+WINDOWS_DEV_POOLER_LANE = "windows-dev-pooler"
 TEST_DATABASE_PREFIX = "pdo_test_"
 _DATABASE_NAME_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,62}$")
 _PROTECTED_DATABASE_NAMES = {"pdo_prod", "pdo_dev", "pdo_test", "postgres", "template0", "template1"}
@@ -28,8 +29,16 @@ _CANONICAL_BASE_DATABASES = {"pdo_test", "postgres"}
 
 
 def _parsed_base_url(raw_url: str, *, lane: str = "") -> tuple[str, ParseResult]:
-    if lane not in ("", LOOPBACK_LANE):
+    lane = lane.strip().lower()
+    if lane not in ("", LOOPBACK_LANE, WINDOWS_DEV_POOLER_LANE):
         raise RuntimeError("unsupported test database lane")
+    if lane == WINDOWS_DEV_POOLER_LANE:
+        from scripts import pdo_test_run_receipt as lane_receipt
+
+        run_dir = lane_receipt.require_run_dir()
+        resolved = lane_receipt.resolve_lane_admin_url(raw_url, run_dir)
+        lane_receipt.validate_windows_dev_pooler_admin_url(resolved)
+        return resolved, urlparse(resolved)
     normalized = normalize_database_url(raw_url.strip())
     if not normalized:
         raise RuntimeError(f"{TEST_DATABASE_ADMIN_URL_ENV} is required")
@@ -71,7 +80,12 @@ def validate_test_database_name(database_name: str) -> str:
 def build_test_database_url(base_url: str, database_name: str, *, lane: str = "") -> str:
     _normalized, parsed = _parsed_base_url(base_url, lane=lane)
     safe_name = validate_test_database_name(database_name)
-    return parsed._replace(path=f"/{safe_name}").geturl()
+    target = parsed._replace(path=f"/{safe_name}").geturl()
+    if lane.strip().lower() == WINDOWS_DEV_POOLER_LANE:
+        from scripts import pdo_test_run_receipt as lane_receipt
+
+        lane_receipt.validate_windows_dev_pooler_test_url(target)
+    return target
 
 
 def _admin_url(base_url: str, *, lane: str = "") -> str:
@@ -79,8 +93,13 @@ def _admin_url(base_url: str, *, lane: str = "") -> str:
     return parsed._replace(path="/postgres").geturl()
 
 
-def create_test_database(base_url: str, database_name: str, *, lane: str = "") -> None:
+def create_test_database(base_url: str, database_name: str, *, lane: str = "", purpose: str = "") -> None:
     safe_name = validate_test_database_name(database_name)
+    if lane.strip().lower() == WINDOWS_DEV_POOLER_LANE:
+        from scripts import pdo_test_run_receipt as lane_receipt
+
+        lane_receipt.create_lane_database(base_url, safe_name, purpose=purpose)
+        return
     engine = create_engine(_admin_url(base_url, lane=lane), isolation_level="AUTOCOMMIT", future=True)
     try:
         with engine.connect() as connection:
@@ -98,6 +117,11 @@ def create_test_database(base_url: str, database_name: str, *, lane: str = "") -
 
 def drop_test_database(base_url: str, database_name: str, *, lane: str = "") -> None:
     safe_name = validate_test_database_name(database_name)
+    if lane.strip().lower() == WINDOWS_DEV_POOLER_LANE:
+        from scripts import pdo_test_run_receipt as lane_receipt
+
+        lane_receipt.drop_lane_database(base_url, safe_name)
+        return
     engine = create_engine(_admin_url(base_url, lane=lane), isolation_level="AUTOCOMMIT", future=True)
     try:
         with engine.connect() as connection:
@@ -120,6 +144,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("action", choices=("create", "drop"))
     parser.add_argument("--database-name", required=True)
+    parser.add_argument("--purpose", default="")
     return parser
 
 
@@ -136,13 +161,19 @@ def main() -> int:
 
     try:
         if args.action == "create":
-            create_test_database(base_url, args.database_name, lane=lane)
+            create_test_database(base_url, args.database_name, lane=lane, purpose=args.purpose)
             print(f"temporary test database created: {args.database_name}")
         else:
             drop_test_database(base_url, args.database_name, lane=lane)
             print(f"temporary test database dropped: {args.database_name}")
     except Exception as exc:
-        print(str(exc), file=sys.stderr)
+        try:
+            from scripts import pdo_test_run_receipt as lane_receipt
+
+            safe_error = lane_receipt.redact_sensitive_text(str(exc))
+        except Exception:
+            safe_error = type(exc).__name__
+        print(safe_error or type(exc).__name__, file=sys.stderr)
         return 1
     return 0
 

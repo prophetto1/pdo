@@ -84,7 +84,7 @@ def run_postgres() -> int:
     base = os.environ.get("PDO_TEST_DATABASE_ADMIN_URL")
     lane = os.environ.get("PDO_TEST_DATABASE_LANE", "").strip().lower()
     name = "pdo_test_chat_submission_" + uuid.uuid4().hex
-    outcome = {"lane": "ci-container" if lane == "ci-container" else "supabase-direct", "generated_database": name, "manager_guard": False, "independent_guard": False, "created": False, "migrated": False, "tests_passed": False, "cleanup": "not_created"}
+    outcome = {"lane": lane or "supabase-direct", "generated_database": name, "manager_guard": False, "independent_guard": False, "created": False, "migrated": False, "tests_passed": False, "cleanup": "not_created"}
     keys = ("PDO_TEST_DATABASE_URL", "PDO_DATABASE_URL", "PDO_MIGRATION_DATABASE_URL")
     previous = {k: os.environ.get(k) for k in keys}
     previous["PGCONNECT_TIMEOUT"] = os.environ.get("PGCONNECT_TIMEOUT")

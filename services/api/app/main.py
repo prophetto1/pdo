@@ -6225,7 +6225,7 @@ def _detect_install_kind() -> str:
             cwd=Path(__file__).resolve().parents[1],
         )
         url = result.stdout.strip().lower()
-        if "prophetto1/platform-operations" in url:
+        if "prophetto1/pdo" in url:
             return "official_git"
         elif url:
             return "fork"
@@ -6245,7 +6245,7 @@ def _fetch_latest_release() -> dict | None:
 
     try:
         req = urllib.request.Request(
-            "https://api.github.com/repos/prophetto1/platform-operations/releases/latest",
+            "https://api.github.com/repos/prophetto1/pdo/releases/latest",
             headers={"Accept": "application/vnd.github+json", "User-Agent": "pdo"},
         )
         with urllib.request.urlopen(req, timeout=10) as resp:

@@ -3278,7 +3278,7 @@ class OptionalSkillSource(SkillSource):
     (search / install / inspect) and labelled "official" with "builtin" trust.
     """
 
-    OFFICIAL_REPO = "prophetto1/platform-operations"
+    OFFICIAL_REPO = "prophetto1/pdo"
 
     def __init__(self):
         from app.director.pdo_constants import get_optional_skills_dir

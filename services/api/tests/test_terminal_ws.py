@@ -114,7 +114,7 @@ def test_terminal_runtime_events_emitted_and_schema_valid(tmp_path):
 
     # Teardown events flush after the server-side finally (reader join);
     # poll rather than racing it with a fixed sleep.
-    events_file = Path(tmp_path) / "runtime_events.jsonl"
+    events_file = Path(tmp_path) / "runtime_diagnostics.ndjson"
     by_type: dict[str, list[dict]] = {}
     deadline = time.time() + 15
     while time.time() < deadline:

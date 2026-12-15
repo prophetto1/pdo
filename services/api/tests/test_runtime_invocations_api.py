@@ -18,7 +18,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 import conftest
-from tests.postgres_support import require_test_database_url
+from tests.postgres_support import require_test_database_url, set_alembic_database_url
 
 
 pytestmark = pytest.mark.usefixtures("app_telemetry_directory")
@@ -974,7 +974,7 @@ def test_live_connection_migration_refuses_legacy_active_runtime(
         str(Path(__file__).resolve().parents[1] / "migrations"),
     )
     url = os.environ["PDO_TEST_DATABASE_URL"]
-    alembic_cfg.set_main_option("sqlalchemy.url", url)
+    set_alembic_database_url(alembic_cfg, url)
     monkeypatch.setenv("PDO_DATABASE_URL", url)
     monkeypatch.setenv("PDO_MIGRATION_DATABASE_URL", url)
     runtime_id = ""

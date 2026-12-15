@@ -22,6 +22,7 @@ TEST_DATABASE_PREFIX = "pdo_test_"
 _TEST_DATABASE_NAME_PATTERN = re.compile(r"^pdo_test_[a-z0-9_]{1,54}$")
 TEST_DATABASE_LANE_ENV = "PDO_TEST_DATABASE_LANE"
 CI_CONTAINER_LANE = "ci-container"
+WINDOWS_DEV_POOLER_LANE = "windows-dev-pooler"
 _CI_CONTAINER_HOSTS = {"localhost", "127.0.0.1"}
 ALEMBIC_VERSION_TABLE = "pdo_alembic_version"
 _SERVICE_ROOT = Path(__file__).resolve().parents[1]
@@ -109,6 +110,16 @@ def _validate_ci_container_test_database_url(raw: str) -> str:
     return url
 
 
+def validate_windows_dev_pooler_test_database_url(raw: str) -> str:
+    from scripts import pdo_test_run_receipt as lane_receipt
+
+    url = normalize_database_url(raw.strip())
+    if not url:
+        raise RuntimeError(f"{TEST_DATABASE_URL_ENV} is not a valid database URL")
+    lane_receipt.validate_windows_dev_pooler_test_url(url)
+    return url
+
+
 def require_test_database_url() -> str:
     raw = os.environ.get(TEST_DATABASE_URL_ENV, "").strip()
     if not raw:
@@ -119,6 +130,8 @@ def require_test_database_url() -> str:
     lane = os.environ.get(TEST_DATABASE_LANE_ENV, "").strip().lower()
     if lane == CI_CONTAINER_LANE:
         return _validate_ci_container_test_database_url(raw)
+    if lane == WINDOWS_DEV_POOLER_LANE:
+        return validate_windows_dev_pooler_test_database_url(raw)
     return validate_disposable_supabase_test_database_url(raw)
 
 

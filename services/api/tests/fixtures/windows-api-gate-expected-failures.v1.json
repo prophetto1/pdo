@@ -1,0 +1,144 @@
+{
+  "schema_version": "pdo.windows-api-gate-expected-failures.v1",
+  "revision": "2026-12-14-full-api-baseline",
+  "note": "Exact 11 Repository Inspector failures with expected reason signatures; five preserved shared passing cases. A failure with a different exception/message fails classification.",
+  "expected_failures": [
+    {
+      "classname": "tests.test_repository_inspector",
+      "name": "test_run_vocabulary_and_hard_ceilings_are_exact",
+      "nodeid": "tests/test_repository_inspector.py::test_run_vocabulary_and_hard_ceilings_are_exact",
+      "exception": "Failed",
+      "message_substrings": [
+        "Repository Inspector behavior module is missing: app.repository_inspector",
+        "No module named 'app.repository_inspector'"
+      ]
+    },
+    {
+      "classname": "tests.test_repository_inspector",
+      "name": "test_service_is_explicit_and_has_no_platform_database_run_table",
+      "nodeid": "tests/test_repository_inspector.py::test_service_is_explicit_and_has_no_platform_database_run_table",
+      "exception": "Failed",
+      "message_substrings": [
+        "Repository Inspector behavior module is missing: app.repository_inspector",
+        "No module named 'app.repository_inspector'"
+      ]
+    },
+    {
+      "classname": "tests.test_repository_inspector_cancellation",
+      "name": "test_analyzer_environment_drops_credentials_proxy_and_node_injection",
+      "nodeid": "tests/test_repository_inspector_cancellation.py::test_analyzer_environment_drops_credentials_proxy_and_node_injection",
+      "exception": "Failed",
+      "message_substrings": [
+        "Repository Inspector process module is missing",
+        "No module named 'app.repository_inspector_process'"
+      ]
+    },
+    {
+      "classname": "tests.test_repository_inspector_cancellation",
+      "name": "test_process_controller_exposes_bounded_cancel_and_shutdown",
+      "nodeid": "tests/test_repository_inspector_cancellation.py::test_process_controller_exposes_bounded_cancel_and_shutdown",
+      "exception": "Failed",
+      "message_substrings": [
+        "Repository Inspector process module is missing",
+        "No module named 'app.repository_inspector_process'"
+      ]
+    },
+    {
+      "classname": "tests.test_repository_inspector_freshness",
+      "name": "test_input_fingerprint_is_stable_and_content_bound",
+      "nodeid": "tests/test_repository_inspector_freshness.py::test_input_fingerprint_is_stable_and_content_bound",
+      "exception": "Failed",
+      "message_substrings": [
+        "Repository Inspector freshness module is missing",
+        "No module named 'app.repository_inspector_source'"
+      ]
+    },
+    {
+      "classname": "tests.test_repository_inspector_freshness",
+      "name": "test_watcher_generation_and_git_dirty_are_not_fingerprint_inputs",
+      "nodeid": "tests/test_repository_inspector_freshness.py::test_watcher_generation_and_git_dirty_are_not_fingerprint_inputs",
+      "exception": "Failed",
+      "message_substrings": [
+        "Repository Inspector freshness module is missing",
+        "No module named 'app.repository_inspector_source'"
+      ]
+    },
+    {
+      "classname": "tests.test_repository_inspector_observability",
+      "name": "test_observability_names_are_exact_and_attributes_are_allowlisted",
+      "nodeid": "tests/test_repository_inspector_observability.py::test_observability_names_are_exact_and_attributes_are_allowlisted",
+      "exception": "Failed",
+      "message_substrings": [
+        "Repository Inspector observability module is missing",
+        "No module named 'app.repository_inspector_observability'"
+      ]
+    },
+    {
+      "classname": "tests.test_repository_inspector_path_safety",
+      "name": "test_generated_path_classifier_is_narrow_and_config_remains_relevant",
+      "nodeid": "tests/test_repository_inspector_path_safety.py::test_generated_path_classifier_is_narrow_and_config_remains_relevant",
+      "exception": "Failed",
+      "message_substrings": [
+        "Repository Inspector path behavior module is missing: app.repository_inspector_paths",
+        "No module named 'app.repository_inspector_paths'"
+      ]
+    },
+    {
+      "classname": "tests.test_repository_inspector_routes",
+      "name": "test_repository_inspector_router_has_exact_first_slice_surface",
+      "nodeid": "tests/test_repository_inspector_routes.py::test_repository_inspector_router_has_exact_first_slice_surface",
+      "exception": "Failed",
+      "message_substrings": [
+        "Repository Inspector route module is missing",
+        "No module named 'app.routes.repository_inspector'"
+      ]
+    },
+    {
+      "classname": "tests.test_repository_inspector_routes",
+      "name": "test_repository_inspector_router_does_not_expose_artifact_or_export_routes",
+      "nodeid": "tests/test_repository_inspector_routes.py::test_repository_inspector_router_does_not_expose_artifact_or_export_routes",
+      "exception": "Failed",
+      "message_substrings": [
+        "Repository Inspector route module is missing",
+        "No module named 'app.routes.repository_inspector'"
+      ]
+    },
+    {
+      "classname": "tests.test_repository_inspector_routes",
+      "name": "test_repository_inspector_surface_is_exactly_scoped_and_typed",
+      "nodeid": "tests/test_repository_inspector_routes.py::test_repository_inspector_surface_is_exactly_scoped_and_typed",
+      "exception": "AssertionError",
+      "message_substrings": [
+        "GET",
+        "/workspace/inspections/catalog"
+      ]
+    }
+  ],
+  "shared_passing": [
+    {
+      "classname": "tests.test_repository_inspector_path_safety",
+      "name": "test_shared_repository_path_authority_rejects_escape_and_git[../escape.ts]",
+      "nodeid": "tests/test_repository_inspector_path_safety.py::test_shared_repository_path_authority_rejects_escape_and_git[../escape.ts]"
+    },
+    {
+      "classname": "tests.test_repository_inspector_path_safety",
+      "name": "test_shared_repository_path_authority_rejects_escape_and_git[/absolute.ts]",
+      "nodeid": "tests/test_repository_inspector_path_safety.py::test_shared_repository_path_authority_rejects_escape_and_git[/absolute.ts]"
+    },
+    {
+      "classname": "tests.test_repository_inspector_path_safety",
+      "name": "test_shared_repository_path_authority_rejects_escape_and_git[C:/escape.ts]",
+      "nodeid": "tests/test_repository_inspector_path_safety.py::test_shared_repository_path_authority_rejects_escape_and_git[C:/escape.ts]"
+    },
+    {
+      "classname": "tests.test_repository_inspector_path_safety",
+      "name": "test_shared_repository_path_authority_rejects_escape_and_git[//server/share.ts]",
+      "nodeid": "tests/test_repository_inspector_path_safety.py::test_shared_repository_path_authority_rejects_escape_and_git[//server/share.ts]"
+    },
+    {
+      "classname": "tests.test_repository_inspector_path_safety",
+      "name": "test_shared_repository_path_authority_rejects_escape_and_git[.git/config]",
+      "nodeid": "tests/test_repository_inspector_path_safety.py::test_shared_repository_path_authority_rejects_escape_and_git[.git/config]"
+    }
+  ]
+}

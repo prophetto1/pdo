@@ -20,8 +20,9 @@ from scripts.supabase_test_database import (
     _admin_url, build_test_database_url, create_test_database, drop_test_database,
 )
 from tests.postgres_support import (
-    CI_CONTAINER_LANE, _validate_ci_container_test_database_url, require_test_database_url,
-    validate_disposable_supabase_test_database_url,
+    CI_CONTAINER_LANE, WINDOWS_DEV_POOLER_LANE, _validate_ci_container_test_database_url,
+    require_test_database_url, validate_disposable_supabase_test_database_url,
+    validate_windows_dev_pooler_test_database_url,
 )
 
 
@@ -70,7 +71,14 @@ def fresh_migration_database(family: str):
         base = base or shared
     if not base:
         raise RuntimeError("A protected administrative test database is required")
-    admin = urlparse(base)
+    if lane == WINDOWS_DEV_POOLER_LANE:
+        from scripts import pdo_test_run_receipt as lane_receipt
+
+        run_dir = lane_receipt.require_run_dir()
+        effective_base = lane_receipt.resolve_lane_admin_url(base, run_dir)
+        admin = urlparse(effective_base)
+    else:
+        admin = urlparse(base)
     parent = urlparse(shared)
     same_host = admin.hostname == parent.hostname
     if lane == CI_CONTAINER_LANE:
@@ -81,10 +89,12 @@ def fresh_migration_database(family: str):
     target = build_test_database_url(base, name, lane=lane)
     if lane == CI_CONTAINER_LANE:
         _validate_ci_container_test_database_url(target)
+    elif lane == WINDOWS_DEV_POOLER_LANE:
+        validate_windows_dev_pooler_test_database_url(target)
     else:
         validate_disposable_supabase_test_database_url(target)
 
-    create_test_database(base, name, lane=lane)
+    create_test_database(base, name, lane=lane, purpose=f"migration_{family}")
     engine = None
     try:
         engine = create_engine(target, connect_args={"connect_timeout": 10})
