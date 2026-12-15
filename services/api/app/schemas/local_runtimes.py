@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 
 
 class _StrictModel(BaseModel):
@@ -16,8 +16,20 @@ class LocalRuntimeEnrollmentResponse(_StrictModel):
     enrollment_id: str
     enrollment_secret: SecretStr
     expires_at: datetime
-    grpc_target: str
-    protocol_version: Literal[1]
+    grpc_target: str | None = None
+    protocol_version: Literal[1] | None = None
+    runtime_base_url: str | None = None
+    runtime_protocol_version: Literal[2] | None = None
+
+    @model_validator(mode="after")
+    def _complete_pairing_modes(self) -> "LocalRuntimeEnrollmentResponse":
+        grpc_half = (self.grpc_target is None) != (self.protocol_version is None)
+        rest_half = (self.runtime_base_url is None) != (self.runtime_protocol_version is None)
+        if grpc_half or rest_half:
+            raise ValueError("pairing target mode fields must be complete")
+        if self.grpc_target is None and self.runtime_base_url is None:
+            raise ValueError("at least one pairing target is required")
+        return self
 
 
 class LocalRuntimeBindingResponse(_StrictModel):

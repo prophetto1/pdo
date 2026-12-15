@@ -13,14 +13,16 @@ from typing import Any
 from pdo.local_runtime.v1 import control_pb2
 from pdo_local_runtime import __version__, frames
 from pdo_local_runtime.client import BindingStreamClient
-from pdo_local_runtime.config import BindingConfig, RuntimePaths
+from pdo_local_runtime.config import BindingConfig, RestBindingConfig, RuntimePaths
 from pdo_local_runtime.credentials import BindingCredentialStore
+from pdo_local_runtime.host_loop import RestHostLoop
 from pdo_local_runtime.instance_lock import ProcessInstanceLock
 from pdo_local_runtime.local_control import (
     ControlRequest,
     LocalControlServer,
 )
 from pdo_local_runtime.logging_config import get_logger
+from pdo_local_runtime.rest_state import RestRuntimeState
 from pdo_local_runtime.state import RuntimeState
 
 GRACEFUL_SHUTDOWN_SECONDS = 15.0
@@ -50,6 +52,8 @@ class LocalRuntimeDaemon:
         state_factory: Callable[[Any], RuntimeState] = RuntimeState,
         lock_factory: Callable[[Any], ProcessInstanceLock] = ProcessInstanceLock,
         shutdown_wait_for: Callable[..., Awaitable[Any]] = _default_shutdown_wait_for,
+        rest_state_factory: Callable[[Any], RestRuntimeState] = RestRuntimeState,
+        rest_loop_factory: Callable[..., RestHostLoop] | None = None,
     ) -> None:
         self.paths = paths
         self._credential_store = credential_store
@@ -65,6 +69,9 @@ class LocalRuntimeDaemon:
         self._installed_loop_signals: list[signal.Signals] = []
         self._installed_standard_signals: dict[signal.Signals, Any] = {}
         self._control_server: LocalControlServer | None = None
+        self._rest_state_factory = rest_state_factory
+        self._rest_loop_factory = rest_loop_factory
+        self._rest_state: RestRuntimeState | None = None
         self.accepting_work = False
 
     @staticmethod
@@ -240,6 +247,50 @@ class LocalRuntimeDaemon:
         self._log_binding(binding_id, "binding_started")
         return True
 
+    def _create_rest_loop(self, *, binding: RestBindingConfig, target: dict[str, Any], state: RestRuntimeState) -> RestHostLoop:
+        if self._rest_loop_factory is not None:
+            return self._rest_loop_factory(
+                binding=binding,
+                target=target,
+                state=state,
+                credential_store=self._credential_store,
+                paths=self.paths,
+            )
+        return RestHostLoop(
+            binding=binding,
+            target=target,
+            state=state,
+            credential_store=self._credential_store,
+            paths=self.paths,
+            sse_enabled=True,
+        )
+
+    def _start_rest_binding(self, binding: RestBindingConfig, state: RestRuntimeState) -> bool:
+        started = False
+        for target in state.list_runtime_targets(binding.binding_public_id):
+            key = f"rest:{binding.binding_public_id}:{target['agent_public_id']}:{target['room_session_id']}"
+            if key in self._client_tasks:
+                started = True
+                continue
+            try:
+                loop = self._create_rest_loop(binding=binding, target=target, state=state)
+            except Exception:  # noqa: BLE001 - missing harness/config fails safely
+                self._log_binding(key, "binding_stream_failed")
+                return False
+            self._clients[key] = loop
+            self._client_tasks[key] = asyncio.create_task(
+                loop.run_until_stopped(),
+                name=f"pdo-local-runtime:{key}",
+            )
+            started = True
+            self._log_binding(key, "binding_started")
+        return started
+
+    async def _remove_rest_binding_tasks(self, binding_public_id: str) -> None:
+        prefix = f"rest:{binding_public_id}:"
+        for key in [key for key in self._client_tasks if key.startswith(prefix)]:
+            await self._remove_binding_task(key)
+
     async def _remove_binding_task(self, binding_public_id: str) -> None:
         client = self._clients.pop(binding_public_id, None)
         task = self._client_tasks.pop(binding_public_id, None)
@@ -288,13 +339,17 @@ class LocalRuntimeDaemon:
                 try:
                     if event.action == "binding-added":
                         binding = state.get_binding(event.binding_public_id)
-                        ready = (
-                            binding is not None
-                            and self._binding_status(state, event.binding_public_id) == "active"
-                            and self._start_binding(binding, state)
-                        )
+                        if binding is not None:
+                            ready = (
+                                self._binding_status(state, event.binding_public_id) == "active"
+                                and self._start_binding(binding, state)
+                            )
+                        elif self._rest_state is not None:
+                            rest_binding = self._rest_state.get_rest_binding(event.binding_public_id)
+                            ready = rest_binding is not None and self._start_rest_binding(rest_binding, self._rest_state)
                     elif event.action == "prepare-binding-removal":
                         await self._remove_binding_task(event.binding_public_id)
+                        await self._remove_rest_binding_tasks(event.binding_public_id)
                         ready = True
                 finally:
                     if event.response is not None and not event.response.done():
@@ -315,6 +370,14 @@ class LocalRuntimeDaemon:
                 terminal_error = (
                     getattr(client, "terminal_error", None) if client is not None else None
                 )
+                if binding_id.startswith("rest:"):
+                    if not self._stop_event.is_set() and (
+                        task_error is not None or getattr(client, "terminal_error", None) is not None
+                    ):
+                        self._log_binding(binding_id, "binding_task_failed")
+                        return 1
+                    self._log_binding(binding_id, "binding_stopped")
+                    continue
                 if self._binding_status(state, binding_id) == "revoked":
                     self._log_binding(binding_id, "binding_stopped")
                     if getattr(terminal_error, "code", "") == "credential_delete_failed":
@@ -381,6 +444,11 @@ class LocalRuntimeDaemon:
         result = 0
         try:
             state = self._state_factory(self.paths.database_path)
+            self._rest_state = self._rest_state_factory(self.paths.database_path)
+            for rest_binding in self._rest_state.list_active_rest_bindings():
+                if not self._start_rest_binding(rest_binding, self._rest_state):
+                    result = 1
+                    break
             for binding, status in state.list_bindings():
                 if status == "revoked":
                     self._reconcile_revoked_credential(binding.binding_public_id)
@@ -452,6 +520,8 @@ class LocalRuntimeDaemon:
                         state.close()
                 except Exception:  # noqa: BLE001 - continue lock cleanup
                     result = 1
+                if self._rest_state is not None:
+                    self._rest_state = None
                 try:
                     lock.release()
                 except Exception:  # noqa: BLE001 - return safe failure status

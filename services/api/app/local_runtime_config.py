@@ -6,6 +6,7 @@ import ipaddress
 import re
 from collections.abc import Mapping
 from typing import Any
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -67,6 +68,7 @@ class LocalRuntimeSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
 
     public_target: str | None = None
+    runtime_base_url: str | None = None
     gateway_host: str = "0.0.0.0"
     gateway_port: int = Field(default=7110, ge=1, le=65535)
     reflection: bool = False
@@ -95,16 +97,58 @@ class LocalRuntimeSettings(BaseModel):
             raise ValueError("public_target must not contain whitespace")
         return value
 
+    @field_validator("runtime_base_url", mode="before")
+    @classmethod
+    def _runtime_base_url_has_no_whitespace(cls, value: Any) -> Any:
+        if value == "":
+            return None
+        if isinstance(value, str) and any(character.isspace() for character in value):
+            raise ValueError("runtime_base_url must not contain whitespace")
+        return value
+
+    @field_validator("runtime_base_url")
+    @classmethod
+    def _runtime_base_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        raw = value.strip()
+        if "://" not in raw:
+            raise ValueError("runtime_base_url must be an absolute http(s) URL")
+        parsed = urlsplit(raw)
+        if parsed.username is not None or parsed.password is not None:
+            raise ValueError("runtime_base_url must not contain user information")
+        if parsed.query or parsed.fragment:
+            raise ValueError("runtime_base_url must not contain query or fragment")
+        if parsed.scheme not in {"https", "http"} or not parsed.hostname:
+            raise ValueError("runtime_base_url must use https or loopback http with a host")
+        try:
+            parsed.port
+        except ValueError as error:
+            raise ValueError("runtime_base_url port is invalid") from error
+        if parsed.scheme == "http" and not _is_loopback(parsed.hostname):
+            raise ValueError("runtime_base_url must use https unless it is a loopback target")
+        path = parsed.path.rstrip("/")
+        return f"{parsed.scheme}://{parsed.netloc}{path}"
+
     @model_validator(mode="after")
     def _insecure_is_loopback_only(self) -> "LocalRuntimeSettings":
         if self.reflection and not _is_loopback(self.gateway_host):
             raise ValueError("reflection is legal only on a loopback listener")
         if self.allow_insecure_loopback:
-            if self.public_target is None:
-                raise ValueError("insecure loopback mode requires a public_target")
-            host, _port = _parse_target(self.public_target)
-            if not _is_loopback(host):
-                raise ValueError("insecure transport is legal only for a loopback public_target")
+            if self.public_target is None and self.runtime_base_url is None:
+                raise ValueError("insecure loopback mode requires a public_target or runtime_base_url")
+            targets = []
+            if self.public_target is not None:
+                targets.append(_parse_target(self.public_target)[0])
+            if self.runtime_base_url is not None:
+                parsed_base = urlsplit(self.runtime_base_url)
+                targets.append(str(parsed_base.hostname))
+                if parsed_base.scheme != "http":
+                    raise ValueError("insecure loopback mode requires http runtime_base_url loopback target")
+            if not all(_is_loopback(host) for host in targets):
+                raise ValueError("insecure transport is legal only for loopback targets")
+        elif self.runtime_base_url is not None and urlsplit(self.runtime_base_url).scheme == "http":
+            raise ValueError("http runtime_base_url requires allow_insecure_loopback")
         return self
 
     @classmethod

@@ -38,8 +38,8 @@ def test_sensitive_fields_and_safe_exception_paths_are_redacted() -> None:
 def test_bearer_values_and_absolute_paths_are_redacted_in_every_log_path() -> None:
     stream = io.StringIO()
     bearer = "Bearer WATCHDOG_FAKE_BEARER_SENTINEL_123456789"
-    windows_path = r"E:\platform-operations\private\credential.txt"
-    windows_slash_path = "E:/platform-operations/private/credential.txt"
+    windows_path = r"C:\Work\PDO\private\credential.txt"
+    windows_slash_path = "C:/Work/PDO/private/credential.txt"
     posix_path = "/home/pdo/private/credential.txt"
     configure_safe_logging(stream=stream)
     logger = get_logger("redaction")

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { LibraryScope } from '@/lib/library-route-state'
 import { createRuntimeGrant, type RuntimeGrant } from '@/lib/local-runtime-api'
+import { runtimePairingCommands } from '@/lib/local-runtime-status'
 import { PdoApiError } from '@/lib/pdo-api'
 import { RuntimeSetupCommand } from './RuntimeSetupCommand'
 
@@ -67,9 +68,8 @@ export function RuntimeEnrollment({ scope, enrollmentAvailable, allowInsecureLoo
     }
   }
 
-  const target = grant?.grpc_target
-  const loopback = target && /^(?:127(?:\.\d{1,3}){3}|localhost|\[::1\]):\d+$/i.test(target)
-  const command = target && `pdo-local-runtime enroll --target '${target.replaceAll("'", "''")}'${loopback && allowInsecureLoopback ? ' --allow-insecure-loopback' : ''}`
+  const commands = grant ? runtimePairingCommands(grant, allowInsecureLoopback) : null
+  const command = commands?.primary ?? null
   return (
     <section className="space-y-5">
       <Button type="button" variant="ghost" onClick={onBack} className="min-h-10"><ArrowLeft aria-hidden="true" /> Computers</Button>
@@ -86,6 +86,10 @@ export function RuntimeEnrollment({ scope, enrollmentAvailable, allowInsecureLoo
         <div className="space-y-2">
           <p className="text-sm">Run this command in PowerShell, then enter the one-use code at the secret prompt.</p>
           {command && <RuntimeSetupCommand command={command} label="enrollment command" />}
+          {commands?.legacy && <details className="rounded-lg border border-border p-3 text-sm">
+            <summary className="cursor-pointer font-medium">Legacy gRPC command</summary>
+            <div className="mt-2"><RuntimeSetupCommand command={commands.legacy} label="legacy enrollment command" /></div>
+          </details>}
           <label className="block text-sm font-medium" htmlFor="pdo-runtime-pair-code">Pairing code</label>
           <Input id="pdo-runtime-pair-code" type={reveal ? 'text' : 'password'} readOnly autoComplete="off" spellCheck={false} value={grant.enrollment_secret} />
           <div className="flex flex-wrap items-center gap-2">

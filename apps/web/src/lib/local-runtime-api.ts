@@ -15,8 +15,10 @@ export type RuntimeGrant = {
   enrollment_id: string
   enrollment_secret: string
   expires_at: string
-  grpc_target: string
-  protocol_version: 1
+  grpc_target?: string
+  protocol_version?: 1
+  runtime_base_url?: string
+  runtime_protocol_version?: 2
 }
 
 type Inventory = {

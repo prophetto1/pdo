@@ -31,6 +31,9 @@ from app.schemas.local_runtimes import (
 
 
 router = APIRouter(tags=["local-runtimes"])
+from app.routes.runtime_protocol import router as runtime_protocol_router  # noqa: E402
+
+router.include_router(runtime_protocol_router)
 _BASE = (
     "/api/organizations/{organization_public_id}/projects/{project_public_id}"
 )
@@ -165,7 +168,7 @@ def create_local_runtime_enrollment(
                 "message": "The local runtime gateway configuration is invalid.",
             },
         )
-    if settings.public_target is None:
+    if settings.public_target is None and settings.runtime_base_url is None:
         return _error(
             503,
             "local_runtime.public_target_unavailable",
@@ -186,16 +189,23 @@ def create_local_runtime_enrollment(
         enrollment_secret=grant.enrollment_secret,
         expires_at=grant.expires_at,
         grpc_target=settings.public_target,
-        protocol_version=1,
+        protocol_version=1 if settings.public_target is not None else None,
+        runtime_base_url=settings.runtime_base_url,
+        runtime_protocol_version=2 if settings.runtime_base_url is not None else None,
     )
+    payload: dict[str, object] = {
+        "enrollment_id": validated.enrollment_id,
+        "enrollment_secret": validated.enrollment_secret.get_secret_value(),
+        "expires_at": _iso_z(validated.expires_at),
+    }
+    if validated.grpc_target is not None:
+        payload["grpc_target"] = validated.grpc_target
+        payload["protocol_version"] = validated.protocol_version
+    if validated.runtime_base_url is not None:
+        payload["runtime_base_url"] = validated.runtime_base_url
+        payload["runtime_protocol_version"] = validated.runtime_protocol_version
     return JSONResponse(
-        {
-            "enrollment_id": validated.enrollment_id,
-            "enrollment_secret": validated.enrollment_secret.get_secret_value(),
-            "expires_at": _iso_z(validated.expires_at),
-            "grpc_target": validated.grpc_target,
-            "protocol_version": validated.protocol_version,
-        },
+        payload,
         status_code=status.HTTP_201_CREATED,
         headers={"Cache-Control": "private, no-store", "Vary": "Cookie"},
     )
@@ -225,7 +235,7 @@ def list_local_runtime_bindings(
             )
         ),
         can_manage=_can_manage(ctx),
-        enrollment_available=settings is not None and settings.public_target is not None,
+        enrollment_available=settings is not None and (settings.public_target is not None or settings.runtime_base_url is not None),
         allow_insecure_loopback=settings is not None and settings.allow_insecure_loopback,
         observed_at=datetime.now(UTC),
         stale_after_seconds=STALE_AFTER_SECONDS,

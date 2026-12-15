@@ -9,6 +9,7 @@ import sys
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 from uuid import UUID
 
 from platformdirs import user_data_path
@@ -146,3 +147,75 @@ class BindingConfig:
         object.__setattr__(self, "organization_public_id", organization_id)
         object.__setattr__(self, "project_public_id", project_id)
         object.__setattr__(self, "grpc_target", canonical_target)
+
+
+_REST_BINDING_ID = re.compile(r"^lrb_[A-Za-z0-9_-]{1,72}$")
+_RUNTIME_HOST_ID = re.compile(r"^rth_[A-Za-z0-9_-]{1,72}$")
+
+
+def parse_rest_base_url(value: str, *, allow_insecure_loopback: bool) -> str:
+    raw = str(value or "").strip()
+    if not raw or "://" not in raw:
+        raise ValueError("runtime_base_url must be an absolute http(s) URL")
+    if any(character.isspace() for character in raw):
+        raise ValueError("runtime_base_url must not contain whitespace")
+    parsed = urlsplit(raw)
+    if parsed.username is not None or parsed.password is not None:
+        raise ValueError("runtime_base_url must not contain user information")
+    if parsed.query or parsed.fragment:
+        raise ValueError("runtime_base_url must not contain query or fragment")
+    if parsed.scheme not in {"https", "http"} or not parsed.hostname:
+        raise ValueError("runtime_base_url must use https or loopback http with a host")
+    try:
+        _ = parsed.port
+    except ValueError as error:
+        raise ValueError("runtime_base_url port is invalid") from error
+    if parsed.scheme == "http":
+        try:
+            address = ipaddress.ip_address(parsed.hostname)
+            loopback = address.is_loopback
+        except ValueError:
+            loopback = False
+        if not loopback or not allow_insecure_loopback:
+            raise ValueError("http runtime_base_url requires loopback and allow_insecure_loopback")
+    path = parsed.path.rstrip("/")
+    return f"{parsed.scheme}://{parsed.netloc}{path}"
+
+
+@dataclass(frozen=True, slots=True)
+class RestBindingConfig:
+    binding_public_id: str
+    host_id: str
+    host_public_id: str
+    organization_public_id: str
+    project_public_id: str
+    installation_id: UUID
+    runtime_base_url: str
+    allow_insecure_loopback: bool
+    credential_account: str
+
+    def __post_init__(self) -> None:
+        binding_id = str(self.binding_public_id or "")
+        if _REST_BINDING_ID.fullmatch(binding_id) is None:
+            raise ValueError("binding_public_id is invalid")
+        if _RUNTIME_HOST_ID.fullmatch(str(self.host_public_id or "")) is None:
+            raise ValueError("host_public_id is invalid")
+        if not str(self.host_id or "").strip():
+            raise ValueError("host_id is required")
+        if _PUBLIC_ID.fullmatch(str(self.organization_public_id or "")) is None:
+            raise ValueError("organization_public_id is invalid")
+        if _PUBLIC_ID.fullmatch(str(self.project_public_id or "")) is None:
+            raise ValueError("project_public_id is invalid")
+        if not isinstance(self.installation_id, UUID):
+            raise TypeError("installation_id must be a UUID")
+        if not isinstance(self.allow_insecure_loopback, bool):
+            raise TypeError("allow_insecure_loopback must be a boolean")
+        canonical = parse_rest_base_url(
+            self.runtime_base_url,
+            allow_insecure_loopback=self.allow_insecure_loopback,
+        )
+        expected_account = f"binding:{binding_id}"
+        if self.credential_account != expected_account:
+            raise ValueError("credential_account does not match the binding")
+        object.__setattr__(self, "binding_public_id", binding_id)
+        object.__setattr__(self, "runtime_base_url", canonical)

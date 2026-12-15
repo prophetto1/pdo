@@ -128,7 +128,7 @@ class _BindingStore:
 
 
 class _RouteFixture:
-    def __init__(self, *, role: str = "owner", public_target: str | None = "grpc.pdo.test:443"):
+    def __init__(self, *, role: str = "owner", public_target: str | None = "grpc.pdo.test:443", runtime_base_url: str | None = None):
         self.store = _BindingStore()
         app = FastAPI()
         app.include_router(router)
@@ -141,6 +141,7 @@ class _RouteFixture:
                 "reflection": False,
                 "allow_insecure_loopback": False,
                 **({"public_target": public_target} if public_target is not None else {}),
+                **({"runtime_base_url": runtime_base_url} if runtime_base_url is not None else {}),
             }
         }
         self.app = app
@@ -313,6 +314,78 @@ def test_missing_public_target_is_typed_503_and_does_not_create_grant() -> None:
         "retryable": True,
     }
     assert fixture.store.create_calls == []
+
+
+def test_rest_only_enrollment_returns_v2_target_without_grpc_fields() -> None:
+    fixture = _RouteFixture(public_target=None, runtime_base_url="https://pdo.example.test/runtime/")
+    fixture.authenticate()
+    response = fixture.client.post(
+        f"{fixture.base}/local-runtime-enrollments",
+        headers=fixture.csrf_headers,
+    )
+    assert response.status_code == 201
+    assert response.json() == {
+        "enrollment_id": "lre_route_test",
+        "enrollment_secret": ENROLLMENT_SECRET,
+        "expires_at": "2026-08-24T19:10:00Z",
+        "runtime_base_url": "https://pdo.example.test/runtime",
+        "runtime_protocol_version": 2,
+    }
+    assert "grpc_target" not in response.json()
+    listed = fixture.client.get(f"{fixture.base}/local-runtime-bindings")
+    assert listed.json()["enrollment_available"] is True
+
+
+def test_mixed_enrollment_returns_both_complete_modes() -> None:
+    fixture = _RouteFixture(
+        public_target="grpc.pdo.test:443",
+        runtime_base_url="https://pdo.example.test/runtime",
+    )
+    fixture.authenticate()
+    response = fixture.client.post(
+        f"{fixture.base}/local-runtime-enrollments",
+        headers=fixture.csrf_headers,
+    )
+    assert response.status_code == 201
+    assert response.json() == {
+        "enrollment_id": "lre_route_test",
+        "enrollment_secret": ENROLLMENT_SECRET,
+        "expires_at": "2026-08-24T19:10:00Z",
+        "grpc_target": "grpc.pdo.test:443",
+        "protocol_version": 1,
+        "runtime_base_url": "https://pdo.example.test/runtime",
+        "runtime_protocol_version": 2,
+    }
+
+
+@pytest.mark.parametrize(
+    "value",
+    (
+        "http://pdo.example.test/runtime",
+        "https://user:pass@pdo.example.test/runtime",
+        "https://pdo.example.test/runtime?x=1",
+        "https://pdo.example.test/runtime#frag",
+        "pdo.example.test/runtime",
+        "https://",
+    ),
+)
+def test_runtime_base_url_rejects_invalid_values(value: str) -> None:
+    with pytest.raises(ValueError):
+        LocalRuntimeSettings.from_config({"local_runtime": {"runtime_base_url": value}})
+
+
+def test_runtime_base_url_loopback_http_requires_insecure_flag() -> None:
+    with pytest.raises(ValueError):
+        LocalRuntimeSettings.from_config({"local_runtime": {"runtime_base_url": "http://127.0.0.1:8840"}})
+    settings = LocalRuntimeSettings.from_config(
+        {
+            "local_runtime": {
+                "runtime_base_url": "http://127.0.0.1:8840/",
+                "allow_insecure_loopback": True,
+            }
+        }
+    )
+    assert settings.runtime_base_url == "http://127.0.0.1:8840"
 
 
 def test_empty_public_target_sentinel_is_typed_unavailable_not_invalid() -> None:

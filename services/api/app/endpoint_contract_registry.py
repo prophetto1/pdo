@@ -3261,3 +3261,173 @@ _c(
     "internal",
     "tasker_authority",
 )
+
+
+# --- cloud inbox / local-runtime protocol (ACT-20261215) ---
+_c(
+    "POST",
+    "/api/runtime/v1/hosts/enroll",
+    "public",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "local_runtime_bindings + local_runtime_enrollments + runtime_hosts",
+    req="RuntimeEnrollRequest",
+    res="RuntimeHostEnrollment",
+)
+_c(
+    "POST",
+    "/api/runtime/v1/hosts/runtime-registrations",
+    "runtime-connection-bearer",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "runtime_registrations + runtime_hosts + local_runtime_bindings",
+    req="RuntimeRegistrationRequest",
+    res="RuntimeRegistrationCredentials",
+)
+_c(
+    "POST",
+    "/api/runtime/v1/runtime-registrations/{runtime_registration_id}/refresh",
+    "runtime-connection-bearer",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "runtime_tokens + runtime_registrations",
+    req="RuntimeRefreshRequest",
+    res="RuntimeRegistrationCredentials",
+)
+_c(
+    "DELETE",
+    "/api/runtime/v1/runtime-registrations/{runtime_registration_id}",
+    "runtime-connection-bearer",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "runtime_registrations + runtime_tokens",
+    res="RuntimeRegistrationRevoked",
+)
+_c(
+    "POST",
+    "/api/runtime/v1/runtime-registrations/{runtime_registration_id}/stage-attempts/claim",
+    "runtime-connection-bearer",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "project_routine_stage_attempts + project_routine_run_stages + runtime_registrations",
+    req="RuntimeClaimRequest",
+    res="RuntimeStageAttempt",
+)
+_c(
+    "POST",
+    "/api/runtime/v1/stage-attempts/{attempt_id}/heartbeat",
+    "runtime-connection-bearer",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "project_routine_stage_attempts + project_routine_run_stages",
+    req="RuntimeFenceRequest",
+    res="RuntimeStageAttempt",
+)
+_c(
+    "POST",
+    "/api/runtime/v1/stage-attempts/{attempt_id}/inbox/read",
+    "runtime-connection-bearer",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "project_routine_run_messages + project_routine_message_deliveries",
+    req="RuntimeInboxReadRequest",
+    res="RuntimeInboxPage",
+)
+_c(
+    "POST",
+    "/api/runtime/v1/stage-attempts/{attempt_id}/messages",
+    "runtime-connection-bearer",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "project_routine_run_messages + project_routine_message_deliveries + runtime_stream_events",
+    req="RuntimePeerMessageRequest",
+    res="RuntimePeerMessage",
+)
+_c(
+    "POST",
+    "/api/runtime/v1/stage-attempts/{attempt_id}/receipts",
+    "runtime-connection-bearer",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "project_routine_message_receipts + project_routine_message_deliveries",
+    req="RuntimeReceiptRequest",
+    res="RuntimeReceipt",
+)
+_c(
+    "POST",
+    "/api/runtime/v1/stage-attempts/{attempt_id}/actions",
+    "runtime-connection-bearer",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "project_routine_actions",
+    req="RuntimeActionRequest",
+    res="RuntimeAction",
+)
+_c(
+    "GET",
+    "/api/runtime/v1/runtime-registrations/{runtime_registration_id}/events",
+    "runtime-connection-bearer",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "runtime_stream_events + runtime_registrations",
+    res="RuntimeEventStream",
+)
+_c(
+    "POST",
+    "/api/o/{organization_public_id}/projects/{project_public_id}/routines/{routine_id}/runs/{run_id}/decisions",
+    "user-session",
+    "projects",
+    "project",
+    "canonical",
+    "project_routine_decisions + project_routine_runs",
+    tenant="organization_public_id",
+    project="project_public_id",
+    req="ProjectRoutineDecisionRequest",
+    res="ProjectRoutineDecision",
+)
+
+_c(
+    "POST",
+    "/api/runtime/v1/stage-attempts/{attempt_id}/fail",
+    "runtime-connection-bearer",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "project_routine_stage_attempts + project_routine_run_stages",
+    req="RuntimeFailRequest",
+    res="RuntimeAttemptTerminal",
+)
+_c(
+    "POST",
+    "/api/runtime/v1/stage-attempts/{attempt_id}/release",
+    "runtime-connection-bearer",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "project_routine_stage_attempts + project_routine_run_stages",
+    req="RuntimeReleaseRequest",
+    res="RuntimeAttemptReleased",
+)
+
+_c(
+    "POST",
+    "/api/runtime/v1/stage-attempts/{attempt_id}/complete",
+    "runtime-connection-bearer",
+    "agent-runtime",
+    "runtime",
+    "canonical",
+    "project_routine_stage_attempts + project_routine_artifacts + project_routine_handoffs + project_routine_run_stages",
+    req="RuntimeCompleteRequest",
+    res="RuntimeAttemptCompleted",
+)

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { bindingContact, inventoryStatus } from './local-runtime-status.ts'
+import { bindingContact, inventoryStatus, runtimePairingCommands } from './local-runtime-status.ts'
 
 const connected = '2026-12-07T18:00:00Z'
 const seen = '2026-12-07T18:00:20Z'
@@ -27,4 +27,29 @@ test('the header reflects an actual active device even when other records are re
   assert.equal(inventoryStatus(['revoked'], false), 'unavailable')
   assert.equal(inventoryStatus(['revoked', 'offline', 'recent'], true), 'recent')
   assert.equal(inventoryStatus(['offline'], false), 'offline')
+})
+
+
+test('pairing commands cover v1, REST v2 and mixed grants exactly', () => {
+  assert.deepEqual(
+    runtimePairingCommands({ grpc_target: 'grpc.pdo.test:443', protocol_version: 1 }, false),
+    { primary: "pdo-local-runtime enroll --target 'grpc.pdo.test:443'", legacy: null, mode: 'grpc' },
+  )
+  assert.deepEqual(
+    runtimePairingCommands({ runtime_base_url: 'https://pdo.example.test/runtime', runtime_protocol_version: 2 }, false),
+    { primary: "pdo-local-runtime pair --base-url 'https://pdo.example.test/runtime'", legacy: null, mode: 'rest' },
+  )
+  assert.deepEqual(
+    runtimePairingCommands({ grpc_target: 'grpc.pdo.test:443', protocol_version: 1, runtime_base_url: 'https://pdo.example.test/runtime', runtime_protocol_version: 2 }, false),
+    {
+      primary: "pdo-local-runtime pair --base-url 'https://pdo.example.test/runtime'",
+      legacy: "pdo-local-runtime enroll --target 'grpc.pdo.test:443'",
+      mode: 'mixed',
+    },
+  )
+  assert.deepEqual(
+    runtimePairingCommands({ runtime_base_url: 'http://127.0.0.1:8840', runtime_protocol_version: 2 }, true),
+    { primary: "pdo-local-runtime pair --base-url 'http://127.0.0.1:8840' --allow-insecure-loopback", legacy: null, mode: 'rest' },
+  )
+  assert.equal(runtimePairingCommands({}, false).primary, null)
 })

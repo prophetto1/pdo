@@ -8,15 +8,21 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 
+from app.auth.session_transport import verify_csrf
 from app.auth.tenancy import ProjectContext, resolve_project_context
 from app.product_routes import organization_project_session_url
 from app.routine_schedule import RoutineScheduleError, normalize_schedule
 from app.routine_observability import record_run_outcome, routine_span
 from app.routine_runner import RoutineRunner
-from app.schemas.routines import ProjectRoutineCreateRequest, ProjectRoutineUpdateRequest
+from app.schemas.routines import (
+    ProjectRoutineCreateRequest,
+    ProjectRoutineDecisionRequest,
+    ProjectRoutineUpdateRequest,
+)
 from app.stores.agent_definitions_db import SqlAlchemyAgentDefinitionStore
 from app.stores.repository_catalog_db import SqlAlchemyRepositoryCatalogStore
 from app.stores.routines_db import DEFAULT_ROUTINE_STATUSES, ROUTINE_STATUSES, SqlAlchemyRoutineStore
+from app.stores.runtime_protocol_db import RuntimeProtocolError, SqlAlchemyRuntimeProtocolStore
 
 
 router = APIRouter(
@@ -256,16 +262,43 @@ def create_routine(
     agent = _resolve_agent(request, ctx, body.agent_public_id)
     schedule = _schedule(body.schedule)
     room = _resolve_room(request, ctx, body.target_chat_session_id)
-    routine = _routine_store(request).create(
-        organization_id=ctx.organization_id,
-        project_id=ctx.project_id,
-        target_chat_session_id=room["chat_session_id"],
-        agent_definition=agent,
-        name=name,
-        instructions=instructions,
-        schedule=schedule,
-        created_by_user_id=ctx.user_id,
-    )
+    try:
+        routine = _routine_store(request).create(
+            organization_id=ctx.organization_id,
+            project_id=ctx.project_id,
+            target_chat_session_id=room["chat_session_id"],
+            agent_definition=agent,
+            name=name,
+            instructions=instructions,
+            schedule=schedule,
+            created_by_user_id=ctx.user_id,
+            runtime_dispatch_mode=body.runtime_dispatch_mode,
+            team_id=body.team_id,
+            phases=body.phases,
+            overlap_policy=body.overlap_policy,
+            completion_rule=body.completion_rule,
+        )
+    except ValueError as exc:
+        code = str(exc)
+        if code in {
+            "routine.cloud_dispatch_disabled",
+            "routine.workspace_unapproved",
+            "routine.dispatch_mode_invalid",
+            "routine.flow_invalid",
+            "routine.team_required",
+            "routine.team_invalid",
+            "routine.cloud_inbox_requires_flow",
+        }:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT if code not in {
+                    "routine.flow_invalid",
+                    "routine.team_required",
+                    "routine.team_invalid",
+                    "routine.cloud_inbox_requires_flow",
+                } else status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=_detail(code, "The routine dispatch or flow contract is not available."),
+            ) from exc
+        raise
     log.info(
         "routine.created routine_id=%s organization_id=%s project_id=%s agent_public_id=%s schedule_kind=%s target_chat_session_id=%s",
         routine["id"],
@@ -366,6 +399,16 @@ def update_routine(
                 detail=_detail("routine.status_invalid", "A routine status is required."),
             )
         fields["status"] = provided["status"]
+    if "runtime_dispatch_mode" in provided and provided["runtime_dispatch_mode"] is not None:
+        fields["runtime_dispatch_mode"] = provided["runtime_dispatch_mode"]
+    if "phases" in provided and provided["phases"] is not None:
+        fields["phases"] = provided["phases"]
+    if "team_id" in provided and provided["team_id"] is not None:
+        fields["team_id"] = provided["team_id"]
+    if "overlap_policy" in provided and provided["overlap_policy"] is not None:
+        fields["overlap_policy"] = provided["overlap_policy"]
+    if "completion_rule" in provided and provided["completion_rule"] is not None:
+        fields["completion_rule"] = provided["completion_rule"]
     if not fields:
         return _public_routine(ctx, current)
     try:
@@ -380,6 +423,25 @@ def update_routine(
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail=_detail("routine.cancelled", "A cancelled routine cannot be edited."),
+            ) from exc
+        if str(exc) in {
+            "routine.cloud_dispatch_disabled",
+            "routine.workspace_unapproved",
+            "routine.dispatch_mode_invalid",
+        }:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=_detail(str(exc), "The routine dispatch or workspace contract is not available."),
+            ) from exc
+        if str(exc) in {
+            "routine.team_required",
+            "routine.team_invalid",
+            "routine.flow_invalid",
+            "routine.cloud_inbox_requires_flow",
+        }:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=_detail(str(exc), "The routine team or flow contract is invalid."),
             ) from exc
         raise
     if updated is None:
@@ -487,3 +549,48 @@ def list_routine_runs(
         limit=limit,
     )
     return {"items": [_public_run(ctx, run, routine) for run in rows]}
+
+
+def _runtime_protocol_store(request: Request) -> SqlAlchemyRuntimeProtocolStore:
+    store = getattr(request.app.state, "runtime_protocol_store", None)
+    if isinstance(store, SqlAlchemyRuntimeProtocolStore):
+        return store
+    routine_store = _routine_store(request)
+    store = SqlAlchemyRuntimeProtocolStore(routine_store._engine)
+    request.app.state.runtime_protocol_store = store
+    return store
+
+
+@router.post("/{routine_id}/runs/{run_id}/decisions", status_code=status.HTTP_201_CREATED)
+def record_routine_run_decision(
+    request: Request,
+    routine_id: str,
+    run_id: str,
+    body: ProjectRoutineDecisionRequest,
+    ctx: ProjectContext = Depends(resolve_project_context),
+) -> dict[str, Any]:
+    _require_editor(ctx)
+    verify_csrf(request)
+    routine_id = _require_routine_id(routine_id)
+    try:
+        run_uuid = str(uuid.UUID(str(run_id)))
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Routine run not found") from exc
+    try:
+        return _runtime_protocol_store(request).record_decision(
+            organization_id=ctx.organization_id,
+            project_id=ctx.project_id,
+            routine_id=routine_id,
+            run_id=run_uuid,
+            actor_kind="human",
+            actor_user_id=ctx.user_id,
+            actor_id=ctx.user_id,
+            actor_role=ctx.project_membership_role,
+            outcome=body.outcome,
+            basis_refs=body.basis_refs,
+            supersedes_id=body.supersedes_id,
+        )
+    except RuntimeProtocolError as exc:
+        if exc.code == "not_found":
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Routine run not found") from exc
+        raise HTTPException(status_code=exc.status_code, detail={"code": exc.code, "message": exc.message}) from exc

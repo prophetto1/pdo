@@ -59,7 +59,7 @@ export type ProjectRoutineRun = {
   completed_at: string | null
   expires_at: string | null
   target_room: RoutineTargetRoom | null
-  delivery_id: string
+  delivery_id: string | null
 }
 
 export type ProjectRoutineDetail = ProjectRoutine & {

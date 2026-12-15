@@ -11,6 +11,7 @@ from keyring.errors import PasswordDeleteError
 KEYRING_SERVICE_NAME = "PDO Local Runtime"
 _BINDING_ID = re.compile(r"^lrb_[A-Za-z0-9_-]{1,72}$")
 _CREDENTIAL = re.compile(r"^[A-Za-z0-9_-]{40,128}$")
+_REGISTRATION_ID = re.compile(r"^rtreg_[A-Za-z0-9_-]{1,64}$")
 
 
 class BindingCredentialError(RuntimeError):
@@ -41,6 +42,13 @@ def _binding_id(value: str) -> str:
 
 def credential_account(binding_public_id: str) -> str:
     return f"binding:{_binding_id(binding_public_id)}"
+
+
+def registration_credential_account(runtime_registration_public_id: str) -> str:
+    registration_id = str(runtime_registration_public_id or "")
+    if _REGISTRATION_ID.fullmatch(registration_id) is None:
+        raise BindingCredentialError("invalid_registration", "validation")
+    return f"registration:{registration_id}"
 
 
 class KeyringBindingCredentialStore:
@@ -74,6 +82,38 @@ class KeyringBindingCredentialStore:
         if _CREDENTIAL.fullmatch(credential) is None:
             raise BindingCredentialError(binding_id, "read")
         return credential
+
+    def set_registration(self, runtime_registration_public_id: str, refresh_token: str) -> str:
+        account = registration_credential_account(runtime_registration_public_id)
+        raw = str(refresh_token or "")
+        if _CREDENTIAL.fullmatch(raw) is None:
+            raise BindingCredentialError(runtime_registration_public_id, "validation")
+        try:
+            self._backend.set_password(KEYRING_SERVICE_NAME, account, raw)
+        except Exception:  # noqa: BLE001 - backend exceptions are untrusted
+            raise BindingCredentialError(runtime_registration_public_id, "write") from None
+        return account
+
+    def get_registration(self, runtime_registration_public_id: str) -> str | None:
+        account = registration_credential_account(runtime_registration_public_id)
+        try:
+            value = self._backend.get_password(KEYRING_SERVICE_NAME, account)
+        except Exception:  # noqa: BLE001 - backend exceptions are untrusted
+            raise BindingCredentialError(runtime_registration_public_id, "read") from None
+        if value is None:
+            return None
+        if _CREDENTIAL.fullmatch(value) is None:
+            raise BindingCredentialError(runtime_registration_public_id, "read")
+        return value
+
+    def delete_registration(self, runtime_registration_public_id: str) -> None:
+        account = registration_credential_account(runtime_registration_public_id)
+        try:
+            self._backend.delete_password(KEYRING_SERVICE_NAME, account)
+        except PasswordDeleteError:
+            return
+        except Exception:  # noqa: BLE001 - backend exceptions are untrusted
+            raise BindingCredentialError(runtime_registration_public_id, "delete") from None
 
     def delete(self, binding_public_id: str) -> None:
         binding_id = _binding_id(binding_public_id)

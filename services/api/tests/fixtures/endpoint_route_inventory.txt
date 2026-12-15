@@ -23,6 +23,7 @@ DELETE /api/organizations/{organization_public_id}/voice/profiles/{profile_publi
 DELETE /api/pins
 DELETE /api/pins/{message_id}
 DELETE /api/rules/{rule_id}
+DELETE /api/runtime/v1/runtime-registrations/{runtime_registration_id}
 DELETE /api/schedules/{schedule_id}
 DELETE /api/sessions/templates/{template_id}
 GET /api/agents/runtime-config
@@ -119,6 +120,7 @@ GET /api/rules
 GET /api/rules/active
 GET /api/rules/freshness
 GET /api/runtime/ports
+GET /api/runtime/v1/runtime-registrations/{runtime_registration_id}/events
 GET /api/schedules
 GET /api/sessions/active
 GET /api/sessions/active-all
@@ -233,6 +235,7 @@ POST /api/o/{organization_public_id}/projects/{project_public_id}/library/upload
 POST /api/o/{organization_public_id}/projects/{project_public_id}/local-repositories/{repository_id}/conversations
 POST /api/o/{organization_public_id}/projects/{project_public_id}/routines
 POST /api/o/{organization_public_id}/projects/{project_public_id}/routines/{routine_id}/run
+POST /api/o/{organization_public_id}/projects/{project_public_id}/routines/{routine_id}/runs/{run_id}/decisions
 POST /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/chats
 POST /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/chats/{chat_hash}/browser-tabs/{tab_id}/click
 POST /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/chats/{chat_hash}/browser-tabs/{tab_id}/control
@@ -260,6 +263,18 @@ POST /api/roles/{agent_name}
 POST /api/rules
 POST /api/rules/agent_sync/{agent_name}
 POST /api/rules/remind
+POST /api/runtime/v1/hosts/enroll
+POST /api/runtime/v1/hosts/runtime-registrations
+POST /api/runtime/v1/runtime-registrations/{runtime_registration_id}/refresh
+POST /api/runtime/v1/runtime-registrations/{runtime_registration_id}/stage-attempts/claim
+POST /api/runtime/v1/stage-attempts/{attempt_id}/actions
+POST /api/runtime/v1/stage-attempts/{attempt_id}/complete
+POST /api/runtime/v1/stage-attempts/{attempt_id}/fail
+POST /api/runtime/v1/stage-attempts/{attempt_id}/heartbeat
+POST /api/runtime/v1/stage-attempts/{attempt_id}/inbox/read
+POST /api/runtime/v1/stage-attempts/{attempt_id}/messages
+POST /api/runtime/v1/stage-attempts/{attempt_id}/receipts
+POST /api/runtime/v1/stage-attempts/{attempt_id}/release
 POST /api/schedules
 POST /api/send
 POST /api/sessions/request-draft

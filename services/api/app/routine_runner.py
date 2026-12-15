@@ -87,6 +87,8 @@ class RoutineRunner:
             routine_id=routine_id,
             run_id=run_id,
         )
+        if current_run is not None and self._routines.run_has_stages(run_id):
+            return self._dispatch_flow_run(routine=current, run=current_run)
         if current_run is None or current_run.get("status") != "queued":
             return current_run or dict(run)
 
@@ -239,6 +241,239 @@ class RoutineRunner:
         )
         return dispatched or dict(run)
 
+    def _dispatch_flow_run(
+        self,
+        *,
+        routine: Mapping[str, Any],
+        run: Mapping[str, Any],
+    ) -> dict[str, Any]:
+        from app.routine_runtime_dispatch import (
+            CLOUD_INBOX,
+            LEGACY_ROOM,
+            publish_ready_cloud_stages,
+            resolve_run_dispatch_mode,
+        )
+
+        now = _now()
+        organization_id = str(routine["organization_id"])
+        project_id = str(routine["project_id"])
+        mode, mode_error = resolve_run_dispatch_mode(run)
+        if mode == "invalid":
+            log.warning(
+                "routine.run.dispatch_mode_invalid run_id=%s code=%s",
+                run.get("id"),
+                mode_error,
+            )
+            return dict(run)
+        if mode == CLOUD_INBOX:
+            publish_ready_cloud_stages(
+                self._routines._engine,
+                now=now,
+                limit=100,
+                organization_id=organization_id,
+                project_id=project_id,
+                run_id=str(run["id"]),
+                runtime_wait_seconds=self._runtime_wait_seconds,
+            )
+            current = self._routines.get_run(
+                organization_id=organization_id,
+                project_id=project_id,
+                routine_id=str(routine["id"]),
+                run_id=str(run["id"]),
+            )
+            return current or dict(run)
+        if mode != LEGACY_ROOM:
+            return dict(run)
+        claimed = self._routines.claim_ready_flow_stages(
+            now=now,
+            limit=100,
+            organization_id=organization_id,
+            project_id=project_id,
+            run_id=run["id"],
+        )
+        target_run_id = str(run["id"])
+        result: dict[str, Any] = dict(run)
+        for item in claimed:
+            if (
+                str(item["run"]["id"]) != target_run_id
+                or str(item["routine"]["organization_id"]) != organization_id
+                or str(item["routine"]["project_id"]) != project_id
+            ):
+                raise RuntimeError("routine.stage_claim_scope_mismatch")
+            result = self._dispatch_claimed_stage(item, now=now)
+        if result.get("id") == target_run_id:
+            return result
+        current = self._routines.get_run(
+            organization_id=str(routine["organization_id"]),
+            project_id=str(routine["project_id"]),
+            routine_id=str(routine["id"]),
+            run_id=target_run_id,
+        )
+        return current or dict(run)
+
+    def _dispatch_claimed_stage(self, item: Mapping[str, Any], *, now: float) -> dict[str, Any]:
+        routine = item["routine"]
+        run = item["run"]
+        stage = item["stage"]
+        organization_id = str(routine["organization_id"])
+        project_id = str(routine["project_id"])
+        routine_id = str(routine["id"])
+        run_id = str(run["id"])
+        stage_id = str(stage["id"])
+        delivery_id = str(stage["delivery_id"])
+        agent_public_id = str(stage["agent_public_id"])
+
+        current = self._routines.get(
+            organization_id=organization_id,
+            project_id=project_id,
+            routine_id=routine_id,
+        )
+        if current is None or current.get("status") == "cancelled":
+            return self._fail_flow_item(
+                item,
+                code="routine.cancelled",
+                message="routine was cancelled",
+                now=now,
+            )
+        agent = self._agents.get_by_public_id(
+            organization_id=organization_id,
+            project_id=project_id,
+            public_id=agent_public_id,
+        )
+        if agent is None or agent.get("lifecycle_state") != "published":
+            return self._fail_flow_item(
+                item,
+                code="routine.agent_unavailable",
+                message="the stage agent is unavailable or unpublished",
+                now=now,
+            )
+        room = self._repositories.resolve_project_room(
+            organization_id=organization_id,
+            project_id=project_id,
+            chat_session_id=str(run["target_chat_session_id"]),
+        )
+        if room is None:
+            return self._fail_flow_item(
+                item,
+                code="routine.target_room_unavailable",
+                message="the routine target project room is unavailable",
+                now=now,
+            )
+        active_runtime = self._runtimes.find_active_runtime(
+            organization_id=organization_id,
+            project_id=project_id,
+            chat_session_id=str(run["target_chat_session_id"]),
+            actor_id=agent_public_id,
+        )
+        waiting_reason = "" if active_runtime is not None else "agent_runtime_offline"
+        timeout_seconds = int(self._reply_timeout_seconds)
+        flow_stage_timeout = self._stage_timeout(stage)
+        if flow_stage_timeout is not None:
+            timeout_seconds = flow_stage_timeout
+        expires_at = now + (timeout_seconds if active_runtime is not None else self._runtime_wait_seconds)
+        prior_artifacts = self._routines.list_input_artifacts(
+            organization_id=organization_id,
+            project_id=project_id,
+            run_id=run_id,
+            before_phase_order=int(stage.get("phase_order") or 0),
+        )
+        prompt = self._stage_prompt(stage, prior_artifacts)
+        try:
+            queued = self._trigger.trigger_sync(
+                agent_public_id,
+                message=f"Routine: {routine['name']}\n\n{prompt}",
+                channel=str(run["channel"]),
+                prompt=prompt,
+                organization_id=organization_id,
+                chat_session_id=str(run["target_chat_session_id"]),
+                delivery_id=delivery_id,
+            )
+        except Exception:
+            log.exception(
+                "routine.stage.queue_rejected run_id=%s stage_key=%s error_code=routine.queue_unavailable",
+                run_id,
+                stage.get("stage_key"),
+            )
+            queued = None
+        if queued is None:
+            return self._fail_flow_item(
+                item,
+                code="routine.queue_unavailable",
+                message="the stage delivery could not be enqueued",
+                now=now,
+            )
+        if queued.get("status") not in {"pending", "delivered"}:
+            return self._fail_flow_item(
+                item,
+                code="routine.cancelled",
+                message="the stage delivery is no longer eligible",
+                now=now,
+            )
+        dispatched = self._routines.mark_stage_dispatched(
+            organization_id=organization_id,
+            project_id=project_id,
+            run_id=run_id,
+            stage_id=stage_id,
+            delivery_id=delivery_id,
+            now=now,
+            expires_at=expires_at,
+            waiting_reason=waiting_reason,
+        )
+        log.info(
+            "routine.stage.dispatched run_id=%s routine_id=%s stage_key=%s attempt=%s delivery_id=%s waiting_reason=%s",
+            run_id,
+            routine_id,
+            stage.get("stage_key"),
+            stage.get("attempt"),
+            delivery_id,
+            waiting_reason,
+        )
+        return dispatched or dict(run)
+
+    def _fail_flow_item(
+        self,
+        item: Mapping[str, Any],
+        *,
+        code: str,
+        message: str,
+        now: float,
+    ) -> dict[str, Any]:
+        routine = item["routine"]
+        run = item["run"]
+        stage = item["stage"]
+        outcome = self._routines.fail_flow_stage(
+            organization_id=str(routine["organization_id"]),
+            project_id=str(routine["project_id"]),
+            run_id=str(run["id"]),
+            stage_id=str(stage["id"]),
+            code=code,
+            message=message,
+            now=now,
+        )
+        return outcome or dict(run)
+
+    @staticmethod
+    def _stage_timeout(stage: Mapping[str, Any]) -> int | None:
+        raw = stage.get("timeout_seconds")
+        if type(raw) is int and 30 <= raw <= 86400:
+            return raw
+        return None
+
+    @staticmethod
+    def _stage_prompt(stage: Mapping[str, Any], artifacts: list[dict[str, Any]]) -> str:
+        instructions = str(stage.get("instructions") or stage.get("stage_name") or "").strip()
+        pieces = [f"Stage {stage.get('phase_key')}/{stage.get('stage_key')} ({stage.get('agent_public_id')})", instructions]
+        if artifacts:
+            pieces.append("Upstream artifacts:")
+            for artifact in artifacts:
+                content = str(artifact.get("content") or "")
+                if len(content) > 4000:
+                    content = content[:4000] + "\n[truncated]"
+                pieces.append(
+                    f"- {artifact.get('logical_path')} (stage={artifact.get('stage_key')}, sha256={artifact.get('sha256')})\n{content}"
+                )
+        return "\n\n".join(part for part in pieces if part)
+
     def _fail(
         self,
         run: Mapping[str, Any],
@@ -314,10 +549,32 @@ class RoutineRunner:
                         message="the routine run could not be dispatched",
                     )
                 )
+        try:
+            from app.routine_runtime_dispatch import (
+                expire_cloud_required_input_waits,
+                expire_cloud_waiting_attempts,
+                publish_ready_cloud_stages,
+            )
+
+            publish_ready_cloud_stages(
+                self._routines._engine, now=now, limit=limit, runtime_wait_seconds=self._runtime_wait_seconds
+            )
+            expire_cloud_waiting_attempts(self._routines._engine, now=now, limit=limit)
+            expire_cloud_required_input_waits(self._routines._engine, now=now, limit=limit)
+        except Exception:
+            log.exception("routine.cloud_tick_failed")
         return dispatched
 
-    def recover(self, *, limit: int = 100) -> list[dict[str, Any]]:
+    def recover(self, *, limit: int = 100, now: float | None = None) -> list[dict[str, Any]]:
         dispatched: list[dict[str, Any]] = []
+        recover_now = _now() if now is None else float(now)
+        recover_replies = getattr(self._routines, "recover_flow_replies", None)
+        if recover_replies is not None:
+            try:
+                with routine_span("routine.recover"):
+                    dispatched.extend(recover_replies(now=recover_now, limit=limit))
+            except Exception:
+                log.exception("routine.reply.recovery_failed")
         for _ in range(10):
             with routine_span("routine.run.claim"):
                 recovered = self._routines.recover_queued(limit=limit)
@@ -357,6 +614,54 @@ class RoutineRunner:
             )
             if not recovered or len(recovered) < limit:
                 break
+        for _ in range(10):
+            try:
+                pending_stages = self._routines.claim_ready_flow_stages(now=recover_now, limit=limit)
+            except Exception:
+                log.exception("routine.stage.recovery_claim_failed")
+                break
+            if not pending_stages:
+                break
+            for item in pending_stages:
+                try:
+                    with routine_span(
+                        "routine.run.dispatch",
+                        run_id=str(item["run"]["id"]),
+                        routine_id=str(item["routine"]["id"]),
+                        trigger=str(item["run"].get("trigger") or "schedule"),
+                    ):
+                        dispatched.append(self._dispatch_claimed_stage(item, now=recover_now))
+                except Exception:
+                    log.exception(
+                        "routine.stage.recovery_dispatch_failed run_id=%s stage_key=%s",
+                        item["run"]["id"],
+                        item["stage"].get("stage_key"),
+                    )
+                    dispatched.append(
+                        self._fail_flow_item(
+                            item,
+                            code="routine.dispatch_failed",
+                            message="the stage run could not be recovered",
+                            now=recover_now,
+                        )
+                    )
+            log.info("routine.scheduler.recover_stages recovered_count=%s", len(pending_stages))
+            if len(pending_stages) < limit:
+                break
+        try:
+            from app.routine_runtime_dispatch import (
+                expire_cloud_required_input_waits,
+                expire_cloud_waiting_attempts,
+                publish_ready_cloud_stages,
+            )
+
+            publish_ready_cloud_stages(
+                self._routines._engine, now=recover_now, limit=limit, runtime_wait_seconds=self._runtime_wait_seconds
+            )
+            expire_cloud_waiting_attempts(self._routines._engine, now=recover_now, limit=limit)
+            expire_cloud_required_input_waits(self._routines._engine, now=recover_now, limit=limit)
+        except Exception:
+            log.exception("routine.cloud_recover_failed")
         return dispatched
 
 

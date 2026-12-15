@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -26,6 +26,11 @@ class ProjectRoutineCreateRequest(BaseModel):
     agent_public_id: str = Field(min_length=1, max_length=80)
     target_chat_session_id: str | None = None
     schedule: RoutineScheduleInput
+    runtime_dispatch_mode: Literal["legacy_room", "cloud_inbox"] = "legacy_room"
+    team_id: str | None = None
+    phases: list[dict[str, Any]] | None = None
+    overlap_policy: Literal["queue", "skip", "allow"] = "queue"
+    completion_rule: Literal["terminal_stage", "lead_signoff"] = "terminal_stage"
 
 
 class ProjectRoutineUpdateRequest(BaseModel):
@@ -37,3 +42,16 @@ class ProjectRoutineUpdateRequest(BaseModel):
     target_chat_session_id: str | None = None
     schedule: RoutineScheduleInput | None = None
     status: Literal["active", "paused"] | None = None
+    runtime_dispatch_mode: Literal["legacy_room", "cloud_inbox"] | None = None
+    team_id: str | None = None
+    phases: list[dict[str, Any]] | None = None
+    overlap_policy: Literal["queue", "skip", "allow"] | None = None
+    completion_rule: Literal["terminal_stage", "lead_signoff"] | None = None
+
+
+class ProjectRoutineDecisionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    outcome: str = Field(min_length=1, max_length=4000)
+    basis_refs: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+    supersedes_id: str | None = None
