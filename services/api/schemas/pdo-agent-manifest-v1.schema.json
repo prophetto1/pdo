@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pdo.local/schemas/pdo-agent-manifest-v1.schema.json",
+  "title": "PDO repository-local agent manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "agent_id",
+    "name",
+    "label",
+    "description",
+    "role",
+    "agent_type",
+    "provider",
+    "model",
+    "harness",
+    "permissions",
+    "capabilities",
+    "tools",
+    "lifecycle_state",
+    "organization_public_id",
+    "project_public_id",
+    "paths",
+    "created_at",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "pdo.agent" },
+    "agent_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,79}$" },
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,62}$" },
+    "label": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "description": { "type": "string", "maxLength": 20000 },
+    "role": { "enum": ["worker", "manager", "principal"] },
+    "agent_type": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,62}$" },
+    "provider": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "connection_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]{0,119}$",
+      "default": "legacy"
+    },
+    "connection_kind": {
+      "enum": ["subscription", "api", "legacy"],
+      "default": "legacy"
+    },
+    "model": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "harness_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9._-]{0,119}$",
+      "default": "legacy"
+    },
+    "harness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cli_base", "launch_profile_id", "transport"],
+      "properties": {
+        "cli_base": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "launch_profile_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "transport": { "enum": ["console", "pty"] }
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+    },
+    "capabilities": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+    },
+    "tools": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "type": "string", "minLength": 1, "maxLength": 160 }
+    },
+    "skills": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "type": "string", "minLength": 1, "maxLength": 160 },
+      "default": []
+    },
+    "restrictions": {
+      "type": "array",
+      "maxItems": 256,
+      "items": { "type": "string", "minLength": 1, "maxLength": 160 },
+      "default": []
+    },
+    "lifecycle_state": { "enum": ["draft", "published", "archived"] },
+    "organization_public_id": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "project_public_id": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["instructions", "memory", "hooks", "backups"],
+      "properties": {
+        "instructions": { "const": "instructions.md" },
+        "memory": { "const": "memory.db" },
+        "hooks": { "const": "hooks" },
+        "backups": { "const": "backups" }
+      }
+    },
+    "created_at": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "updated_at": { "type": "string", "minLength": 1, "maxLength": 64 }
+  }
+}

@@ -1,0 +1,56 @@
+name: Deploy web to Cloudflare Pages
+
+on:
+  workflow_call:
+jobs:
+  deploy:
+    if: github.repository == 'prophetto1/pdo' && github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: pdo-pages-${{ github.ref_name }}
+    permissions:
+      contents: read
+    env:
+      PDO_PAGES_ORIGIN: https://pdo101.pages.dev
+      VITE_PDO_API_ORIGIN: https://pdo-leg10bench-api.fly.dev
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compile PDO web
+        env:
+          VITE_PDO_RELEASE_SHA: ${{ github.sha }}
+        run: pnpm --dir apps/web build
+      - name: Build public release information for this website
+        run: node scripts/deploy/write-pages-release.mjs build
+      # The main workflow serializes releases. A normal run can finish publishing the API
+      # and web together; a later rerun of only the web job must never roll back the site.
+      - name: Check the current branch before a retry
+        if: github.run_attempt != '1'
+        shell: bash
+        run: |
+          current=$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            echo "::error::Use the release run at the current branch head."
+            exit 1
+          fi
+      - name: Check DNS and HTTP health for the compiled API origin
+        timeout-minutes: 2
+        run: node scripts/deploy/write-pages-release.mjs check-api
+      - name: Publish the build to Cloudflare Pages
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >-
+          pnpm dlx wrangler@4.120.0 pages deploy dist --project-name=pdo101
+          --branch="$GITHUB_REF_NAME" --commit-hash="$GITHUB_SHA" --commit-message="PDO release $GITHUB_SHA"
+      - name: Read back the public revision, release page and application bundle
+        run: node scripts/deploy/write-pages-release.mjs verify

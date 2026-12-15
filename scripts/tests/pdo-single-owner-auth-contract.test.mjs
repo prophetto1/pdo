@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { test } from 'node:test'
+import vm from 'node:vm'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
+
+test('local owner discovery requires a loopback page and a loopback API', async () => {
+  const web = new URL('../../apps/web/', import.meta.url)
+  const requireWeb = createRequire(new URL('package.json', web))
+  const { createServer } = await import(pathToFileURL(requireWeb.resolve('vite')).href)
+  const server = await createServer({
+    root: fileURLToPath(web),
+    appType: 'custom',
+    logLevel: 'silent',
+    server: { middlewareMode: true },
+  })
+  try {
+    const { shouldCheckLocalOwnerSetup } = await server.ssrLoadModule('/src/lib/auth-api.ts')
+    const hostedPage = 'https://pdo101.pages.dev/login'
+    const hostedApi = 'https://pdo-leg10bench-api.fly.dev/auth/local-owner/setup-status'
+    const localPage = 'http://127.0.0.1:8800/login'
+    const localApi = 'http://localhost:8840/auth/local-owner/setup-status'
+    for (const [page, api, expected] of [
+      [hostedPage, hostedApi, false],
+      [hostedPage, '/auth/local-owner/setup-status', false],
+      [hostedPage, localApi, false],
+      [localPage, hostedApi, false],
+      [localPage, localApi, true],
+      [localPage, '/auth/local-owner/setup-status', true],
+      ['http://LOCALHOST.:8800/login', 'http://[::1]:8840', true],
+      ['http://[0:0:0:0:0:0:0:1]:8800/login', 'http://127.1:8840', true],
+      ['https://localhost.example/login', localApi, false],
+      [localPage, 'https://127.0.0.1.example', false],
+      ['file:///login', localApi, false],
+      [localPage, 'ftp://127.0.0.1', false],
+      ['invalid', localApi, false],
+    ]) {
+      assert.equal(shouldCheckLocalOwnerSetup(page, api), expected, `${page} → ${api}`)
+    }
+  } finally {
+    await server.close()
+  }
+})
+
+test('the public login form skips setup discovery and preserves local recovery', () => {
+  const route = read('apps/web/src/routes/login.tsx')
+  assert.match(route, /shouldCheckLocalOwnerSetup\(window\.location\.href\)/)
+  assert.match(route, /setupRequired = checkLocalSetup \? localSetupRequired : false/)
+  const guardedEffect = route.slice(route.indexOf('useEffect(() =>'), route.indexOf('}, [checkLocalSetup'))
+  assert.match(guardedEffect, /if \(!checkLocalSetup \|\| isSessionChecking \|\| isAuthenticated\) return[\s\S]+fetchLocalOwnerSetupStatus\(\)/)
+  assert.match(guardedEffect, /caught\.status === 409[\s\S]+Owner setup needs attention/)
+  assert.match(route, /: await login\(\{ email: email\.trim\(\), password \}, hostedGrant \?\? undefined\)/)
+})
+
+test('the first document script removes the activation fragment before app or asset loading', () => {
+  const document = read('apps/web/index.html')
+  const capture = document.match(/<script>([\s\S]*?)<\/script>/)
+  assert.ok(capture && capture.index < document.indexOf('<link') && capture.index < document.indexOf('type="module"'))
+  const token = 'x'.repeat(43)
+  for (const [origin, pathname, hash, grant] of [
+    ['https://pdo101.pages.dev', '/login', '#owner-activation=' + token, token],
+    ['https://pdo101.pages.dev', '/login', '#owner-activation=short', null],
+    ['https://pdo101.pages.dev', '/login', '#owner-activation=' + token + '&owner-activation=' + token, null],
+    ['https://dev.pdo101.pages.dev', '/login', '#owner-activation=' + token, null],
+    ['https://pdo101.pages.dev', '/other', '#owner-activation=' + token, null],
+    ['https://pdo101.pages.dev', '/login', '#ordinary', null],
+  ]) {
+    const window = new EventTarget()
+    const changes = []
+    const history = { state: { idx: 0 }, replaceState: (...args) => changes.push(args) }
+    vm.runInNewContext(capture[1], {window, history, Event, URLSearchParams, location: {origin, pathname, hash, search:'?next=%2F'}})
+    assert.deepEqual(changes, hash === '#ordinary' ? [] : [[history.state, '', origin + pathname + '?next=%2F']])
+    assert.equal(window.takePdoOwnerActivation?.() ?? null, grant)
+    assert.equal(window.takePdoOwnerActivation, undefined)
+  }
+})
+
+test('the browser never auto-mints a local owner session', () => {
+  const provider = read('apps/web/src/components/auth/AuthProvider.tsx')
+  assert.doesNotMatch(provider, /mintLocalSession/)
+  assert.match(provider, /fetchUserAccount/)
+  assert.match(provider, /AUTH_UNAUTHORIZED_EVENT/)
+})
+
+test('hosted activation uses the existing session transport and clears the one-use handoff', () => {
+  const client = read('apps/web/src/lib/auth-api.ts')
+  const activation = read('apps/web/src/lib/hosted-owner-activation.ts')
+  const route = read('apps/web/src/routes/login.tsx')
+  assert.match(client, /window\.location\.origin !== 'https:\/\/pdo101\.pages\.dev'/)
+  assert.match(client, /origin !== 'https:\/\/pdo-leg10bench-api\.fly\.dev'/)
+  assert.match(client, /Authorization: 'PDO-Owner-Activation ' \+ ownerActivation/)
+  assert.match(client, /redirect: 'error'/)
+  assert.doesNotMatch(activation, /localStorage|sessionStorage|document\.cookie/)
+  assert.match(activation, /pagehide.*clearHostedOwnerActivation/)
+  assert.match(route, /Choose a new PDO password/)
+  assert.match(route, /Confirm new password/)
+  assert.match(route, /Use password sign-in/)
+})
+
+test('protected routes redirect once to login with a safe next path', () => {
+  const gate = read('apps/web/src/components/auth/RequireAuth.tsx')
+  assert.doesNotMatch(gate, /auth_retry/)
+  assert.doesNotMatch(gate, /useEffect/)
+  assert.match(gate, /APP_ROUTES\.login/)
+  assert.match(gate, /encodeURIComponent\(location\.pathname \+ location\.search \+ location\.hash\)/)
+})
+
+test('single-owner mode has no browser account-creation route', () => {
+  const signup = read('apps/web/src/routes/signup.tsx')
+  const main = read('apps/web/src/main.tsx')
+  assert.match(signup, /Navigate/)
+  assert.match(signup, /APP_ROUTES\.login/)
+  assert.doesNotMatch(signup, /<form|type="password"|Create account/)
+  assert.match(main, /path: '\/register', element: <Navigate to=\{APP_ROUTES\.login\} replace \/>/)
+})
+
+test('checked-in auth enables multi-tenant signup and disables passwordless local sign-in', () => {
+  const auth = read('services/api/config.toml').split(/^\[/m).find((section) => section.startsWith('auth]'))
+  assert.ok(auth, 'checked-in configuration must declare an auth section')
+  assert.match(auth, /^internal_open = false$/m)
+  assert.match(auth, /^single_owner = false$/m)
+})

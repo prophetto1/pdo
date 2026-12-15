@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package pdo.local_runtime.v1;
+
+import "google/protobuf/timestamp.proto";
+import "pdo/local_runtime/v1/common.proto";
+
+service LocalRuntimeEnrollmentService {
+  rpc Enroll(EnrollRequest) returns (EnrollResponse);
+}
+
+message EnrollRequest {
+  string enrollment_secret = 1;
+  RuntimeDescriptor runtime = 2;
+  uint32 protocol_version = 3;
+}
+
+message EnrollResponse {
+  string binding_id = 1;
+  string binding_credential = 2;
+  string organization_public_id = 3;
+  string project_public_id = 4;
+  uint32 protocol_version = 5;
+  google.protobuf.Timestamp issued_at = 6;
+  uint64 server_last_accepted_client_sequence = 7;
+}

@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package pdo.local_runtime.v1;
+
+import "google/protobuf/timestamp.proto";
+
+enum Capability {
+  CAPABILITY_UNSPECIFIED = 0;
+  CAPABILITY_RUNTIME_HEALTH_READ = 1;
+  CAPABILITY_RUNTIME_CAPABILITIES_READ = 2;
+  CAPABILITY_RUNTIME_DIAGNOSTICS_ECHO = 3;
+  CAPABILITY_RUNTIME_EVENTS_WRITE = 4;
+}
+
+enum RuntimePlatform {
+  RUNTIME_PLATFORM_UNSPECIFIED = 0;
+  RUNTIME_PLATFORM_WINDOWS = 1;
+}
+
+message RuntimeDescriptor {
+  string installation_id = 1;
+  string machine_label = 2;
+  RuntimePlatform platform = 3;
+  string runtime_version = 4;
+  repeated Capability capabilities = 5;
+}
+
+message FrameMetadata {
+  string binding_id = 1;
+  string message_id = 2;
+  uint64 sequence = 3;
+  google.protobuf.Timestamp sent_at = 4;
+}
+
+message Acknowledgement {
+  string acknowledged_message_id = 1;
+  uint64 acknowledged_sequence = 2;
+  google.protobuf.Timestamp accepted_at = 3;
+}
+
+message ProtocolError {
+  enum Code {
+    CODE_UNSPECIFIED = 0;
+    CODE_UNSUPPORTED_VERSION = 1;
+    CODE_EXPECTED_HELLO = 2;
+    CODE_SCOPE_MISMATCH = 3;
+    CODE_OUT_OF_ORDER = 4;
+    CODE_INVALID_FRAME = 5;
+  }
+
+  Code code = 1;
+  string related_message_id = 2;
+  string safe_message = 3;
+}

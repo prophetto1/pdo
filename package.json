@@ -1,0 +1,30 @@
+{
+  "name": "product-development-operations",
+  "private": true,
+  "packageManager": "pnpm@10.16.1",
+  "license": "Apache-2.0",
+  "description": "Product Development Operations workspace",
+  "scripts": {
+    "dev": "node scripts/dev/start-pdo.mjs",
+    "dev:runtime": "node scripts/dev/start-pdo.mjs",
+    "web:dev": "pnpm --dir apps/web run dev",
+    "web:build": "pnpm --dir apps/web run build",
+    "web:preview": "pnpm --dir apps/web run preview",
+    "runtime:verify": "uv run --project services/local-runtime --frozen pytest -q services/local-runtime/tests",
+    "check:provider-custody": "node scripts/check-provider-runtime-custody.mjs"
+  },
+  "dependencies": {
+    "@agentclientprotocol/codex-acp": "1.1.9",
+    "acpx": "0.13.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "ajv": "^8.17.1",
+    "dependency-cruiser": "^17.4.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "mermaid": "11.16.1"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+﻿{
+    "framework":  "vite",
+    "aliases":  {
+                    "styles":  "@/styles/",
+                    "hooks":  "@/hooks/",
+                    "components":  "@/components/untitled/",
+                    "utils":  "@/lib/untitled/"
+                }
+}

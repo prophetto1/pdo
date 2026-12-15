@@ -1,0 +1,2985 @@
+{
+  "counts": {
+    "docs_pages": 51,
+    "external_identities": 54,
+    "later_modules": 35,
+    "pdo_local_identities": 1,
+    "release_concrete_classes": 49,
+    "release_modules": 34
+  },
+  "identities": [
+    {
+      "aliases": [
+        "asyncai"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "AsyncAIHttpTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "aiohttp_session",
+            "model",
+            "url",
+            "version",
+            "sample_rate",
+            "encoding",
+            "container",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.asyncai.tts.AsyncAIHttpTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "WebsocketTTSService"
+          ],
+          "class_name": "AsyncAITTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "version",
+            "url",
+            "model",
+            "sample_rate",
+            "encoding",
+            "container",
+            "params",
+            "settings",
+            "aggregate_sentences",
+            "text_aggregation_mode",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.asyncai.tts.AsyncAITTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "asyncai"
+      ],
+      "display_name": "Async",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "9a8e383cec47039f4ca3f4a51ae578bf41dbc300",
+        "path": "api-reference/server/services/tts/asyncai.mdx",
+        "setup_reference": "uv add \"pipecat-ai[asyncai]\"",
+        "sha256": "720b28419398a35b3a0a8b163ea1173c8975794462e491ec241d3d7b1e1a0864"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "asyncai",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "f0121612bdd232e9611a83643917992af909db7c",
+        "path": "src/pipecat/services/asyncai/tts.py",
+        "sha256": "aae35432dbb8cdec323b46885701026e3802f05339454b9c7b43c3082eb60be7"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "2a3ae0076bcc1a11eb33bbec30e0ec8de48ffe13",
+        "path": "src/pipecat/services/asyncai/tts.py",
+        "sha256": "16bf74f81c99a6f709fce69d381fde26870a6c1e559e1af6beb50717c03fb683"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "aws"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "provider_sdk",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "AWSPollyTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "aws_access_key_id",
+            "aws_session_token",
+            "region",
+            "voice_id",
+            "sample_rate",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.aws.tts.AWSPollyTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "aws"
+      ],
+      "display_name": "AWS Polly",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "4c04c8567c812cb47318edafdaa80983af431aa4",
+        "path": "api-reference/server/services/tts/aws.mdx",
+        "setup_reference": "uv add \"pipecat-ai[aws]\"",
+        "sha256": "e2711000e304ff0d87c20c86b374c6e2009c18a3d4e3e1eca17a8deaff89987a"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "aws",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "ad191c4e070572a49600b3a4647f418a9ee64ef6",
+        "path": "src/pipecat/services/aws/tts.py",
+        "sha256": "972cc587640b83788ccff74c362b2fde6d34e4ef093b6dc56b65d86f22230bd7"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "94db5578c31d1bab514c3b636559ce1c2e8995b4",
+        "path": "src/pipecat/services/aws/tts.py",
+        "sha256": "d4681e425cc7644baeac904fa250046179fda595d05dfd42edc6daf978c29a29"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "azure"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService",
+            "AzureBaseTTSService"
+          ],
+          "class_name": "AzureHttpTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "region",
+            "private_endpoint",
+            "voice",
+            "sample_rate",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.azure.tts.AzureHttpTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "TTSService",
+            "AzureBaseTTSService"
+          ],
+          "class_name": "AzureTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "region",
+            "private_endpoint",
+            "voice",
+            "sample_rate",
+            "params",
+            "settings",
+            "aggregate_sentences",
+            "text_aggregation_mode",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.azure.tts.AzureTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "azure"
+      ],
+      "display_name": "Azure",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "f9027c98c7397e066ac9b6976cb2dae10cf0373e",
+        "path": "api-reference/server/services/tts/azure.mdx",
+        "setup_reference": "uv add \"pipecat-ai[azure]\"",
+        "sha256": "89887b72ae89e8407afbf1ead2cb03fdc856eaa6fb2efd00609ba38b193abfca"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "azure",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "ce467e7a696fa1cc0abc39b8f520feefb2a69db1",
+        "path": "src/pipecat/services/azure/tts.py",
+        "sha256": "14492ada43aebc9b1668b529a231f21eb638ff74c6bf7e7777f91c607579c2a5"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "f81d60f576f2d00752c1a515135c678cb18e377b",
+        "path": "src/pipecat/services/azure/tts.py",
+        "sha256": "fec005fd0dd3f97cc37bebe1a0cfa86e26e8238fda603edf1ba185a5274cba15"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "camb"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "provider_sdk",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "CambTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "model",
+            "timeout",
+            "sample_rate",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.camb.tts.CambTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "camb"
+      ],
+      "display_name": "Camb AI",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "eb5d24e7851e83693a1404b62fb7eae6e2417c87",
+        "path": "api-reference/server/services/tts/camb.mdx",
+        "setup_reference": "uv add \"pipecat-ai[camb]\"",
+        "sha256": "ff4297e0f1f23fa04d2805970ead659a3601535dbba2700393c181b7aa8533bd"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "camb",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "e359e4b941373670845fefe179b5b5f25fe640fb",
+        "path": "src/pipecat/services/camb/tts.py",
+        "sha256": "e3a85ed0c0acee1ed0ff5a7b8eda926494508561d1558411ae146ceaee1c70e8"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "c18b4ff03a23b5088d6f6517a53cb8382498e3b0",
+        "path": "src/pipecat/services/camb/tts.py",
+        "sha256": "d58d1bc122b77c63e5c9769fd22452ca92bd7fed848742a0bf03c0c333cb68bd"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "cartesia"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "CartesiaHttpTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "model",
+            "base_url",
+            "cartesia_version",
+            "aiohttp_session",
+            "sample_rate",
+            "encoding",
+            "container",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.cartesia.tts.CartesiaHttpTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_id": "pipecat.cartesia.tts",
+          "adapter_kind": "websocket",
+          "bases": [
+            "WebsocketTTSService"
+          ],
+          "class_name": "CartesiaTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "cartesia_version",
+            "url",
+            "model",
+            "sample_rate",
+            "encoding",
+            "container",
+            "max_buffer_delay_ms",
+            "params",
+            "settings",
+            "text_aggregation_mode",
+            "aggregate_sentences",
+            "**kwargs"
+          ],
+          "disposition": "factory_mapped",
+          "fully_qualified_name": "pipecat.services.cartesia.tts.CartesiaTTSService",
+          "reason_code": "voice.factory_mapped",
+          "service_id": "cartesia.websocket-tts"
+        }
+      ],
+      "dependency_profiles": [
+        "cartesia"
+      ],
+      "display_name": "Cartesia",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "9d43e99093a1898d121396ba515a2d90d6a9eae2",
+        "path": "api-reference/server/services/tts/cartesia.mdx",
+        "setup_reference": "uv add \"pipecat-ai[cartesia]\"",
+        "sha256": "437cc7125990f16fe2d1f189430906f9a7af0c61102045412e683c6e54f44227"
+      },
+      "factory_adapter_ids": [
+        "pipecat.cartesia.tts"
+      ],
+      "factory_mapped": true,
+      "identity_id": "cartesia",
+      "identity_kind": "provider",
+      "integration_disposition": "factory_mapped",
+      "later_source": {
+        "git_blob": "302c48ad62b2e3ec57a3ba3c70059df2c873db31",
+        "path": "src/pipecat/services/cartesia/tts.py",
+        "sha256": "4a0df1d266c0c522ee3e814bafcec6f701291f05368f86a5acb17073fdb6d19c"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": true,
+      "reason_code": "voice.factory_mapped",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "a5eadc0dc03314e9260e111e8a1a38ac0ac4aa9d",
+        "path": "src/pipecat/services/cartesia/tts.py",
+        "sha256": "94f2680dd447baf91f19dd0fa582ffe4aff8c038f4380266faf492767fdcff27"
+      },
+      "tier": "core"
+    },
+    {
+      "aliases": [
+        "deepdub"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Deepdub",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "271d8927b91ff2757e9c8de18068ee1177872bfc",
+        "path": "api-reference/server/services/tts/deepdub.mdx",
+        "setup_reference": "uv add pipecat-deepdub-tts",
+        "sha256": "f275f177ffe937a97d23aa0a7333bb44431ce6a6a5cd356edb574ff6a7a750c1"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "deepdub",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "deepdub-ai",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "deepgram"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "DeepgramHttpTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice",
+            "aiohttp_session",
+            "base_url",
+            "sample_rate",
+            "encoding",
+            "mip_opt_out",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.deepgram.tts.DeepgramHttpTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "WebsocketTTSService"
+          ],
+          "class_name": "DeepgramTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice",
+            "base_url",
+            "sample_rate",
+            "encoding",
+            "mip_opt_out",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.deepgram.tts.DeepgramTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "deepgram"
+      ],
+      "display_name": "Deepgram",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "09ff7d9dbec6e2623772e6dfc8f0ddc5cdb00361",
+        "path": "api-reference/server/services/tts/deepgram.mdx",
+        "setup_reference": "uv add \"pipecat-ai[deepgram]\"",
+        "sha256": "5698e02ee357f78e16fff0a55110bd662d57102dddc0375b800e46fd9073067c"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "deepgram",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "31993fa756aef942804e619f1cab6c6a4fc30284",
+        "path": "src/pipecat/services/deepgram/tts.py",
+        "sha256": "c99bbd4c9387f0efb2dd6c77bd86f3e6a43a1f51310eb7cb906dd83f8af6cd0f"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "31993fa756aef942804e619f1cab6c6a4fc30284",
+        "path": "src/pipecat/services/deepgram/tts.py",
+        "sha256": "c99bbd4c9387f0efb2dd6c77bd86f3e6a43a1f51310eb7cb906dd83f8af6cd0f"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "deepgram.flux"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "flux",
+          "bases": [
+            "InterruptibleTTSService"
+          ],
+          "class_name": "DeepgramFluxTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "url",
+            "sample_rate",
+            "mip_opt_out",
+            "tag",
+            "text_aggregation_mode",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.deepgram.flux.tts.DeepgramFluxTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "deepgram"
+      ],
+      "display_name": "Deepgram Flux",
+      "docs_present": false,
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "deepgram.flux",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "8d08a94f2570de3d361d886bfba0d7c01be4b5ed",
+        "path": "src/pipecat/services/deepgram/flux/tts.py",
+        "sha256": "1db3d0ad475bb7d2c28ef7a23216ecb03f1866cf8f71e353661bf4887156c808"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "fd825bf2c728b9047945b25ce2c0f89a9a1ba72c",
+        "path": "src/pipecat/services/deepgram/flux/tts.py",
+        "sha256": "109f3c9e0fc8367a5a3c7e04a42196bb874b0c263bd7116c48eb25b44a580c5c"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "deepgram.sagemaker"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "sagemaker",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "DeepgramSageMakerTTSService",
+          "constructor_parameters": [
+            "endpoint_name",
+            "region",
+            "voice",
+            "sample_rate",
+            "encoding",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "not_live_compatible",
+          "fully_qualified_name": "pipecat.services.deepgram.sagemaker.tts.DeepgramSageMakerTTSService",
+          "reason_code": "voice.external_endpoint_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "deepgram",
+        "sagemaker"
+      ],
+      "display_name": "Deepgram Sagemaker",
+      "docs_present": false,
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "deepgram.sagemaker",
+      "identity_kind": "provider",
+      "integration_disposition": "not_live_compatible",
+      "later_source": {
+        "git_blob": "2e86cdb26f2b8c63e953c1ae9618d4e3a658c5a1",
+        "path": "src/pipecat/services/deepgram/sagemaker/tts.py",
+        "sha256": "9e653d415433987caabcd33f4689b130db80167b4b8050cb1addaf40f13d2b5b"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.external_endpoint_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "c16fa720d018efa6d6bf7d4d4782e80be39ae9c4",
+        "path": "src/pipecat/services/deepgram/sagemaker/tts.py",
+        "sha256": "b3691021d54e5adfde1ca90cb20e65f2d2dee0811b3963aa3024ec56647f9a18"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "elevenlabs"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "ElevenLabsHttpTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "aiohttp_session",
+            "model",
+            "base_url",
+            "sample_rate",
+            "enable_logging",
+            "pronunciation_dictionary_locators",
+            "params",
+            "settings",
+            "text_aggregation_mode",
+            "aggregate_sentences",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.elevenlabs.tts.ElevenLabsHttpTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "WebsocketTTSService"
+          ],
+          "class_name": "ElevenLabsTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "model",
+            "url",
+            "sample_rate",
+            "auto_mode",
+            "enable_ssml_parsing",
+            "enable_logging",
+            "pronunciation_dictionary_locators",
+            "params",
+            "settings",
+            "text_aggregation_mode",
+            "aggregate_sentences",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.elevenlabs.tts.ElevenLabsTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "elevenlabs"
+      ],
+      "display_name": "ElevenLabs",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "36f140f694c0ba92cc8afcf00fb3996bcb225e5d",
+        "path": "api-reference/server/services/tts/elevenlabs.mdx",
+        "setup_reference": "uv add \"pipecat-ai[elevenlabs]\"",
+        "sha256": "c20799efaada5d445e93a6e59906065c3d34aaff2453afdbcefbe83570d12a77"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "elevenlabs",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "2e0319e42108334c71cd39207da1330b846ec744",
+        "path": "src/pipecat/services/elevenlabs/tts.py",
+        "sha256": "3da525d9a880fd95eb01cfd7b82422a1f37bd8f9ca1b9c99c29af3144edd95ed"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "5c346e66966b1a461304c113b2f69ef5b8d35c78",
+        "path": "src/pipecat/services/elevenlabs/tts.py",
+        "sha256": "181de3aae2f7d286462324c356c952c1d88298d8ab84e484d62553a0a2b2dc78"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "fish"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "InterruptibleTTSService"
+          ],
+          "class_name": "FishAudioTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "reference_id",
+            "model_id",
+            "output_format",
+            "sample_rate",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.fish.tts.FishAudioTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "fish"
+      ],
+      "display_name": "Fish Audio",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "82c56409e88aed7e201c067e077d6ed58f6b3016",
+        "path": "api-reference/server/services/tts/fish.mdx",
+        "setup_reference": "uv add \"pipecat-ai[fish]\"",
+        "sha256": "562f85a1b689df4440835bf899b3e59477f8f849f496328c35166dd208da42bd"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "fish",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "d27a5ed9f7dab844133aa27abffc836ecfa033a3",
+        "path": "src/pipecat/services/fish/tts.py",
+        "sha256": "85ee3ba3325f11f2b8c5f3397087f6f454d5099cf552574894d2ee4390fb5da1"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "e2f0f4a39a0dba4f40f9e98c555006b0cbe0782b",
+        "path": "src/pipecat/services/fish/tts.py",
+        "sha256": "ba7a95a7ab1c980d3df5431b1a76f7dffb1407a54409a731c1e64a1026a91359"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "floe"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Floe",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "aa097eb9c4a988d19f057c172e237730d57daea7",
+        "path": "api-reference/server/services/tts/floe.mdx",
+        "setup_reference": "uv add pipecat-floe",
+        "sha256": "02b35da9294c464a8f12913473509841a00051974714ba8f8967fe88142b679f"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "floe",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "Floe Labs",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "gandr"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Gandr",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "b5a32c32ba3ca953fbadba4c52d07fd6cab3beeb",
+        "path": "api-reference/server/services/tts/gandr.mdx",
+        "setup_reference": "uv add pipecat-gandr",
+        "sha256": "b2748b8e6705c4dfc8b9406052eb059cb9740d8a27b4f1d19bbbd27babf858bc"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "gandr",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "Gandr",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "gnani"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Gnani",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "1e69fffb9ecc85299931d41a96e29120c4d80336",
+        "path": "api-reference/server/services/tts/gnani.mdx",
+        "setup_reference": "uv add pipecat-gnani",
+        "sha256": "ced9086969fd8fcb8e55bea785826f70ace493b9e8ac7049c2a0132ca21ed1a2"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "gnani",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "Gnani-AI-Mintlify",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "google"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "provider_sdk",
+          "bases": [
+            "GoogleBaseTTSService"
+          ],
+          "class_name": "GeminiTTSService",
+          "constructor_parameters": [
+            "model",
+            "api_key",
+            "credentials",
+            "credentials_path",
+            "location",
+            "voice_id",
+            "sample_rate",
+            "params",
+            "settings",
+            "use_genai",
+            "http_options",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.google.tts.GeminiTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "GoogleHttpTTSService",
+          "constructor_parameters": [
+            "credentials",
+            "credentials_path",
+            "location",
+            "voice_id",
+            "sample_rate",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.google.tts.GoogleHttpTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_kind": "provider_sdk",
+          "bases": [
+            "GoogleBaseTTSService"
+          ],
+          "class_name": "GoogleTTSService",
+          "constructor_parameters": [
+            "credentials",
+            "credentials_path",
+            "location",
+            "voice_id",
+            "voice_cloning_key",
+            "sample_rate",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.google.tts.GoogleTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "google"
+      ],
+      "display_name": "Google",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "db7f322683e94a478cb8144fd8ef464c8cbf1e98",
+        "path": "api-reference/server/services/tts/google.mdx",
+        "setup_reference": "uv add \"pipecat-ai[google]\"",
+        "sha256": "009b73cd561d36c4ecef3c51c9a4b805a64e075d55ab148b710604c78b0e274c"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "google",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "767252f28272204cd06d75a7e79163b7bea00cdb",
+        "path": "src/pipecat/services/google/tts.py",
+        "sha256": "cdc6aa95427321d696a608cc3931953af8ba5df0713e3668be78f40c674d6753"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "e9bae39a0417ce8e4222aff09270daef17002966",
+        "path": "src/pipecat/services/google/tts.py",
+        "sha256": "a6a2fa7c535ee0d9c9550b59a94bac4bd16e1489da802fdf296597c983479566"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "gradium"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "WebsocketTTSService"
+          ],
+          "class_name": "GradiumTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "url",
+            "model",
+            "json_config",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.gradium.tts.GradiumTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "gradium"
+      ],
+      "display_name": "Gradium",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "e369422bd61feb1130b912b6f0c083a846558a8c",
+        "path": "api-reference/server/services/tts/gradium.mdx",
+        "setup_reference": "uv add \"pipecat-ai[gradium]\"",
+        "sha256": "360bbfec52ecd04e86c4c1120883a712fb977c60a90d7248e9852b14653f2932"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "gradium",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "7aa5f04d27f85c58eb25ebf0df9f3b0c8ba5a8a8",
+        "path": "src/pipecat/services/gradium/tts.py",
+        "sha256": "032008822f771679f2c85e557cc9c25ea700304e16672d0ad25859385117dad8"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "7aa5f04d27f85c58eb25ebf0df9f3b0c8ba5a8a8",
+        "path": "src/pipecat/services/gradium/tts.py",
+        "sha256": "032008822f771679f2c85e557cc9c25ea700304e16672d0ad25859385117dad8"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "groq"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "provider_sdk",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "GroqTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "output_format",
+            "params",
+            "model_name",
+            "voice_id",
+            "sample_rate",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.groq.tts.GroqTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "groq"
+      ],
+      "display_name": "Groq",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "e6eeb6729b349286d4647d811620881f1398461e",
+        "path": "api-reference/server/services/tts/groq.mdx",
+        "setup_reference": "uv add \"pipecat-ai[groq]\"",
+        "sha256": "4689d4d25b86bec0945d4d0993ddd9ea6baff3708a608a85f885a4b10ff27c2a"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "groq",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "1ae9898922e0bb90fdc2e3296ac72ed4e3453647",
+        "path": "src/pipecat/services/groq/tts.py",
+        "sha256": "bca0bb8b897be0f0afa2c559c854371e57731220f0393afa37d02e5e12220004"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "8f2ffd12c5922649ad7f3f9f29e4f036c21bb64d",
+        "path": "src/pipecat/services/groq/tts.py",
+        "sha256": "ce498f722e2e4e4fa18364871f0c906631b80e158434de5ff21e74cb08b2d370"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "hakim"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Hakim",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "a098b81152eb84b5de7f168b3ceeb5617a70fd82",
+        "path": "api-reference/server/services/tts/hakim.mdx",
+        "setup_reference": "pip install git+https://github.com/tryHakimAI/hakim-pipecat.git",
+        "sha256": "c8c6040db2ccfaa0ba779b3dc4804a7526160e1ed01af0e37fc88807c711948e"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "hakim",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "tryHakimAI",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "hume"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "HumeTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "params",
+            "sample_rate",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.hume.tts.HumeTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "hume"
+      ],
+      "display_name": "Hume",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "d3b1a0e1bcd51211eeae7acb37a0721c42c64bff",
+        "path": "api-reference/server/services/tts/hume.mdx",
+        "setup_reference": "uv add \"pipecat-ai[hume]\"",
+        "sha256": "35d3906bda29115edc9dbbfcdb03dd245196a830603053bb08dd1ff0d19caf52"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "hume",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "e4c3b8b918cd2c71205c0e00b5e5066c69581403",
+        "path": "src/pipecat/services/hume/tts.py",
+        "sha256": "d77f2233c6a84feaa9875fc6b027caee8cc74301000fa91541d6a9c886de0dab"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "d2b8c90e67e0317e770242b94843c0bc751f9406",
+        "path": "src/pipecat/services/hume/tts.py",
+        "sha256": "b65fc554c1ade17cb28a6048bfdd3de2cc0661ef6be09ac14dce5ade02b582ca"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "inworld"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "InworldHttpTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "aiohttp_session",
+            "voice_id",
+            "model",
+            "streaming",
+            "sample_rate",
+            "encoding",
+            "timestamp_transport_strategy",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.inworld.tts.InworldHttpTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "WebsocketTTSService"
+          ],
+          "class_name": "InworldTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "model",
+            "url",
+            "sample_rate",
+            "encoding",
+            "auto_mode",
+            "apply_text_normalization",
+            "timestamp_transport_strategy",
+            "params",
+            "settings",
+            "aggregate_sentences",
+            "text_aggregation_mode",
+            "append_trailing_space",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.inworld.tts.InworldTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "inworld"
+      ],
+      "display_name": "Inworld",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "a9753cb92c76f390fdbf39185e81db3bbf0c2f62",
+        "path": "api-reference/server/services/tts/inworld.mdx",
+        "setup_reference": "uv add \"pipecat-ai\"",
+        "sha256": "abfcd27cf15ebe9876b060868c607383ffc99bff5ee8ba9603205ec841890ca7"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "inworld",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "8f71004f4d63ba02119224860da8ac5994aa8c16",
+        "path": "src/pipecat/services/inworld/tts.py",
+        "sha256": "56668f4f122e277bbb340c7d0b7ae350d7ce64fdcd1849ac92178502baf4cc5e"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "85e904a5d2d390394db4c7659115c2c016e8b10b",
+        "path": "src/pipecat/services/inworld/tts.py",
+        "sha256": "87145a21d1b2d499e9497ef6fcd6f2235fcfe8719998fcced1be8bd6a40cdc51"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "kokoro"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "local",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "KokoroTTSService",
+          "constructor_parameters": [
+            "voice_id",
+            "model_path",
+            "voices_path",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.kokoro.tts.KokoroTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "kokoro"
+      ],
+      "display_name": "Kokoro",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "ff46153ceea0a0866d47b1d86684b7c7fd9bb5f3",
+        "path": "api-reference/server/services/tts/kokoro.mdx",
+        "setup_reference": "uv add \"pipecat-ai[kokoro]\"",
+        "sha256": "af699587b62a73c8d2a7f5820fe8605422134bec566263a73dc66232d61275c3"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "kokoro",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "66d3d7659d0254dd1e828aebd86e4e4591a413da",
+        "path": "src/pipecat/services/kokoro/tts.py",
+        "sha256": "ff876a2fd40a43c2e2946f55b955e0a0952d275e240547e4012223b9250310e0"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "0f350cfdf4f2c8c04c757de0a23e30e20c6cb19b",
+        "path": "src/pipecat/services/kokoro/tts.py",
+        "sha256": "e5c78785b0aceadfa868270766a143396bdff20d013e6f732aca6c90fb8de4a9"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "lmnt"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "InterruptibleTTSService"
+          ],
+          "class_name": "LmntTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "sample_rate",
+            "language",
+            "output_format",
+            "model",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.lmnt.tts.LmntTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "lmnt"
+      ],
+      "display_name": "LMNT",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "db382568150f594ccb1c14ccda98436801ef959a",
+        "path": "api-reference/server/services/tts/lmnt.mdx",
+        "setup_reference": "uv add \"pipecat-ai[lmnt]\"",
+        "sha256": "f1cb2db945bd19cbdf5a0e4b82f82d84934e1de99a8c2741683c0416a56ba057"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "lmnt",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "c1c7de2f29919293ea7b16b9a2d2c7873e28333b",
+        "path": "src/pipecat/services/lmnt/tts.py",
+        "sha256": "9ec5e947d86e0cc5593d6a6ebcb4663d1019dc509a16f53f2ca946e73790e6e5"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "5b8248391f02782b38c187785616d26785810c2b",
+        "path": "src/pipecat/services/lmnt/tts.py",
+        "sha256": "9edb94c093c1be828f66c4cdaa5e1f32ac01bad2bc6651169be5ad32064dcb07"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "lokutor"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Lokutor",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "50e428dd8f9f7dfa1f7e2fbfff89e658d73c4c9f",
+        "path": "api-reference/server/services/tts/lokutor.mdx",
+        "setup_reference": "uv add pipecat-lokutor",
+        "sha256": "42a56a8660809457ed648a8a81e52dd9e6e55de18a6428d78c61e76512850a73"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "lokutor",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "lokutor-ai",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "minimax"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "MiniMaxHttpTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "base_url",
+            "group_id",
+            "model",
+            "voice_id",
+            "aiohttp_session",
+            "sample_rate",
+            "stream",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.minimax.tts.MiniMaxHttpTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [],
+      "display_name": "MiniMax",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "e328dc3b4e8673419f6b07010e0200d227eeab25",
+        "path": "api-reference/server/services/tts/minimax.mdx",
+        "setup_reference": "uv add \"pipecat-ai\"",
+        "sha256": "2cfcff8558800d3c9a63a1d258081dfe622b81d39b21f420cb7ac8eba5d8bf45"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "minimax",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "b98593ea4a74345c6d7e22d09b599a05c8095909",
+        "path": "src/pipecat/services/minimax/tts.py",
+        "sha256": "832d4c6ef24afb02773da86c9eb4c9746fd97f17427ef41a7e2949f2acc89e12"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "981287807eb56c5d89bdb24853e257ad99fd6979",
+        "path": "src/pipecat/services/minimax/tts.py",
+        "sha256": "18fa3fb4caa926d121616a45475f9c97cb158ddb80d8d46234eb28cad60cdd70"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "mistral"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "provider_sdk",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "MistralTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "sample_rate",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.mistral.tts.MistralTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "mistral"
+      ],
+      "display_name": "Mistral",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "33568db32d99563b48356fa78920cdd7a474409a",
+        "path": "api-reference/server/services/tts/mistral.mdx",
+        "setup_reference": "uv add \"pipecat-ai[mistral]\"",
+        "sha256": "810459a422dba0e961f159f60fd0a41d9c4e4230d88b24b3c4cabf9ee09495fd"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "mistral",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "2a4f819917263921d8141ee6ab74e22374b0a9b4",
+        "path": "src/pipecat/services/mistral/tts.py",
+        "sha256": "30567dcd87018472393f5065a38d42ba21ec877d4c6e9f7b34822517786219de"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "cd1b5c3a21c1e3205e1bcbb482fd847b418de77c",
+        "path": "src/pipecat/services/mistral/tts.py",
+        "sha256": "ba968357229f8f8209499e2a286762fa2e4aa8a8e53de0660b8c58b215e2188e"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "murf"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Murf AI",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "4bb3f238b5976f6f5d0afa895e6bf1f96b81d153",
+        "path": "api-reference/server/services/tts/murf.mdx",
+        "setup_reference": "uv add pipecat-murf-tts",
+        "sha256": "aeeccd147029e58a64a88b547db44dabd844397c2bba34768a0e7ef446d2ffc2"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "murf",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "murf-ai",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "neuphonic"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "NeuphonicHttpTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "aiohttp_session",
+            "url",
+            "sample_rate",
+            "encoding",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.neuphonic.tts.NeuphonicHttpTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "InterruptibleTTSService"
+          ],
+          "class_name": "NeuphonicTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "url",
+            "sample_rate",
+            "encoding",
+            "params",
+            "settings",
+            "aggregate_sentences",
+            "text_aggregation_mode",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.neuphonic.tts.NeuphonicTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "neuphonic"
+      ],
+      "display_name": "Neuphonic",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "75a13b23552848d350346541f04d998891373bcc",
+        "path": "api-reference/server/services/tts/neuphonic.mdx",
+        "setup_reference": "uv add \"pipecat-ai[neuphonic]\"",
+        "sha256": "6d29d77035749a8b604ee4e4bcb39aa8f44445fadb6193a5d52f1ace98c770b5"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "neuphonic",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "72448243ab46ad6171c56e111a90ffa45736417a",
+        "path": "src/pipecat/services/neuphonic/tts.py",
+        "sha256": "a53f12668a59e091dc4ddcc636dcc39f637e7a376fa0b5196715124e6ee0c5a9"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "eca879d56f5829109ecd1b2988eeb65f4fc3e372",
+        "path": "src/pipecat/services/neuphonic/tts.py",
+        "sha256": "c7470784b044f5780adf4f6379c44cd34088582736c41d6235361c579afe5b4c"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "nvidia"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "provider_sdk",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "NvidiaTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "server",
+            "voice_id",
+            "sample_rate",
+            "model_function_map",
+            "params",
+            "settings",
+            "use_ssl",
+            "custom_dictionary",
+            "zero_shot_audio_prompt_file",
+            "audio_prompt_encoding",
+            "encoding",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.nvidia.tts.NvidiaTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "nvidia"
+      ],
+      "display_name": "NVIDIA Nemotron Speech",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "0c8bb0b62419e37992be8b1154b6e739cb4423ba",
+        "path": "api-reference/server/services/tts/nvidia.mdx",
+        "setup_reference": "uv add \"pipecat-ai[nvidia]\"",
+        "sha256": "78a0479621a3c84f5249bf4dbe9aae64b1b8ef0e9919e55214e50efc99d74621"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "nvidia",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "27e46d837755aa41e8d444ad33e339bbf54723e5",
+        "path": "src/pipecat/services/nvidia/tts.py",
+        "sha256": "32b2ee50ab5fa8c6e5ad0fa4c2991375732ea74e2333ea5f80ed54ec2c15c0ce"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "50317e17e6e4f0f30e54bc17138412499aa1d396",
+        "path": "src/pipecat/services/nvidia/tts.py",
+        "sha256": "9ab509b82b11a69245cdc804798aaa9fd3389ca135cb1e420d1244a70eed5168"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "nvidia.sagemaker"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "sagemaker",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "NvidiaSageMakerHTTPTTSService",
+          "constructor_parameters": [
+            "endpoint_name",
+            "region",
+            "sample_rate",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "not_live_compatible",
+          "fully_qualified_name": "pipecat.services.nvidia.sagemaker.tts.NvidiaSageMakerHTTPTTSService",
+          "reason_code": "voice.external_endpoint_not_approved"
+        },
+        {
+          "adapter_kind": "sagemaker",
+          "bases": [
+            "InterruptibleTTSService"
+          ],
+          "class_name": "NvidiaSageMakerTTSService",
+          "constructor_parameters": [
+            "endpoint_name",
+            "region",
+            "sample_rate",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "not_live_compatible",
+          "fully_qualified_name": "pipecat.services.nvidia.sagemaker.tts.NvidiaSageMakerTTSService",
+          "reason_code": "voice.external_endpoint_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "nvidia",
+        "sagemaker"
+      ],
+      "display_name": "Nvidia Sagemaker",
+      "docs_present": false,
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "nvidia.sagemaker",
+      "identity_kind": "provider",
+      "integration_disposition": "not_live_compatible",
+      "later_source": {
+        "git_blob": "a9b658329d01f87485f66fd13df43cd9423c0b87",
+        "path": "src/pipecat/services/nvidia/sagemaker/tts.py",
+        "sha256": "f574f56a7fbdbfcee4a48a3d50419807b48437a00cc53ef0095d1f56580fa244"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.external_endpoint_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "a9b658329d01f87485f66fd13df43cd9423c0b87",
+        "path": "src/pipecat/services/nvidia/sagemaker/tts.py",
+        "sha256": "f574f56a7fbdbfcee4a48a3d50419807b48437a00cc53ef0095d1f56580fa244"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "openai"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "OpenAITTSService",
+          "constructor_parameters": [
+            "api_key",
+            "base_url",
+            "http_client",
+            "voice",
+            "model",
+            "sample_rate",
+            "instructions",
+            "speed",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.openai.tts.OpenAITTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "openai"
+      ],
+      "display_name": "OpenAI",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "51c19870b7eac2ea0a0bb52f0f4c3767bc8b5e06",
+        "path": "api-reference/server/services/tts/openai.mdx",
+        "setup_reference": "uv add \"pipecat-ai[openai]\"",
+        "sha256": "3aaad43479e44dc75dd0666be6a8ec5b8b6fa5d8d217b4f7822a94d8d7491358"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "openai",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "8e87fdc31c22b4b88056de6b955776a9a5e22d30",
+        "path": "src/pipecat/services/openai/tts.py",
+        "sha256": "cec96093c31dc2462b5fd5b90a05f94c8bd80aa67117929c9642d73f1f4b6133"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "0d7e2b12ef22fa604f0ca516a705a8053306d199",
+        "path": "src/pipecat/services/openai/tts.py",
+        "sha256": "6112c969567e76381464710cc03aca8210977da3c342405be1c1babaf2b9863f"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "piper"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "PiperHttpTTSService",
+          "constructor_parameters": [
+            "base_url",
+            "aiohttp_session",
+            "voice_id",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.piper.tts.PiperHttpTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_kind": "local",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "PiperTTSService",
+          "constructor_parameters": [
+            "voice_id",
+            "download_dir",
+            "force_redownload",
+            "use_cuda",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.piper.tts.PiperTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "piper"
+      ],
+      "display_name": "Piper",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "8444675158029191b507389877dc3e5002f295a9",
+        "path": "api-reference/server/services/tts/piper.mdx",
+        "setup_reference": "uv add \"pipecat-ai\"  # Base installation is sufficient",
+        "sha256": "78d1417fa6e506f00f10361fb4b3e3dc50223c5f25bcc9c18dfcdba630d2f010"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "piper",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "6096b1e8b31ada6158d7ae6c87a8befff87efaef",
+        "path": "src/pipecat/services/piper/tts.py",
+        "sha256": "a74ac7f2b204a7a0609944a084361e49b7a4bb5ba6f6801ad5726f69d9006843"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "a97f1f97cd4d941602ceac56682051c80775049f",
+        "path": "src/pipecat/services/piper/tts.py",
+        "sha256": "f2a296d3d922969aa2efae1b4505fda1bf556018ba2c6110dfa58569004ad6fc"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "pocket-tts",
+        "pocket_tts"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "local",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "PocketTTSService",
+          "constructor_parameters": [
+            "temp",
+            "quantize",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.pocket_tts.tts.PocketTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "pocket-tts"
+      ],
+      "display_name": "Pocket TTS",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "da0ea3f1d598631601446d4a3e178d4a5bfcbccd",
+        "path": "api-reference/server/services/tts/pocket-tts.mdx",
+        "setup_reference": "uv add \"pipecat-ai[pocket-tts]\"",
+        "sha256": "a83845af22bfd6ad9ba78220d22bf4403f7bd689074800611be5267ca6a2ea8c"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "pocket-tts",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "665069c7c2a9f7859ad9162ac02b6b0eb247354f",
+        "path": "src/pipecat/services/pocket_tts/tts.py",
+        "sha256": "936ea5e990799aefb7c0c09189f1ecc0ceb94f989fee1140ec614359339ebccd"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "25f2c420b76838a7fcc98f2b38d78209f89d421b",
+        "path": "src/pipecat/services/pocket_tts/tts.py",
+        "sha256": "9bb2b40e55c86f7c57d3ae0c24e2d315a9d73bc43cad685a11e69cb7220cc4b5"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "quickdial"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Quickdial",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "f1042faa3f23b79c86ceb11fc0e9f17568023b63",
+        "path": "api-reference/server/services/tts/quickdial.mdx",
+        "setup_reference": "uv add pipecat-quickdial",
+        "sha256": "e1ebfb3dadbce96fe5fdf8d7ccf039343e4e0550ce9a553661f7efab34ea5b7e"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "quickdial",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "Quickdial AI",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "resembleai"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "WebsocketTTSService"
+          ],
+          "class_name": "ResembleAITTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "url",
+            "precision",
+            "output_format",
+            "sample_rate",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.resembleai.tts.ResembleAITTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "resembleai"
+      ],
+      "display_name": "Resemble AI",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "71fe5de73ca32f3742820eb10811db4829a6ecfb",
+        "path": "api-reference/server/services/tts/resembleai.mdx",
+        "setup_reference": "uv add \"pipecat-ai[resemble]\"",
+        "sha256": "72bb89e58a256b36efc71eab1a8e9c110b0496c5ecad17e4b1eabdedccd74040"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "resembleai",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "f34726204d8ed070f699e474910362d6f23e3ce2",
+        "path": "src/pipecat/services/resembleai/tts.py",
+        "sha256": "8033cd4687a7a76e11ff9f959b7bb8df0420e55b35213fc8602d517388a90cd9"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "f34726204d8ed070f699e474910362d6f23e3ce2",
+        "path": "src/pipecat/services/resembleai/tts.py",
+        "sha256": "8033cd4687a7a76e11ff9f959b7bb8df0420e55b35213fc8602d517388a90cd9"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "respeecher"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Respeecher",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "7b0e1e5f30b995605c4df5e7fe6cc74ac5afdaed",
+        "path": "api-reference/server/services/tts/respeecher.mdx",
+        "setup_reference": "uv add pipecat-respeecher",
+        "sha256": "de43dcb040c8f868a71f2588ae784aaf84989cd0ce0af4a7d1f8edeb431b5ecb"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "respeecher",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "respeecher",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "rime"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "RimeHttpTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "aiohttp_session",
+            "model",
+            "sample_rate",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.rime.tts.RimeHttpTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_kind": "non_json_http",
+          "bases": [
+            "InterruptibleTTSService"
+          ],
+          "class_name": "RimeNonJsonTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "url",
+            "model",
+            "audio_format",
+            "sample_rate",
+            "params",
+            "settings",
+            "aggregate_sentences",
+            "text_aggregation_mode",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.rime.tts.RimeNonJsonTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "WebsocketTTSService"
+          ],
+          "class_name": "RimeTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "voice_id",
+            "url",
+            "model",
+            "sample_rate",
+            "params",
+            "settings",
+            "text_aggregation_mode",
+            "aggregate_sentences",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.rime.tts.RimeTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "rime"
+      ],
+      "display_name": "Rime",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "5116512f6c56e347c7032145b77abd7e92c22603",
+        "path": "api-reference/server/services/tts/rime.mdx",
+        "setup_reference": "uv add \"pipecat-ai[rime]\"",
+        "sha256": "cc86976e321b9953175f7608318f39aaf9924703e2b4510c0ba5d258bcbe6f4d"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "rime",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "53854a389b7bbf451b1fe34252c6e512e5d08287",
+        "path": "src/pipecat/services/rime/tts.py",
+        "sha256": "a0ef6ca25da70f1e860a19a2345b560bb691ce601e7d71114200b7849d265ed8"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "1e2d75a43d1b0ba88cd687d07d035d50812da7df",
+        "path": "src/pipecat/services/rime/tts.py",
+        "sha256": "80a56052d991241bd9c4b7bc28004a519aac608c416b93009f477ee13f758030"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "rumik"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Rumik AI",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "2becaf8cf0423364572dbbbfcc120e4b4f5f2f26",
+        "path": "api-reference/server/services/tts/rumik.mdx",
+        "setup_reference": "uv add pipecat-rumik",
+        "sha256": "a077a3e4bdb170eb19ac30817e81c8f52bd60cbf1528a45c0c25d327c8bc2b65"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "rumik",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "ira-rumik",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "sarvam"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "SarvamHttpTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "aiohttp_session",
+            "voice_id",
+            "model",
+            "base_url",
+            "sample_rate",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.sarvam.tts.SarvamHttpTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "InterruptibleTTSService"
+          ],
+          "class_name": "SarvamTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "model",
+            "voice_id",
+            "url",
+            "aggregate_sentences",
+            "text_aggregation_mode",
+            "sample_rate",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.sarvam.tts.SarvamTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "sarvam"
+      ],
+      "display_name": "Sarvam AI",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "49d50f4855c1594a1449900d8e67b3ba3a74f7e1",
+        "path": "api-reference/server/services/tts/sarvam.mdx",
+        "setup_reference": "uv add \"pipecat-ai\"",
+        "sha256": "c4dd83eb6adc829ca29e5a12821508bd4335b8b0b3737a62ca3df12afc85740d"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "sarvam",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "686df996ca91eaab6756b924e30d59aa74fa708a",
+        "path": "src/pipecat/services/sarvam/tts.py",
+        "sha256": "9b037ef911b78ca8da07640fc9849e38d7155b81b1fd12d79ed058e1c71b439a"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "34f489e82b630caef3aaa7c6de987e8637736c61",
+        "path": "src/pipecat/services/sarvam/tts.py",
+        "sha256": "50b16c7c0e7892d660607f163b2cf7817f7ac2b4cfded0839b3fcdd5f27b7c91"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "simplismart"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Simplismart",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "229747d1d5ec314cbbfbac8dbce0f32da3be9f49",
+        "path": "api-reference/server/services/tts/simplismart.mdx",
+        "setup_reference": "uv add pipecat-simplismart",
+        "sha256": "92458857df6be9871abee33f65e2d0d8aa27ce26548ca7f4cb4804198f0ce4f5"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "simplismart",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "simpli-smart",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "slng"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "SLNG",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "d342d574011a2ae54776933f386a565ae38d43d4",
+        "path": "api-reference/server/services/tts/slng.mdx",
+        "setup_reference": "uv add pipecat-slng",
+        "sha256": "0369d348bac5dd3a74f0aa1ec73f8492da43683922f3ca9a14dc85fb0c1d5266"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "slng",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "slng-ai",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "smallest"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "InterruptibleTTSService"
+          ],
+          "class_name": "SmallestTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "base_url",
+            "sample_rate",
+            "output_format",
+            "word_timestamps",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.smallest.tts.SmallestTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "smallest"
+      ],
+      "display_name": "Smallest AI",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "cc1379080e9a2fea1359ba0858228b85e4d75cb6",
+        "path": "api-reference/server/services/tts/smallest.mdx",
+        "setup_reference": "uv add \"pipecat-ai[smallest]\"",
+        "sha256": "7aeabc8c40c9319494fb0ecadf7e67fbb93b588ed04f8f91965a6eecdb916ce8"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "smallest",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "0e1223ea487b55d25c6c98e7562de167022e917f",
+        "path": "src/pipecat/services/smallest/tts.py",
+        "sha256": "084d1ac4e03cbd9df84dfd5bdec1f75263c7b0997e579c227764d5b78d6cc63d"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "c5201f092ad8ac9469898ac2310ccac788b26d45",
+        "path": "src/pipecat/services/smallest/tts.py",
+        "sha256": "07c2e59908a49526c5c5d978f6a33f2cb8e5d81f5db156b1f5b61ec04e7db849"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "sonex"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "SonexLabs",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "c8af84dcae96f9d255cb1ceaacbccbac156835da",
+        "path": "api-reference/server/services/tts/sonex.mdx",
+        "setup_reference": "uv add pipecat-sonex",
+        "sha256": "7409be3c59c7e729f0e3fadda969451add92c1431875e9d440c20d14a746e5f7"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "sonex",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "ayushi-agarwall",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "soniox"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "WebsocketTTSService"
+          ],
+          "class_name": "SonioxTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "url",
+            "sample_rate",
+            "audio_format",
+            "settings",
+            "text_aggregation_mode",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.soniox.tts.SonioxTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "soniox"
+      ],
+      "display_name": "Soniox",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "281d3be68c694c026a157103b1f2422821e2c403",
+        "path": "api-reference/server/services/tts/soniox.mdx",
+        "setup_reference": "uv add \"pipecat-ai[soniox]\"",
+        "sha256": "e8fe580d79d600cc46bfc7dd877a73c2c2db82e78daa85fe6c8ea9b531b789c3"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "soniox",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "5c1ec27ec618b8841d7178cb0ef178f8beec747e",
+        "path": "src/pipecat/services/soniox/tts.py",
+        "sha256": "46bea8c7e1c87373d2ffb63b18854d738b24eeb9bf9082bb2b3e6def4354543b"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "5d73d584a8e0146f1202ecdeede47aa9c4040546",
+        "path": "src/pipecat/services/soniox/tts.py",
+        "sha256": "188538630444f571d42df9d8fba98d918a0c99dc536a29d225cd596cbe4b6c05"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "speechify"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "SpeechifyHttpTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "aiohttp_session",
+            "base_url",
+            "sample_rate",
+            "settings",
+            "text_aggregation_mode",
+            "**kwargs"
+          ],
+          "disposition": "upstream_unreleased",
+          "fully_qualified_name": "pipecat.services.speechify.tts.SpeechifyHttpTTSService",
+          "reason_code": "voice.upstream_unreleased"
+        }
+      ],
+      "dependency_profiles": [],
+      "display_name": "Speechify",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "96f9d013b4b34c808d54930a7641a134056fe4ed",
+        "path": "api-reference/server/services/tts/speechify.mdx",
+        "setup_reference": "uv add \"pipecat-ai[speechify]\"",
+        "sha256": "ffcfba2fe5a4a1a976d10a3165ce055eebe134791a276957c464b0df0d222415"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "speechify",
+      "identity_kind": "provider",
+      "integration_disposition": "upstream_unreleased",
+      "later_source": {
+        "git_blob": "799effcfea94eff59b6b26c430973799c4c739cd",
+        "path": "src/pipecat/services/speechify/tts.py",
+        "sha256": "a64c3ffba13cb42e2002f54f604469679286bb0dcc1d54ffb7d89eefd5a44065"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.upstream_unreleased",
+      "release_present": false,
+      "tier": "upstream_unreleased"
+    },
+    {
+      "aliases": [
+        "speechmatics"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "SpeechmaticsTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "base_url",
+            "voice_id",
+            "aiohttp_session",
+            "sample_rate",
+            "params",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.speechmatics.tts.SpeechmaticsTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "speechmatics"
+      ],
+      "display_name": "Speechmatics",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "07e47362de51f4d67e10631e4ee5434158d5720a",
+        "path": "api-reference/server/services/tts/speechmatics.mdx",
+        "setup_reference": "uv add \"pipecat-ai[speechmatics]\"",
+        "sha256": "56650bc5c588507b3ad470bd0aefaedb6fcfe40570b437aa2b7e7755eb6cca79"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "speechmatics",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "01bb4840642ad298d5aeaa74d5df8c1b97a4589c",
+        "path": "src/pipecat/services/speechmatics/tts.py",
+        "sha256": "b892d43518bff6b87598eefbd4a27ebf408b40d97ad6b281e59a9c7fbebf2988"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "fd0ba4a846b6d01dbce524da1cfff5f745809687",
+        "path": "src/pipecat/services/speechmatics/tts.py",
+        "sha256": "5e8569da37c68456917ba527b0bf48cbef0a03242db639fff924d9d4a6ad0ef1"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "supertonic"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Supertonic",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "fdbef9b99a80d8f12251099397656bdd6c795858",
+        "path": "api-reference/server/services/tts/supertonic.mdx",
+        "setup_reference": "uv add pipecat-supertonic",
+        "sha256": "012c7036b3a23b20c78942e549e2141432025f15e0d490aec7860dc9dc67d303"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "supertonic",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "architjambhule66-debug",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "together"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "WebsocketTTSService"
+          ],
+          "class_name": "TogetherTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "url",
+            "sample_rate",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.together.tts.TogetherTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "together"
+      ],
+      "display_name": "Together AI",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "215792ca9e0a39882deaa6c8397e383eec6e638f",
+        "path": "api-reference/server/services/tts/together.mdx",
+        "setup_reference": "uv add \"pipecat-ai[together]\"",
+        "sha256": "73a004f6608c9db6ad969eda60e4bfa07235d8eca6a09d5d1dd45b0bb2871849"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "together",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "b7579c35f5395f45b9d2b8c1f512afe657cbc354",
+        "path": "src/pipecat/services/together/tts.py",
+        "sha256": "7149fdc8f32fb578f0d74a55e25fd34f50c0d6e5900e0dc5de5646aeb67ba8c7"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "08c3631c9cad20a0c5a9cde1164e583fc1d234f2",
+        "path": "src/pipecat/services/together/tts.py",
+        "sha256": "2b3196bd1893285d01c3a128a0d387c6f580602725f4305e74d37b956d81aa83"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "tts-cache"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Pipecat TTS Cache",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "54423673e4cea800580445c65c0507e36d986c2f",
+        "path": "api-reference/server/services/tts/tts-cache.mdx",
+        "setup_reference": "pip install pipecat-tts-cache",
+        "sha256": "2a363df892c2fbf0169e6694b5edb0e0c5e21692416c58ee9307690028a9396e"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "tts-cache",
+      "identity_kind": "addon",
+      "integration_disposition": "addon_not_provider",
+      "later_source_present": false,
+      "maintainer": "omChauhanDev",
+      "packaged": false,
+      "reason_code": "voice.addon_not_provider",
+      "release_present": false,
+      "tier": "addon"
+    },
+    {
+      "aliases": [
+        "typecast"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Typecast",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "ca393a3f9fb427f9627fdad6b76ff8372ad81522",
+        "path": "api-reference/server/services/tts/typecast.mdx",
+        "setup_reference": "uv add pipecat-ai-typecast",
+        "sha256": "4c34860d27a2fc1fad311ad364af37d66f554c5d67f85351e3bd2ac666697848"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "typecast",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "neosapience",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "upliftai"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Uplift AI",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "b3d1675687eeb2a96f8ee8e7d5bf634f7625547b",
+        "path": "api-reference/server/services/tts/upliftai.mdx",
+        "setup_reference": "pip install git+https://github.com/havkerboi123/pipecat-upliftai-tts.git",
+        "sha256": "e59ece9d5e25b16278daf2e38d6d00798c6223d64aece7380d110826c25d8f2d"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "upliftai",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "havkerboi123",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "voiceai"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "Voice.ai",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "66eb95c18d171f6c146b0198cc3c98e255d430e2",
+        "path": "api-reference/server/services/tts/voiceai.mdx",
+        "setup_reference": "pip install -e .",
+        "sha256": "d5139c5de26492392287eb2ae68e4fd095020189692ffe5a1ca9bd79db6f3713"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "voiceai",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "voice-ai",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    },
+    {
+      "aliases": [
+        "xai"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "http",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "XAIHttpTTSService",
+          "constructor_parameters": [
+            "api_key",
+            "base_url",
+            "sample_rate",
+            "encoding",
+            "aiohttp_session",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.xai.tts.XAIHttpTTSService",
+          "reason_code": "voice.adapter_not_approved"
+        },
+        {
+          "adapter_kind": "websocket",
+          "bases": [
+            "WebsocketTTSService"
+          ],
+          "class_name": "XAITTSService",
+          "constructor_parameters": [
+            "api_key",
+            "base_url",
+            "sample_rate",
+            "codec",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "rejected",
+          "fully_qualified_name": "pipecat.services.xai.tts.XAITTSService",
+          "reason_code": "voice.adapter_not_approved"
+        }
+      ],
+      "dependency_profiles": [
+        "xai"
+      ],
+      "display_name": "xAI",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "eee336a461f6d9320b288c9965abee99c7cde40f",
+        "path": "api-reference/server/services/tts/xai.mdx",
+        "setup_reference": "uv add \"pipecat-ai[xai]\"",
+        "sha256": "34b2a8a6baa5a3f1f5c90a3cbcf01d414dd992c8115baf315337cc43bcd2187c"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "xai",
+      "identity_kind": "provider",
+      "integration_disposition": "rejected",
+      "later_source": {
+        "git_blob": "608cc1cff58e0ac47f46bc9e9da7f2ecf0e03e56",
+        "path": "src/pipecat/services/xai/tts.py",
+        "sha256": "dca06a007a35722083cc73a4a4dc365b55b0524903e621f184967c98c9a0d567"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_not_approved",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "4073c01df18e1600f82e8bebe5dd5a7cc070c333",
+        "path": "src/pipecat/services/xai/tts.py",
+        "sha256": "1041786961c5cc76f13a7d83ec6188af2abe685c054071aa3c6eaa3ea52083d4"
+      },
+      "tier": "rejected"
+    },
+    {
+      "aliases": [
+        "xtts"
+      ],
+      "classes": [
+        {
+          "adapter_kind": "local",
+          "bases": [
+            "TTSService"
+          ],
+          "class_name": "XTTSService",
+          "constructor_parameters": [
+            "voice_id",
+            "base_url",
+            "aiohttp_session",
+            "language",
+            "sample_rate",
+            "settings",
+            "**kwargs"
+          ],
+          "disposition": "deprecated",
+          "fully_qualified_name": "pipecat.services.xtts.tts.XTTSService",
+          "reason_code": "voice.adapter_deprecated"
+        }
+      ],
+      "dependency_profiles": [],
+      "display_name": "XTTS",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": false,
+        "git_blob": "c472f89c7a040bc2b150adbca845c2352e6794c4",
+        "path": "api-reference/server/services/tts/xtts.mdx",
+        "setup_reference": null,
+        "sha256": "4cdf38380d3adf93b3917a12700ead345c1cc460cf33c3566b16fd5fc76c83bb"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "xtts",
+      "identity_kind": "provider",
+      "integration_disposition": "deprecated",
+      "later_source": {
+        "git_blob": "1fc7c38253c01565aeed49b2dc3e5f12652b0f30",
+        "path": "src/pipecat/services/xtts/tts.py",
+        "sha256": "22f706ec6cfb0f18791c6ee92418e03054d9a0a17b0678561ed99dfa9de74f37"
+      },
+      "later_source_present": true,
+      "maintainer": "pipecat-ai",
+      "packaged": false,
+      "reason_code": "voice.adapter_deprecated",
+      "release_present": true,
+      "release_source": {
+        "git_blob": "aec4dff6953768a4fafe7fbb05bf9afcadcc94c1",
+        "path": "src/pipecat/services/xtts/tts.py",
+        "sha256": "9d65274ce8dd5fc64b1a2bc719cf9d8dcde14d0e5fd01300fcb2655f37cd1eba"
+      },
+      "tier": "deprecated"
+    },
+    {
+      "aliases": [
+        "xtts-vllm"
+      ],
+      "classes": [],
+      "dependency_profiles": [],
+      "display_name": "XTTS-vLLM",
+      "docs_present": true,
+      "docs_source": {
+        "community_maintained": true,
+        "git_blob": "7302d95a264506d3ce13521433e1e2a7ab0d9acc",
+        "path": "api-reference/server/services/tts/xtts-vllm.mdx",
+        "setup_reference": "uv add pipecat-xtts-vllm",
+        "sha256": "7172d99195b6ea7d16ad2e15b877cf3b71f3484394731b49513898fc3ccaee6d"
+      },
+      "factory_adapter_ids": [],
+      "factory_mapped": false,
+      "identity_id": "xtts-vllm",
+      "identity_kind": "provider",
+      "integration_disposition": "community_review_required",
+      "later_source_present": false,
+      "maintainer": "wuxuedaifu",
+      "packaged": false,
+      "reason_code": "voice.community_review_required",
+      "release_present": false,
+      "tier": "community"
+    }
+  ],
+  "inventory_preimage_sha256": "629d96bfaab065b95290d66cbb2de38cec7e1e65ede1dba68fcf835d45a8a7ed",
+  "pdo_local_identities": [
+    {
+      "aliases": [
+        "neutts.local"
+      ],
+      "classes": [
+        {
+          "adapter_id": "pdo.neutts.local.tts",
+          "adapter_kind": "supervised_local_worker",
+          "class_name": "PdoNeuTTSService",
+          "disposition": "factory_mapped",
+          "fully_qualified_name": "app.voice_runtime.neutts_service.PdoNeuTTSService",
+          "reason_code": "voice.local_worker_missing",
+          "service_id": "neutts.local"
+        }
+      ],
+      "dependency_profiles": [
+        "neutts-local"
+      ],
+      "display_name": "NeuTTS Local",
+      "docs_present": false,
+      "factory_adapter_ids": [
+        "pdo.neutts.local.tts"
+      ],
+      "factory_mapped": true,
+      "identity_id": "neutts.local",
+      "identity_kind": "pdo_local",
+      "integration_disposition": "factory_mapped",
+      "later_source_present": false,
+      "maintainer": "pdo",
+      "packaged": false,
+      "reason_code": "voice.local_worker_missing",
+      "release_present": false,
+      "tier": "pdo_local"
+    }
+  ],
+  "pins": {
+    "docs_commit": "e8320e5e57089ac3cd04b8981671b02c5158d6fd",
+    "docs_repository": "https://github.com/pipecat-ai/pipecat-docs",
+    "later_source_commit": "e4b50d0f9f00e456b7ea96c70186cf19edbf883d",
+    "release_commit": "c49bf69df42f235c125a2602fbfe8aec005b02e9",
+    "release_tag": "v1.7.0",
+    "source_repository": "https://github.com/pipecat-ai/pipecat"
+  },
+  "schema_version": "pdo.pipecat-tts-inventory.v1"
+}

@@ -1,0 +1,629 @@
+@import "tailwindcss";
+@plugin 'tailwindcss-react-aria-components';
+@import './styles/untitledui-theme.css';
+@import "tw-animate-css";
+
+@source "../node_modules/streamdown/dist/*.js";
+
+@import "./styles/tokens.css";
+@import "./styles/material-symbols.css";
+
+/*
+ * VS Code Agents CSS custom properties (PDO-owned; donor variable names only).
+ * Source values documented in the file header. Donor component stylesheets
+ * were removed 2026-08-29 — their selectors reached PDO markup only through
+ * generic tokens (part/selected/hidden) and carried no load-bearing styling.
+ */
+@import "./styles/vscode-agents-tokens.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Tailwind v4's `border` utility defaults to currentColor unless a base rule
+ * sets one; this app-wide default was migrated from the old fumadocs-ui preset. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+}
+
+/*
+ * Entry stylesheet. Two files, cleanly split:
+ *   tokens.css ΓåÆ the COMPLETE token system: theme-independent primitives, every
+ *                theme's palette (:root = day, .dark = night, .catppuccin, .ember,
+ *                .graphite), AND the @theme registration that exposes them as
+ *                Tailwind utilities. The single source of truth for tokens.
+ *   styles.css (this file) ΓåÆ everything that ISN'T a token value: base element
+ *                styling (the Tailwind v4 default border-color, body, and the
+ *                --font-sans mapping), the workbench shell sizing, and the
+ *                app-shell-only sidebar-utility registration.
+ */
+
+html {
+  scrollbar-gutter: stable;
+}
+
+:root {
+  /* File Explorer is a workspace surface: it uses the available stage width. */
+  --shell-workspace-content-max: none;
+}
+
+html:has(.pdo-app-shell[data-shell-frame], .jwc-workbench-shell) {
+  scrollbar-gutter: auto;
+}
+
+/* Quiet workbench scrollbar: keep scrolling available without giving the
+ * track the visual weight of another pane divider. */
+.pdo-subtle-scrollbar {
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
+}
+
+.pdo-subtle-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.pdo-subtle-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pdo-subtle-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.pdo-subtle-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100dvh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--bd-font-ui);
+  font-size: var(--bd-fs-body);
+  line-height: 1.43;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+/* The rail, top row, and outer strips surround the inset content surface. */
+.pdo-app-shell {
+  --shell-canvas: var(--background);
+  --shell-stage-bg: var(--surface-content-page, var(--card));
+  --shell-stage-border: color-mix(in oklab, var(--border) 88%, transparent);
+  --shell-global-rail-width: 58px;
+  --shell-stage-inset: 10px;
+  --shell-stage-radius: 14px;
+
+  background: var(--shell-canvas);
+}
+
+.pdo-app-shell[data-shell-frame] {
+  --shell-canvas: var(--rail-panel);
+  --shell-stage-inset: 12px;
+  --shell-stage-radius: 8px;
+  --shell-header-gap: 4px;
+  --shell-header-height: 32px;
+}
+
+.dark .pdo-app-shell[data-shell-frame] {
+  --shell-canvas: var(--background);
+  --shell-stage-bg: var(--rail-panel);
+}
+
+.pdo-app-shell-rail-frame {
+  display: flex;
+  min-height: 0;
+  width: var(--shell-global-rail-width);
+  flex-shrink: 0;
+  background: var(--shell-canvas);
+  border: 0;
+  border-right: 1px solid color-mix(in oklab, var(--border) 78%, transparent);
+  box-shadow: none;
+  padding: 0;
+}
+
+/* The shared navigation frame reserves its desktop or narrow width beside the page. */
+.pdo-app-shell-rail-frame:has(> [data-pdo-navigation-frame]) {
+  width: auto;
+  border-right: 0;
+}
+
+[data-pdo-navigation-frame] {
+  --pdo-navigation-expanded-width: 224px;
+  --pdo-navigation-compact-width: 60px;
+  width: var(--pdo-navigation-compact-width);
+}
+
+[data-pdo-navigation-frame]:not([data-overlay]):has(> [data-expanded='true']) {
+  width: var(--pdo-navigation-expanded-width);
+}
+
+.pdo-navigation-rail {
+  width: var(--pdo-navigation-compact-width);
+  padding: 12px 6px 8px;
+  background: var(--shell-canvas, var(--rail-panel));
+}
+
+.pdo-rail-row {
+  color: var(--rail-fg-secondary);
+}
+
+.pdo-rail-row:is(:hover, [aria-current='page']) {
+  color: var(--rail-fg);
+}
+
+.pdo-rail-row[aria-current='page'] {
+  background: var(--rail-active-bg);
+}
+
+.pdo-navigation-rail[data-expanded='true'] {
+  --pdo-navigation-group-gap: 20px;
+  width: var(--pdo-navigation-expanded-width);
+  padding-inline: 10px;
+}
+
+.pdo-navigation-rail[data-expanded='true'] [data-sidebar-brand-row] {
+  margin-block-end: var(--pdo-navigation-group-gap);
+}
+
+.pdo-navigation-rail[data-expanded='true'] > nav {
+  margin-block-start: var(--pdo-navigation-group-gap);
+  scrollbar-width: none;
+}
+
+.pdo-navigation-rail[data-expanded='true'] .pdo-rail-row {
+  min-height: 0;
+  gap: 6px;
+  padding: 4px 7px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font: 400 14px/1.4 var(--font-ui);
+}
+
+.pdo-navigation-rail[data-expanded='true'] .pdo-rail-row[aria-current='page'] {
+  font-weight: 500;
+}
+
+.pdo-navigation-rail[data-expanded='true'] .pdo-rail-row > svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Pierre must follow PDO's selected app scheme instead of the browser preference. */
+.jwc-workbench-shell file-tree-container {
+  color-scheme: inherit;
+}
+
+/* File Explorer reuses the Threads split; only the tree host needs the app scheme. */
+.pdo-thread-workspace file-tree-container {
+  color-scheme: inherit;
+  --trees-bg-override: var(--background);
+  --trees-fg-override: var(--foreground);
+  --trees-fg-muted-override: var(--muted-foreground);
+  --trees-border-color-override: var(--border);
+  --trees-input-bg-override: var(--background);
+  --trees-selected-bg-override: var(--accent);
+}
+
+/* Rail itself: no chrome box ΓÇö icons play off the stage edge */
+.pdo-app-shell-rail-frame > .workbench-compact-rail {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--rail-panel) !important;
+}
+
+.pdo-app-shell-stage-wrap {
+  min-height: 0;
+  padding: var(--shell-stage-inset) var(--shell-stage-inset) var(--shell-stage-inset) 0;
+}
+
+.pdo-app-shell[data-shell-frame] .pdo-app-shell-stage-wrap {
+  padding: var(--shell-header-gap) var(--shell-stage-inset) var(--shell-stage-inset);
+}
+
+.pdo-primary-header {
+  display: grid;
+  height: var(--shell-header-height);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(128px, max-content);
+  align-items: center;
+  margin: var(--shell-stage-inset) var(--shell-stage-inset) 0;
+  background: var(--shell-canvas);
+}
+
+.pdo-primary-tab {
+  display: flex;
+  min-width: 0;
+  max-width: 240px;
+  height: 100%;
+  align-items: center;
+  padding-inline: 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--muted);
+  font: 600 11px/1.5 var(--font-ui);
+}
+
+.pdo-primary-actions {
+  grid-column: 3;
+}
+
+.pdo-primary-actions [data-placement='header'] {
+  min-height: var(--shell-header-height);
+}
+
+@media (max-width: 767px) {
+  .pdo-primary-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+
+  .pdo-primary-actions {
+    grid-column: 2;
+  }
+}
+
+.pdo-sidebar-toggle[aria-expanded="false"] {
+  width: 40px;
+  height: 40px;
+}
+
+.pdo-sidebar-toggle > * {
+  grid-area: 1 / 1;
+}
+
+.pdo-sidebar-toggle [data-sidebar-brand-mark] {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pdo-sidebar-toggle [data-sidebar-brand-mark] {
+    display: inline;
+  }
+
+  .pdo-sidebar-toggle[aria-expanded="false"]:not(:hover):not(:focus-visible) > svg,
+  .pdo-sidebar-toggle:is(:hover, :focus-visible) [data-sidebar-brand-mark] {
+    opacity: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .pdo-sidebar-toggle,
+  .pdo-sidebar-toggle[aria-expanded="false"] {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.pdo-app-shell :where([data-slot="table-container"]) {
+  background: var(--surface-content-table);
+}
+
+.pdo-app-shell :where([data-slot="card-footer"]) {
+  background: var(--card);
+}
+
+.pdo-app-shell-stage {
+  border: 0;
+  border-radius: var(--shell-stage-radius);
+  background: var(--shell-stage-bg);
+  box-shadow: none;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.pdo-app-shell[data-shell-frame] .pdo-app-shell-stage {
+  --surface-content-page: var(--shell-stage-bg);
+}
+
+/* A full-screen dock reaches the viewport edge. */
+.pdo-app-shell[data-stage-variant='workbench-columns']:not([data-shell-frame]) .pdo-app-shell-stage-wrap {
+  padding: 0;
+}
+
+.pdo-app-shell[data-stage-variant='workbench-columns']:not([data-shell-frame]) .pdo-app-shell-stage {
+  border-radius: 0;
+  background: transparent;
+}
+
+.pdo-app-shell[data-stage-variant='workbench-columns'] .pdo-workbench-auxiliary,
+.pdo-app-shell[data-stage-variant='workbench-columns'] .pdo-workbench-chat,
+.pdo-app-shell[data-stage-variant='workbench-columns'] .pdo-workbench-dock {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* First local column is a flush strip beside the rail, not a floating card. */
+.pdo-app-shell[data-stage-variant='workbench-columns'] .pdo-workbench-auxiliary {
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-bottom: 0 !important;
+  border-right: 1px solid var(--shell-stage-border) !important;
+}
+
+.pdo-app-shell[data-stage-variant='workbench-columns'] .pdo-workbench-chat {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  border-left: 0 !important;
+  border-right: 1px solid color-mix(in oklab, var(--border) 70%, transparent) !important;
+}
+
+.pdo-app-shell[data-stage-variant='workbench-columns'] .pdo-workbench-dock {
+  border-top: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+  border-left: 0 !important;
+}
+
+/*
+ * Column chrome row: one continuous bottom edge across the local columns.
+ * Heights are var(--shell-chrome-header). Sashes bridge the line so it is
+ * not cut by resize handles between columns.
+ */
+.pdo-app-shell[data-stage-variant='workbench-columns'] .pdo-workbench-split {
+  position: relative;
+  background: transparent;
+}
+
+.pdo-app-shell[data-stage-variant='workbench-columns'] .pdo-workbench-split::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--shell-chrome-header, 36px);
+  border-bottom: 1px solid var(--border);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pdo-app-shell-main {
+  gap: 0;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+}
+
+.pdo-app-shell[data-shell-frame] .pdo-app-shell-main {
+  overflow-y: auto;
+}
+
+.pdo-app-shell[data-shell-frame] :where(
+  .pdo-app-shell-main,
+  .pdo-app-shell-main > .overflow-y-auto,
+  .pdo-app-shell-main > .pdo-sheet > .overflow-y-auto,
+  .pdo-app-shell-main > .pdo-sheet > [data-slot='scroll-area'] > [data-slot='scroll-area-viewport']
+) {
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+
+.pdo-app-shell[data-shell-frame] .pdo-app-shell-main > .pdo-sheet > [data-slot='scroll-area'] > [data-slot='scroll-area-scrollbar'] {
+  display: none;
+}
+
+/* Nested sheets/panels: no second outer frame inside the stage */
+.pdo-app-shell-stage .pdo-sheet {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent;
+}
+
+/* Soft internal splits only ΓÇö never a second full-page rectangle */
+.pdo-app-shell-stage .workbench-chat-panel,
+.pdo-app-shell-stage .jwc-workbench-shell {
+  background: transparent;
+}
+
+/* Layout variant hooks retained for theme settings; all use the same one-frame geometry */
+.pdo-app-shell[data-shell-layout='inset'],
+.pdo-app-shell[data-shell-layout='floating'],
+.pdo-app-shell[data-shell-layout='sidebar'] {
+  background: var(--shell-canvas);
+}
+
+/* Global/legacy rail values remain distinct from the contextual sidebar. */
+/* Split dimensions and content caps mirror workbench-shell-layout.ts. */
+:root {
+  --shell-rail-expanded: 248px;
+  --shell-global-rail-width: 58px;
+  --shell-rail-compact: 58px;
+  --shell-dock-tab-rail: 40px;
+  --shell-gap: 0px;
+  --shell-split-handle: 5px;
+  /* Shared conversation/work chrome; Members is an on-demand destination. */
+  --shell-chrome-header: 36px;
+  /* Legacy member dimensions do not contribute to the conversation floor. */
+  --shell-members-rail: 250px;
+  --shell-members-rail-min: 220px;
+  --shell-members-rail-max: 340px;
+  --shell-message-column-min: 480px;
+  --shell-chat-min: 480px;
+  --shell-chat-default: 720px;
+  --shell-dock-min: 360px;
+  --shell-dock-default: 480px;
+  --shell-content-max: 950px;
+  --shell-composer-max: 800px;
+  --shell-stage-inset: 10px;
+  --shell-stage-radius: 14px;
+}
+
+.jwc-workbench-shell {
+  width: 100%;
+  min-height: 0;
+}
+
+/* Page geometry values are authored in visual.manifest.json's page-layout section. */
+.pdo-page-frame {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  width: 100%;
+  min-width: 0;
+  max-width: var(--page-frame-max);
+  margin-inline: auto;
+  padding: var(--page-gutter-block) var(--page-gutter-inline);
+  gap: var(--page-section-gap);
+}
+
+/* File Explorer is a full-bleed workbench surface, not a registry page. */
+.pdo-page-frame[data-page-frame="library"],
+.pdo-page-frame[data-page-frame="recent"] {
+  max-width: none;
+  padding: 0;
+  gap: 0;
+  align-content: stretch;
+}
+
+.pdo-page-frame > * {
+  min-width: 0;
+}
+
+.pdo-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-group-gap);
+  min-width: 0;
+}
+
+@media (min-width: 40rem) {
+  .pdo-page-header {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+
+.pdo-page-section {
+  min-width: 0;
+}
+
+.pdo-page-section[data-page-section='divided'],
+.pdo-page-section[data-page-section='contained'] {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.pdo-page-section[data-page-section='contained'] {
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+/* Chat column chrome is a single top flap-tab row; no second title band. */
+
+/* ScrollArea owns its content wrapper. Child pages retain their display and cap. */
+[data-slot='scroll-area-content'] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Conversation must wrap inside the chat panel ΓÇö block horizontal growth from long tokens/paths */
+.jwc-workbench-shell #chat [data-slot='scroll-area-viewport'],
+.jwc-workbench-shell .workbench-chat-panel [data-slot='scroll-area-viewport'] {
+  overflow-x: hidden;
+}
+
+.jwc-workbench-shell #chat [data-slot='scroll-area-content'],
+.jwc-workbench-shell .workbench-chat-panel [data-slot='scroll-area-content'] {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.jwc-workbench-shell #chat .group.is-assistant,
+.jwc-workbench-shell .workbench-chat-panel .group.is-assistant {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.jwc-workbench-shell #chat [data-streamdown],
+.jwc-workbench-shell .workbench-chat-panel [data-streamdown] {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Content links need readable text in both app themes; primary is an accent fill. */
+.jwc-workbench-shell #chat [data-streamdown='link'] {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Long code scrolls inside the conversation, never by widening the document. */
+.jwc-workbench-shell #chat pre {
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.jwc-workbench-shell #chat pre code {
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.pdo-category-rail-trigger {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 17.875px;
+  color: var(--muted-foreground);
+}
+
+.pdo-category-rail-trigger[data-state='active'] {
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.pdo-category-rail-trigger svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--muted-foreground);
+}
+
+/* Register the Tailwind sidebar color utilities from the --sidebar* tokens
+ * (values defined per theme in tokens.css). */
+@theme inline {
+  /* Default UI sans family (migrated from fumadocs-theme.css). */
+  --font-sans: var(--bd-font-ui);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}

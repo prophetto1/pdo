@@ -1,0 +1,100 @@
+{
+  "upstream": "https://github.com/openagents-org/openagents",
+  "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE.Apache-2.0",
+  "files": [
+    {
+      "source": "workspace/frontend/components/agents/agent-setup.tsx",
+      "blob": "77bfd048ed42e67fb0ce66f5038ec5412cf400f3",
+      "source_sha256_lf": "b7c83fb08e47f88dba9fb01348c638d9b519ee4fea039feb2488e21888eaa773",
+      "symbol": "AgentSetup",
+      "target": "apps/web/src/components/agents/add-agent/AgentExecutionSetup.tsx",
+      "adaptation": "PDO selection state and setup-to-definition handoff"
+    },
+    {
+      "source": "workspace/frontend/components/agents/agent-setup-market.tsx",
+      "blob": "00bd8120fcf9675276092d2f65e957c8441745c4",
+      "source_sha256_lf": "9648ebc52ba1f9721d1cbe37ddf958d00af8090e9850915b353cd32541411a0d",
+      "symbol": "MarketCard and MarketGallery",
+      "target": "apps/web/src/components/agents/add-agent/AgentPresetGallery.tsx",
+      "adaptation": "PDO groups, scoped preset data and responsive adjacent panel"
+    },
+    {
+      "source": "workspace/frontend/components/agents/agent-setup-status.tsx",
+      "blob": "21e9ac8e6039aa9b37e0798d2875b0ce0309f79c",
+      "source_sha256_lf": "d6e3b3e915210b2bed419f23b7c82014a02f35f2ad9d95bedd8add982c82a26f",
+      "symbol": "MarketStatusBadge",
+      "target": "apps/web/src/components/agents/add-agent/AgentPresetStatus.tsx",
+      "adaptation": "Live PDO status and closed labels"
+    },
+    {
+      "source": "workspace/frontend/components/agents/agent-setup-wizard.tsx",
+      "blob": "c7c6683e8ba1b2995efc3a70cdf7464ca19d1ab0",
+      "source_sha256_lf": "60b31fd905d31fcd9124aebe27d29a84e468524b212527edfad2f426edc11c43",
+      "symbol": "AgentSetupWizard",
+      "target": "apps/web/src/components/agents/add-agent/AgentPresetSetupPanel.tsx",
+      "adaptation": "PDO-attached project and existing account/option authorities"
+    },
+    {
+      "source": "workspace/frontend/components/agents/agent-setup-auth-choice.tsx",
+      "blob": "fe87e873975a458a2fb46ea4ae0cbab8eb9f707e",
+      "source_sha256_lf": "3014ea1f6ff8665bff147c82a6cd3ed9596fd82c2c19032107e8c6b0e4478ad1",
+      "symbol": "AgentSetupAuthChoice",
+      "target": "apps/web/src/components/agents/add-agent/AgentSetupAuthChoice.tsx",
+      "adaptation": "Server-released account method and PDO styling"
+    },
+    {
+      "source": "workspace/frontend/components/agents/agent-setup-model-fields.tsx",
+      "blob": "616971e7b1163d10e2187a8c406ca1e597ef1716",
+      "source_sha256_lf": "48198dcc3b5ec1af7ca82ea04f1d99e6ee60f9d0cb82215e92cb8f90ae30ceb3",
+      "symbol": "CuratedModelField and DeviceModelField",
+      "target": "apps/web/src/components/agents/add-agent/AgentSetupModelField.tsx",
+      "adaptation": "Server-owned execution option identity and readiness"
+    },
+    {
+      "source": "workspace/frontend/components/agents/agent-setup-manual-sign-in.tsx",
+      "blob": "f01cd4f1be5d49f28746837e44825e52e3a989c0",
+      "source_sha256_lf": "6339db83638adf0c0096f0e90285c19bf8a3f26299898b80c52342a77ce89d05",
+      "symbol": "ManualSignInGuide",
+      "target": "apps/web/src/components/agents/add-agent/AgentPresetSetupPanel.tsx",
+      "adaptation": "Attended official Codex guidance and recheck"
+    },
+    {
+      "source": "workspace/frontend/components/agents/browser-agent-login.tsx",
+      "blob": "52e30bc3552217a0f6fda07be3a8e0e6f62cb7f6",
+      "source_sha256_lf": "1f1d0522683ba8ca52420c31e35dbd0b2ebd9a5b8100dff19426d0be72688512",
+      "symbol": "BrowserAgentLogin and safeLoginUrl",
+      "target": "apps/web/src/components/agents/add-agent/CodexBrowserSignIn.tsx",
+      "adaptation": "Scoped sign-in, validated link, polling, cancel and recheck through PDO."
+    },
+    {
+      "source": "workspace/frontend/components/agents/use-runtime-detection.ts",
+      "blob": "73222b90733682f46376b6b6cc773e79bbe5449b",
+      "source_sha256_lf": "9fad91caac828066e398b6c1509f1305a29e6c0cec3b145bd6dae61f04f7660c",
+      "symbol": "useRuntimeDetection",
+      "target": "apps/web/src/components/agents/add-agent/CodexBrowserSignIn.tsx",
+      "adaptation": "Readiness refresh through the local account query and its request generation."
+    },
+    {
+      "source": "packages/launcher/src/renderer/components/agent-auth/use-cli-login.ts",
+      "blob": "38a9e77dbc5e4069b85535465d4360907a24c678",
+      "source_sha256_lf": "01f85b793289c72c8e2eccf847faaa03bc6235fb22ee990ea61330b867e76178",
+      "symbol": "useCliLogin",
+      "target": "apps/web/src/components/agents/add-agent/CodexBrowserSignIn.tsx",
+      "adaptation": "Attended browser sign-in lifecycle via the local host boundary, with cancel on leaving setup.",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json"
+    },
+    {
+      "source": "packages/agent-connector/src/browser-login.js",
+      "blob": "c1e8cfa7b4ecdc4d6f46b3029cb980fa23216124",
+      "source_sha256_lf": "a0ad2dc17b1893dd11943bb49c6caaf9c6feacf20024ab726b1907f648f2fd91",
+      "symbol": "BrowserLogin and loginDetails",
+      "target": "services/api/app/codex_account_setup.py",
+      "adaptation": "Adapted exact device URL/code recognition, one-attempt ownership and account verification after exit. Native browser login uses the structured Codex app-server.",
+      "license": "MIT",
+      "license_basis": "packages/agent-connector/package.json"
+    }
+  ]
+}

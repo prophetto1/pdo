@@ -1,0 +1,453 @@
+{
+  "version": 1,
+  "recipes": {
+    "registry": {
+      "maxWidthToken": "--shell-table-content-max"
+    },
+    "settings": {
+      "maxWidthToken": "--shell-settings-content-max"
+    },
+    "standard": {
+      "maxWidthToken": "--shell-settings-content-max"
+    },
+    "focused": {
+      "maxWidthToken": "--page-focused-content-max"
+    },
+    "workspace": {
+      "maxWidthToken": "--shell-workspace-content-max"
+    }
+  },
+  "pages": {
+    "home": {
+      "source": "src/routes/home.tsx",
+      "shell": "product",
+      "components": [
+        "HomePage"
+      ],
+      "inventory": [
+        "P04"
+      ],
+      "recipe": "focused",
+      "status": "ready"
+    },
+    "projects": {
+      "source": "src/routes/projects.tsx",
+      "recipe": "registry",
+      "shell": "product",
+      "components": [
+        "ProjectsPage"
+      ],
+      "inventory": [
+        "P05",
+        "P06"
+      ],
+      "status": "ready"
+    },
+    "library": {
+      "source": "src/routes/library.tsx",
+      "recipe": "workspace",
+      "shell": "product",
+      "components": [
+        "LibraryPage"
+      ],
+      "inventory": [
+        "P07",
+        "P08"
+      ],
+      "status": "ready"
+    },
+    "project-files": {
+      "source": "src/routes/project-files.tsx",
+      "recipe": "settings",
+      "shell": "product",
+      "components": [
+        "ProjectFilesPage"
+      ],
+      "inventory": [
+        "P07"
+      ],
+      "status": "ready"
+    },
+    "agents": {
+      "source": "src/routes/agents.tsx",
+      "recipe": "registry",
+      "shell": "product",
+      "components": [
+        "AgentsRosterPage"
+      ],
+      "inventory": [
+        "P09"
+      ],
+      "status": "ready"
+    },
+    "agents-new": {
+      "source": "src/routes/agents-new.tsx",
+      "recipe": "registry",
+      "shell": "product",
+      "components": [
+        "AgentCreatePage"
+      ],
+      "inventory": [
+        "P10"
+      ],
+      "status": "ready"
+    },
+    "agent-detail": {
+      "source": "src/routes/agent-detail.tsx",
+      "recipe": "focused",
+      "shell": "product",
+      "components": [
+        "AgentDetailPage"
+      ],
+      "inventory": [
+        "P11"
+      ],
+      "status": "ready"
+    },
+    "recent": {
+      "source": "src/routes/recent-conversations.tsx",
+      "recipe": "registry",
+      "shell": "product",
+      "components": [
+        "RecentConversationsPage"
+      ],
+      "inventory": [
+        "P12"
+      ],
+      "status": "ready"
+    },
+    "repositories": {
+      "source": "src/routes/workspace-unavailable.tsx",
+      "recipe": "settings",
+      "shell": "product",
+      "components": [
+        "ProjectRepositoriesPage"
+      ],
+      "inventory": [
+        "P13"
+      ],
+      "status": "ready"
+    },
+    "local-environment": {
+      "source": "src/routes/local-environment.tsx",
+      "recipe": "settings",
+      "shell": "product",
+      "components": [
+        "LocalEnvironmentPage"
+      ],
+      "inventory": [
+        "P14"
+      ],
+      "status": "ready"
+    },
+    "admin-overview": {
+      "source": "src/components/organization-settings/OrganizationSettingsOverview.tsx",
+      "recipe": "settings",
+      "shell": "admin",
+      "components": [
+        "AdminAiOverviewPage"
+      ],
+      "inventory": [
+        "A01"
+      ],
+      "status": "ready",
+      "routeSource": "src/routes/admin-ai-pages.tsx"
+    },
+    "admin-voice": {
+      "source": "src/components/organization-settings/VoiceSettings.tsx",
+      "recipe": "settings",
+      "shell": "admin",
+      "components": [
+        "AdminAiVoiceLibraryPage"
+      ],
+      "inventory": [
+        "A05"
+      ],
+      "status": "ready",
+      "routeSource": "src/routes/admin-ai-pages.tsx"
+    },
+    "personal-account": {
+      "source": "src/routes/account.tsx",
+      "recipe": "settings",
+      "shell": "product",
+      "components": [
+        "AccountPage"
+      ],
+      "inventory": [
+        "P16"
+      ],
+      "status": "ready"
+    },
+    "project-skills": {
+      "source": "src/routes/skills.tsx",
+      "recipe": "standard",
+      "shell": "product",
+      "components": [
+        "ProjectSkillsPage"
+      ],
+      "inventory": [
+        "P01"
+      ],
+      "status": "ready"
+    },
+    "project-issues": {
+      "source": "src/routes/issues.tsx",
+      "recipe": "standard",
+      "shell": "product",
+      "components": [
+        "ProjectIssuesPage"
+      ],
+      "inventory": [
+        "P02"
+      ],
+      "status": "ready"
+    },
+    "project-knowledge": {
+      "source": "src/routes/knowledge.tsx",
+      "recipe": "standard",
+      "shell": "product",
+      "components": [
+        "ProjectKnowledgePage"
+      ],
+      "inventory": [
+        "P03"
+      ],
+      "status": "ready"
+    },
+    "routines": {
+      "source": "src/routes/routines.tsx",
+      "recipe": "standard",
+      "shell": "product",
+      "components": [
+        "ProjectRoutinesPage"
+      ],
+      "inventory": [
+        "P17"
+      ],
+      "status": "ready"
+    }
+  },
+  "exceptions": {
+    "landing": {
+      "source": "src/routes/landing.tsx",
+      "shell": "access",
+      "components": [
+        "LandingPage"
+      ],
+      "inventory": [
+        "P01"
+      ],
+      "reason": "Public entry with an explicit login link and authenticated account routing."
+    },
+    "login": {
+      "source": "src/routes/login.tsx",
+      "shell": "access",
+      "components": [
+        "LoginPage"
+      ],
+      "inventory": [
+        "P02"
+      ],
+      "reason": "Compact authentication form under AuthShell, independent of the product rail."
+    },
+    "signup": {
+      "source": "src/routes/signup.tsx",
+      "shell": "redirect",
+      "components": [
+        "SignupPage"
+      ],
+      "inventory": [
+        "P02"
+      ],
+      "reason": "Retired signup route redirects to Login; it does not own another page frame."
+    },
+    "auth-complete": {
+      "source": "src/routes/auth-complete.tsx",
+      "shell": "access",
+      "components": [
+        "AuthCompletePage"
+      ],
+      "inventory": [
+        "P03"
+      ],
+      "reason": "Authentication completion feedback and redirect; no document page body."
+    },
+    "context-required": {
+      "source": "src/main.tsx",
+      "shell": "access",
+      "components": [
+        "OrganizationProjectContextRequiredPage"
+      ],
+      "inventory": [
+        "P15"
+      ],
+      "reason": "Compact standalone context/recovery state."
+    },
+    "admin-host": {
+      "source": "src/routes/admin-ai-root.tsx",
+      "shell": "admin",
+      "components": [
+        "AdminAiRootPage"
+      ],
+      "inventory": [
+        "A06"
+      ],
+      "reason": "Separate administration shell owns its navigation, authorization and access states."
+    },
+    "admin-error": {
+      "source": "src/routes/admin-ai-route-error.tsx",
+      "shell": "access",
+      "components": [
+        "AdminAiRouteErrorPage"
+      ],
+      "inventory": [
+        "A06"
+      ],
+      "reason": "Compact semantic route-error surface."
+    },
+    "catalog": {
+      "source": "src/components/organization-settings/AiCatalogSettings.tsx",
+      "shell": "admin",
+      "components": [
+        "AdminAiCatalogPage"
+      ],
+      "inventory": [
+        "A02"
+      ],
+      "reason": "Fluid navigator/detail workspace with its own drawer and pane scroll regions.",
+      "routeSource": "src/routes/admin-ai-pages.tsx"
+    },
+    "harnesses": {
+      "source": "src/components/organization-settings/HarnessSettings.tsx",
+      "shell": "admin",
+      "components": [
+        "AdminAiHarnessesPage"
+      ],
+      "inventory": [
+        "A03"
+      ],
+      "reason": "Fluid navigator/detail workspace, sharing admin workspace header geometry.",
+      "routeSource": "src/routes/admin-ai-pages.tsx"
+    },
+    "service-roles": {
+      "source": "src/components/organization-settings/ServiceRolesSettings.tsx",
+      "shell": "admin",
+      "components": [
+        "AdminAiServiceRolesPage"
+      ],
+      "inventory": [
+        "A04"
+      ],
+      "reason": "Fluid assignment workspace with independent navigator and detail regions.",
+      "routeSource": "src/routes/admin-ai-pages.tsx"
+    },
+    "workbench": {
+      "source": "src/routes/workbench.tsx",
+      "shell": "workspace",
+      "components": [
+        "WorkbenchPage"
+      ],
+      "inventory": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "W06",
+        "W07",
+        "W08",
+        "W09",
+        "W10"
+      ],
+      "reason": "Resizable workspace; message/composer have independent existing caps. Reserved docks remain reserved."
+    },
+    "workbench-error": {
+      "source": "src/main.tsx",
+      "shell": "access",
+      "components": [
+        "WorkbenchRouteError"
+      ],
+      "inventory": [
+        "W01"
+      ],
+      "reason": "Semantic route recovery, not an ordinary content page."
+    },
+    "hq-demo": {
+      "source": "src/routes/hq-control-tower-design.tsx",
+      "shell": "demo",
+      "components": [
+        "HqControlTowerDesignPage"
+      ],
+      "inventory": [
+        "D01"
+      ],
+      "reason": "Explicit design demonstration; bubble geometry is not production page precedent."
+    },
+    "board-demo": {
+      "source": "src/routes/board-rules-visual.tsx",
+      "shell": "demo",
+      "components": [
+        "BoardRulesVisualPage"
+      ],
+      "inventory": [
+        "D02"
+      ],
+      "reason": "Explicit board visual-state demonstration."
+    },
+    "auth-boundary": {
+      "source": "src/components/auth/RequireAuth.tsx",
+      "shell": "access",
+      "components": [
+        "RequireAuth"
+      ],
+      "inventory": [
+        "P02"
+      ],
+      "reason": "Existing server-validated authentication boundary and loading state."
+    },
+    "redirects": {
+      "source": "src/main.tsx",
+      "shell": "redirect",
+      "components": [
+        "Navigate",
+        "CanonicalProjectRouteRedirect",
+        "LegacyAccountOrganizationRouteRedirect",
+        "LegacyAccountProjectRouteRedirect",
+        "LegacyAgentDetailRedirect",
+        "LegacyChatSessionRedirect",
+        "LegacyHomeRedirect",
+        "LegacySearchRedirect",
+        "LegacyWorkspaceOrganizationRouteRedirect",
+        "LegacyWorkspaceProjectRouteRedirect",
+        "ProjectSessionChatRedirect",
+        "ProjectRootRedirect"
+      ],
+      "inventory": [
+        "P01"
+      ],
+      "reason": "Aliases preserve routing to registered destinations; each alias reuses destination geometry."
+    },
+    "legacy-settings": {
+      "source": "src/routes/legacy-organization-settings-redirect.tsx",
+      "shell": "redirect",
+      "components": [
+        "LegacyOrganizationSettingsRedirect"
+      ],
+      "inventory": [
+        "A01"
+      ],
+      "reason": "Compatibility redirect to the canonical administration pages."
+    },
+    "recover-password": {
+      "source": "src/routes/recover-password.tsx",
+      "shell": "access",
+      "components": [
+        "RecoverPasswordPage"
+      ],
+      "inventory": [
+        "P02"
+      ],
+      "reason": "Password recovery uses the public authentication form and its compact width."
+    }
+  }
+}

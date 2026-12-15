@@ -1,0 +1,38 @@
+{
+  "schema_version": "pdo.provider-catalog.v1",
+  "schema_hash": "38de564f69368496783496a10d772c638879448686466cbda9b6cb8e154e0fad",
+  "source_revision": "voice-runtime:test-fixture",
+  "adapters": [
+    {
+      "adapter_id": "pipecat.soniox.stt",
+      "capability": "stt",
+      "provider_ids": ["soniox"],
+      "service_ids": ["soniox.streaming-stt"],
+      "model_ids": ["stt-rt-v5"],
+      "connection_kinds": ["api_key"],
+      "auth_method_ids": ["soniox.api-key"],
+      "streaming": true,
+      "cancellation": true,
+      "session_affinity": true,
+      "dependency_revision": "pipecat:1.7.0",
+      "runtime_revision": "voice-runtime:test-fixture",
+      "runtime_artifact_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "adapter_id": "pipecat.soniox.tts",
+      "capability": "tts",
+      "provider_ids": ["soniox"],
+      "service_ids": ["soniox.streaming-tts"],
+      "model_ids": ["soniox-tts-v1"],
+      "voice_ids": ["soniox.default"],
+      "connection_kinds": ["api_key"],
+      "auth_method_ids": ["soniox.api-key"],
+      "streaming": true,
+      "cancellation": true,
+      "session_affinity": true,
+      "dependency_revision": "pipecat:1.7.0",
+      "runtime_revision": "voice-runtime:test-fixture",
+      "runtime_artifact_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ]
+}

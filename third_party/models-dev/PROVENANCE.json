@@ -1,0 +1,21 @@
+{
+  "counts": {
+    "lab_model_sources": 362,
+    "lab_models": 362,
+    "paths": 8033,
+    "provider_model_sources": 7467,
+    "provider_models": 7188,
+    "providers": 204,
+    "symlinks": 176,
+    "windows_incompatible_paths": 212
+  },
+  "donor_commit": "78bdefe1cf8776427a1c6702116c3139bc700ebb",
+  "donor_commit_timestamp": "2026-08-28T12:08:08Z",
+  "donor_tree": "bb7776578b812488b17a1e60e4cc3b0aa77756fc",
+  "generated_catalog_sha256": "c0549caec76fd5da8eb3eb8359e07ceba17df9a9a7bf7ce635700263218c3741",
+  "imported_at": "2026-08-28T09:05:00Z",
+  "importer_version": "pdo-modelsdev-import-v1",
+  "schema_version": 1,
+  "source_manifest_sha256": "f685e17775c60b39424ddaa6b98161350cf9bcf3d30655ca79d14a910812f450",
+  "upstream": "https://github.com/sst/models.dev"
+}

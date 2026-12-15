@@ -1,0 +1,899 @@
+/*
+ * GENERATED FILE — do not edit by hand.
+ * Source: src/config/visual.manifest.json
+ * Regenerate: pnpm --dir apps/web run manifest:emit
+ */
+
+/* ════════════════════════════════════════════════════════════════════════
+ * 1. PRIMITIVES — theme-independent (fonts, fixed accents)
+ * ════════════════════════════════════════════════════════════════════════ */
+:root {
+  /*
+   * TWO product fonts — every surface resolves to one of these:
+   *   --font-ui   = Inter (Lia-style modern UI)
+   *   --font-mono = JetBrains Mono   (code / terminal)
+   * Defaults load via font-face-loader from visual.manifest.json. The --bd-font-* /
+   * --pdo-font-* / --font-* names below are deprecated FORWARDERS kept for
+   * back-compat — migrate consumers to the two canonical names, then delete.
+   * (Instrument Serif removed: it was referenced but never loaded or used.)
+   */
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Display + prose are slots — forward to --font-ui until Appearance applies per-slot faces. */
+  --font-display: var(--font-ui);
+  --font-prose: var(--font-ui);
+
+  /* deprecated forwarders → resolve to the two canonical fonts above */
+  --bd-font-ui: var(--font-ui);
+  --bd-font-prose: var(--font-ui);
+  --bd-font-display: var(--font-ui);
+  --bd-font-mono: var(--font-mono);
+  --pdo-font-display: var(--font-ui);
+  --pdo-font-sans: var(--font-ui);
+  --pdo-font-mono: var(--font-mono);
+  --font-display: var(--font-ui);
+  --font-sans: var(--font-ui);
+  --font-nav: var(--font-ui);
+  --app-font-sans: var(--font-ui);
+
+  /* PDO shared interaction point color, sourced from Lia Modern Night. */
+  --pdo-point: #D9FF7A;
+  --pdo-point-foreground: #171717;
+
+  /* PDO fixed content accents (theme-independent, home/marketing content). */
+  --pdo-brand-k: #f06138;
+  --pdo-brand-a: #2e6bff;
+  /* RCI presence identity is fixed to PDO blue and never theme-controlled. */
+  --rail-presence-online: var(--pdo-brand-a);
+  --pdo-brand-i: #a87cf7;
+  --pdo-brand-i-strong: #8a5cd9;
+  --pdo-ink: #14141a;
+  --pdo-ink-2: #3a3a40;
+  --pdo-ink-3: #6a6a72;
+  --pdo-paper: #f6f4ef;
+  --pdo-paper-border: #d8d3c8;
+  --layer-k: var(--pdo-brand-k);
+  --layer-a: var(--pdo-brand-a);
+  --layer-i: var(--pdo-brand-i);
+  --layer-k-bg: rgba(240, 97, 56, 0.16);
+  --layer-a-bg: rgba(46, 107, 255, 0.16);
+  --layer-i-bg: rgba(168, 124, 247, 0.18);
+
+  /* PDO A8 typography roles (display/marketing scale — retained, unchanged). */
+  --type-a8-display-size: 56px;
+  --type-a8-display-lh: 1.07;
+  --type-a8-display-tracking: -0.03em;
+  --type-a8-title-size: 28px;
+  --type-a8-title-lh: 1.21;
+  --type-a8-title-tracking: -0.01em;
+  --type-a8-body-size: 16px;
+  --type-a8-body-lh: 1.55;
+  --type-a8-mono-size: 13px;
+  --type-a8-mono-lh: 1.69;
+  --type-a8-eyebrow-size: 11px;
+  --type-a8-eyebrow-lh: 1.18;
+  --type-a8-eyebrow-tracking: 0.16em;
+
+  /* Workbench prose scale (retained, unchanged). */
+  --workbench-prose-font-size: 1rem;
+  --workbench-prose-line-height: 1.6;
+  --workbench-prose-block-gap: 0.8rem;
+  --workbench-prose-heading-letter-spacing: -0.02em;
+  --workbench-prose-h1-size: clamp(1.8rem, 2.6vw, 2.35rem);
+  --workbench-prose-h2-size: clamp(1.3rem, 2vw, 1.6rem);
+  --workbench-prose-h3-size: clamp(1.1rem, 1.6vw, 1.25rem);
+  --workbench-prose-h4-size: 1.05rem;
+  --workbench-prose-h2-top: 1.55rem;
+  --workbench-prose-h3-top: 1.2rem;
+  --workbench-prose-h4-top: 1rem;
+  --workbench-prose-heading-bottom: 0.5rem;
+  --workbench-prose-code-inline-padding: 0.02rem 0.18rem;
+
+  /* Docs article scale (retained, unchanged). */
+  --bd-docs-page-title-size: clamp(1.25rem, 1.5vw, 1.375rem);
+  --bd-docs-page-title-weight: 600;
+  --bd-docs-description-size: 0.875rem;
+  --bd-docs-prose-font-size: 0.9375rem;
+  --bd-docs-prose-line-height: 1.55;
+  --bd-docs-prose-block-gap: 0.65rem;
+  --bd-docs-prose-heading-letter-spacing: -0.015em;
+  --bd-docs-prose-h1-size: clamp(1.15rem, 1.5vw, 1.25rem);
+  --bd-docs-prose-h2-size: clamp(1.05rem, 1.35vw, 1.125rem);
+  --bd-docs-prose-h3-size: 1rem;
+  --bd-docs-prose-h4-size: 0.9375rem;
+  --bd-docs-prose-h2-top: 1.25rem;
+  --bd-docs-prose-h3-top: 0.95rem;
+  --bd-docs-prose-h4-top: 0.75rem;
+  --bd-docs-prose-heading-bottom: 0.4rem;
+  --bd-docs-code-block-size: 0.8125rem;
+  --bd-docs-table-size: 0.8125rem;
+
+  /* UI chrome (retained). --bd-fs-body now equals the --text-ui-sm role. */
+  --bd-fs-body: 14px;
+  --bd-fs-label: 12px;
+  --bd-fs-sidebar: 14px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ * 1b. PRIMITIVE SCALES — theme-independent system scales (NEW)
+ *     One source of truth for type / space / radius / motion. These replace the
+ *     inline magic numbers (text-[11.5px], rounded-[5px], py-2.5, …). Registered
+ *     as Tailwind utilities by the @theme block at the bottom of this file.
+ * ════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* — UI type ramp: 6 steps + overline, each size paired with lh + tracking — */
+  --ui-text-2xs: 0.6875rem;  --ui-lh-2xs: 1rem;     --ui-track-2xs: 0.005em;  /* 11/16  micro meta, mono caption */
+  --ui-text-xs:  0.75rem;    --ui-lh-xs:  1rem;     --ui-track-xs:  0em;       /* 12/16  notes, secondary */
+  --ui-text-sm:  0.8125rem;  --ui-lh-sm:  1.125rem; --ui-track-sm:  -0.006em;  /* 13/18  WORKHORSE: rows, labels, dense body */
+  --ui-text-md:  0.875rem;   --ui-lh-md:  1.25rem;  --ui-track-md:  -0.01em;   /* 14/20  input text, emphasis */
+  --ui-text-lg:  1rem;       --ui-lh-lg:  1.375rem; --ui-track-lg:  -0.011em;  /* 16/22  card + section + page titles */
+  --ui-text-xl:  1.25rem;    --ui-lh-xl:  1.625rem; --ui-track-xl:  -0.018em;  /* 20/26  metric numbers, hero */
+  --ui-text-overline: 0.6875rem; --ui-lh-overline: 0.875rem; --ui-track-overline: 0.12em; /* 11/14 +0.12em uppercase 600 */
+  --ui-weight-overline: 600;
+  --ui-numeric: tabular-nums; /* apply to any cell that holds a value/number */
+
+  /* — Spacing scale (raw; use directly or via aligned numeric utilities) — */
+  --space-1: 0.25rem;  /* 4  */
+  --space-2: 0.375rem; /* 6  */
+  --space-3: 0.5rem;   /* 8  */
+  --space-4: 0.75rem;  /* 12 */
+  --space-5: 1rem;     /* 16 */
+  --space-6: 1.25rem;  /* 20 */
+  --space-7: 1.5rem;   /* 24 */
+  --space-8: 2rem;     /* 32 */
+
+  /* — Density: component heights + paddings derived from the scale — */
+  --row-h: 2.125rem;             /* 34  properties / key-value row */
+  --row-h-compact: 1.875rem;     /* 30 compact settings/table row */
+  --control-h: 2.125rem;         /* 34  input / select / button (was the ad-hoc h-8/h-9 mix) */
+  --control-h-sm: 1.75rem;       /* 28 compact controls without shrinking text */
+  --card-pad: 1rem;              /* 16 */
+  --card-pad-lg: 1.25rem;        /* 20 */
+  --rail-pad-x: 1rem;            /* 16  right-rail row inset */
+
+  /* — Radius family (one system; replaces the 5/8/10/12 mix) — */
+  --radius: 0.5rem;            /* 8  legacy base, kept */
+  --radius-control: 0.375rem; /* 7  inputs, buttons, tabs, chips-as-controls */
+  --radius-card: 0.625rem;     /* 10 cards, sheets, sections */
+  --radius-pill: 9999px;       /* status pills, swatches */
+  --bd-radius: var(--radius-card);
+
+  /* — Motion — */
+  --ease-out: cubic-bezier(0.2, 0.6, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 160ms;
+  --dur-slow: 240ms;
+
+  /* — Focus ring: resolves against the ACTIVE theme's --background + --ring — */
+  --focus-ring: 0 0 0 2px var(--background), 0 0 0 4px color-mix(in oklab, var(--ring) 62%, transparent);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ * 2. THEME: DAY (:root) — Linear light.
+ *    White content on #f7f8f8 canvas, #e5e6e9 hairlines, lime point #D9FF7A.
+ * ════════════════════════════════════════════════════════════════════════ */
+:root {
+  color-scheme: light;
+
+  /* — Surface roles (light: lower number = lighter chrome, cards = pure white) — */
+  --pdo-point: #135b45;
+  --pdo-point-foreground: #ffffff;
+  --surface-content-page: #ffffff;
+  --surface-content-table: #ffffff;
+  --surface-content-header: #f7f7f7;
+  --surface-base: #f7f7f7;   /* canvas behind panels / gaps */
+  --surface-sunken: #f5f5f3; /* wells, inset tracks */
+  --surface-raised: #fafaf9; /* = --card */
+  --surface-overlay: #ffffff;/* = --popover */
+  --surface-hover: #e9eaec;  /* = --accent */
+  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  /* — Canonical semantic palette (shadcn) — */
+  --background: #f7f7f7;
+  --foreground: #151515;
+  --card: var(--surface-raised);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-overlay);
+  --popover-foreground: var(--foreground);
+  --secondary: #f5f5f3;
+  --secondary-foreground: var(--foreground);
+  --muted: #f5f5f3;
+  --muted-foreground: var(--ink-3);
+  --accent: #ebebeb;
+  --accent-foreground: var(--foreground);
+  --border: #d5d5d5;
+  --border-strong: #a3a3a3;
+  --divider: #e5e5e5;
+  --input: #bdbdbd;
+  --primary: var(--pdo-point);
+  --primary-foreground: var(--pdo-point-foreground);
+  --ring: color-mix(in oklab, var(--primary) 60%, transparent);
+
+  /* — Ink ramp — */
+  --ink-1: var(--foreground);
+  --ink-2: #454545;  /* body secondary */
+  --ink-3: #737373;  /* muted label — clears 4.5:1 on white */
+  --ink-4: #8a8f98;  /* meta */
+  --text-2: var(--ink-2);
+  --text-4: var(--ink-4);
+  --border-hairline: rgba(0, 0, 0, 0.08);
+  --success: #26805f;
+  --warning: #b2641c;
+
+  /* — Elevation — */
+  --elevation-1: 0 1px 2px rgba(18, 19, 23, 0.05), 0 4px 12px -4px rgba(18, 19, 23, 0.08);
+  --elevation-2: 0 2px 4px rgba(18, 19, 23, 0.06), 0 12px 28px -8px rgba(18, 19, 23, 0.12);
+  --elevation-3: 0 4px 8px rgba(18, 19, 23, 0.07), 0 24px 50px -12px rgba(18, 19, 23, 0.18);
+
+  /* — Sidebar — */
+  --sidebar: #f5f5f5;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--pdo-point);
+  --sidebar-primary-foreground: var(--pdo-point-foreground);
+  --sidebar-accent: #eceef1;
+  --sidebar-accent-foreground: #121213;
+  --sidebar-hover: #eceef1;
+  --sidebar-active: #e3e5ea;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: var(--ring);
+
+  /* — Rail chrome — */
+  --rail-panel: var(--sidebar);
+  --rail-hover: var(--sidebar-hover);
+  --rail-fg: var(--ink-1);
+  --rail-fg-secondary: var(--ink-2);
+  --rail-fg-muted: var(--ink-3);
+  --rail-fg-subtle: var(--ink-4);
+  --rail-active-fg: var(--rail-fg);
+  --rail-active-bg: var(--sidebar-active);
+  --rail-divider: var(--divider);
+  --rail-overlay: var(--popover);
+  --rail-menu-border: var(--border);
+  --rail-menu-shadow: var(--elevation-3);
+  --rail-brand-from: var(--pdo-point);
+  --rail-brand-to: var(--pdo-point);
+  --rail-brand-fg: var(--pdo-point-foreground);
+  --rail-brand-highlight: var(--surface-highlight);
+  --rail-radius: var(--radius-control);
+  --rail-presence-idle: var(--warning);
+  --rail-presence-offline: var(--ink-4);
+  --rail-danger: var(--destructive);
+
+  /* — Workbench dock-tab icon — */
+  --wb-tab-icon: #3f4249;
+  --wb-tab-icon-active: var(--primary);
+
+  /* — Docs content palette (--bd-*) — */
+  --brand: var(--bd-brand);
+  --brand-2: var(--pdo-point);
+  --brand-bg: color-mix(in srgb, var(--pdo-point) 14%, transparent);
+  --brand-text: #4B5D00;
+  --bd-brand: var(--pdo-point);
+  --bd-heading: #121213;
+  --bd-on-brand: var(--pdo-point-foreground);
+  --bd-text: #121213;
+  --bd-text-muted: #6b6f76;
+  --bd-border: #e5e6e9;
+  --bd-card: #fafaf9;
+  --bd-background: #f7f8f8;
+  --bd-muted: #f5f5f3;
+  --bd-fd-background: #f7f8f8;
+  --bd-fd-muted: #f1f2f4;
+  --bd-fd-popover: #ffffff;
+  --bd-fd-card: #ffffff;
+  --bd-fd-secondary: #f4f5f6;
+  --bd-fd-accent: #eceef1;
+  --bd-fd-ring: color-mix(in srgb, var(--pdo-point) 35%, transparent);
+  --bd-fd-sidebar-muted: #f1f2f4;
+  --bd-fd-sidebar-secondary: #f4f5f6;
+  --bd-code-text: var(--bd-text);
+  --bd-code-border: #dcdde1;
+  --bd-inline-code-bg: #f1f2f4;
+  --bd-pre-bg: #ffffff;
+  --shiki-light-bg: var(--bd-pre-bg);
+  --shiki-dark-bg: var(--bd-pre-bg);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ * 3. THEME: NIGHT (.dark) — Linear dark.
+ *    Canvas #08090a (PDO), content #262626/#222222/#2d2d2d (Lia Night), lime #D9FF7A point accent,
+ *    hairline white-alpha borders, calm low-contrast chrome (#8a8f98).
+ * ════════════════════════════════════════════════════════════════════════ */
+.dark {
+  color-scheme: dark;
+
+  /* — Surface roles (dark: higher number = lighter / more raised) — */
+  --pdo-point: #d9ff7a;
+  --pdo-point-foreground: #171717;
+  --surface-content-page: #222222;
+  --surface-content-table: #222222;
+  --surface-content-header: #0d0e10;
+  --surface-base: #08090a;   /* canvas behind panels / gaps */
+  --surface-sunken: #0a0b0d; /* wells, inset tracks */
+  --surface-field: #2b2826; /* = Lia Night field/input surface */
+  --surface-raised: #262626; /* = --card (Lia Night content) */
+  --surface-overlay: #2d2d2d;/* = --popover (Lia Night content) */
+  --surface-hover: rgba(255, 255, 255, 0.07);  /* = --accent (Lia Night) */
+  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  /* — Canonical semantic palette (shadcn) — */
+  --background: #08090a;
+  --foreground: #ebebeb;
+  --card: var(--surface-raised);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-overlay);
+  --popover-foreground: var(--foreground);
+  --secondary: #222120;
+  --secondary-foreground: var(--foreground);
+  --muted: #212121;
+  --muted-foreground: var(--ink-3);
+  --accent: rgba(255, 255, 255, 0.07);
+  --accent-foreground: var(--foreground);
+  --border: #373737;
+  --border-strong: #626262;
+  --divider: #454545;
+  --input: #515151;
+  --primary: var(--pdo-point);
+  --primary-foreground: var(--pdo-point-foreground);
+  --ring: color-mix(in oklab, var(--primary) 60%, transparent);
+
+  /* — Ink ramp — */
+  --ink-1: var(--foreground);
+  --ink-2: #c5c5c5;  /* Linear secondary text */
+  --ink-3: #949494;  /* muted label — clears 4.5:1 on the canvas */
+  --ink-4: #62666d;  /* meta */
+  --text-2: var(--ink-2);
+  --text-4: var(--ink-4);
+  --border-hairline: rgba(255, 255, 255, 0.06);
+  --success: #4cb782;
+  --warning: #f2994a;
+
+  /* — Elevation — */
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.45), 0 4px 12px -4px rgba(0, 0, 0, 0.5);
+  --elevation-2: 0 2px 6px rgba(0, 0, 0, 0.5), 0 16px 40px -12px rgba(0, 0, 0, 0.6);
+  --elevation-3: 0 4px 10px rgba(0, 0, 0, 0.55), 0 28px 60px -16px rgba(0, 0, 0, 0.7);
+
+  /* — Sidebar — */
+  --sidebar: #0d0e10;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--pdo-point);
+  --sidebar-primary-foreground: var(--pdo-point-foreground);
+  --sidebar-accent: #17181b;
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-hover: #17181b;
+  --sidebar-active: #1f2024;
+  --sidebar-border: #373737;
+  --sidebar-ring: var(--ring);
+
+  /* — Rail chrome — */
+  --rail-panel: var(--sidebar);
+  --rail-hover: var(--sidebar-hover);
+  --rail-fg: var(--ink-1);
+  --rail-fg-secondary: var(--ink-2);
+  --rail-fg-muted: var(--ink-3);
+  --rail-fg-subtle: var(--ink-4);
+  --rail-active-fg: var(--rail-fg);
+  --rail-active-bg: var(--sidebar-active);
+  --rail-divider: var(--divider);
+  --rail-overlay: var(--popover);
+  --rail-menu-border: var(--border);
+  --rail-menu-shadow: var(--elevation-3);
+  --rail-brand-from: var(--pdo-point);
+  --rail-brand-to: var(--pdo-point);
+  --rail-brand-fg: var(--pdo-point-foreground);
+  --rail-brand-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  --rail-radius: var(--radius-control);
+  --rail-presence-idle: var(--warning);
+  --rail-presence-offline: var(--ink-4);
+  --rail-danger: var(--destructive);
+
+  /* — Workbench dock-tab icon — */
+  --wb-tab-icon: #f7f8f8;
+  --wb-tab-icon-active: var(--primary);
+
+  /* — Docs content palette (--bd-*) — */
+  --bd-brand: var(--pdo-point);
+  --brand: var(--bd-brand);
+  --brand-2: var(--pdo-point);
+  --brand-bg: color-mix(in srgb, var(--pdo-point) 16%, transparent);
+  --brand-text: var(--pdo-point);
+  --bd-heading: #f7f8f8;
+  --bd-on-brand: var(--pdo-point-foreground);
+  --bd-text: #f7f8f8;
+  --bd-text-muted: #8a8f98;
+  --bd-border: rgba(255, 255, 255, 0.08);
+  --bd-card: #262626;
+  --bd-background: #08090a;
+  --bd-muted: #212121;
+  --bd-fd-background: var(--bd-background);
+  --bd-fd-muted: var(--bd-card);
+  --bd-fd-popover: var(--bd-card);
+  --bd-fd-card: var(--bd-card);
+  --bd-fd-secondary: var(--bd-muted);
+  --bd-fd-accent: rgba(255, 255, 255, 0.05);
+  --bd-fd-ring: color-mix(in srgb, var(--pdo-point) 40%, transparent);
+  --bd-fd-sidebar-muted: #0d0e10;
+  --bd-fd-sidebar-secondary: var(--bd-card);
+  --bd-code-text: var(--bd-text);
+  --bd-code-border: rgba(255, 255, 255, 0.1);
+  --bd-inline-code-bg: #1a1b1f;
+  --bd-pre-bg: #0d0e10;
+  --shiki-light-bg: var(--bd-pre-bg);
+  --shiki-dark-bg: var(--bd-pre-bg);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ * 4. THEME: CATPPUCCIN MOCHA (.catppuccin)
+ * ════════════════════════════════════════════════════════════════════════ */
+.catppuccin {
+  color-scheme: dark;
+
+  --surface-base: #15151f;
+  --surface-sunken: #11111b;
+  --surface-raised: #24243a;
+  --surface-overlay: #2b2b40;
+  --surface-hover: #313248;
+  --surface-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+  --background: #1a1a28;
+  --foreground: #cdd6f4;
+  --card: var(--surface-raised);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-overlay);
+  --popover-foreground: var(--foreground);
+  --secondary: #2b2b40;
+  --secondary-foreground: var(--foreground);
+  --muted: #2b2b40;
+  --muted-foreground: var(--ink-3);
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--foreground);
+  --border: #3a3c51;
+  --border-strong: #585b70;
+  --divider: rgba(255, 255, 255, 0.08);
+  --input: #3a3c51;
+  --primary: #cba6f7;
+  --primary-foreground: #1e1e2e;
+  --ring: color-mix(in oklab, #cba6f7 60%, transparent);
+
+  --ink-1: var(--foreground);
+  --ink-2: #bac2de;
+  --ink-3: #a6acc4; /* raised from #9ba0b5 */
+  --ink-4: #8389a0;
+  --text-2: var(--ink-2);
+  --text-4: var(--ink-4);
+  --border-hairline: rgba(255, 255, 255, 0.06);
+  --success: #a6e3a1;
+  --warning: #f9e2af;
+
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.40), 0 8px 22px -8px rgba(0, 0, 0, 0.55);
+  --elevation-2: 0 2px 6px rgba(0, 0, 0, 0.45), 0 16px 40px -12px rgba(0, 0, 0, 0.60);
+  --elevation-3: 0 4px 10px rgba(0, 0, 0, 0.50), 0 28px 60px -16px rgba(0, 0, 0, 0.70);
+
+  --sidebar: #1a1a28;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: #cba6f7;
+  --sidebar-primary-foreground: #1e1e2e;
+  --sidebar-accent: #313248;
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-hover: #3b3d58;
+  --sidebar-active: #2b2d43;
+  --sidebar-border: #3a3c51;
+  --sidebar-ring: var(--ring);
+
+  /* — Rail chrome — */
+  --rail-panel: var(--sidebar);
+  --rail-hover: var(--sidebar-hover);
+  --rail-fg: var(--ink-1);
+  --rail-fg-secondary: var(--ink-2);
+  --rail-fg-muted: var(--ink-3);
+  --rail-fg-subtle: var(--ink-4);
+  --rail-active-fg: var(--rail-fg);
+  --rail-active-bg: transparent;
+  --rail-divider: var(--divider);
+  --rail-overlay: var(--popover);
+  --rail-menu-border: var(--border);
+  --rail-menu-shadow: var(--elevation-3);
+  --rail-brand-from: color-mix(in oklab, var(--primary) 35%, white);
+  --rail-brand-to: color-mix(in oklab, var(--primary) 70%, black);
+  --rail-brand-fg: var(--primary-foreground);
+  --rail-brand-highlight: var(--surface-highlight);
+  --rail-radius: var(--radius-control);
+  --rail-presence-idle: var(--warning);
+  --rail-presence-offline: var(--ink-4);
+  --rail-danger: var(--destructive);
+
+  --wb-tab-icon: #cdd6f4;
+  --wb-tab-icon-active: var(--primary);
+
+  --bd-brand: #cba6f7;
+  --brand: var(--bd-brand);
+  --brand-2: #f5c2e7;
+  --brand-bg: rgba(203, 166, 247, 0.15);
+  --brand-text: #cba6f7;
+  --bd-heading: #f5e0dc;
+  --bd-on-brand: #1e1e2e;
+  --bd-text: #cdd6f4;
+  --bd-text-muted: #a6acc4;
+  --bd-border: #3a3c51;
+  --bd-card: #24243a;
+  --bd-background: #1a1a28;
+  --bd-muted: #2b2b40;
+  --bd-fd-background: var(--bd-background);
+  --bd-fd-muted: #2b2b40;
+  --bd-fd-popover: #15151f;
+  --bd-fd-card: #24243a;
+  --bd-fd-secondary: #2b2b40;
+  --bd-fd-accent: #313248;
+  --bd-fd-ring: #cba6f7;
+  --bd-fd-sidebar-muted: #1c1c2b;
+  --bd-fd-sidebar-secondary: #1a1a28;
+  --bd-code-text: #f5e0dc;
+  --bd-code-border: #585b70;
+  --bd-inline-code-bg: rgba(203, 166, 247, 0.15);
+  --bd-pre-bg: #11111b;
+  --shiki-light-bg: var(--bd-pre-bg);
+  --shiki-dark-bg: var(--bd-pre-bg);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ * 5. THEME: EMBER (.ember) — warm dark, amber accent (hue ~64).
+ * ════════════════════════════════════════════════════════════════════════ */
+.ember {
+  color-scheme: dark;
+
+  --surface-base: oklch(0.158 0.008 64);
+  --surface-sunken: oklch(0.165 0.008 64);
+  --surface-raised: oklch(0.216 0.009 64);
+  --surface-overlay: oklch(0.246 0.01 64);
+  --surface-hover: oklch(0.285 0.015 64);
+  --surface-highlight: inset 0 1px 0 oklch(1 0.02 70 / 7%);
+
+  --background: oklch(0.182 0.008 64);
+  --foreground: oklch(0.95 0.01 70);
+  --card: var(--surface-raised);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-overlay);
+  --popover-foreground: var(--foreground);
+  --secondary: oklch(0.235 0.01 64);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.235 0.01 64);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.9 0.04 70 / 14%);
+  --border-strong: oklch(0.9 0.04 70 / 22%);
+  --divider: oklch(0.9 0.04 70 / 10%);
+  --input: oklch(0.9 0.04 70 / 16%);
+  --primary: oklch(0.78 0.14 68);
+  --primary-foreground: oklch(0.2 0.03 64);
+  --ring: oklch(0.78 0.14 68 / 55%);
+
+  --ink-1: var(--foreground);
+  --ink-2: oklch(0.84 0.02 70);
+  --ink-3: oklch(0.75 0.025 70); /* raised from .70 */
+  --ink-4: oklch(0.64 0.02 70);
+  --text-2: var(--ink-2);
+  --text-4: var(--ink-4);
+  --border-hairline: oklch(0.9 0.04 70 / 7%);
+  --success: oklch(0.72 0.15 150);
+  --warning: oklch(0.82 0.14 80);
+
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.42), 0 8px 22px -8px rgba(0, 0, 0, 0.58);
+  --elevation-2: 0 2px 6px rgba(0, 0, 0, 0.46), 0 16px 40px -12px rgba(0, 0, 0, 0.62);
+  --elevation-3: 0 4px 10px rgba(0, 0, 0, 0.52), 0 28px 60px -16px rgba(0, 0, 0, 0.72);
+
+  --sidebar: oklch(0.196 0.009 64);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: oklch(0.78 0.14 68);
+  --sidebar-primary-foreground: oklch(0.2 0.03 64);
+  --sidebar-accent: oklch(0.285 0.015 64);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-hover: oklch(0.345 0.026 64);
+  --sidebar-active: oklch(0.295 0.018 64);
+  --sidebar-border: oklch(0.9 0.04 70 / 10%);
+  --sidebar-ring: var(--ring);
+
+  /* — Rail chrome — */
+  --rail-panel: var(--sidebar);
+  --rail-hover: var(--sidebar-hover);
+  --rail-fg: var(--ink-1);
+  --rail-fg-secondary: var(--ink-2);
+  --rail-fg-muted: var(--ink-3);
+  --rail-fg-subtle: var(--ink-4);
+  --rail-active-fg: var(--rail-fg);
+  --rail-active-bg: transparent;
+  --rail-divider: var(--divider);
+  --rail-overlay: var(--popover);
+  --rail-menu-border: var(--border);
+  --rail-menu-shadow: var(--elevation-3);
+  --rail-brand-from: color-mix(in oklab, var(--primary) 35%, white);
+  --rail-brand-to: color-mix(in oklab, var(--primary) 70%, black);
+  --rail-brand-fg: var(--primary-foreground);
+  --rail-brand-highlight: var(--surface-highlight);
+  --rail-radius: var(--radius-control);
+  --rail-presence-idle: var(--warning);
+  --rail-presence-offline: var(--ink-4);
+  --rail-danger: var(--destructive);
+
+  --wb-tab-icon: oklch(0.96 0.012 70);
+  --wb-tab-icon-active: var(--primary);
+
+  --bd-brand: #e8973a;
+  --brand: var(--bd-brand);
+  --brand-2: #f4b15c;
+  --brand-bg: rgba(232, 151, 58, 0.16);
+  --brand-text: #f0b274;
+  --bd-heading: rgb(242, 236, 228);
+  --bd-on-brand: #1c1408;
+  --bd-text: rgb(242, 236, 228);
+  --bd-text-muted: rgba(250, 242, 230, 0.55);
+  --bd-border: rgba(250, 238, 220, 0.1);
+  --bd-card: #211c15;
+  --bd-background: #14110b;
+  --bd-muted: #1d1810;
+  --bd-fd-background: var(--bd-background);
+  --bd-fd-muted: var(--bd-card);
+  --bd-fd-popover: var(--bd-card);
+  --bd-fd-card: var(--bd-card);
+  --bd-fd-secondary: var(--bd-muted);
+  --bd-fd-accent: rgba(250, 238, 220, 0.05);
+  --bd-fd-ring: rgba(232, 151, 58, 0.35);
+  --bd-fd-sidebar-muted: #17130c;
+  --bd-fd-sidebar-secondary: var(--bd-card);
+  --bd-code-text: var(--bd-text);
+  --bd-code-border: rgba(250, 238, 220, 0.1);
+  --bd-inline-code-bg: color-mix(in oklab, rgba(232, 151, 58, 0.14) 88%, #14110b 12%);
+  --bd-pre-bg: color-mix(in oklab, #211c15 88%, #14110b 12%);
+  --shiki-light-bg: var(--bd-pre-bg);
+  --shiki-dark-bg: var(--bd-pre-bg);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+ * 6. THEME: GRAPHITE (.graphite) — NEW.
+ *    Night's twin with EVERY neutral at chroma 0 (true achromatic gray) and
+ *    hue 0 — so there is no warm OR cool tint of any kind. Same lightness
+ *    ladder, same lime point accent, same elevation as .dark. Use this if
+ *    the faint cool tint (or warm-accent simultaneous contrast) reads as "off."
+ * ════════════════════════════════════════════════════════════════════════ */
+.graphite {
+  color-scheme: dark;
+
+  /* — Surface roles: identical L to .dark, chroma 0 (pure gray) — */
+  --surface-base: oklch(0.158 0 0);
+  --surface-sunken: oklch(0.165 0 0);
+  --surface-raised: oklch(0.216 0 0);
+  --surface-overlay: oklch(0.246 0 0);
+  --surface-hover: oklch(0.275 0 0);
+  --surface-highlight: inset 0 1px 0 oklch(1 0 0 / 6%);
+
+  /* — Canonical semantic palette — neutral gray surfaces, shared lime point — */
+  --background: oklch(0.182 0 0);
+  --foreground: oklch(0.965 0 0);
+  --card: var(--surface-raised);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-overlay);
+  --popover-foreground: var(--foreground);
+  --secondary: oklch(0.235 0 0);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.235 0 0);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--surface-hover);
+  --accent-foreground: var(--foreground);
+  --border: oklch(1 0 0 / 14%);
+  --border-strong: oklch(1 0 0 / 22%);
+  --divider: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 16%);
+  --primary: var(--pdo-point); /* shared PDO point accent */
+  --primary-foreground: var(--pdo-point-foreground);
+  --ring: color-mix(in oklab, var(--primary) 60%, transparent);
+
+  /* — Ink ramp: pure neutral grays (chroma 0) — */
+  --ink-1: var(--foreground);
+  --ink-2: oklch(0.82 0 0);
+  --ink-3: oklch(0.745 0 0);
+  --ink-4: oklch(0.63 0 0);
+  --text-2: var(--ink-2);
+  --text-4: var(--ink-4);
+  --border-hairline: oklch(1 0 0 / 6%);
+  --success: oklch(0.72 0.16 162);
+  --warning: oklch(0.80 0.15 80);
+
+  /* — Elevation: identical to .dark — */
+  --elevation-1: 0 1px 2px rgba(0, 0, 0, 0.40), 0 8px 22px -8px rgba(0, 0, 0, 0.55);
+  --elevation-2: 0 2px 6px rgba(0, 0, 0, 0.45), 0 16px 40px -12px rgba(0, 0, 0, 0.60);
+  --elevation-3: 0 4px 10px rgba(0, 0, 0, 0.50), 0 28px 60px -16px rgba(0, 0, 0, 0.70);
+
+  /* — Sidebar (neutral) — */
+  --sidebar: oklch(0.196 0 0);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--pdo-point);
+  --sidebar-primary-foreground: var(--pdo-point-foreground);
+  --sidebar-accent: oklch(0.275 0 0);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-hover: oklch(0.335 0 0);
+  --sidebar-active: oklch(0.285 0 0);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: var(--ring);
+
+  /* — Rail chrome — */
+  --rail-panel: var(--sidebar);
+  --rail-hover: var(--sidebar-hover);
+  --rail-fg: var(--ink-1);
+  --rail-fg-secondary: var(--ink-2);
+  --rail-fg-muted: var(--ink-3);
+  --rail-fg-subtle: var(--ink-4);
+  --rail-active-fg: var(--rail-fg);
+  --rail-active-bg: transparent;
+  --rail-divider: var(--divider);
+  --rail-overlay: var(--popover);
+  --rail-menu-border: var(--border);
+  --rail-menu-shadow: var(--elevation-3);
+  --rail-brand-from: var(--pdo-point);
+  --rail-brand-to: var(--pdo-point);
+  --rail-brand-fg: var(--pdo-point-foreground);
+  --rail-brand-highlight: inset 0 1px 0 oklch(1 0 0 / 25%);
+  --rail-radius: var(--radius-control);
+  --rail-presence-idle: var(--warning);
+  --rail-presence-offline: var(--ink-4);
+  --rail-danger: var(--destructive);
+
+  /* — Workbench dock-tab icon — */
+  --wb-tab-icon: oklch(0.97 0 0);
+  --wb-tab-icon-active: var(--primary);
+
+  /* — Docs content palette (--bd-*): neutral surfaces + shared lime point — */
+  --bd-brand: var(--pdo-point);
+  --brand: var(--bd-brand);
+  --brand-2: var(--pdo-point);
+  --brand-bg: color-mix(in srgb, var(--pdo-point) 16%, transparent);
+  --brand-text: var(--pdo-point);
+  --bd-heading: rgb(238, 238, 238);
+  --bd-on-brand: var(--pdo-point-foreground);
+  --bd-text: rgb(238, 238, 238);
+  --bd-text-muted: rgba(255, 255, 255, 0.55);
+  --bd-border: rgba(255, 255, 255, 0.1);
+  --bd-card: oklch(0.216 0 0);
+  --bd-background: oklch(0.142 0 0);
+  --bd-muted: oklch(0.235 0 0);
+  --bd-fd-background: var(--bd-background);
+  --bd-fd-muted: var(--bd-card);
+  --bd-fd-popover: var(--bd-card);
+  --bd-fd-card: var(--bd-card);
+  --bd-fd-secondary: var(--bd-muted);
+  --bd-fd-accent: rgba(255, 255, 255, 0.05);
+  --bd-fd-ring: color-mix(in srgb, var(--pdo-point) 35%, transparent);
+  --bd-fd-sidebar-muted: oklch(0.165 0 0);
+  --bd-fd-sidebar-secondary: var(--bd-card);
+  --bd-code-text: var(--bd-text);
+  --bd-code-border: rgba(255, 255, 255, 0.1);
+  --bd-inline-code-bg: color-mix(in oklab, rgba(180, 180, 180, 0.14) 88%, #0e0e0e 12%);
+  --bd-pre-bg: oklch(0.20 0 0);
+  --shiki-light-bg: var(--bd-pre-bg);
+  --shiki-dark-bg: var(--bd-pre-bg);
+}
+/* ════════════════════════════════════════════════════════════════════════
+ * 7. @THEME REGISTRATION — exposes the token VALUES above as Tailwind v4
+ *    utilities (+ the few shadcn-only :root globals with no per-theme variant).
+ *
+ * `@theme inline` is required throughout: values are runtime var() references
+ * that must NOT be flattened at build time, so a utility like `text-ink-3` or
+ * `text-ui-sm` re-resolves per active theme / element.
+ *
+ * NEW utilities registered here (consume these instead of inline magic numbers):
+ *   surfaces ...... bg-surface-base | -raised | -overlay | -hover | -sunken
+ *   ink ........... text-ink-1 | -ink-2 | -ink-3 | -ink-4
+ *   divider ....... border-divider | bg-divider
+ *   type ramp ..... text-ui-2xs | -xs | -sm | -md | -lg | -xl | text-overline
+ *                   (each carries its paired line-height + letter-spacing)
+ *   radius ........ rounded-control | rounded-card | rounded-pill
+ *   elevation ..... shadow-e1 | shadow-e2 | shadow-e3
+ *   surface lift .. shadow-highlight (inset top highlight) · shadow-focus (ring)
+ */
+
+:root {
+  /* Callout-error red, previously sourced from fumadocs-theme.css's --color-fd-error. */
+  --destructive: oklch(0.63 0.24 25);
+  --destructive-foreground: oklch(0.985 0 0);
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  /* — Color: canonical semantic palette — */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-border-hairline: var(--border-hairline);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  /* — Color: NEW surface roles — */
+  --color-surface-base: var(--surface-base);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-surface-hover: var(--surface-hover);
+
+  /* — Color: NEW ink ramp + divider — */
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-divider: var(--divider);
+
+  /* — Radius family — */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --radius-pill: var(--radius-pill);
+
+  /* — UI type ramp: text-ui-* utilities, each with paired lh + tracking — */
+  --text-ui-2xs: var(--ui-text-2xs);
+  --text-ui-2xs--line-height: var(--ui-lh-2xs);
+  --text-ui-2xs--letter-spacing: var(--ui-track-2xs);
+  --text-ui-xs: var(--ui-text-xs);
+  --text-ui-xs--line-height: var(--ui-lh-xs);
+  --text-ui-xs--letter-spacing: var(--ui-track-xs);
+  --text-ui-sm: var(--ui-text-sm);
+  --text-ui-sm--line-height: var(--ui-lh-sm);
+  --text-ui-sm--letter-spacing: var(--ui-track-sm);
+  --text-ui-md: var(--ui-text-md);
+  --text-ui-md--line-height: var(--ui-lh-md);
+  --text-ui-md--letter-spacing: var(--ui-track-md);
+  --text-ui-lg: var(--ui-text-lg);
+  --text-ui-lg--line-height: var(--ui-lh-lg);
+  --text-ui-lg--letter-spacing: var(--ui-track-lg);
+  --text-ui-xl: var(--ui-text-xl);
+  --text-ui-xl--line-height: var(--ui-lh-xl);
+  --text-ui-xl--letter-spacing: var(--ui-track-xl);
+  --text-overline: var(--ui-text-overline);
+  --text-overline--line-height: var(--ui-lh-overline);
+  --text-overline--letter-spacing: var(--ui-track-overline);
+  --text-overline--font-weight: var(--ui-weight-overline);
+
+  /* — Elevation + surface lift + focus — */
+  --shadow-e1: var(--elevation-1);
+  --shadow-e2: var(--elevation-2);
+  --shadow-e3: var(--elevation-3);
+  --shadow-highlight: var(--surface-highlight);
+  --shadow-focus: var(--focus-ring);
+
+  /* — Motion — */
+  --ease-out: var(--ease-out);
+  --ease-in-out: var(--ease-in-out);
+}
+
+/* Ordinary page geometry. Shell/workspace pane geometry retains its own owner. */
+:root {
+  --shell-settings-content-max: 1240px;
+  --shell-table-content-max: 1200px;
+  --page-focused-content-max: 720px;
+  --page-gutter-inline: var(--space-5);
+  --page-gutter-block: var(--space-7);
+  --page-section-gap: var(--space-7);
+  --page-group-gap: var(--space-5);
+}
+
+@media (min-width: 40rem) {
+  :root { --page-gutter-inline: var(--space-7); }
+}

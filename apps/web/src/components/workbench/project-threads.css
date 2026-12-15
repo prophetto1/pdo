@@ -1,0 +1,136 @@
+/* ThreadRow, ChatInput and mobile list/detail treatments adapted from OpenAgents.
+   Upstream files, revision and Apache-2.0 notice: apps/web/third-party/openagents. */
+.pdo-thread-workspace { position: relative; flex-direction: row; overflow: hidden; }
+.pdo-thread-list {
+  display: flex;
+  flex: 0 0 clamp(250px, calc(100% - 850px), 386px);
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  border-right: 1px solid var(--border);
+  color: var(--foreground);
+  background: var(--background);
+}
+.pdo-thread-list-header, .pdo-thread-heading {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  min-width: 0;
+}
+.pdo-thread-list-header {
+  min-height: var(--shell-chrome-header, 36px);
+  padding: 0 .5rem 0 .875rem;
+  border-bottom: 1px solid var(--border);
+}
+.pdo-thread-list-header h2, .pdo-thread-heading h2 {
+  overflow: hidden;
+  font-size: .875rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pdo-thread-heading { padding: 0 .25rem 0 .625rem; }
+.pdo-thread-workspace [data-testid=chat-column-tabs-trailing] { margin-left: auto; }
+.pdo-thread-workspace [data-main-chat=true][aria-selected=true] { font-size: .875rem; font-weight: 600; }
+.pdo-thread-heading button, .pdo-thread-search button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: .375rem;
+}
+.pdo-thread-heading button:hover, .pdo-thread-search button:hover { background: var(--muted); }
+.pdo-thread-search {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  margin: .5rem .625rem;
+  padding: 0 .5rem;
+  min-height: 2rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  color: var(--muted-foreground);
+}
+.pdo-thread-search input { min-width: 0; flex: 1; outline: none; background: transparent; font-size: .8125rem; color: var(--foreground); }
+.pdo-thread-search:focus-within { border-color: var(--ring); }
+.pdo-thread-list-body { min-height: 0; overflow-y: auto; padding: 0 .375rem .375rem; }
+.pdo-thread-list-body > p { padding: .5rem; color: var(--muted-foreground); font-size: .8125rem; }
+.pdo-thread-list-body > p button { text-decoration: underline; }
+.pdo-thread-group { display: flex; align-items: center; gap: .5rem; margin: .125rem 0 .25rem; padding: .375rem .75rem; border-radius: .375rem; background: var(--muted); font-size: .75rem; font-weight: 600; }
+.pdo-thread-group span { font-weight: 400; color: var(--muted-foreground); }
+.pdo-thread-row {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  min-height: 57px;
+  padding: .5rem .75rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--border) 40%, transparent);
+  transition: background-color 120ms;
+}
+.pdo-thread-row:hover { background: color-mix(in oklab, var(--muted) 50%, transparent); }
+.pdo-thread-row[aria-current=page] {
+  border-color: transparent;
+  border-radius: .375rem;
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 20%, transparent);
+}
+.pdo-thread-row:focus-visible, .pdo-thread-heading button:focus-visible, .pdo-thread-search button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.pdo-thread-avatar, .pdo-thread-message-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: .75rem;
+  font-weight: 600;
+}
+.pdo-thread-message { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); column-gap: .625rem; }
+.pdo-thread-message .pdo-thread-message-content { width: 100%; margin: 0; padding: 0; align-self: start; background: none; gap: .125rem; }
+.pdo-thread-byline { display: flex; align-items: baseline; gap: .5rem; font-size: .8125rem; font-weight: 600; }
+.pdo-thread-byline time { font-weight: 400; font-size: .6875rem; color: var(--muted-foreground); }
+.pdo-thread-results { flex: none; padding: .4rem .75rem; border-bottom: 1px solid var(--border); }
+.pdo-thread-results button { display: inline-flex; align-items: center; gap: .375rem; padding: .25rem .5rem; border: 1px solid var(--border); border-radius: .375rem; font-size: .75rem; }
+.pdo-thread-results button:hover { background: var(--muted); }
+.pdo-thread-results button:focus-visible { outline: 2px solid var(--ring); }
+.pdo-thread-results span { color: var(--muted-foreground); }
+.pdo-thread-composer [data-slot=input-group] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'attachments attachments' 'message message' 'tools send';
+  grid-template-rows: auto minmax(44px, 1fr) auto;
+  height: auto;
+  min-height: 92px;
+  padding: .375rem;
+  gap: 0;
+  border-radius: .75rem;
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--foreground) 4%, var(--background));
+  box-shadow: none;
+}
+.pdo-thread-composer [data-align=block-start] { grid-area: attachments; }
+.pdo-thread-composer textarea {
+  grid-area: message;
+  width: 100%;
+  min-height: 44px;
+  padding: .375rem .5rem;
+}
+.pdo-thread-composer [data-align=inline-start] { grid-area: tools; justify-self: start; }
+.pdo-thread-composer [data-align=inline-end] { grid-area: send; justify-self: end; }
+.pdo-workbench-grid[data-thread-list-only] { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+@media (max-width: 767px) {
+  .pdo-thread-list { flex: 1 1 100%; border-right: 0; }
+  .pdo-thread-row { padding-inline: .5rem; }
+  .pdo-thread-heading { padding-inline: .25rem; }
+  .pdo-thread-composer [data-slot=input-group] { min-height: 96px; }
+  .pdo-thread-composer textarea { min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdo-thread-row { transition: none; }
+}

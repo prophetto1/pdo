@@ -1,0 +1,14 @@
+{
+  "upstream": "https://github.com/openagents-org/openagents",
+  "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+  "source": "workspace/frontend/components/connect/terminal-copy-button.tsx",
+  "source_sha256_lf": "970f015bd0315b7ed993ae19b838404bcc9a832579a55bdca8ad4f94cfadc786",
+  "symbol": "TerminalCopyButton",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE.Apache-2.0",
+  "targets": [
+    "apps/web/src/components/local-runtime/RuntimeSetupCommand.tsx",
+    "apps/web/src/components/local-runtime/RuntimeEnrollment.tsx"
+  ],
+  "adaptation": "PDO owns the command panel and copy control. It uses PDO button styling, scoped setup instructions, explicit clipboard error feedback, and a cleared confirmation timer. Enrollment secrets stay in the separate masked field."
+}

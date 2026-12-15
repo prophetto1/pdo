@@ -1,0 +1,1 @@
+export const REPOSITORY_INSPECTOR_PACKAGE_VERSION = "0.1.0" as const

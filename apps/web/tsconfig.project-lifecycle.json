@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "types": ["vite/client"]
+  },
+  "include": [
+    "src/vite-env.d.ts",
+    "src/lib/projects-client.ts",
+    "src/components/projects/NewProjectReviewDialog.tsx",
+    "src/components/projects/ProjectCreationDialogFlow.tsx",
+    "src/components/projects/SelectWorkingFolderDialog.tsx",
+    "src/routes/home.tsx"
+  ],
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/vendor/**"
+  ]
+}

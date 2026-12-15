@@ -1,0 +1,59 @@
+app = "pdo-leg10bench-api"
+primary_region = "iad"
+swap_size_mb = 256
+
+[build]
+  dockerfile = "Dockerfile"
+
+[deploy]
+  strategy = "immediate"
+
+[env]
+  PDO_HOST = "0.0.0.0"
+  PDO_HOST_KEY = "pdo-leg10bench-api"
+  PDO_DATA_DIR = "/var/lib/pdo/state"
+  PDO_HOME = "/var/lib/pdo/runtime"
+  PDO_DATABASE_MODE = "postgres"
+  PDO_DATABASE_POOL_LIMIT = "6"
+  PDO_DATABASE_CONNECT_TIMEOUT_SECONDS = "35"
+  PDO_R2_BUCKET = "kai-chattr-prod"
+  PDO_OBJECT_STORAGE_KEY_PREFIX = "pdo/prod"
+  PDO_ALLOWED_ORIGINS = "https://pdo101.pages.dev"
+  PDO_PUBLIC_WEB_ORIGIN = "https://pdo101.pages.dev"
+  PDO_PROVIDER_CATALOG_ENABLED = "false"
+  PDO_PROVIDER_API_RUNTIME_ENABLED = "false"
+  PDO_PROVIDER_CHAT_HARNESS_ENABLED = "false"
+  PDO_PROVIDER_CODEX_SUBSCRIPTION_ENABLED = "false"
+  PDO_PROVIDER_CLAUDE_SUBSCRIPTION_ENABLED = "false"
+  PDO_PROVIDER_GEMINI_SUBSCRIPTION_ENABLED = "false"
+  PDO_PROVIDER_XAI_SUBSCRIPTION_ENABLED = "false"
+  OTEL_SERVICE_NAME = "pdo-api"
+
+# Register each attached project under its own absolute /var/lib/pdo/projects folder.
+[[files]]
+  guest_path = "/app/services/api/config.local.toml"
+  raw_value = """
+[home]
+local_repository_roots = []
+
+[chat_submission]
+enabled = true
+"""
+
+[[mounts]]
+  source = "pdo_projects"
+  destination = "/var/lib/pdo"
+  processes = ["app"]
+
+[http_service]
+  internal_port = 8840
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+[[vm]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1

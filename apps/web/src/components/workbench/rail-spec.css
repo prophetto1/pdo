@@ -1,0 +1,930 @@
+/**
+ * Rail anatomy (docs/0614). Structure + layout only.
+ * Colors resolve through --rail-* tokens defined per theme in styles/tokens.css.
+ * Component CSS must not declare literals or local color variables.
+ */
+.workbench-compact-rail {
+  --rail-menu-start-y: 64px;
+  --rail-expanded-padding-y: 12px;
+  --rail-compact-padding-y: 10px;
+  --rail-expanded-brand-row-height: 32px;
+  --rail-compact-brand-row-height: 40px;
+  --rail-expanded-menu-start-gap: calc(
+    var(--rail-menu-start-y) - var(--rail-expanded-padding-y) - var(--rail-expanded-brand-row-height)
+  );
+  --rail-compact-menu-start-gap: calc(
+    var(--rail-menu-start-y) - var(--rail-compact-padding-y) - var(--rail-compact-brand-row-height)
+  );
+
+  background: var(--rail-panel);
+  color: var(--rail-fg);
+  overflow: hidden;
+}
+
+.workbench-compact-rail.is-expanded {
+  width: var(--shell-rail-expanded);
+  padding: var(--rail-expanded-padding-y) 12px;
+}
+
+.workbench-compact-rail.is-compact {
+  width: var(--shell-rail-compact);
+  /* Keep top padding; pin footer/avatar to the bottom edge. */
+  padding: var(--rail-compact-padding-y) 0 0;
+  align-items: center;
+}
+
+/* Authenticated global rail: stable Context-style utility width on every route. */
+.workbench-compact-rail.is-fixed-compact {
+  width: var(--shell-global-rail-width, 58px);
+}
+
+.workbench-compact-rail .ic,
+.rail-acct-menu .ic {
+  flex: none;
+}
+
+.workbench-compact-rail .rail-nav-icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
+.workbench-compact-rail .rail-control-icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
+.workbench-compact-rail .rail-action-icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+.workbench-compact-rail .rail-menu-icon,
+.rail-acct-menu .rail-menu-icon,
+.workbench-compact-rail .rail-chevron-icon,
+.rail-acct-menu .rail-chevron-icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+
+/* ── brand ── */
+.workbench-compact-rail .brand-text {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0 4px;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.workbench-compact-rail button.brand-text:hover,
+.workbench-compact-rail button.brand-text:focus-visible {
+  color: var(--rail-fg);
+}
+
+.workbench-compact-rail .brand-expand-compact {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--rail-radius);
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--rail-fg-subtle);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.13s, color 0.13s;
+}
+
+.workbench-compact-rail .brand-expand-compact:hover,
+.workbench-compact-rail .brand-expand-compact:focus-visible {
+  background: var(--rail-hover);
+  color: var(--rail-fg);
+}
+
+.workbench-compact-rail .brand {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  background: var(--rail-active-bg);
+  box-shadow: none;
+  flex: none;
+  padding: 0;
+  color: var(--rail-active-fg);
+  cursor: pointer;
+  transition: background 0.13s, color 0.13s, transform 0.13s;
+}
+
+.workbench-compact-rail .brand:hover,
+.workbench-compact-rail .brand:focus-visible {
+  background: var(--rail-hover);
+  color: var(--rail-fg);
+}
+
+.workbench-compact-rail .brand:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--rail-bg), 0 0 0 4px var(--ring, var(--pdo-brand-a));
+}
+
+.workbench-compact-rail .brand:active {
+  transform: scale(0.96);
+}
+
+.workbench-compact-rail .brand-monogram {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.workbench-compact-rail .brand svg {
+  width: 19px;
+  height: 19px;
+  stroke: var(--rail-brand-fg);
+  stroke-width: 2;
+  fill: none;
+}
+
+.workbench-compact-rail.is-expanded .brandrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--rail-expanded-brand-row-height);
+  margin-bottom: var(--rail-expanded-menu-start-gap);
+  padding: 0 4px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.workbench-compact-rail.is-compact .brandrow {
+  display: flex;
+  justify-content: center;
+  height: var(--rail-compact-brand-row-height);
+  margin-bottom: var(--rail-compact-menu-start-gap);
+  padding: 0;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.workbench-compact-rail.is-compact .brandrow .wm,
+.workbench-compact-rail.is-compact .brandrow .rail-collapse,
+.workbench-compact-rail.is-compact .brandrow .brand-text {
+  display: none;
+}
+
+.workbench-compact-rail.is-expanded .brandrow .wm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workbench-compact-rail.is-compact .brand-slot {
+  margin: 0 auto;
+}
+
+/* Explicit brand-row control (Home, etc.) — center the hit target. */
+.workbench-compact-rail.is-compact .brand-slot-control {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.workbench-compact-rail .rail-collapse {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--rail-radius);
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--rail-fg-subtle);
+  cursor: pointer;
+  padding: 0;
+  flex: none;
+  transition: background 0.13s, color 0.13s;
+}
+
+.workbench-compact-rail .rail-back {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: var(--rail-radius);
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--rail-fg-subtle);
+  cursor: pointer;
+  padding: 0;
+  flex: none;
+  transition: background 0.13s, color 0.13s;
+}
+
+.workbench-compact-rail .rail-back:hover {
+  background: var(--rail-hover);
+  color: var(--rail-fg);
+}
+
+.workbench-compact-rail.is-drill-in .brandrow .wm {
+  flex: 1;
+  min-width: 0;
+}
+
+.workbench-compact-rail.is-expanded .navi.navi-drill-back {
+  width: 38px;
+  padding: 0;
+  justify-content: center;
+}
+
+.workbench-compact-rail .navi.navi-drill-back .ic {
+  color: var(--rail-fg-subtle);
+}
+
+.workbench-compact-rail .rail-settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.workbench-compact-rail .rail-settings-group + .rail-settings-group {
+  margin-top: 10px;
+}
+
+.workbench-compact-rail .rail-group-label {
+  padding: 0 10px 4px;
+  color: var(--rail-fg-muted);
+}
+
+.workbench-compact-rail .rail-collapse:hover {
+  background: var(--rail-hover);
+  color: var(--rail-fg);
+}
+
+.workbench-compact-rail .brand-expand {
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 9px;
+}
+
+.workbench-compact-rail .brand-expand .brand-toggle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--rail-hover);
+  opacity: 0;
+  transition: opacity 0.13s;
+  color: var(--rail-fg);
+}
+
+.workbench-compact-rail .brand-expand:hover .brand,
+.workbench-compact-rail .brand-expand:focus-visible .brand {
+  opacity: 0;
+}
+
+.workbench-compact-rail .brand-expand:hover .brand-toggle,
+.workbench-compact-rail .brand-expand:focus-visible .brand-toggle {
+  opacity: 1;
+}
+
+/* ── nav ── */
+.workbench-compact-rail .rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+  width: 100%;
+}
+
+.workbench-compact-rail .rail-nav-primary {
+  margin-top: 0;
+}
+
+.workbench-compact-rail.is-compact .rail-nav {
+  align-items: center;
+}
+
+.workbench-compact-rail .navi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  min-height: 38px;
+  border: 0;
+  border-radius: var(--rail-radius);
+  color: var(--rail-fg-muted);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition: background 0.13s, color 0.13s, transform 0.13s;
+  width: 100%;
+}
+
+.workbench-compact-rail.is-expanded .navi {
+  padding: 8px 10px;
+}
+
+.workbench-compact-rail.is-compact .navi {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  justify-content: center;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.workbench-compact-rail.is-fixed-compact .navi {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  flex-direction: column;
+  gap: 3px;
+  justify-content: center;
+  margin: 0 auto;
+  padding: 3px 0 2px;
+}
+
+.workbench-compact-rail .navi.navi-drill-back {
+  margin-top: 0;
+}
+
+.workbench-compact-rail.is-compact:not(.is-fixed-compact) .navi-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.workbench-compact-rail .navi .ic {
+  color: var(--rail-fg-subtle);
+}
+
+.workbench-compact-rail .navi:hover {
+  background: var(--rail-active-bg);
+  color: var(--rail-active-fg);
+}
+
+.workbench-compact-rail .navi:focus-visible {
+  outline: none;
+  background: var(--rail-hover);
+  color: var(--rail-fg);
+  box-shadow: 0 0 0 2px var(--rail-bg), 0 0 0 4px var(--ring, var(--pdo-brand-a));
+}
+
+.workbench-compact-rail .navi:hover .ic {
+  color: var(--pdo-brand-a) !important;
+}
+
+.workbench-compact-rail .navi:focus-visible .ic {
+  color: var(--pdo-brand-a) !important;
+}
+
+.workbench-compact-rail .navi.on {
+  background: var(--rail-active-bg);
+  color: var(--rail-active-fg);
+}
+
+.workbench-compact-rail .navi.on .ic {
+  color: var(--pdo-brand-a) !important;
+}
+
+.workbench-compact-rail .navi.on:hover {
+  background: var(--rail-active-bg);
+  color: var(--rail-active-fg);
+}
+
+.workbench-compact-rail .navi-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workbench-compact-rail.is-fixed-compact .navi-label {
+  position: static;
+  width: 100%;
+  height: auto;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip: auto;
+  border: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-align: center;
+  text-overflow: clip;
+  /* Scale from a clamp-safe base so the optical size stays near 9px across browsers. */
+  transform: scale(0.72);
+  transform-origin: center;
+  white-space: nowrap;
+}
+
+.workbench-compact-rail .navi-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  height: 38px;
+  min-height: 38px;
+  border-radius: var(--rail-radius);
+  padding-right: 4px;
+  transition: background 0.13s, color 0.13s;
+}
+
+.workbench-compact-rail .navi-row.has-action:hover,
+.workbench-compact-rail .navi-row.has-action.on {
+  background: var(--rail-active-bg);
+  color: var(--rail-active-fg);
+}
+
+.workbench-compact-rail .navi-row.has-action:focus-within:has(:focus-visible) {
+  outline: 2px solid color-mix(in oklab, var(--primary) 45%, transparent);
+  outline-offset: -2px;
+}
+
+.workbench-compact-rail .navi-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.workbench-compact-rail .navi-row .navi-body > .navi,
+.workbench-compact-rail .navi-row .navi-main {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+}
+
+.workbench-compact-rail .navi-row.has-action:hover .navi-main,
+.workbench-compact-rail .navi-row.has-action.on .navi-main {
+  background: transparent;
+  color: var(--rail-active-fg);
+}
+
+.workbench-compact-rail .navi-row.has-action:hover .navi-main .ic,
+.workbench-compact-rail .navi-row.has-action.on .navi-main .ic {
+  color: var(--pdo-brand-a) !important;
+}
+
+.workbench-compact-rail .navi-row .navi-main:hover {
+  background: transparent;
+  color: var(--rail-active-fg);
+}
+
+.workbench-compact-rail .navi-row .navi-main:hover .ic {
+  color: var(--pdo-brand-a) !important;
+}
+
+.workbench-compact-rail .navi-row .navi-trail {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding-right: 2px;
+}
+
+.workbench-compact-rail .navi-act {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--rail-fg-subtle);
+  cursor: pointer;
+  padding: 0;
+  flex: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.13s, background 0.13s, color 0.13s;
+}
+
+.workbench-compact-rail .navi-row:hover .navi-act,
+.workbench-compact-rail .navi-row:focus-within .navi-act,
+.workbench-compact-rail .navi-row.on .navi-act,
+.workbench-compact-rail .navi-act:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  color: var(--rail-active-fg);
+}
+
+.workbench-compact-rail .navi-act:hover {
+  background: color-mix(in oklab, var(--primary) 22%, transparent);
+  color: var(--rail-active-fg);
+}
+
+.workbench-compact-rail .navi-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.workbench-compact-rail .navi-sublist {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.15s ease;
+}
+
+.workbench-compact-rail .navi-sublist.is-open {
+  grid-template-rows: 1fr;
+}
+
+.workbench-compact-rail .navi-sublist-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  /* Cap Recent (and any disclosure) so it doesn't push the account footer off-screen */
+  max-height: min(280px, 42vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--rail-fg-subtle) 40%, transparent) transparent;
+}
+
+/* While collapsed (0fr), hide overflow so the height animation stays clean */
+.workbench-compact-rail .navi-sublist:not(.is-open) .navi-sublist-inner {
+  overflow: hidden;
+  max-height: none;
+}
+
+.workbench-compact-rail .navi-sublist-inner::-webkit-scrollbar {
+  width: 6px;
+}
+
+.workbench-compact-rail .navi-sublist-inner::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--rail-fg-subtle) 40%, transparent);
+  border-radius: 999px;
+}
+
+.workbench-compact-rail .navi-group:has(.navi-sub.on) > .navi-row:not(:hover):not(:focus-within) {
+  background: transparent;
+  color: inherit;
+}
+
+.workbench-compact-rail .navi-group:has(.navi-sub.on) > .navi-row:not(:hover):not(:focus-within) .navi-main {
+  background: transparent;
+  color: var(--rail-fg-muted);
+}
+
+.workbench-compact-rail .navi-group:has(.navi-sub.on) > .navi-row:not(:hover):not(:focus-within) .navi-main .ic {
+  color: var(--rail-fg-subtle);
+}
+
+.workbench-compact-rail .navi-sub {
+  padding-left: 30px;
+  height: 32px;
+  min-height: 32px;
+  gap: 8px;
+  color: var(--rail-fg-subtle);
+}
+
+.workbench-compact-rail .navi-sub.on {
+  color: var(--rail-active-fg);
+}
+
+.workbench-compact-rail .navi-sub-more {
+  color: var(--rail-fg-subtle);
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.workbench-compact-rail .navi-sub-more:hover {
+  opacity: 1;
+}
+
+.workbench-compact-rail .navi-sub .navi-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.workbench-compact-rail .rail-spacer {
+  flex: 1;
+  min-height: 8px;
+}
+
+.workbench-compact-rail .rail-nav-secondary {
+  padding-bottom: 4px;
+}
+
+/* ── avatar primitive ── */
+.workbench-compact-rail .ava,
+.rail-acct-menu .ava {
+  position: relative;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--rail-brand-fg);
+  font-weight: 650;
+  background: linear-gradient(145deg, var(--rail-brand-from), var(--rail-brand-to));
+  box-shadow: var(--rail-brand-highlight);
+  flex: none;
+}
+
+.workbench-compact-rail .ava img,
+.rail-acct-menu .ava img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.workbench-compact-rail .ava .pres,
+.rail-acct-menu .ava .pres {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid var(--rail-panel);
+  bottom: -1px;
+  right: -1px;
+}
+
+.workbench-compact-rail .ava.s32,
+.rail-acct-menu .ava.s32 {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+.workbench-compact-rail .ava.s32 .pres,
+.rail-acct-menu .ava.s32 .pres {
+  width: 10px;
+  height: 10px;
+}
+
+.workbench-compact-rail .ava.s24,
+.rail-acct-menu .ava.s24 {
+  width: 24px;
+  height: 24px;
+  font-size: 10px;
+}
+
+.workbench-compact-rail .ava.s24 .pres,
+.rail-acct-menu .ava.s24 .pres {
+  width: 8px;
+  height: 8px;
+}
+
+.workbench-compact-rail .ava.s26,
+.rail-acct-menu .ava.s26 {
+  width: 26px;
+  height: 26px;
+  font-size: 10px;
+}
+
+.workbench-compact-rail .ava.s26 .pres,
+.rail-acct-menu .ava.s26 .pres {
+  width: 8px;
+  height: 8px;
+}
+
+.workbench-compact-rail .ava.s28,
+.rail-acct-menu .ava.s28 {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+
+.workbench-compact-rail .ava.s28 .pres,
+.rail-acct-menu .ava.s28 .pres {
+  width: 8px;
+  height: 8px;
+}
+
+.workbench-compact-rail .pres.online,
+.rail-acct-menu .pres.online {
+  background: var(--rail-presence-online);
+}
+
+.workbench-compact-rail .pres.idle,
+.rail-acct-menu .pres.idle {
+  background: var(--rail-presence-idle);
+}
+
+.workbench-compact-rail .pres.offline,
+.rail-acct-menu .pres.offline {
+  background: var(--rail-presence-offline);
+}
+
+/* ── account block ── */
+.workbench-compact-rail .acct-foot {
+  padding-top: 10px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.workbench-compact-rail .acct {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 46px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--rail-radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.13s;
+  font: inherit;
+  text-align: left;
+}
+
+.workbench-compact-rail .acct:hover,
+.workbench-compact-rail .acct[data-state='open'] {
+  background: var(--rail-hover);
+}
+
+.workbench-compact-rail .acct .meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.workbench-compact-rail .acct .meta .n,
+.workbench-compact-rail .acct .meta .e {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workbench-compact-rail .acct .meta .e {
+  color: var(--rail-fg-subtle);
+}
+
+.workbench-compact-rail .acct .cv {
+  color: var(--rail-fg-subtle);
+}
+
+.workbench-compact-rail .acct-c {
+  display: grid;
+  place-items: center;
+  padding: 8px 0 2px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+/* Compact: drop extra footer lift so the avatar sits lower. */
+.workbench-compact-rail.is-compact .acct-c {
+  margin-top: 0;
+  padding: 4px 0 6px;
+}
+
+.workbench-compact-rail.is-compact .rail-footer {
+  padding-bottom: 0;
+}
+
+.workbench-compact-rail.is-fixed-compact .acct-c .hit {
+  width: 40px;
+  height: 40px;
+}
+
+.workbench-compact-rail .acct-c .hit {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: var(--rail-radius);
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.13s, transform 0.13s;
+  padding: 0;
+}
+
+.workbench-compact-rail .acct-c .hit:hover,
+.workbench-compact-rail .acct-c .hit[data-state='open'] {
+  background: var(--rail-hover);
+}
+
+.workbench-compact-rail .acct-c .hit:active {
+  transform: scale(0.96);
+}
+
+.workbench-compact-rail .rail-footer {
+  margin-top: auto;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+/* ── flyout menu (portaled — inherits --rail-* from document theme) ── */
+.rail-acct-menu.menu {
+  width: 236px;
+  background: var(--rail-overlay);
+  border: 1px solid var(--rail-menu-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--rail-menu-shadow);
+  overflow: hidden;
+  padding: 0;
+  color: var(--rail-fg);
+  z-index: 50;
+}
+
+.rail-acct-menu.menu .head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid var(--rail-divider);
+}
+
+.rail-acct-menu.menu .head .meta .e {
+  color: var(--rail-fg-subtle);
+}
+
+.rail-acct-menu.menu .grp {
+  padding: 5px;
+}
+
+.rail-acct-menu.menu .mi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--rail-fg-secondary);
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  font: inherit;
+  text-align: left;
+}
+
+.rail-acct-menu.menu .mi .ic {
+  color: var(--rail-fg-subtle);
+}
+
+.rail-acct-menu.menu .mi:hover,
+.rail-acct-menu.menu .mi[data-highlighted] {
+  background: var(--rail-hover);
+  color: var(--rail-fg);
+}
+
+.rail-acct-menu.menu .mi.danger {
+  color: var(--rail-danger);
+}
+
+.rail-acct-menu.menu .mi.danger .ic {
+  color: var(--rail-danger);
+}
+
+.rail-acct-menu.menu .mi.danger:hover,
+.rail-acct-menu.menu .mi.danger[data-highlighted] {
+  background: var(--rail-hover);
+  color: var(--rail-danger);
+}
+
+.rail-acct-menu.menu .sep {
+  height: 1px;
+  background: var(--rail-divider);
+  margin: 4px 0;
+}
+
+.rail-acct-menu.menu .presence-row {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--rail-fg-subtle);
+}
+
+.rail-acct-menu.menu .pdot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rail-presence-online);
+}

@@ -1,0 +1,7004 @@
+{
+  "components": {
+    "schemas": {
+      "AgentRuntimeBindingCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "adapter_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Adapter Id",
+            "type": "string"
+          },
+          "candidate_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Id",
+            "type": "string"
+          },
+          "connection_id": {
+            "pattern": "^pc_[a-f0-9]{32}$",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "connection_kind": {
+            "enum": [
+              "api",
+              "subscription_runtime",
+              "gateway",
+              "local_runtime"
+            ],
+            "title": "Connection Kind",
+            "type": "string"
+          },
+          "harness_id": {
+            "enum": [
+              "direct",
+              "codex",
+              "grok-build",
+              "openclaw",
+              "deepseek-harness",
+              "provider-chat"
+            ],
+            "title": "Harness Id",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "model": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "provider": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Provider",
+            "type": "string"
+          },
+          "runtime_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Runtime Revision",
+            "type": "string"
+          },
+          "variant_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant Id"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "label",
+          "provider",
+          "connection_id",
+          "connection_kind",
+          "model",
+          "harness_id",
+          "adapter_id",
+          "runtime_revision"
+        ],
+        "title": "AgentRuntimeBindingCandidate",
+        "type": "object"
+      },
+      "AgentRuntimeBindingCandidateListResponse": {
+        "properties": {
+          "catalog_composition_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Catalog Composition Revision",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AgentRuntimeBindingCandidate"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "catalog_composition_revision",
+          "items"
+        ],
+        "title": "AgentRuntimeBindingCandidateListResponse",
+        "type": "object"
+      },
+      "AgentRuntimeBindingUpdateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "connection_id": {
+            "pattern": "^(?:pc_[a-f0-9]{32}|openai-subscription)$",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "execution_option_id": {
+            "anyOf": [
+              {
+                "pattern": "^(?:native\\.openai\\.codex-default|provider\\.[0-9a-f]{64})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution Option Id"
+          },
+          "expected_execution_revision": {
+            "anyOf": [
+              {
+                "pattern": "^sha256:[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Execution Revision"
+          },
+          "expected_manifest_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Manifest Sha256",
+            "type": "string"
+          },
+          "harness_id": {
+            "enum": [
+              "direct",
+              "codex",
+              "codex-native",
+              "grok-build",
+              "openclaw",
+              "deepseek-harness",
+              "provider-chat"
+            ],
+            "title": "Harness Id",
+            "type": "string"
+          },
+          "model": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "provider": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Provider",
+            "type": "string"
+          },
+          "variant_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant Id"
+          }
+        },
+        "required": [
+          "expected_manifest_sha256",
+          "provider",
+          "connection_id",
+          "model",
+          "harness_id"
+        ],
+        "title": "AgentRuntimeBindingUpdateRequest",
+        "type": "object"
+      },
+      "AgentRuntimeBindingUpdateResponse": {
+        "properties": {
+          "agent_type": {
+            "default": "project-agent",
+            "title": "Agent Type",
+            "type": "string"
+          },
+          "capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "connection_id": {
+            "default": "legacy",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "connection_kind": {
+            "default": "legacy",
+            "title": "Connection Kind",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "number"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "effective_on_next_launch": {
+            "const": true,
+            "default": true,
+            "title": "Effective On Next Launch",
+            "type": "boolean"
+          },
+          "harness_id": {
+            "default": "legacy",
+            "title": "Harness Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "lifecycle_state": {
+            "title": "Lifecycle State",
+            "type": "string"
+          },
+          "manifest_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Manifest Sha256",
+            "type": "string"
+          },
+          "model": {
+            "default": "",
+            "title": "Model",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organization_public_id": {
+            "title": "Organization Public Id",
+            "type": "string"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Permissions",
+            "type": "array"
+          },
+          "personal_memory_backend": {
+            "default": "local",
+            "title": "Personal Memory Backend",
+            "type": "string"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "provider": {
+            "default": "codex",
+            "title": "Provider",
+            "type": "string"
+          },
+          "public_id": {
+            "title": "Public Id",
+            "type": "string"
+          },
+          "restrictions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Restrictions",
+            "type": "array"
+          },
+          "role": {
+            "default": "worker",
+            "title": "Role",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          },
+          "tools": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tools",
+            "type": "array"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          },
+          "variant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant Id"
+          },
+          "voice_profile_public_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Profile Public Id"
+          }
+        },
+        "required": [
+          "id",
+          "organization_public_id",
+          "project_id",
+          "public_id",
+          "name",
+          "label",
+          "description",
+          "lifecycle_state",
+          "created_at",
+          "updated_at",
+          "manifest_sha256"
+        ],
+        "title": "AgentRuntimeBindingUpdateResponse",
+        "type": "object"
+      },
+      "AuthMethodDescriptor": {
+        "additionalProperties": false,
+        "properties": {
+          "auth_method_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Auth Method Id",
+            "type": "string"
+          },
+          "connection_kinds": {
+            "items": {
+              "enum": [
+                "api_key",
+                "subscription_runtime",
+                "gateway",
+                "local_runtime"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Connection Kinds",
+            "type": "array"
+          },
+          "credential_schema_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Schema Id"
+          },
+          "credential_schema_version": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Schema Version"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        },
+        "required": [
+          "auth_method_id",
+          "connection_kinds",
+          "provenance"
+        ],
+        "title": "AuthMethodDescriptor",
+        "type": "object"
+      },
+      "CatalogPageResponse_CatalogTargetSummary_": {
+        "additionalProperties": false,
+        "properties": {
+          "component_revisions": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Component Revisions",
+            "type": "object"
+          },
+          "composition_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Composition Revision",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogTargetSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "composition_revision",
+          "component_revisions"
+        ],
+        "title": "CatalogPageResponse[CatalogTargetSummary]",
+        "type": "object"
+      },
+      "CatalogPageResponse_LlmModelDescriptor_": {
+        "additionalProperties": false,
+        "properties": {
+          "component_revisions": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Component Revisions",
+            "type": "object"
+          },
+          "composition_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Composition Revision",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LlmModelDescriptor"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "composition_revision",
+          "component_revisions"
+        ],
+        "title": "CatalogPageResponse[LlmModelDescriptor]",
+        "type": "object"
+      },
+      "CatalogPageResponse_ProviderSummaryView_": {
+        "additionalProperties": false,
+        "properties": {
+          "component_revisions": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Component Revisions",
+            "type": "object"
+          },
+          "composition_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Composition Revision",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderSummaryView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "composition_revision",
+          "component_revisions"
+        ],
+        "title": "CatalogPageResponse[ProviderSummaryView]",
+        "type": "object"
+      },
+      "CatalogReadinessSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "reason_codes": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "runtime_verified": {
+            "title": "Runtime Verified",
+            "type": "boolean"
+          },
+          "voice_verified": {
+            "title": "Voice Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "runtime_verified",
+          "voice_verified",
+          "reason_codes"
+        ],
+        "title": "CatalogReadinessSummary",
+        "type": "object"
+      },
+      "CatalogTargetPolicySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "component_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Component Revision",
+            "type": "string"
+          },
+          "composition_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Composition Revision",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "version",
+          "composition_revision",
+          "component_revision"
+        ],
+        "title": "CatalogTargetPolicySummary",
+        "type": "object"
+      },
+      "CatalogTargetPolicyUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "expected_version": {
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "target": {
+            "discriminator": {
+              "mapping": {
+                "llm": "#/components/schemas/LlmTarget",
+                "stt": "#/components/schemas/SttTarget",
+                "tts": "#/components/schemas/TtsTarget"
+              },
+              "propertyName": "capability"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LlmTarget"
+              },
+              {
+                "$ref": "#/components/schemas/SttTarget"
+              },
+              {
+                "$ref": "#/components/schemas/TtsTarget"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "required": [
+          "target",
+          "enabled",
+          "expected_version"
+        ],
+        "title": "CatalogTargetPolicyUpdate",
+        "type": "object"
+      },
+      "CatalogTargetPolicyView": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "enum": [
+              "llm",
+              "stt",
+              "tts"
+            ],
+            "title": "Capability",
+            "type": "string"
+          },
+          "component_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Component Revision",
+            "type": "string"
+          },
+          "composition_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Composition Revision",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_user_id": {
+            "title": "Created By User Id",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "target": {
+            "discriminator": {
+              "mapping": {
+                "llm": "#/components/schemas/LlmTarget",
+                "stt": "#/components/schemas/SttTarget",
+                "tts": "#/components/schemas/TtsTarget"
+              },
+              "propertyName": "capability"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LlmTarget"
+              },
+              {
+                "$ref": "#/components/schemas/SttTarget"
+              },
+              {
+                "$ref": "#/components/schemas/TtsTarget"
+              }
+            ],
+            "title": "Target"
+          },
+          "target_fingerprint": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Target Fingerprint",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by_user_id": {
+            "title": "Updated By User Id",
+            "type": "string"
+          },
+          "version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "organization_id",
+          "target",
+          "target_fingerprint",
+          "capability",
+          "enabled",
+          "composition_revision",
+          "component_revision",
+          "version",
+          "created_by_user_id",
+          "updated_by_user_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CatalogTargetPolicyView",
+        "type": "object"
+      },
+      "CatalogTargetSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "adapters": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "llm": "#/components/schemas/LlmAdapterDescriptor",
+                  "stt": "#/components/schemas/SttAdapterDescriptor",
+                  "tts": "#/components/schemas/TtsAdapterDescriptor"
+                },
+                "propertyName": "capability"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/LlmAdapterDescriptor"
+                },
+                {
+                  "$ref": "#/components/schemas/SttAdapterDescriptor"
+                },
+                {
+                  "$ref": "#/components/schemas/TtsAdapterDescriptor"
+                }
+              ]
+            },
+            "title": "Adapters",
+            "type": "array"
+          },
+          "cataloged": {
+            "const": true,
+            "title": "Cataloged",
+            "type": "boolean"
+          },
+          "connections": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderConnectionSummary"
+            },
+            "title": "Connections",
+            "type": "array"
+          },
+          "descriptor": {
+            "additionalProperties": true,
+            "title": "Descriptor",
+            "type": "object"
+          },
+          "descriptor_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Descriptor Revision",
+            "type": "string"
+          },
+          "packaged": {
+            "title": "Packaged",
+            "type": "boolean"
+          },
+          "policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CatalogTargetPolicySummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "readiness": {
+            "$ref": "#/components/schemas/CatalogReadinessSummary"
+          },
+          "target": {
+            "discriminator": {
+              "mapping": {
+                "llm": "#/components/schemas/LlmTarget",
+                "stt": "#/components/schemas/SttTarget",
+                "tts": "#/components/schemas/TtsTarget"
+              },
+              "propertyName": "capability"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LlmTarget"
+              },
+              {
+                "$ref": "#/components/schemas/SttTarget"
+              },
+              {
+                "$ref": "#/components/schemas/TtsTarget"
+              }
+            ],
+            "title": "Target"
+          },
+          "target_fingerprint": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Target Fingerprint",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "target_fingerprint",
+          "descriptor",
+          "descriptor_revision",
+          "cataloged",
+          "packaged",
+          "adapters",
+          "connections",
+          "readiness"
+        ],
+        "title": "CatalogTargetSummary",
+        "type": "object"
+      },
+      "CredentialField": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_values": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Values"
+          },
+          "field_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Field Id",
+            "type": "string"
+          },
+          "help": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Help",
+            "type": "string"
+          },
+          "input_kind": {
+            "enum": [
+              "secret",
+              "text",
+              "select",
+              "boolean",
+              "number"
+            ],
+            "title": "Input Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "required": {
+            "title": "Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "field_id",
+          "input_kind",
+          "required",
+          "label",
+          "help"
+        ],
+        "title": "CredentialField",
+        "type": "object"
+      },
+      "CredentialSchemaDescriptor": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/CredentialField"
+            },
+            "minItems": 1,
+            "title": "Fields",
+            "type": "array"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "schema_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Schema Id",
+            "type": "string"
+          },
+          "version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_id",
+          "version",
+          "fields",
+          "provenance"
+        ],
+        "title": "CredentialSchemaDescriptor",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "LlmAdapterDescriptor": {
+        "additionalProperties": false,
+        "properties": {
+          "adapter_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Adapter Id",
+            "type": "string"
+          },
+          "auth_method_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Auth Method Ids",
+            "type": "array"
+          },
+          "cancellation": {
+            "title": "Cancellation",
+            "type": "boolean"
+          },
+          "capability": {
+            "const": "llm",
+            "title": "Capability",
+            "type": "string"
+          },
+          "connection_kinds": {
+            "items": {
+              "enum": [
+                "api_key",
+                "subscription_runtime",
+                "gateway",
+                "local_runtime"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Connection Kinds",
+            "type": "array"
+          },
+          "dependency_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Dependency Revision",
+            "type": "string"
+          },
+          "endpoint_profile_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "title": "Endpoint Profile Ids",
+            "type": "array"
+          },
+          "event_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Event Version",
+            "type": "string"
+          },
+          "input_modalities": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Input Modalities",
+            "type": "array"
+          },
+          "model_ids": {
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Model Ids",
+            "type": "array"
+          },
+          "output_modalities": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Output Modalities",
+            "type": "array"
+          },
+          "protocol_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Protocol Version",
+            "type": "string"
+          },
+          "provider_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Provider Ids",
+            "type": "array"
+          },
+          "reasoning": {
+            "title": "Reasoning",
+            "type": "boolean"
+          },
+          "redirect_policy": {
+            "enum": [
+              "forbid",
+              "same_origin"
+            ],
+            "title": "Redirect Policy",
+            "type": "string"
+          },
+          "runtime_artifact_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Runtime Artifact Sha256",
+            "type": "string"
+          },
+          "runtime_profile_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "title": "Runtime Profile Ids",
+            "type": "array"
+          },
+          "runtime_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Runtime Revision",
+            "type": "string"
+          },
+          "session_affinity": {
+            "title": "Session Affinity",
+            "type": "boolean"
+          },
+          "streaming": {
+            "title": "Streaming",
+            "type": "boolean"
+          },
+          "structured_output": {
+            "title": "Structured Output",
+            "type": "boolean"
+          },
+          "tools": {
+            "title": "Tools",
+            "type": "boolean"
+          },
+          "variant_kinds": {
+            "items": {
+              "enum": [
+                "reasoning_effort",
+                "reasoning_toggle",
+                "reasoning_budget"
+              ],
+              "type": "string"
+            },
+            "title": "Variant Kinds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "adapter_id",
+          "capability",
+          "provider_ids",
+          "model_ids",
+          "connection_kinds",
+          "auth_method_ids",
+          "streaming",
+          "cancellation",
+          "session_affinity",
+          "dependency_revision",
+          "runtime_revision",
+          "runtime_artifact_sha256",
+          "endpoint_profile_ids",
+          "runtime_profile_ids",
+          "redirect_policy",
+          "input_modalities",
+          "output_modalities",
+          "tools",
+          "reasoning",
+          "structured_output",
+          "variant_kinds",
+          "protocol_version",
+          "event_version"
+        ],
+        "title": "LlmAdapterDescriptor",
+        "type": "object"
+      },
+      "LlmCapabilities": {
+        "additionalProperties": false,
+        "properties": {
+          "attachments": {
+            "title": "Attachments",
+            "type": "boolean"
+          },
+          "reasoning": {
+            "title": "Reasoning",
+            "type": "boolean"
+          },
+          "structured_output": {
+            "title": "Structured Output",
+            "type": "boolean"
+          },
+          "temperature": {
+            "title": "Temperature",
+            "type": "boolean"
+          },
+          "tools": {
+            "title": "Tools",
+            "type": "boolean"
+          },
+          "vision": {
+            "title": "Vision",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tools",
+          "vision",
+          "reasoning",
+          "structured_output",
+          "attachments",
+          "temperature"
+        ],
+        "title": "LlmCapabilities",
+        "type": "object"
+      },
+      "LlmCostRate": {
+        "additionalProperties": false,
+        "properties": {
+          "cache_read_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Read Per Million"
+          },
+          "cache_write_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Write Per Million"
+          },
+          "input_audio_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Audio Per Million"
+          },
+          "input_per_million": {
+            "minimum": 0.0,
+            "title": "Input Per Million",
+            "type": "number"
+          },
+          "output_audio_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Audio Per Million"
+          },
+          "output_per_million": {
+            "minimum": 0.0,
+            "title": "Output Per Million",
+            "type": "number"
+          },
+          "reasoning_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoning Per Million"
+          }
+        },
+        "required": [
+          "input_per_million",
+          "output_per_million"
+        ],
+        "title": "LlmCostRate",
+        "type": "object"
+      },
+      "LlmCostTier": {
+        "additionalProperties": false,
+        "properties": {
+          "cache_read_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Read Per Million"
+          },
+          "cache_write_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Write Per Million"
+          },
+          "context_tokens": {
+            "minimum": 0.0,
+            "title": "Context Tokens",
+            "type": "integer"
+          },
+          "input_audio_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Audio Per Million"
+          },
+          "input_per_million": {
+            "minimum": 0.0,
+            "title": "Input Per Million",
+            "type": "number"
+          },
+          "output_audio_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Audio Per Million"
+          },
+          "output_per_million": {
+            "minimum": 0.0,
+            "title": "Output Per Million",
+            "type": "number"
+          },
+          "reasoning_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoning Per Million"
+          }
+        },
+        "required": [
+          "input_per_million",
+          "output_per_million",
+          "context_tokens"
+        ],
+        "title": "LlmCostTier",
+        "type": "object"
+      },
+      "LlmCosts": {
+        "additionalProperties": false,
+        "properties": {
+          "cache_read_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Read Per Million"
+          },
+          "cache_write_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cache Write Per Million"
+          },
+          "context_over_200k": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LlmCostRate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "const": "USD",
+            "title": "Currency",
+            "type": "string"
+          },
+          "input_audio_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Audio Per Million"
+          },
+          "input_per_million": {
+            "minimum": 0.0,
+            "title": "Input Per Million",
+            "type": "number"
+          },
+          "output_audio_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Audio Per Million"
+          },
+          "output_per_million": {
+            "minimum": 0.0,
+            "title": "Output Per Million",
+            "type": "number"
+          },
+          "reasoning_per_million": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoning Per Million"
+          },
+          "tiers": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LlmCostTier"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiers"
+          }
+        },
+        "required": [
+          "input_per_million",
+          "output_per_million",
+          "currency"
+        ],
+        "title": "LlmCosts",
+        "type": "object"
+      },
+      "LlmLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "context_tokens": {
+            "exclusiveMinimum": 0.0,
+            "title": "Context Tokens",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "output_tokens": {
+            "exclusiveMinimum": 0.0,
+            "title": "Output Tokens",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "context_tokens",
+          "output_tokens"
+        ],
+        "title": "LlmLimits",
+        "type": "object"
+      },
+      "LlmModelDescriptor": {
+        "additionalProperties": false,
+        "properties": {
+          "capabilities": {
+            "$ref": "#/components/schemas/LlmCapabilities"
+          },
+          "capability": {
+            "const": "llm",
+            "title": "Capability",
+            "type": "string"
+          },
+          "costs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LlmCosts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "family": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Family",
+            "type": "string"
+          },
+          "knowledge_cutoff": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "minLength": 7,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Cutoff"
+          },
+          "last_updated": {
+            "maxLength": 10,
+            "minLength": 7,
+            "title": "Last Updated",
+            "type": "string"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/LlmLimits"
+          },
+          "modalities": {
+            "$ref": "#/components/schemas/Modalities"
+          },
+          "model_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Model Id",
+            "type": "string"
+          },
+          "open_weights": {
+            "title": "Open Weights",
+            "type": "boolean"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "provider_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "release_date": {
+            "maxLength": 10,
+            "minLength": 7,
+            "title": "Release Date",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "preview",
+              "deprecated",
+              "disabled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "variants": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "reasoning_budget": "#/components/schemas/ReasoningBudgetVariant",
+                  "reasoning_effort": "#/components/schemas/ReasoningEffortVariant",
+                  "reasoning_toggle": "#/components/schemas/ReasoningToggleVariant"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ReasoningEffortVariant"
+                },
+                {
+                  "$ref": "#/components/schemas/ReasoningToggleVariant"
+                },
+                {
+                  "$ref": "#/components/schemas/ReasoningBudgetVariant"
+                }
+              ]
+            },
+            "title": "Variants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "capability",
+          "provider_id",
+          "model_id",
+          "display_name",
+          "description",
+          "family",
+          "release_date",
+          "last_updated",
+          "open_weights",
+          "modalities",
+          "limits",
+          "capabilities",
+          "status",
+          "variants",
+          "provenance"
+        ],
+        "title": "LlmModelDescriptor",
+        "type": "object"
+      },
+      "LlmModelDetailView": {
+        "additionalProperties": false,
+        "properties": {
+          "capabilities": {
+            "$ref": "#/components/schemas/LlmCapabilities"
+          },
+          "capability": {
+            "const": "llm",
+            "title": "Capability",
+            "type": "string"
+          },
+          "composition_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Composition Revision",
+            "type": "string"
+          },
+          "costs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LlmCosts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "maxLength": 8192,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "family": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Family",
+            "type": "string"
+          },
+          "knowledge_cutoff": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "minLength": 7,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Cutoff"
+          },
+          "last_updated": {
+            "maxLength": 10,
+            "minLength": 7,
+            "title": "Last Updated",
+            "type": "string"
+          },
+          "license": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "License"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/LlmLimits"
+          },
+          "modalities": {
+            "$ref": "#/components/schemas/Modalities"
+          },
+          "model_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Model Id",
+            "type": "string"
+          },
+          "open_weights": {
+            "title": "Open Weights",
+            "type": "boolean"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "provider_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "release_date": {
+            "maxLength": 10,
+            "minLength": 7,
+            "title": "Release Date",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "preview",
+              "deprecated",
+              "disabled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "variants": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "reasoning_budget": "#/components/schemas/ReasoningBudgetVariant",
+                  "reasoning_effort": "#/components/schemas/ReasoningEffortVariant",
+                  "reasoning_toggle": "#/components/schemas/ReasoningToggleVariant"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ReasoningEffortVariant"
+                },
+                {
+                  "$ref": "#/components/schemas/ReasoningToggleVariant"
+                },
+                {
+                  "$ref": "#/components/schemas/ReasoningBudgetVariant"
+                }
+              ]
+            },
+            "title": "Variants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "capability",
+          "provider_id",
+          "model_id",
+          "display_name",
+          "description",
+          "family",
+          "release_date",
+          "last_updated",
+          "open_weights",
+          "modalities",
+          "limits",
+          "capabilities",
+          "status",
+          "variants",
+          "provenance",
+          "composition_revision"
+        ],
+        "title": "LlmModelDetailView",
+        "type": "object"
+      },
+      "LlmTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "const": "llm",
+            "title": "Capability",
+            "type": "string"
+          },
+          "model_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Model Id",
+            "type": "string"
+          },
+          "provider_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "variant_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant Id"
+          }
+        },
+        "required": [
+          "capability",
+          "provider_id",
+          "model_id"
+        ],
+        "title": "LlmTarget",
+        "type": "object"
+      },
+      "Modalities": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Input",
+            "type": "array"
+          },
+          "output": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Output",
+            "type": "array"
+          }
+        },
+        "required": [
+          "input",
+          "output"
+        ],
+        "title": "Modalities",
+        "type": "object"
+      },
+      "Provenance": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Revision",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          },
+          "source_hash": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 64,
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Hash"
+          },
+          "source_path": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Path"
+          }
+        },
+        "required": [
+          "source",
+          "revision"
+        ],
+        "title": "Provenance",
+        "type": "object"
+      },
+      "ProviderActionAccepted": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_connection_version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Accepted Connection Version",
+            "type": "integer"
+          },
+          "action_public_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Action Public Id",
+            "type": "string"
+          },
+          "action_version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Action Version",
+            "type": "integer"
+          },
+          "connection_public_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Connection Public Id",
+            "type": "string"
+          },
+          "event_path": {
+            "title": "Event Path",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "running",
+              "awaiting_user",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action_public_id",
+          "action_version",
+          "connection_public_id",
+          "accepted_connection_version",
+          "status",
+          "event_path"
+        ],
+        "title": "ProviderActionAccepted",
+        "type": "object"
+      },
+      "ProviderAvailability": {
+        "additionalProperties": false,
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "connected": {
+            "title": "Connected",
+            "type": "boolean"
+          },
+          "connection_count": {
+            "minimum": 0.0,
+            "title": "Connection Count",
+            "type": "integer"
+          },
+          "reason_codes": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "configured",
+          "connected",
+          "connection_count",
+          "reason_codes"
+        ],
+        "title": "ProviderAvailability",
+        "type": "object"
+      },
+      "ProviderConnectionActionCancel": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "reason_code": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_version",
+          "reason_code"
+        ],
+        "title": "ProviderConnectionActionCancel",
+        "type": "object"
+      },
+      "ProviderConnectionActionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "login",
+              "logout",
+              "verify"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "capability": {
+            "anyOf": [
+              {
+                "enum": [
+                  "llm",
+                  "stt",
+                  "tts"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capability"
+          },
+          "expected_version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "llm": "#/components/schemas/LlmTarget",
+                    "stt": "#/components/schemas/SttTarget",
+                    "tts": "#/components/schemas/TtsTarget"
+                  },
+                  "propertyName": "capability"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/LlmTarget"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SttTarget"
+                  },
+                  {
+                    "$ref": "#/components/schemas/TtsTarget"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "verification_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "runtime",
+                  "voice"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verification Kind"
+          }
+        },
+        "required": [
+          "action",
+          "expected_version"
+        ],
+        "title": "ProviderConnectionActionCreate",
+        "type": "object"
+      },
+      "ProviderConnectionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "auth_method_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Auth Method Id",
+            "type": "string"
+          },
+          "capabilities": {
+            "items": {
+              "enum": [
+                "llm",
+                "stt",
+                "tts"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "connection_kind": {
+            "enum": [
+              "api",
+              "subscription_runtime",
+              "gateway",
+              "local_runtime"
+            ],
+            "title": "Connection Kind",
+            "type": "string"
+          },
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "endpoint_profile_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint Profile Id"
+          },
+          "label": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "provider_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "runtime_profile_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Profile Id"
+          }
+        },
+        "required": [
+          "label",
+          "provider_id",
+          "connection_kind",
+          "auth_method_id",
+          "capabilities"
+        ],
+        "title": "ProviderConnectionCreate",
+        "type": "object"
+      },
+      "ProviderConnectionDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "auth_method_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Auth Method Id",
+            "type": "string"
+          },
+          "capabilities": {
+            "items": {
+              "enum": [
+                "llm",
+                "stt",
+                "tts"
+              ],
+              "type": "string"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "connection_kind": {
+            "enum": [
+              "api",
+              "subscription_runtime",
+              "gateway",
+              "local_runtime"
+            ],
+            "title": "Connection Kind",
+            "type": "string"
+          },
+          "credential_expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Expires At"
+          },
+          "credential_schema": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CredentialSchemaDescriptor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "endpoint_profile_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint Profile Id"
+          },
+          "label": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "last_error_code": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error Code"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "provider_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "public_id": {
+            "pattern": "^pc_[a-f0-9]{32}$",
+            "title": "Public Id",
+            "type": "string"
+          },
+          "runtime_profile_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Profile Id"
+          },
+          "secret_present": {
+            "title": "Secret Present",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "needs_migration",
+              "disconnected",
+              "connected",
+              "revoked",
+              "disabled",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "verification_summary": {
+            "$ref": "#/components/schemas/ProviderConnectionVerificationSummary"
+          },
+          "version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "public_id",
+          "organization_id",
+          "label",
+          "provider_id",
+          "connection_kind",
+          "auth_method_id",
+          "capabilities",
+          "enabled",
+          "status",
+          "version",
+          "secret_present",
+          "verification_summary"
+        ],
+        "title": "ProviderConnectionDetail",
+        "type": "object"
+      },
+      "ProviderConnectionPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderConnectionDetail"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ProviderConnectionPage",
+        "type": "object"
+      },
+      "ProviderConnectionPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "capabilities": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "llm",
+                    "stt",
+                    "tts"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capabilities"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "endpoint_profile_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint Profile Id"
+          },
+          "expected_version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "runtime_profile_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Profile Id"
+          }
+        },
+        "required": [
+          "expected_version"
+        ],
+        "title": "ProviderConnectionPatch",
+        "type": "object"
+      },
+      "ProviderConnectionSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "auth_method_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Auth Method Id",
+            "type": "string"
+          },
+          "capabilities": {
+            "items": {
+              "enum": [
+                "llm",
+                "stt",
+                "tts"
+              ],
+              "type": "string"
+            },
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "connection_kind": {
+            "enum": [
+              "api",
+              "subscription_runtime",
+              "gateway",
+              "local_runtime"
+            ],
+            "title": "Connection Kind",
+            "type": "string"
+          },
+          "credential_expires_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Expires At"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "endpoint_profile_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endpoint Profile Id"
+          },
+          "label": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "last_error_code": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error Code"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "provider_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "public_id": {
+            "pattern": "^pc_[a-f0-9]{32}$",
+            "title": "Public Id",
+            "type": "string"
+          },
+          "runtime_profile_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runtime Profile Id"
+          },
+          "secret_present": {
+            "title": "Secret Present",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "needs_migration",
+              "disconnected",
+              "connected",
+              "revoked",
+              "disabled",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "public_id",
+          "organization_id",
+          "label",
+          "provider_id",
+          "connection_kind",
+          "auth_method_id",
+          "capabilities",
+          "enabled",
+          "status",
+          "version",
+          "secret_present"
+        ],
+        "title": "ProviderConnectionSummary",
+        "type": "object"
+      },
+      "ProviderConnectionVerificationSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_count": {
+            "minimum": 0.0,
+            "title": "Evidence Count",
+            "type": "integer"
+          },
+          "runtime_passed": {
+            "title": "Runtime Passed",
+            "type": "boolean"
+          },
+          "voice_passed": {
+            "title": "Voice Passed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "runtime_passed",
+          "voice_passed",
+          "evidence_count"
+        ],
+        "title": "ProviderConnectionVerificationSummary",
+        "type": "object"
+      },
+      "ProviderCredentialReplace": {
+        "additionalProperties": false,
+        "properties": {
+          "credential_schema_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Credential Schema Id",
+            "type": "string"
+          },
+          "credential_schema_version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Credential Schema Version",
+            "type": "integer"
+          },
+          "expected_version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "fields": {
+            "maxProperties": 32,
+            "minProperties": 1,
+            "patternProperties": {
+              "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$": {
+                "maxLength": 8192,
+                "type": "string"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 128,
+              "minLength": 1
+            },
+            "title": "Fields",
+            "type": "object"
+          }
+        },
+        "required": [
+          "credential_schema_id",
+          "credential_schema_version",
+          "fields",
+          "expected_version"
+        ],
+        "title": "ProviderCredentialReplace",
+        "type": "object"
+      },
+      "ProviderSummaryView": {
+        "additionalProperties": false,
+        "properties": {
+          "auth_methods": {
+            "items": {
+              "$ref": "#/components/schemas/AuthMethodDescriptor"
+            },
+            "title": "Auth Methods",
+            "type": "array"
+          },
+          "availability": {
+            "$ref": "#/components/schemas/ProviderAvailability"
+          },
+          "capabilities": {
+            "items": {
+              "enum": [
+                "llm",
+                "stt",
+                "tts"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Capabilities",
+            "type": "array"
+          },
+          "connection_kinds": {
+            "items": {
+              "enum": [
+                "api_key",
+                "subscription_runtime",
+                "gateway",
+                "local_runtime"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Connection Kinds",
+            "type": "array"
+          },
+          "declared_environment_names": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Declared Environment Names",
+            "type": "array"
+          },
+          "display_name": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          },
+          "documentation_url": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Documentation Url"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "provider_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Provider Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider_id",
+          "display_name",
+          "declared_environment_names",
+          "capabilities",
+          "connection_kinds",
+          "auth_methods",
+          "provenance",
+          "availability"
+        ],
+        "title": "ProviderSummaryView",
+        "type": "object"
+      },
+      "ProviderVerificationPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderVerificationView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ProviderVerificationPage",
+        "type": "object"
+      },
+      "ProviderVerificationView": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_user_id": {
+            "title": "Actor User Id",
+            "type": "string"
+          },
+          "adapter_hash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Adapter Hash",
+            "type": "string"
+          },
+          "adapter_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Adapter Id",
+            "type": "string"
+          },
+          "capability": {
+            "enum": [
+              "llm",
+              "stt",
+              "tts"
+            ],
+            "title": "Capability",
+            "type": "string"
+          },
+          "catalog_composition_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Catalog Composition Revision",
+            "type": "string"
+          },
+          "connection_public_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Connection Public Id",
+            "type": "string"
+          },
+          "connection_version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Connection Version",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "descriptor_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Descriptor Revision",
+            "type": "string"
+          },
+          "metrics": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "title": "Metrics",
+            "type": "object"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "policy_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Policy Revision",
+            "type": "string"
+          },
+          "prerequisites": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Prerequisites",
+            "type": "object"
+          },
+          "public_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Public Id",
+            "type": "string"
+          },
+          "runtime_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Runtime Revision",
+            "type": "string"
+          },
+          "safe_error_code": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safe Error Code"
+          },
+          "target_fingerprint": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Target Fingerprint",
+            "type": "string"
+          },
+          "verification_kind": {
+            "enum": [
+              "runtime",
+              "voice"
+            ],
+            "title": "Verification Kind",
+            "type": "string"
+          },
+          "verifier_version": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Verifier Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "public_id",
+          "organization_id",
+          "connection_public_id",
+          "connection_version",
+          "capability",
+          "target_fingerprint",
+          "catalog_composition_revision",
+          "descriptor_revision",
+          "adapter_id",
+          "adapter_hash",
+          "runtime_revision",
+          "policy_revision",
+          "verification_kind",
+          "prerequisites",
+          "metrics",
+          "passed",
+          "verifier_version",
+          "actor_user_id",
+          "created_at"
+        ],
+        "title": "ProviderVerificationView",
+        "type": "object"
+      },
+      "ReasoningBudgetVariant": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "reasoning_budget",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "maximum_tokens": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum Tokens"
+          },
+          "minimum_tokens": {
+            "anyOf": [
+              {
+                "minimum": -1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum Tokens"
+          },
+          "variant_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Variant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant_id",
+          "label",
+          "kind"
+        ],
+        "title": "ReasoningBudgetVariant",
+        "type": "object"
+      },
+      "ReasoningEffortVariant": {
+        "additionalProperties": false,
+        "properties": {
+          "effort": {
+            "enum": [
+              "none",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "default"
+            ],
+            "title": "Effort",
+            "type": "string"
+          },
+          "kind": {
+            "const": "reasoning_effort",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "variant_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Variant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant_id",
+          "label",
+          "kind",
+          "effort"
+        ],
+        "title": "ReasoningEffortVariant",
+        "type": "object"
+      },
+      "ReasoningToggleVariant": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "reasoning_toggle",
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "variant_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Variant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variant_id",
+          "label",
+          "kind",
+          "enabled"
+        ],
+        "title": "ReasoningToggleVariant",
+        "type": "object"
+      },
+      "RuntimeBindingResponse": {
+        "properties": {
+          "health_port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Health Port"
+          },
+          "instance_name": {
+            "title": "Instance Name",
+            "type": "string"
+          },
+          "process_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Process Id"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "number"
+          },
+          "vscode_pid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vscode Pid"
+          }
+        },
+        "required": [
+          "instance_name",
+          "process_id",
+          "vscode_pid",
+          "health_port",
+          "updated_at"
+        ],
+        "title": "RuntimeBindingResponse",
+        "type": "object"
+      },
+      "ServiceRoleAssignmentUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "connection_public_id": {
+            "pattern": "^pc_[a-f0-9]{32}$",
+            "title": "Connection Public Id",
+            "type": "string"
+          },
+          "expected_version": {
+            "minimum": 0.0,
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "settings": {
+            "additionalProperties": true,
+            "title": "Settings",
+            "type": "object"
+          },
+          "target": {
+            "discriminator": {
+              "mapping": {
+                "llm": "#/components/schemas/LlmTarget",
+                "stt": "#/components/schemas/SttTarget",
+                "tts": "#/components/schemas/TtsTarget"
+              },
+              "propertyName": "capability"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LlmTarget"
+              },
+              {
+                "$ref": "#/components/schemas/SttTarget"
+              },
+              {
+                "$ref": "#/components/schemas/TtsTarget"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "required": [
+          "connection_public_id",
+          "target",
+          "settings",
+          "expected_version"
+        ],
+        "title": "ServiceRoleAssignmentUpdate",
+        "type": "object"
+      },
+      "ServiceRoleAssignmentView": {
+        "additionalProperties": false,
+        "properties": {
+          "catalog_composition_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Catalog Composition Revision",
+            "type": "string"
+          },
+          "connection_public_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Connection Public Id",
+            "type": "string"
+          },
+          "connection_version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Connection Version",
+            "type": "integer"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "definition_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Definition Revision",
+            "type": "string"
+          },
+          "descriptor_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Descriptor Revision",
+            "type": "string"
+          },
+          "normalized_manifest": {
+            "additionalProperties": true,
+            "title": "Normalized Manifest",
+            "type": "object"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "policy_version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "role_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Role Id",
+            "type": "string"
+          },
+          "settings": {
+            "additionalProperties": true,
+            "title": "Settings",
+            "type": "object"
+          },
+          "source_verification_public_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Source Verification Public Id",
+            "type": "string"
+          },
+          "target": {
+            "discriminator": {
+              "mapping": {
+                "llm": "#/components/schemas/LlmTarget",
+                "stt": "#/components/schemas/SttTarget",
+                "tts": "#/components/schemas/TtsTarget"
+              },
+              "propertyName": "capability"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LlmTarget"
+              },
+              {
+                "$ref": "#/components/schemas/SttTarget"
+              },
+              {
+                "$ref": "#/components/schemas/TtsTarget"
+              }
+            ],
+            "title": "Target"
+          },
+          "target_fingerprint": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Target Fingerprint",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "organization_id",
+          "role_id",
+          "connection_public_id",
+          "connection_version",
+          "target",
+          "target_fingerprint",
+          "settings",
+          "definition_revision",
+          "catalog_composition_revision",
+          "descriptor_revision",
+          "policy_version",
+          "source_verification_public_id",
+          "version",
+          "normalized_manifest",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ServiceRoleAssignmentView",
+        "type": "object"
+      },
+      "ServiceRoleDefinitionView": {
+        "additionalProperties": false,
+        "properties": {
+          "behavior_profile_id": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Behavior Profile Id"
+          },
+          "capability": {
+            "enum": [
+              "llm",
+              "stt",
+              "tts"
+            ],
+            "title": "Capability",
+            "type": "string"
+          },
+          "consumers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Consumers",
+            "type": "array"
+          },
+          "definition_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Definition Revision",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "required_readiness": {
+            "enum": [
+              "runtime_verified",
+              "voice_verified"
+            ],
+            "title": "Required Readiness",
+            "type": "string"
+          },
+          "role_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Role Id",
+            "type": "string"
+          },
+          "settings_schema": {
+            "additionalProperties": true,
+            "title": "Settings Schema",
+            "type": "object"
+          }
+        },
+        "required": [
+          "role_id",
+          "display_name",
+          "purpose",
+          "consumers",
+          "capability",
+          "required_readiness",
+          "settings_schema",
+          "definition_revision"
+        ],
+        "title": "ServiceRoleDefinitionView",
+        "type": "object"
+      },
+      "ServiceRoleItemView": {
+        "additionalProperties": false,
+        "properties": {
+          "assignment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ServiceRoleAssignmentView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "definition": {
+            "$ref": "#/components/schemas/ServiceRoleDefinitionView"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/ServiceRoleResolutionView"
+          }
+        },
+        "required": [
+          "definition",
+          "resolution"
+        ],
+        "title": "ServiceRoleItemView",
+        "type": "object"
+      },
+      "ServiceRolePage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceRoleItemView"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ServiceRolePage",
+        "type": "object"
+      },
+      "ServiceRoleResolutionView": {
+        "additionalProperties": false,
+        "properties": {
+          "assignment_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Version"
+          },
+          "definition_revision": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Definition Revision"
+          },
+          "eligible": {
+            "title": "Eligible",
+            "type": "boolean"
+          },
+          "reason_codes": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "retryable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retryable"
+          }
+        },
+        "required": [
+          "eligible",
+          "reason_codes"
+        ],
+        "title": "ServiceRoleResolutionView",
+        "type": "object"
+      },
+      "SttAdapterDescriptor": {
+        "additionalProperties": false,
+        "properties": {
+          "adapter_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Adapter Id",
+            "type": "string"
+          },
+          "auth_method_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Auth Method Ids",
+            "type": "array"
+          },
+          "cancellation": {
+            "title": "Cancellation",
+            "type": "boolean"
+          },
+          "capability": {
+            "const": "stt",
+            "title": "Capability",
+            "type": "string"
+          },
+          "connection_kinds": {
+            "items": {
+              "enum": [
+                "api_key",
+                "subscription_runtime",
+                "gateway",
+                "local_runtime"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Connection Kinds",
+            "type": "array"
+          },
+          "dependency_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Dependency Revision",
+            "type": "string"
+          },
+          "model_ids": {
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Model Ids",
+            "type": "array"
+          },
+          "provider_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Provider Ids",
+            "type": "array"
+          },
+          "runtime_artifact_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Runtime Artifact Sha256",
+            "type": "string"
+          },
+          "runtime_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Runtime Revision",
+            "type": "string"
+          },
+          "service_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Service Ids",
+            "type": "array"
+          },
+          "session_affinity": {
+            "title": "Session Affinity",
+            "type": "boolean"
+          },
+          "streaming": {
+            "title": "Streaming",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "adapter_id",
+          "capability",
+          "provider_ids",
+          "service_ids",
+          "model_ids",
+          "connection_kinds",
+          "auth_method_ids",
+          "streaming",
+          "cancellation",
+          "session_affinity",
+          "dependency_revision",
+          "runtime_revision",
+          "runtime_artifact_sha256"
+        ],
+        "title": "SttAdapterDescriptor",
+        "type": "object"
+      },
+      "SttTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "const": "stt",
+            "title": "Capability",
+            "type": "string"
+          },
+          "model_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Model Id",
+            "type": "string"
+          },
+          "provider_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "service_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Service Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability",
+          "provider_id",
+          "service_id",
+          "model_id"
+        ],
+        "title": "SttTarget",
+        "type": "object"
+      },
+      "TtsAdapterDescriptor": {
+        "additionalProperties": false,
+        "properties": {
+          "adapter_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Adapter Id",
+            "type": "string"
+          },
+          "auth_method_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Auth Method Ids",
+            "type": "array"
+          },
+          "cancellation": {
+            "title": "Cancellation",
+            "type": "boolean"
+          },
+          "capability": {
+            "const": "tts",
+            "title": "Capability",
+            "type": "string"
+          },
+          "connection_kinds": {
+            "items": {
+              "enum": [
+                "api_key",
+                "subscription_runtime",
+                "gateway",
+                "local_runtime"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Connection Kinds",
+            "type": "array"
+          },
+          "dependency_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Dependency Revision",
+            "type": "string"
+          },
+          "model_ids": {
+            "items": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Model Ids",
+            "type": "array"
+          },
+          "provider_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Provider Ids",
+            "type": "array"
+          },
+          "runtime_artifact_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Runtime Artifact Sha256",
+            "type": "string"
+          },
+          "runtime_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Runtime Revision",
+            "type": "string"
+          },
+          "service_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Service Ids",
+            "type": "array"
+          },
+          "session_affinity": {
+            "title": "Session Affinity",
+            "type": "boolean"
+          },
+          "streaming": {
+            "title": "Streaming",
+            "type": "boolean"
+          },
+          "voice_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Voice Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "adapter_id",
+          "capability",
+          "provider_ids",
+          "service_ids",
+          "model_ids",
+          "voice_ids",
+          "connection_kinds",
+          "auth_method_ids",
+          "streaming",
+          "cancellation",
+          "session_affinity",
+          "dependency_revision",
+          "runtime_revision",
+          "runtime_artifact_sha256"
+        ],
+        "title": "TtsAdapterDescriptor",
+        "type": "object"
+      },
+      "TtsTarget": {
+        "additionalProperties": false,
+        "properties": {
+          "capability": {
+            "const": "tts",
+            "title": "Capability",
+            "type": "string"
+          },
+          "model_id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Model Id",
+            "type": "string"
+          },
+          "provider_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Provider Id",
+            "type": "string"
+          },
+          "service_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Service Id",
+            "type": "string"
+          },
+          "settings_revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Settings Revision",
+            "type": "string"
+          },
+          "voice_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+            "title": "Voice Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capability",
+          "provider_id",
+          "service_id",
+          "model_id",
+          "voice_id",
+          "settings_revision"
+        ],
+        "title": "TtsTarget",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "VoiceAssignmentVersions": {
+        "additionalProperties": false,
+        "description": "Exactly the three captured organization voice-role assignments.",
+        "properties": {
+          "voice.response": {
+            "exclusiveMinimum": 0.0,
+            "title": "Voice.Response",
+            "type": "integer"
+          },
+          "voice.synthesis": {
+            "exclusiveMinimum": 0.0,
+            "title": "Voice.Synthesis",
+            "type": "integer"
+          },
+          "voice.transcription": {
+            "exclusiveMinimum": 0.0,
+            "title": "Voice.Transcription",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "voice.transcription",
+          "voice.response",
+          "voice.synthesis"
+        ],
+        "title": "VoiceAssignmentVersions",
+        "type": "object"
+      },
+      "VoiceDefaultResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "profile_public_id": {
+            "title": "Profile Public Id",
+            "type": "string"
+          },
+          "profile_revision": {
+            "title": "Profile Revision",
+            "type": "integer"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "schema_version": {
+            "const": "pdo.voice-default.v1",
+            "default": "pdo.voice-default.v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "organization_id",
+          "profile_public_id",
+          "profile_revision",
+          "revision",
+          "updated_at"
+        ],
+        "title": "VoiceDefaultResponse",
+        "type": "object"
+      },
+      "VoiceDefaultUpdateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_default_revision": {
+            "minimum": 0.0,
+            "title": "Expected Default Revision",
+            "type": "integer"
+          },
+          "expected_profile_revision": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Profile Revision",
+            "type": "integer"
+          },
+          "profile_public_id": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Profile Public Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profile_public_id",
+          "expected_profile_revision",
+          "expected_default_revision"
+        ],
+        "title": "VoiceDefaultUpdateRequest",
+        "type": "object"
+      },
+      "VoiceProfileBehaviorV1": {
+        "additionalProperties": false,
+        "description": "Finite behavior authority; provider and runtime selection never enter here.",
+        "properties": {
+          "auto_gain_control": {
+            "default": true,
+            "title": "Auto Gain Control",
+            "type": "boolean"
+          },
+          "echo_cancellation": {
+            "default": true,
+            "title": "Echo Cancellation",
+            "type": "boolean"
+          },
+          "greeting_mode": {
+            "default": "none",
+            "enum": [
+              "none",
+              "literal"
+            ],
+            "title": "Greeting Mode",
+            "type": "string"
+          },
+          "greeting_text": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Greeting Text"
+          },
+          "interruption_enabled": {
+            "default": true,
+            "title": "Interruption Enabled",
+            "type": "boolean"
+          },
+          "max_utterance_secs": {
+            "default": 60,
+            "maximum": 180.0,
+            "minimum": 5.0,
+            "title": "Max Utterance Secs",
+            "type": "integer"
+          },
+          "noise_suppression": {
+            "default": true,
+            "title": "Noise Suppression",
+            "type": "boolean"
+          },
+          "orb_theme": {
+            "default": "bars",
+            "enum": [
+              "bars",
+              "circle",
+              "cloud"
+            ],
+            "title": "Orb Theme",
+            "type": "string"
+          },
+          "playback_gain": {
+            "default": 1.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Playback Gain",
+            "type": "number"
+          },
+          "show_interim_transcript": {
+            "default": true,
+            "title": "Show Interim Transcript",
+            "type": "boolean"
+          },
+          "speech_language": {
+            "const": "en",
+            "default": "en",
+            "title": "Speech Language",
+            "type": "string"
+          },
+          "turn_stop_secs": {
+            "default": 1.2,
+            "maximum": 8.0,
+            "minimum": 0.2,
+            "title": "Turn Stop Secs",
+            "type": "number"
+          },
+          "turn_strategy": {
+            "default": "smart_turn_v3",
+            "enum": [
+              "smart_turn_v3",
+              "vad_only"
+            ],
+            "title": "Turn Strategy",
+            "type": "string"
+          },
+          "vad_start_secs": {
+            "default": 0.2,
+            "maximum": 2.0,
+            "minimum": 0.05,
+            "title": "Vad Start Secs",
+            "type": "number"
+          },
+          "vad_stop_secs": {
+            "default": 0.8,
+            "maximum": 5.0,
+            "minimum": 0.1,
+            "title": "Vad Stop Secs",
+            "type": "number"
+          },
+          "vad_threshold": {
+            "default": 0.7,
+            "maximum": 0.95,
+            "minimum": 0.1,
+            "title": "Vad Threshold",
+            "type": "number"
+          }
+        },
+        "title": "VoiceProfileBehaviorV1",
+        "type": "object"
+      },
+      "VoiceProfileCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "behavior": {
+            "$ref": "#/components/schemas/VoiceProfileBehaviorV1"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "expected_assignment_versions": {
+            "$ref": "#/components/schemas/VoiceAssignmentVersions"
+          },
+          "name": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "expected_assignment_versions"
+        ],
+        "title": "VoiceProfileCreateRequest",
+        "type": "object"
+      },
+      "VoiceProfilePage": {
+        "additionalProperties": false,
+        "properties": {
+          "default_revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Default Revision"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceProfileResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "VoiceProfilePage",
+        "type": "object"
+      },
+      "VoiceProfilePatchRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "behavior": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceProfileBehaviorV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          },
+          "expected_revision": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision",
+            "type": "integer"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "recapture_expected_assignment_versions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceAssignmentVersions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "expected_revision"
+        ],
+        "title": "VoiceProfilePatchRequest",
+        "type": "object"
+      },
+      "VoiceProfileResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "assignment_versions": {
+            "$ref": "#/components/schemas/VoiceAssignmentVersions"
+          },
+          "behavior": {
+            "$ref": "#/components/schemas/VoiceProfileBehaviorV1"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "default": {
+            "title": "Default",
+            "type": "boolean"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "public_id": {
+            "title": "Public Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "schema_version": {
+            "const": "pdo.voice-profile.v1",
+            "default": "pdo.voice-profile.v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "public_id",
+          "organization_id",
+          "name",
+          "enabled",
+          "behavior",
+          "assignment_versions",
+          "revision",
+          "verified",
+          "default",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "VoiceProfileResponse",
+        "type": "object"
+      },
+      "VoiceProfileVerifyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_profile_revision": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Profile Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expected_profile_revision"
+        ],
+        "title": "VoiceProfileVerifyRequest",
+        "type": "object"
+      },
+      "VoiceSessionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_public_id": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Agent Public Id",
+            "type": "string"
+          },
+          "expected_voice_profile_revision": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Voice Profile Revision",
+            "type": "integer"
+          },
+          "runtime_session_public_id": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Runtime Session Public Id",
+            "type": "string"
+          },
+          "voice_profile_public_id": {
+            "anyOf": [
+              {
+                "maxLength": 160,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Profile Public Id"
+          }
+        },
+        "required": [
+          "runtime_session_public_id",
+          "agent_public_id",
+          "expected_voice_profile_revision"
+        ],
+        "title": "VoiceSessionCreate",
+        "type": "object"
+      },
+      "VoiceSessionCreateResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_public_id": {
+            "title": "Agent Public Id",
+            "type": "string"
+          },
+          "offer_endpoint": {
+            "title": "Offer Endpoint",
+            "type": "string"
+          },
+          "offer_expires_at": {
+            "title": "Offer Expires At",
+            "type": "string"
+          },
+          "offer_token": {
+            "title": "Offer Token",
+            "type": "string"
+          },
+          "reconnect_episode_count": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Reconnect Episode Count",
+            "type": "integer"
+          },
+          "runtime_session_public_id": {
+            "title": "Runtime Session Public Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "pdo.voice-session.v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "service_role_assignment_versions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Service Role Assignment Versions",
+            "type": "object"
+          },
+          "session_revision": {
+            "title": "Session Revision",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "voice_profile": {
+            "additionalProperties": true,
+            "title": "Voice Profile",
+            "type": "object"
+          },
+          "voice_session_public_id": {
+            "title": "Voice Session Public Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "voice_session_public_id",
+          "runtime_session_public_id",
+          "agent_public_id",
+          "status",
+          "session_revision",
+          "reconnect_episode_count",
+          "voice_profile",
+          "service_role_assignment_versions",
+          "offer_expires_at",
+          "offer_endpoint",
+          "offer_token"
+        ],
+        "title": "VoiceSessionCreateResponse",
+        "type": "object"
+      },
+      "VoiceSessionReconnect": {
+        "additionalProperties": false,
+        "properties": {
+          "expected_session_revision": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Session Revision",
+            "type": "integer"
+          },
+          "last_acknowledged_room_cursor": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Last Acknowledged Room Cursor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_session_revision",
+          "last_acknowledged_room_cursor"
+        ],
+        "title": "VoiceSessionReconnect",
+        "type": "object"
+      },
+      "VoiceSessionStopProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "public_id": {
+            "title": "Public Id",
+            "type": "string"
+          },
+          "revision": {
+            "exclusiveMinimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "public_id",
+          "revision"
+        ],
+        "title": "VoiceSessionStopProfile",
+        "type": "object"
+      },
+      "VoiceSessionStopResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "agent_public_id": {
+            "title": "Agent Public Id",
+            "type": "string"
+          },
+          "reconnect_episode_count": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Reconnect Episode Count",
+            "type": "integer"
+          },
+          "runtime_session_public_id": {
+            "title": "Runtime Session Public Id",
+            "type": "string"
+          },
+          "safe_terminal_reason": {
+            "title": "Safe Terminal Reason",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": "pdo.voice-session-stop.v1",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "service_role_assignment_versions": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Service Role Assignment Versions",
+            "type": "object"
+          },
+          "session_revision": {
+            "exclusiveMinimum": 0.0,
+            "title": "Session Revision",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "stopped",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "voice_profile": {
+            "$ref": "#/components/schemas/VoiceSessionStopProfile"
+          },
+          "voice_session_public_id": {
+            "title": "Voice Session Public Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "voice_session_public_id",
+          "runtime_session_public_id",
+          "agent_public_id",
+          "status",
+          "voice_profile",
+          "service_role_assignment_versions",
+          "session_revision",
+          "reconnect_episode_count",
+          "safe_terminal_reason"
+        ],
+        "title": "VoiceSessionStopResponse",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "PDO Provider Foundation API",
+    "version": "1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/runtime-binding-candidates": {
+      "get": {
+        "operationId": "list_agent_runtime_binding_candidates_api_o__organization_public_id__projects__project_public_id__agent_definitions_runtime_binding_candidates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_public_id",
+            "required": true,
+            "schema": {
+              "title": "Project Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRuntimeBindingCandidateListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Agent Runtime Binding Candidates",
+        "tags": [
+          "agent-definitions"
+        ]
+      }
+    },
+    "/api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/runtime-bindings": {
+      "get": {
+        "operationId": "list_runtime_bindings_api_o__organization_public_id__projects__project_public_id__agent_definitions_runtime_bindings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_public_id",
+            "required": true,
+            "schema": {
+              "title": "Project Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "session_hash",
+            "required": true,
+            "schema": {
+              "title": "Session Hash",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RuntimeBindingResponse"
+                  },
+                  "title": "Response List Runtime Bindings Api O  Organization Public Id  Projects  Project Public Id  Agent Definitions Runtime Bindings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Runtime Bindings",
+        "tags": [
+          "agent-definitions"
+        ]
+      }
+    },
+    "/api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/{agent_public_id}/runtime-binding": {
+      "patch": {
+        "operationId": "update_agent_runtime_binding_api_o__organization_public_id__projects__project_public_id__agent_definitions__agent_public_id__runtime_binding_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "agent_public_id",
+            "required": true,
+            "schema": {
+              "title": "Agent Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_public_id",
+            "required": true,
+            "schema": {
+              "title": "Project Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgentRuntimeBindingUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentRuntimeBindingUpdateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Update Agent Runtime Binding",
+        "tags": [
+          "agent-definitions"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/voice-sessions": {
+      "post": {
+        "operationId": "create_voice_session_api_organizations__organization_public_id__projects__project_public_id__sessions__session_hash__voice_sessions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_public_id",
+            "required": true,
+            "schema": {
+              "title": "Project Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_hash",
+            "required": true,
+            "schema": {
+              "title": "Session Hash",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceSessionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceSessionCreateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Voice Session",
+        "tags": [
+          "voice-sessions"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/voice-sessions/{voice_session_public_id}": {
+      "delete": {
+        "operationId": "stop_voice_session_api_organizations__organization_public_id__projects__project_public_id__sessions__session_hash__voice_sessions__voice_session_public_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "voice_session_public_id",
+            "required": true,
+            "schema": {
+              "title": "Voice Session Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_public_id",
+            "required": true,
+            "schema": {
+              "title": "Project Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_hash",
+            "required": true,
+            "schema": {
+              "title": "Session Hash",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceSessionStopResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stop Voice Session",
+        "tags": [
+          "voice-sessions"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/voice-sessions/{voice_session_public_id}/offer": {
+      "patch": {
+        "operationId": "patch_voice_session_api_organizations__organization_public_id__projects__project_public_id__sessions__session_hash__voice_sessions__voice_session_public_id__offer_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "voice_session_public_id",
+            "required": true,
+            "schema": {
+              "title": "Voice Session Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_public_id",
+            "required": true,
+            "schema": {
+              "title": "Project Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_hash",
+            "required": true,
+            "schema": {
+              "title": "Session Hash",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Voice Session",
+        "tags": [
+          "voice-sessions"
+        ]
+      },
+      "post": {
+        "operationId": "offer_voice_session_api_organizations__organization_public_id__projects__project_public_id__sessions__session_hash__voice_sessions__voice_session_public_id__offer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "voice_session_public_id",
+            "required": true,
+            "schema": {
+              "title": "Voice Session Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_public_id",
+            "required": true,
+            "schema": {
+              "title": "Project Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_hash",
+            "required": true,
+            "schema": {
+              "title": "Session Hash",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-PDO-Voice-Offer-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Pdo-Voice-Offer-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Offer Voice Session",
+        "tags": [
+          "voice-sessions"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/voice-sessions/{voice_session_public_id}/reconnect": {
+      "post": {
+        "operationId": "reconnect_voice_session_api_organizations__organization_public_id__projects__project_public_id__sessions__session_hash__voice_sessions__voice_session_public_id__reconnect_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "voice_session_public_id",
+            "required": true,
+            "schema": {
+              "title": "Voice Session Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_public_id",
+            "required": true,
+            "schema": {
+              "title": "Project Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "session_hash",
+            "required": true,
+            "schema": {
+              "title": "Session Hash",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceSessionReconnect"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceSessionCreateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reconnect Voice Session",
+        "tags": [
+          "voice-sessions"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/provider-catalog/llm-model": {
+      "get": {
+        "operationId": "get_llm_model_api_organizations__organization_public_id__provider_catalog_llm_model_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "provider_id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Provider Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "model_id",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "title": "Model Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmModelDetailView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Llm Model",
+        "tags": [
+          "provider-catalog"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/provider-catalog/llm-models": {
+      "get": {
+        "operationId": "list_llm_models_api_organizations__organization_public_id__provider_catalog_llm_models_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "provider_id",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Provider Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Query"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogPageResponse_LlmModelDescriptor_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Llm Models",
+        "tags": [
+          "provider-catalog"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/provider-catalog/providers": {
+      "get": {
+        "operationId": "list_providers_api_organizations__organization_public_id__provider_catalog_providers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "capability",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "llm",
+                    "stt",
+                    "tts"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Capability"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Query"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogPageResponse_ProviderSummaryView_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Providers",
+        "tags": [
+          "provider-catalog"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/provider-catalog/targets": {
+      "get": {
+        "operationId": "list_targets_api_organizations__organization_public_id__provider_catalog_targets_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "capability",
+            "required": true,
+            "schema": {
+              "enum": [
+                "llm",
+                "stt",
+                "tts"
+              ],
+              "title": "Capability",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "provider_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provider Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Query"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogPageResponse_CatalogTargetSummary_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Targets",
+        "tags": [
+          "provider-catalog"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/provider-connection-actions/{action_public_id}/cancel": {
+      "post": {
+        "operationId": "cancel_action_api_organizations__organization_public_id__provider_connection_actions__action_public_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "action_public_id",
+            "required": true,
+            "schema": {
+              "title": "Action Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderConnectionActionCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderActionAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel Action",
+        "tags": [
+          "provider-connections"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/provider-connection-actions/{action_public_id}/events": {
+      "get": {
+        "operationId": "action_events_api_organizations__organization_public_id__provider_connection_actions__action_public_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "action_public_id",
+            "required": true,
+            "schema": {
+              "title": "Action Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Cursor",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Action Events",
+        "tags": [
+          "provider-connections"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/provider-connections": {
+      "get": {
+        "operationId": "list_connections_api_organizations__organization_public_id__provider_connections_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "capability",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "llm",
+                    "stt",
+                    "tts"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Capability"
+            }
+          },
+          {
+            "in": "query",
+            "name": "provider_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 128,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Provider Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_disabled",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Disabled",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderConnectionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Connections",
+        "tags": [
+          "provider-connections"
+        ]
+      },
+      "post": {
+        "operationId": "create_connection_api_organizations__organization_public_id__provider_connections_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderConnectionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderConnectionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Connection",
+        "tags": [
+          "provider-connections"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/provider-connections/{public_id}": {
+      "delete": {
+        "operationId": "delete_connection_api_organizations__organization_public_id__provider_connections__public_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expected_version",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "title": "Expected Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Connection",
+        "tags": [
+          "provider-connections"
+        ]
+      },
+      "get": {
+        "operationId": "get_connection_api_organizations__organization_public_id__provider_connections__public_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderConnectionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Connection",
+        "tags": [
+          "provider-connections"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_connection_api_organizations__organization_public_id__provider_connections__public_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderConnectionPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderConnectionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Connection",
+        "tags": [
+          "provider-connections"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/provider-connections/{public_id}/actions": {
+      "post": {
+        "operationId": "start_action_api_organizations__organization_public_id__provider_connections__public_id__actions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderConnectionActionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderActionAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Start Action",
+        "tags": [
+          "provider-connections"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/provider-connections/{public_id}/credential": {
+      "delete": {
+        "operationId": "revoke_credential_api_organizations__organization_public_id__provider_connections__public_id__credential_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expected_version",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "title": "Expected Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Revoke Credential",
+        "tags": [
+          "provider-connections"
+        ]
+      },
+      "put": {
+        "operationId": "replace_credential_api_organizations__organization_public_id__provider_connections__public_id__credential_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProviderCredentialReplace"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderConnectionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Replace Credential",
+        "tags": [
+          "provider-connections"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/provider-connections/{public_id}/verifications": {
+      "get": {
+        "operationId": "list_verifications_api_organizations__organization_public_id__provider_connections__public_id__verifications_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "capability",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "llm",
+                    "stt",
+                    "tts"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Capability"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target_fingerprint",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target Fingerprint"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderVerificationPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Verifications",
+        "tags": [
+          "provider-connections"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/provider-target-policies": {
+      "put": {
+        "operationId": "set_target_policy_api_organizations__organization_public_id__provider_target_policies_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogTargetPolicyUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogTargetPolicyView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Target Policy",
+        "tags": [
+          "provider-connections"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/service-roles": {
+      "get": {
+        "operationId": "list_service_roles_api_organizations__organization_public_id__service_roles_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceRolePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Service Roles",
+        "tags": [
+          "service-roles"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/service-roles/{role_id}/assignment": {
+      "delete": {
+        "operationId": "clear_service_role_api_organizations__organization_public_id__service_roles__role_id__assignment_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "role_id",
+            "required": true,
+            "schema": {
+              "title": "Role Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expected_version",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "title": "Expected Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Clear Service Role",
+        "tags": [
+          "service-roles"
+        ]
+      },
+      "put": {
+        "operationId": "assign_service_role_api_organizations__organization_public_id__service_roles__role_id__assignment_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "role_id",
+            "required": true,
+            "schema": {
+              "title": "Role Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceRoleAssignmentUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceRoleAssignmentView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Assign Service Role",
+        "tags": [
+          "service-roles"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/voice/catalog/{capability}": {
+      "get": {
+        "operationId": "list_voice_catalog_api_organizations__organization_public_id__voice_catalog__capability__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "capability",
+            "required": true,
+            "schema": {
+              "enum": [
+                "stt",
+                "tts"
+              ],
+              "title": "Capability",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Query"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "show_unavailable",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Show Unavailable",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Voice Catalog",
+        "tags": [
+          "organization-voice"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/voice/default-profile": {
+      "put": {
+        "operationId": "set_default_voice_profile_api_organizations__organization_public_id__voice_default_profile_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceDefaultUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceDefaultResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Set Default Voice Profile",
+        "tags": [
+          "organization-voice"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/voice/profiles": {
+      "get": {
+        "operationId": "list_voice_profiles_api_organizations__organization_public_id__voice_profiles_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceProfilePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Voice Profiles",
+        "tags": [
+          "organization-voice"
+        ]
+      },
+      "post": {
+        "operationId": "create_voice_profile_api_organizations__organization_public_id__voice_profiles_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceProfileCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Voice Profile",
+        "tags": [
+          "organization-voice"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/voice/profiles/{profile_public_id}": {
+      "delete": {
+        "operationId": "delete_voice_profile_api_organizations__organization_public_id__voice_profiles__profile_public_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_public_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expected_revision",
+            "required": true,
+            "schema": {
+              "exclusiveMinimum": 0,
+              "title": "Expected Revision",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Voice Profile",
+        "tags": [
+          "organization-voice"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_voice_profile_api_organizations__organization_public_id__voice_profiles__profile_public_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_public_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceProfilePatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceProfileResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Voice Profile",
+        "tags": [
+          "organization-voice"
+        ]
+      }
+    },
+    "/api/organizations/{organization_public_id}/voice/profiles/{profile_public_id}/verify": {
+      "post": {
+        "operationId": "verify_voice_profile_api_organizations__organization_public_id__voice_profiles__profile_public_id__verify_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_public_id",
+            "required": true,
+            "schema": {
+              "title": "Profile Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "organization_public_id",
+            "required": true,
+            "schema": {
+              "title": "Organization Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceProfileVerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Voice Profile",
+        "tags": [
+          "organization-voice"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": "pdo.provider-catalog.v1",
+  "schema_hash": "38de564f69368496783496a10d772c638879448686466cbda9b6cb8e154e0fad",
+  "source_revision": "modelsdev:test-fixture",
+  "providers": [
+    {
+      "provider_id": "openai",
+      "display_name": "OpenAI",
+      "documentation_url": "https://platform.openai.com/docs/models",
+      "declared_environment_names": ["OPENAI_API_KEY"],
+      "capabilities": ["llm"],
+      "connection_kinds": ["api_key", "subscription_runtime"],
+      "auth_methods": [
+        {
+          "auth_method_id": "openai.api-key",
+          "connection_kinds": ["api_key"],
+          "credential_schema_id": "openai.api-key.v1",
+          "credential_schema_version": 1,
+          "provenance": {"source": "pdo", "revision": "test-fixture"}
+        },
+        {
+          "auth_method_id": "openai.codex-subscription",
+          "connection_kinds": ["subscription_runtime"],
+          "provenance": {"source": "pdo", "revision": "test-fixture"}
+        }
+      ],
+      "provenance": {"source": "models.dev", "revision": "test-fixture"}
+    }
+  ],
+  "credential_schemas": [
+    {
+      "schema_id": "openai.api-key.v1",
+      "version": 1,
+      "fields": [
+        {
+          "field_id": "api_key",
+          "input_kind": "secret",
+          "required": true,
+          "label": "API key",
+          "help": "Stored encrypted by PDO and never returned after submission."
+        }
+      ],
+      "provenance": {"source": "pdo", "revision": "test-fixture"}
+    }
+  ],
+  "llm_models": [
+    {
+      "capability": "llm",
+      "provider_id": "openai",
+      "model_id": "gpt-5",
+      "display_name": "GPT-5",
+      "description": "Representative LLM contract fixture.",
+      "family": "gpt",
+      "knowledge_cutoff": "2024-06",
+      "release_date": "2025-08-07",
+      "last_updated": "2025-08-07",
+      "open_weights": false,
+      "modalities": {"input": ["text", "image"], "output": ["text"]},
+      "limits": {"context_tokens": 400000, "output_tokens": 128000},
+      "costs": {"currency": "USD", "input_per_million": 1.25, "output_per_million": 10},
+      "capabilities": {
+        "tools": true,
+        "vision": true,
+        "reasoning": true,
+        "structured_output": true,
+        "attachments": true,
+        "temperature": false
+      },
+      "status": "active",
+      "variants": [
+        {
+          "variant_id": "low",
+          "label": "Low reasoning",
+          "kind": "reasoning_effort",
+          "effort": "low"
+        }
+      ],
+      "provenance": {"source": "models.dev", "revision": "test-fixture"}
+    },
+    {
+      "capability": "llm",
+      "provider_id": "openai",
+      "model_id": "gpt-5.4",
+      "display_name": "GPT-5.4",
+      "description": "Representative subscription-capable LLM contract fixture.",
+      "family": "gpt",
+      "knowledge_cutoff": "2024-06",
+      "release_date": "2026-03-17",
+      "last_updated": "2026-03-17",
+      "open_weights": false,
+      "modalities": {
+        "input": ["text", "image"],
+        "output": ["text"]
+      },
+      "limits": {
+        "context_tokens": 400000,
+        "output_tokens": 128000
+      },
+      "costs": {
+        "currency": "USD",
+        "input_per_million": 1.25,
+        "output_per_million": 10
+      },
+      "capabilities": {
+        "tools": true,
+        "vision": true,
+        "reasoning": true,
+        "structured_output": true,
+        "attachments": true,
+        "temperature": false
+      },
+      "status": "active",
+      "variants": [
+        {
+          "variant_id": "low",
+          "label": "Low reasoning",
+          "kind": "reasoning_effort",
+          "effort": "low"
+        }
+      ],
+      "provenance": {
+        "source": "models.dev",
+        "revision": "test-fixture"
+      }
+    }
+  ]
+}

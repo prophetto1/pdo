@@ -1,0 +1,9 @@
+PDO includes source and assets governed by their upstream licenses.
+
+- OpenAgents adaptations and upstream Apache-2.0 license are under apps/web/third-party/openagents/.
+- FastAPI template notices are under apps/web/third-party/full-stack-fastapi-template/.
+- Untitled UI React open-source components are distributed under the MIT license in apps/web/third-party/untitledui/LICENSE.
+- Pipecat notices are under services/api/third_party/pipecat/.
+- OpenCode and Models.dev licenses and provenance are under third_party/.
+
+The root Apache-2.0 license applies to PDO-owned source. Retained third-party license notices govern their respective components.

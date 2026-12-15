@@ -1,0 +1,62 @@
+{
+  "adapters": [
+    {
+      "adapter_id": "pipecat.cartesia.tts",
+      "auth_method_ids": [
+        "cartesia.api-key"
+      ],
+      "cancellation": true,
+      "capability": "tts",
+      "connection_kinds": [
+        "api_key"
+      ],
+      "dependency_revision": "pipecat:1.7.0",
+      "model_ids": [
+        "sonic-3.5"
+      ],
+      "provider_ids": [
+        "cartesia"
+      ],
+      "runtime_artifact_sha256": "a44e795406590a914cee691a35c7bfaf8b975e0426e8b00d23728cdb828fe384",
+      "runtime_revision": "pdo-voice-runtime:v2:7cb401c88b0bdbce9c0689724b4242a4240740124b1dad224a91e6fdf449f441",
+      "service_ids": [
+        "cartesia.websocket-tts"
+      ],
+      "session_affinity": true,
+      "streaming": true,
+      "voice_ids": [
+        "71a7ad14-091c-4e8e-a314-022ece01c121",
+        "7cf0e2b1-8daf-4fe4-89ad-f6039398f359",
+        "c45bc5ec-dc68-4feb-8829-6e6b2748095d"
+      ]
+    },
+    {
+      "adapter_id": "pipecat.soniox.stt",
+      "auth_method_ids": [
+        "soniox.api-key"
+      ],
+      "cancellation": true,
+      "capability": "stt",
+      "connection_kinds": [
+        "api_key"
+      ],
+      "dependency_revision": "pipecat:1.7.0",
+      "model_ids": [
+        "stt-rt-v5"
+      ],
+      "provider_ids": [
+        "soniox"
+      ],
+      "runtime_artifact_sha256": "5d64c9f2f1137fc0bfa122e147c918985c4c7108efb7560a9e64b91286bbddbe",
+      "runtime_revision": "pdo-voice-runtime:v2:7cb401c88b0bdbce9c0689724b4242a4240740124b1dad224a91e6fdf449f441",
+      "service_ids": [
+        "soniox.streaming-stt"
+      ],
+      "session_affinity": true,
+      "streaming": true
+    }
+  ],
+  "schema_hash": "38de564f69368496783496a10d772c638879448686466cbda9b6cb8e154e0fad",
+  "schema_version": "pdo.provider-catalog.v1",
+  "source_revision": "pdo-voice-runtime:v2:7cb401c88b0bdbce9c0689724b4242a4240740124b1dad224a91e6fdf449f441"
+}

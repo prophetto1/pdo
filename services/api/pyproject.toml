@@ -1,0 +1,103 @@
+[project]
+name = "pdo-api"
+version = "0.1.0"
+description = "Local multi-agent chat and launcher control plane"
+requires-python = ">=3.11"
+dependencies = [
+  "alembic>=1.13",
+  "argon2-cffi>=25.1.0",
+  "boto3>=1.34",
+  "cryptography==50.0.0",
+  "fastapi>=0.110",
+  "grpcio==1.81.0",
+  "grpcio-health-checking==1.81.0",
+  "httpx>=0.28.1",
+  "mcp>=1.28,<2",
+  "opentelemetry-api>=1.42.1",
+  "opentelemetry-exporter-otlp>=1.42.1",
+  "opentelemetry-instrumentation-fastapi>=0.63b1",
+  "opentelemetry-instrumentation-sqlalchemy>=0.63b1",
+  "opentelemetry-sdk>=1.42.1",
+  "pipecat-ai[soniox,webrtc]==1.7.0",
+  "psycopg2-binary>=2.9",
+  "protobuf==6.33.6",
+  "pydantic>=2.7",
+  "pydantic-settings>=2.0",
+  "pyte>=0.8",
+  "pywinpty>=2.0 ; sys_platform == 'win32'",
+  "sqladmin>=0.18",
+  "sqlalchemy[asyncio]>=2.0",
+  "tomlkit>=0.13",
+  "tzdata>=2025.2",
+  "uvicorn[standard]>=0.29",
+  "watchfiles>=1.1",
+  "websockets>=16.0",
+]
+
+[tool.uv]
+# Repo on drive E: and uv cache elsewhere often breaks hardlinks during sync.
+# Use UV_PROJECT_ENVIRONMENT (see scripts/dev/api-uv-env.ps1) — no repo-local .venv.
+link-mode = "copy"
+
+[dependency-groups]
+dev = [
+  "grpcio-tools==1.81.0",
+  "pytest",
+  "pytest-asyncio>=0.25,<1",
+  "ruff>=0.6",
+]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [
+  # Generated protobuf bindings intentionally contain dependency-registration
+  # imports and generator-controlled ordering.
+  "pdo/local_runtime/v1/*_pb2.py",
+  "pdo/local_runtime/v1/*_pb2_grpc.py",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# The Director donor preserves optional-dependency guards and bottom-of-module
+# plugin registration imports. Moving them would change runtime behavior.
+"app/director/agent/auxiliary_client.py" = ["E402"]
+"app/director/agent/conversation_loop.py" = ["E402"]
+"app/director/agent/models_dev.py" = ["E402"]
+"app/director/agent/prompt_builder.py" = ["E402"]
+"app/director/agent/subagent_lifecycle.py" = ["E402"]
+"app/director/agent/transports/codex.py" = ["E402"]
+"app/director/model_tools.py" = ["E402"]
+"app/director/run_agent.py" = ["E402"]
+"app/director/tools/browser_tool.py" = ["E402"]
+"app/director/tools/clarify_tool.py" = ["E402"]
+"app/director/tools/code_execution_tool.py" = ["E402"]
+"app/director/tools/cronjob_tools.py" = ["E402"]
+"app/director/tools/delegate_tool.py" = ["E402"]
+"app/director/tools/file_tools.py" = ["E402"]
+"app/director/tools/homeassistant_tool.py" = ["E402"]
+"app/director/tools/image_generation_tool.py" = ["E402"]
+"app/director/tools/managed_tool_gateway.py" = ["E402"]
+"app/director/tools/mcp_oauth.py" = ["E402"]
+"app/director/tools/memory_tool.py" = ["E402"]
+"app/director/tools/process_registry.py" = ["E402"]
+"app/director/tools/send_message_tool.py" = ["E402"]
+"app/director/tools/session_search_tool.py" = ["E402"]
+"app/director/tools/skill_manager_tool.py" = ["E402"]
+"app/director/tools/skills_sync.py" = ["E402"]
+"app/director/tools/terminal_tool.py" = ["E402"]
+"app/director/tools/todo_tool.py" = ["E402"]
+"app/director/tools/transcription_tools.py" = ["E402"]
+"app/director/tools/tts_tool.py" = ["E402"]
+"app/director/tools/vision_tools.py" = ["E402"]
+"app/director/tools/voice_mode.py" = ["E402"]
+"app/director/tools/web_tools.py" = ["E402"]
+# These tests bootstrap the service root before importing app modules.
+"tests/test_approval_chat_bridge.py" = ["E402"]
+"tests/test_channel_fallback.py" = ["E402"]
+"tests/test_mcp_chat_scope.py" = ["E402"]
+"tests/test_mcp_right_rail_tools.py" = ["E402"]
+"tests/test_proposal_patch_kernel.py" = ["E402"]
+"tests/test_router.py" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      function capturePdoOwnerActivation() {
+        const fragment = new URLSearchParams(location.hash.slice(1))
+        if (!fragment.has('owner-activation')) return
+        history.replaceState(history.state, '', location.origin + location.pathname + location.search)
+        const grants = fragment.getAll('owner-activation')
+        const valid = location.origin === 'https://pdo101.pages.dev' && /^\/login\/?$/.test(location.pathname)
+          && grants.length === 1 && /^[A-Za-z0-9_-]{43}$/.test(grants[0])
+        const token = valid ? grants[0] : null
+        window.takePdoOwnerActivation = () => {
+          delete window.takePdoOwnerActivation
+          return token
+        }
+        window.dispatchEvent(new Event('pdo-owner-activation'))
+      }
+      capturePdoOwnerActivation()
+      window.addEventListener('hashchange', capturePdoOwnerActivation)
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product Development Operations</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

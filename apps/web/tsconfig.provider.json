@@ -1,0 +1,43 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    "types": ["vite/client"]
+  },
+  "include": [
+    "src/vite-env.d.ts",
+    "src/lib/organization-ai-api.ts",
+    "src/lib/organization-voice-api.ts",
+    "src/lib/agent-capabilities-api.ts",
+    "src/lib/agent-definitions-api.ts",
+    "src/lib/admin-ai-routes.ts",
+    "src/lib/app-routes.ts",
+    "src/lib/query-policy.ts",
+    "src/hooks/use-provider-catalog.ts",
+    "src/hooks/use-provider-connections.ts",
+    "src/hooks/use-provider-target-policies.ts",
+    "src/hooks/use-service-roles.ts",
+    "src/hooks/use-organization-voice.ts",
+    "src/hooks/use-create-project-agent.ts",
+    "src/components/organization-settings/**/*.tsx",
+    "src/components/admin-ai/**/*.tsx",
+    "src/components/layout/AppShellGlobalEndCluster.tsx",
+    "src/components/layout/PdoAppRail.tsx",
+    "src/components/workbench/WorkbenchCompactRail.tsx",
+    "src/components/voice/**/*.tsx",
+    "src/components/voice/**/*.ts",
+    "src/components/agents/AgentBuilderForm.tsx",
+    "src/components/workbench/AgentCustomizationsPanel.tsx",
+    "src/components/workbench/WorkbenchRuntimeBinding.tsx",
+    "src/components/workbench/voice/LiveVoiceController.tsx",
+    "src/routes/organization-settings-*.tsx",
+    "src/routes/admin-ai-*.ts",
+    "src/routes/admin-ai-*.tsx",
+    "src/routes/legacy-organization-settings-redirect.tsx"
+  ],
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    "src/vendor/**"
+  ]
+}

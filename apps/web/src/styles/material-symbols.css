@@ -1,0 +1,28 @@
+/**
+ * Material Symbols — SVG host only (not a web font).
+ * Source: @material-symbols/svg-100 outlined.
+ *
+ * Critical: keep the host square. Non-square flex stretch is what makes
+ * circles look elliptical.
+ */
+
+.material-symbol-svg {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  color: inherit;
+  aspect-ratio: 1 / 1;
+  overflow: visible;
+}
+
+.material-symbol-svg svg {
+  display: block;
+  flex: none;
+  width: 100% !important;
+  height: 100% !important;
+  aspect-ratio: 1 / 1;
+  overflow: visible;
+  vertical-align: middle;
+}

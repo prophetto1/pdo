@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pdo-local-runtime"
+version = "0.1.0"
+description = "Secure PDO local-runtime client for Windows"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "grpcio==1.81.0",
+  "keyring>=25.6,<26",
+  "platformdirs>=4.3,<5",
+  "protobuf==6.33.6",
+]
+
+[project.scripts]
+pdo-local-runtime = "pdo_local_runtime.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest",
+  "pytest-asyncio>=0.25,<1",
+  "ruff>=0.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["pdo_local_runtime*", "pdo*"]
+namespaces = true
+
+[tool.uv]
+link-mode = "copy"
+
+[tool.ruff]
+line-length = 100
+exclude = ["src/pdo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+asyncio_default_fixture_loop_scope = "function"

@@ -1,0 +1,104 @@
+{
+  "schema_version": "pdo.provider-catalog.v1",
+  "schema_hash": "38de564f69368496783496a10d772c638879448686466cbda9b6cb8e154e0fad",
+  "source_revision": "voice:test-fixture",
+  "providers": [
+    {
+      "provider_id": "soniox",
+      "display_name": "Soniox",
+      "documentation_url": "https://soniox.com/docs",
+      "declared_environment_names": ["SONIOX_API_KEY"],
+      "capabilities": ["stt", "tts"],
+      "connection_kinds": ["api_key"],
+      "auth_methods": [
+        {
+          "auth_method_id": "soniox.api-key",
+          "connection_kinds": ["api_key"],
+          "credential_schema_id": "soniox.api-key.v1",
+          "credential_schema_version": 1,
+          "provenance": {"source": "pdo-voice", "revision": "test-fixture"}
+        }
+      ],
+      "provenance": {"source": "pdo-voice", "revision": "test-fixture"}
+    }
+  ],
+  "credential_schemas": [
+    {
+      "schema_id": "soniox.api-key.v1",
+      "version": 1,
+      "fields": [
+        {
+          "field_id": "api_key",
+          "input_kind": "secret",
+          "required": true,
+          "label": "API key",
+          "help": "One organization connection may satisfy verified Soniox speech roles."
+        }
+      ],
+      "provenance": {"source": "pdo-voice", "revision": "test-fixture"}
+    }
+  ],
+  "stt_models": [
+    {
+      "capability": "stt",
+      "provider_id": "soniox",
+      "service_id": "soniox.streaming-stt",
+      "model_id": "stt-rt-v5",
+      "realtime": true,
+      "interim_results": true,
+      "languages": ["en"],
+      "audio_inputs": ["pcm_s16le"],
+      "typed_settings": [
+        {
+          "setting_id": "language",
+          "kind": "enum",
+          "required": false,
+          "label": "Language",
+          "help": "Transcription language for the selected Soniox model.",
+          "allowed_values": ["en"],
+          "default_value": "en"
+        }
+      ],
+      "provenance": {"source": "pdo-voice", "revision": "test-fixture"}
+    }
+  ],
+  "tts_services": [
+    {
+      "capability": "tts",
+      "provider_id": "soniox",
+      "service_id": "soniox.streaming-tts",
+      "tier": "hosted",
+      "streaming": true,
+      "interruption": true,
+      "audio_outputs": ["pcm_s16le"],
+      "model_ids": ["soniox-tts-v1"],
+      "voice_ids": ["soniox.default"],
+      "typed_settings": [
+        {
+          "setting_id": "speed",
+          "kind": "number",
+          "required": false,
+          "label": "Speed",
+          "help": "Playback speed supported by this TTS service.",
+          "minimum": 0.5,
+          "maximum": 2,
+          "default_value": 1
+        }
+      ],
+      "provenance": {"source": "pdo-voice", "revision": "test-fixture"}
+    }
+  ],
+  "tts_voices": [
+    {
+      "capability": "tts",
+      "provider_id": "soniox",
+      "service_id": "soniox.streaming-tts",
+      "voice_id": "soniox.default",
+      "model_ids": ["soniox-tts-v1"],
+      "languages": ["en"],
+      "traits": ["conversational"],
+      "status": "active",
+      "provenance": {"source": "pdo-voice", "revision": "test-fixture"}
+    }
+  ]
+}

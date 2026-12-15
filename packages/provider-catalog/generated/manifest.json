@@ -1,0 +1,1423 @@
+{
+  "catalog_revision": "modelsdev:78bdefe1cf8776427a1c6702116c3139bc700ebb:pdo-v1:c0549caec76fd5da8eb3eb8359e07ceba17df9a9a7bf7ce635700263218c3741",
+  "catalog_sha256": "c0549caec76fd5da8eb3eb8359e07ceba17df9a9a7bf7ce635700263218c3741",
+  "counts": {
+    "lab_model_sources": 362,
+    "lab_models": 362,
+    "paths": 8033,
+    "provider_model_sources": 7467,
+    "provider_models": 7188,
+    "providers": 204,
+    "symlinks": 176,
+    "windows_incompatible_paths": 212
+  },
+  "descriptor_schema_hash": "38de564f69368496783496a10d772c638879448686466cbda9b6cb8e154e0fad",
+  "donor_commit": "78bdefe1cf8776427a1c6702116c3139bc700ebb",
+  "donor_commit_timestamp": "2026-08-28T12:08:08Z",
+  "donor_tree": "bb7776578b812488b17a1e60e4cc3b0aa77756fc",
+  "importer_version": "pdo-modelsdev-import-v1",
+  "omitted_provider_models": [
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan-cn/models/happyhorse-1.1-i2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan-cn/models/happyhorse-1.1-r2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan-cn/models/happyhorse-1.1-t2v.toml"
+    },
+    {
+      "detail": "output=image;context=8192;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan-cn/models/qwen-image-2.0-pro.toml"
+    },
+    {
+      "detail": "output=image;context=8192;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan-cn/models/qwen-image-2.0.toml"
+    },
+    {
+      "detail": "output=image;context=8192;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan-cn/models/wan2.7-image-pro.toml"
+    },
+    {
+      "detail": "output=image;context=8192;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan-cn/models/wan2.7-image.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan/models/happyhorse-1.1-i2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan/models/happyhorse-1.1-r2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan/models/happyhorse-1.1-t2v.toml"
+    },
+    {
+      "detail": "output=image;context=8192;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan/models/qwen-image-2.0-pro.toml"
+    },
+    {
+      "detail": "output=image;context=8192;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan/models/qwen-image-2.0.toml"
+    },
+    {
+      "detail": "output=image;context=8192;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan/models/wan2.7-image-pro.toml"
+    },
+    {
+      "detail": "output=image;context=8192;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/alibaba-token-plan/models/wan2.7-image.toml"
+    },
+    {
+      "detail": "output=image,text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/azure/models/gpt-image-1.5.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/azure/models/gpt-image-1.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/azure/models/gpt-image-2.toml"
+    },
+    {
+      "detail": "output=text;context=131072;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/chutes/models/Nemotron-3-Nano-Omni-30B-TEE.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/digitalocean/models/fal-ai/elevenlabs/tts/multilingual-v2.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/digitalocean/models/fal-ai/fast-sdxl.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/digitalocean/models/fal-ai/flux/schnell.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/digitalocean/models/fal-ai/stable-audio-25/text-to-audio.toml"
+    },
+    {
+      "detail": "output=image,text;context=0;output_tokens=16384",
+      "reason": "non_llm_target",
+      "source_path": "providers/digitalocean/models/openai-gpt-image-1.5.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/digitalocean/models/openai-gpt-image-1.toml"
+    },
+    {
+      "detail": "output=image,text;context=0;output_tokens=16384",
+      "reason": "non_llm_target",
+      "source_path": "providers/digitalocean/models/openai-gpt-image-2.toml"
+    },
+    {
+      "detail": "output=audio;context=32768;output_tokens=1",
+      "reason": "non_llm_target",
+      "source_path": "providers/digitalocean/models/qwen3-tts-voicedesign.toml"
+    },
+    {
+      "detail": "output=image;context=256;output_tokens=1",
+      "reason": "non_llm_target",
+      "source_path": "providers/digitalocean/models/stable-diffusion-3.5-large.toml"
+    },
+    {
+      "detail": "output=video;context=100;output_tokens=1",
+      "reason": "non_llm_target",
+      "source_path": "providers/digitalocean/models/wan2-2-t2v-a14b.toml"
+    },
+    {
+      "detail": "output=video;context=4096;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/fastrouter/models/bytedance/seedance-2.toml"
+    },
+    {
+      "detail": "output=image;context=480;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/fastrouter/models/google/imagen-4.0-fast.toml"
+    },
+    {
+      "detail": "output=image;context=480;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/fastrouter/models/google/imagen-4.0-ultra.toml"
+    },
+    {
+      "detail": "output=video;context=400000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/fastrouter/models/google/veo3.1-fast.toml"
+    },
+    {
+      "detail": "output=video;context=400000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/fastrouter/models/google/veo3.1-lite.toml"
+    },
+    {
+      "detail": "output=video;context=400000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/fastrouter/models/google/veo3.1.toml"
+    },
+    {
+      "detail": "output=image;context=4096;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/fastrouter/models/leonardo-ai/lucid-origin.toml"
+    },
+    {
+      "detail": "output=image;context=4096;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/fastrouter/models/leonardo-ai/lucid-realism.toml"
+    },
+    {
+      "detail": "output=image;context=128000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/fastrouter/models/openai/gpt-image-2.toml"
+    },
+    {
+      "detail": "output=video;context=400000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/fastrouter/models/wanx/wan-v2-6.toml"
+    },
+    {
+      "detail": "output=audio;context=32768;output_tokens=16384",
+      "reason": "non_llm_target",
+      "source_path": "providers/google-vertex/models/gemini-2.5-flash-tts.toml"
+    },
+    {
+      "detail": "output=audio;context=32768;output_tokens=16384",
+      "reason": "non_llm_target",
+      "source_path": "providers/google-vertex/models/gemini-2.5-pro-tts.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=16384",
+      "reason": "non_llm_target",
+      "source_path": "providers/google/models/gemini-2.5-flash-preview-tts.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=16384",
+      "reason": "non_llm_target",
+      "source_path": "providers/google/models/gemini-2.5-pro-preview-tts.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=16384",
+      "reason": "non_llm_target",
+      "source_path": "providers/google/models/gemini-3.1-flash-tts-preview.toml"
+    },
+    {
+      "detail": "output=video;context=131072;output_tokens=65536",
+      "reason": "non_llm_target",
+      "source_path": "providers/google/models/gemini-omni-flash-preview.toml"
+    },
+    {
+      "detail": "output=video;context=480;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/google/models/veo-3.1-fast-generate-preview.toml"
+    },
+    {
+      "detail": "output=video;context=480;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/google/models/veo-3.1-generate-preview.toml"
+    },
+    {
+      "detail": "output=video;context=480;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/google/models/veo-3.1-lite-generate-preview.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/greenpt/models/green-s-pro.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/greenpt/models/green-s.toml"
+    },
+    {
+      "detail": "output=audio;context=4000;output_tokens=50000",
+      "reason": "non_llm_target",
+      "source_path": "providers/groq/models/canopylabs/orpheus-arabic-saudi.toml"
+    },
+    {
+      "detail": "output=audio;context=4000;output_tokens=50000",
+      "reason": "non_llm_target",
+      "source_path": "providers/groq/models/canopylabs/orpheus-v1-english.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/groq/models/whisper-large-v3-turbo.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/groq/models/whisper-large-v3.toml"
+    },
+    {
+      "detail": "output=text;context=32768;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/inferx/models/Qwen3-Embedding-8B.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=16384",
+      "reason": "non_llm_target",
+      "source_path": "providers/kenari/models/gemini-3-1-flash-tts.toml"
+    },
+    {
+      "detail": "output=image;context=272000;output_tokens=16384",
+      "reason": "non_llm_target",
+      "source_path": "providers/kenari/models/gpt-image-2.toml"
+    },
+    {
+      "detail": "output=image;context=8000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/kenari/models/grok-imagine-image-2-0.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/mistral/models/voxtral-mini-latest.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/mistral/models/voxtral-mini-tts-latest.toml"
+    },
+    {
+      "detail": "output=image;context=128000;output_tokens=128000",
+      "reason": "non_llm_target",
+      "source_path": "providers/nearai/models/black-forest-labs/FLUX.2-klein-4B.toml"
+    },
+    {
+      "detail": "output=text;context=32768;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/nebius/models/Qwen/Qwen3-Embedding-8B.toml"
+    },
+    {
+      "detail": "output=image;context=4096;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/black-forest-labs/flux.1-dev.toml"
+    },
+    {
+      "detail": "output=image;context=40960;output_tokens=40960",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/black-forest-labs/flux_1-kontext-dev.toml"
+    },
+    {
+      "detail": "output=image;context=77;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/black-forest-labs/flux_1-schnell.toml"
+    },
+    {
+      "detail": "output=image;context=40960;output_tokens=40960",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/black-forest-labs/flux_2-klein-4b.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=4096",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/nvidia/active-speaker-detection.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=4096",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/nvidia/cosmos-predict1-5b.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=4096",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/nvidia/cosmos-transfer1-7b.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=4096",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/nvidia/cosmos-transfer2_5-2b.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=4096",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/nvidia/magpie-tts-zeroshot.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=4096",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/nvidia/synthetic-video-detector.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=4096",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/nvidia/usdvalidate.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=4096",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/openai/whisper-large-v3.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/qwen/qwen-image-edit.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/nvidia/models/qwen/qwen-image.toml"
+    },
+    {
+      "detail": "output=image,text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/openai/models/chatgpt-image-latest.toml"
+    },
+    {
+      "detail": "output=image,text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/openai/models/gpt-image-1-mini.toml"
+    },
+    {
+      "detail": "output=image,text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/openai/models/gpt-image-1.5.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/openai/models/gpt-image-1.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/openai/models/gpt-image-2.toml"
+    },
+    {
+      "detail": "output=text;context=128000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/cerebras/gpt-oss-120b-cs.toml"
+    },
+    {
+      "detail": "output=text;context=128000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/cerebras/llama-3.1-8b-cs.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/cerebras/llama-3.3-70b-cs.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/cerebras/qwen3-235b-2507-cs.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/cerebras/qwen3-32b-cs.toml"
+    },
+    {
+      "detail": "output=audio;context=2000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/elevenlabs/elevenlabs-music.toml"
+    },
+    {
+      "detail": "output=audio;context=128000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/elevenlabs/elevenlabs-v2.5-turbo.toml"
+    },
+    {
+      "detail": "output=audio;context=128000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/elevenlabs/elevenlabs-v3.toml"
+    },
+    {
+      "detail": "output=text;context=1048576;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/gemini-deep-research.toml"
+    },
+    {
+      "detail": "output=image;context=480;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/imagen-3-fast.toml"
+    },
+    {
+      "detail": "output=image;context=480;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/imagen-3.toml"
+    },
+    {
+      "detail": "output=image;context=480;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/imagen-4-fast.toml"
+    },
+    {
+      "detail": "output=image;context=480;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/imagen-4-ultra.toml"
+    },
+    {
+      "detail": "output=image;context=480;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/imagen-4.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/lyria.toml"
+    },
+    {
+      "detail": "output=image;context=65536;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/nano-banana-pro.toml"
+    },
+    {
+      "detail": "output=image,text;context=65536;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/nano-banana.toml"
+    },
+    {
+      "detail": "output=video;context=480;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/veo-2.toml"
+    },
+    {
+      "detail": "output=video;context=480;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/veo-3-fast.toml"
+    },
+    {
+      "detail": "output=video;context=480;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/veo-3.1-fast.toml"
+    },
+    {
+      "detail": "output=video;context=480;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/veo-3.1.toml"
+    },
+    {
+      "detail": "output=video;context=480;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/google/veo-3.toml"
+    },
+    {
+      "detail": "output=image;context=150;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/ideogramai/ideogram-v2.toml"
+    },
+    {
+      "detail": "output=image;context=150;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/ideogramai/ideogram-v2a-turbo.toml"
+    },
+    {
+      "detail": "output=image;context=150;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/ideogramai/ideogram-v2a.toml"
+    },
+    {
+      "detail": "output=image;context=150;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/ideogramai/ideogram.toml"
+    },
+    {
+      "detail": "output=video;context=5000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/lumalabs/ray2.toml"
+    },
+    {
+      "detail": "output=text;context=128000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/novita/deepseek-v3.2.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/novita/glm-4.6.toml"
+    },
+    {
+      "detail": "output=text;context=256000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/novita/kimi-k2-thinking.toml"
+    },
+    {
+      "detail": "output=image;context=800;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/openai/dall-e-3.toml"
+    },
+    {
+      "detail": "output=image;context=1050000;output_tokens=128000",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/openai/gpt-5.4-pro.toml"
+    },
+    {
+      "detail": "output=image;context=1050000;output_tokens=128000",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/openai/gpt-5.4.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/openai/gpt-image-1-mini.toml"
+    },
+    {
+      "detail": "output=image;context=128000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/openai/gpt-image-1.5.toml"
+    },
+    {
+      "detail": "output=image;context=128000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/openai/gpt-image-1.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/openai/gpt-image-2.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/openai/sora-2-pro.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/openai/sora-2.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/poetools/claude-code.toml"
+    },
+    {
+      "detail": "output=video;context=256;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/runwayml/runway-gen-4-turbo.toml"
+    },
+    {
+      "detail": "output=video;context=256;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/runwayml/runway.toml"
+    },
+    {
+      "detail": "output=image;context=200;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/stabilityai/stablediffusionxl.toml"
+    },
+    {
+      "detail": "output=image;context=204;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/topazlabs-co/topazlabs.toml"
+    },
+    {
+      "detail": "output=text;context=2048;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/trytako/tako.toml"
+    },
+    {
+      "detail": "output=text;context=128000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/poe/models/xai/grok-4.20-multi-agent.toml"
+    },
+    {
+      "detail": "output=image;context=32768;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/qiniu-ai/models/gemini-2.5-flash-image.toml"
+    },
+    {
+      "detail": "output=video;context=99999999;output_tokens=99999999",
+      "reason": "non_llm_target",
+      "source_path": "providers/qiniu-ai/models/kling-v2-6.toml"
+    },
+    {
+      "detail": "output=image;context=8192;output_tokens=4096",
+      "reason": "non_llm_target",
+      "source_path": "providers/regolo-ai/models/qwen-image.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/scaleway/models/whisper-large-v3.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/QwQ-32B.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/QwQ-32B.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen2.5-14B-Instruct.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen2.5-14B-Instruct.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen2.5-32B-Instruct.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen2.5-32B-Instruct.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen2.5-72B-Instruct-128K.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen2.5-72B-Instruct-128K.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen2.5-Coder-32B-Instruct.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen2.5-Coder-32B-Instruct.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen2.5-VL-32B-Instruct.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen2.5-VL-32B-Instruct.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen2.5-VL-72B-Instruct.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen2.5-VL-72B-Instruct.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen3-235B-A22B-Instruct-2507.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen3-235B-A22B-Instruct-2507.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen3-30B-A3B-Thinking-2507.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen3-30B-A3B-Thinking-2507.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen3-Next-80B-A3B-Instruct.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen3-Next-80B-A3B-Instruct.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen3-Next-80B-A3B-Thinking.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen3-Next-80B-A3B-Thinking.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen3-Omni-30B-A3B-Captioner.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen3-Omni-30B-A3B-Captioner.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen3-Omni-30B-A3B-Instruct.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen3-Omni-30B-A3B-Instruct.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen3-Omni-30B-A3B-Thinking.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen3-Omni-30B-A3B-Thinking.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/Qwen/Qwen3-VL-8B-Thinking.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/Qwen/Qwen3-VL-8B-Thinking.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/THUDM/GLM-4-32B-0414.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/THUDM/GLM-4-32B-0414.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/THUDM/GLM-4-9B-0414.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/THUDM/GLM-4-9B-0414.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/THUDM/GLM-Z1-32B-0414.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/THUDM/GLM-Z1-32B-0414.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/THUDM/GLM-Z1-9B-0414.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/THUDM/GLM-Z1-9B-0414.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/deepseek-ai/DeepSeek-R1-Distill-Qwen-32B.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/deepseek-ai/DeepSeek-R1-Distill-Qwen-32B.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/deepseek-ai/deepseek-vl2.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/deepseek-ai/deepseek-vl2.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/inclusionAI/Ling-mini-2.0.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/inclusionAI/Ling-mini-2.0.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/inclusionAI/Ring-flash-2.0.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/inclusionAI/Ring-flash-2.0.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/moonshotai/Kimi-K2-Instruct-0905.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/moonshotai/Kimi-K2-Instruct-0905.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/moonshotai/Kimi-K2-Thinking.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/moonshotai/Kimi-K2-Thinking.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/tencent/Hunyuan-MT-7B.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/tencent/Hunyuan-MT-7B.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/zai-org/GLM-4.5V.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/zai-org/GLM-4.5V.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/zai-org/GLM-4.6.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/zai-org/GLM-4.6.toml"
+    },
+    {
+      "detail": "providers/siliconflow/models/zai-org/GLM-4.6V.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/siliconflow-cn/models/zai-org/GLM-4.6V.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/stepfun-ai/models/step-tts-2.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/stepfun-ai/models/stepaudio-2.5-asr.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/stepfun-ai/models/stepaudio-2.5-tts.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/stepfun/models/step-tts-2.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/stepfun/models/stepaudio-2.5-asr.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/stepfun/models/stepaudio-2.5-tts.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/alibaba/wan-v2.5-t2v-preview.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/alibaba/wan-v2.6-i2v-flash.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/alibaba/wan-v2.6-i2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/alibaba/wan-v2.6-r2v-flash.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/alibaba/wan-v2.6-r2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/alibaba/wan-v2.6-t2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/alibaba/wan-v2.7-r2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/alibaba/wan-v2.7-t2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/alibaba/wan-v3.0-video.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bfl/flux-2-flex.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bfl/flux-2-klein-4b.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bfl/flux-2-klein-9b.toml"
+    },
+    {
+      "detail": "output=image;context=67300;output_tokens=67300",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bfl/flux-2-max.toml"
+    },
+    {
+      "detail": "output=image;context=67300;output_tokens=67300",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bfl/flux-2-pro.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bfl/flux-3-video.toml"
+    },
+    {
+      "detail": "output=image;context=512;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bfl/flux-kontext-max.toml"
+    },
+    {
+      "detail": "output=image;context=512;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bfl/flux-kontext-pro.toml"
+    },
+    {
+      "detail": "output=image;context=512;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bfl/flux-pro-1.0-fill.toml"
+    },
+    {
+      "detail": "output=image;context=512;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bfl/flux-pro-1.1-ultra.toml"
+    },
+    {
+      "detail": "output=image;context=512;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bfl/flux-pro-1.1.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bytedance/seedance-2.0-fast.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bytedance/seedance-2.0-mini.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bytedance/seedance-2.0.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bytedance/seedance-2.5.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bytedance/seedance-v1.0-pro-fast.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bytedance/seedance-v1.0-pro.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bytedance/seedance-v1.5-pro.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bytedance/seedream-4.0.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bytedance/seedream-4.5.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bytedance/seedream-5.0-lite.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/bytedance/seedream-5.0-pro.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/fish-audio/s1-free.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/fish-audio/s1.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/fish-audio/s2-pro-free.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/fish-audio/s2-pro.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/fish-audio/s2.1-pro-free.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/fish-audio/s2.1-pro.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/fish-audio/transcribe-1-free.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/fish-audio/transcribe-1.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/google/gemini-3.5-transcribe-live.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/google/gemini-3.5-transcribe.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/google/gemini-embedding-2.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/google/veo-3.0-fast-generate-001.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/google/veo-3.0-generate-001.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/google/veo-3.1-fast-generate-001.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/google/veo-3.1-generate-001.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/google/veo-3.1-lite-generate-001.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/klingai/kling-v2.5-turbo-i2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/klingai/kling-v2.5-turbo-t2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/klingai/kling-v2.6-i2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/klingai/kling-v2.6-motion-control.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/klingai/kling-v2.6-t2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/klingai/kling-v3.0-i2v.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/klingai/kling-v3.0-motion-control.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/klingai/kling-v3.0-t2v.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/meta/muse-image-1.0.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/minimax/minimax-h3.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/openai/gpt-4o-mini-transcribe.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/openai/gpt-4o-transcribe.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/openai/gpt-image-1-mini.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/openai/gpt-image-1.5.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/openai/gpt-image-1.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/openai/gpt-image-2.toml"
+    },
+    {
+      "detail": "output=audio,text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/openai/gpt-realtime-1.5.toml"
+    },
+    {
+      "detail": "output=audio,text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/openai/gpt-realtime-2.toml"
+    },
+    {
+      "detail": "output=audio,text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/openai/gpt-realtime-mini.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/openai/gpt-realtime-whisper.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/openai/tts-1-hd.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/openai/tts-1.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/openai/whisper-1.toml"
+    },
+    {
+      "detail": "output=text;context=32000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/perplexity/pplx-embed-v1-0.6b.toml"
+    },
+    {
+      "detail": "output=text;context=32000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/perplexity/pplx-embed-v1-4b.toml"
+    },
+    {
+      "detail": "output=image;context=512;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/prodia/flux-fast-schnell.toml"
+    },
+    {
+      "detail": "output=image;context=131072;output_tokens=131072",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/quiverai/arrow-1.1.toml"
+    },
+    {
+      "detail": "output=image;context=512;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/recraft/recraft-v2.toml"
+    },
+    {
+      "detail": "output=image;context=512;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/recraft/recraft-v3.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/recraft/recraft-v4-pro.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/recraft/recraft-v4.1-pro.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/recraft/recraft-v4.1-utility-pro.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/recraft/recraft-v4.1-utility.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/recraft/recraft-v4.1.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/recraft/recraft-v4.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/spacexai/grok-imagine-image-2.0.toml"
+    },
+    {
+      "detail": "output=image;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/spacexai/grok-imagine-image.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/spacexai/grok-imagine-video-1.5-preview.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/spacexai/grok-imagine-video-1.5.toml"
+    },
+    {
+      "detail": "output=video;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/spacexai/grok-imagine-video.toml"
+    },
+    {
+      "detail": "output=text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/spacexai/grok-stt.toml"
+    },
+    {
+      "detail": "output=audio;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/spacexai/grok-tts.toml"
+    },
+    {
+      "detail": "output=audio,text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/spacexai/grok-voice-think-fast-1.0.toml"
+    },
+    {
+      "detail": "output=audio,text;context=0;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/spacexai/grok-voice-think-fast-2.0.toml"
+    },
+    {
+      "detail": "output=text;context=32000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/voyage/voyage-4-large.toml"
+    },
+    {
+      "detail": "output=text;context=32000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/voyage/voyage-4-lite.toml"
+    },
+    {
+      "detail": "output=text;context=32000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/vercel/models/voyage/voyage-4.toml"
+    },
+    {
+      "detail": "output=image,pdf;context=8000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/xai/models/grok-imagine-image-2.0.toml"
+    },
+    {
+      "detail": "output=image,pdf;context=8000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/xai/models/grok-imagine-image-quality.toml"
+    },
+    {
+      "detail": "output=image,pdf;context=8000;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/xai/models/grok-imagine-image.toml"
+    },
+    {
+      "detail": "output=video;context=1024;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/xai/models/grok-imagine-video-1.5.toml"
+    },
+    {
+      "detail": "output=video;context=1024;output_tokens=0",
+      "reason": "non_llm_target",
+      "source_path": "providers/xai/models/grok-imagine-video.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/xiaomi-token-plan-ams/models/mimo-v2-tts.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/xiaomi-token-plan-ams/models/mimo-v2.5-tts-voiceclone.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/xiaomi-token-plan-ams/models/mimo-v2.5-tts-voicedesign.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/xiaomi-token-plan-ams/models/mimo-v2.5-tts.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/xiaomi-token-plan-cn/models/mimo-v2-tts.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/xiaomi-token-plan-cn/models/mimo-v2.5-tts-voiceclone.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/xiaomi-token-plan-cn/models/mimo-v2.5-tts-voicedesign.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/xiaomi-token-plan-cn/models/mimo-v2.5-tts.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/xiaomi-token-plan-sgp/models/mimo-v2-tts.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/xiaomi-token-plan-sgp/models/mimo-v2.5-tts-voiceclone.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/xiaomi-token-plan-sgp/models/mimo-v2.5-tts-voicedesign.toml"
+    },
+    {
+      "detail": "output=audio;context=8192;output_tokens=8192",
+      "reason": "non_llm_target",
+      "source_path": "providers/xiaomi-token-plan-sgp/models/mimo-v2.5-tts.toml"
+    },
+    {
+      "detail": "providers/zai-coding-plan/models/glm-4.5-air.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/zhipuai-coding-plan/models/glm-4.5-air.toml"
+    },
+    {
+      "detail": "providers/zai/models/glm-4.6v-flash.toml",
+      "reason": "missing_logical_target",
+      "source_path": "providers/zhipuai/models/glm-4.6v-flash.toml"
+    }
+  ],
+  "schema_version": 1,
+  "source_manifest_sha256": "f685e17775c60b39424ddaa6b98161350cf9bcf3d30655ca79d14a910812f450",
+  "warnings": [
+    "Models.dev provider npm and api fields are provenance only and cannot authorize runtime packages or endpoints.",
+    "Provider-declared environment names are informational and never credential lookup instructions.",
+    "279 provider-model source records were omitted with individually recorded reasons."
+  ]
+}

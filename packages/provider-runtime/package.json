@@ -1,0 +1,22 @@
+{
+  "name": "@pdo/provider-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node scripts/build.mjs --tests"
+  },
+  "dependencies": {
+    "effect": "4.0.0-beta.83"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.9",
+    "esbuild": "0.28.1",
+    "typescript": "5.7.3"
+  }
+}

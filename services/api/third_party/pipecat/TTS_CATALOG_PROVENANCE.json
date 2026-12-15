@@ -1,0 +1,35 @@
+{
+  "constructor_cases_sha256": "77a7a2e3fc6c6ccfccf3a247ff052bc7905057f51e8bb24c11a7cb469bf68389",
+  "counts": {
+    "docs_pages": 51,
+    "external_identities": 54,
+    "later_modules": 35,
+    "pdo_local_identities": 1,
+    "release_concrete_classes": 49,
+    "release_modules": 34
+  },
+  "docs": {
+    "commit": "e8320e5e57089ac3cd04b8981671b02c5158d6fd",
+    "commit_timestamp": "2026-08-13T16:16:50+08:00",
+    "license_git_blob": "976aa72fe9f55ae933da2bc1b07878bc71aa3171",
+    "license_sha256": "0d66364067f678c08586ebb60a16a2aed4fa081ec11057df35585759ce0e774f",
+    "repository": "https://github.com/pipecat-ai/pipecat-docs",
+    "tree": "4858cef37183ac7d2bd0b4bc33b73b48380ab8a3"
+  },
+  "integration": "metadata_only_no_copied_implementation",
+  "later_source": {
+    "commit": "e4b50d0f9f00e456b7ea96c70186cf19edbf883d",
+    "commit_timestamp": "2026-08-12T16:59:05-04:00",
+    "repository": "https://github.com/pipecat-ai/pipecat",
+    "tree": "cc1554d9e284d767d6f757ff8ba3c6acf9e578cc"
+  },
+  "release": {
+    "commit": "c49bf69df42f235c125a2602fbfe8aec005b02e9",
+    "commit_timestamp": "2026-08-01T12:11:46-04:00",
+    "repository": "https://github.com/pipecat-ai/pipecat",
+    "tag": "v1.7.0",
+    "tree": "a2ee351e1389bfe746c1f8acafaa1e3154bcc30c"
+  },
+  "schema_version": 1,
+  "source_artifact_sha256": "0006e51e404e1e90655b303295f8a15f90c2778a0c2202bcd0c5e2717fdc5636"
+}

@@ -1,0 +1,448 @@
+{
+  "cases": [
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.asyncai.tts.AsyncAIHttpTTSService",
+      "identity_id": "asyncai",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.asyncai.tts.AsyncAITTSService",
+      "identity_id": "asyncai",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "provider_sdk",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.aws.tts.AWSPollyTTSService",
+      "identity_id": "aws",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.azure.tts.AzureHttpTTSService",
+      "identity_id": "azure",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.azure.tts.AzureTTSService",
+      "identity_id": "azure",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "provider_sdk",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.camb.tts.CambTTSService",
+      "identity_id": "camb",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.cartesia.tts.CartesiaHttpTTSService",
+      "identity_id": "cartesia",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": "pipecat.cartesia.tts",
+      "adapter_kind": "websocket",
+      "disposition": "factory_mapped",
+      "fully_qualified_name": "pipecat.services.cartesia.tts.CartesiaTTSService",
+      "identity_id": "cartesia",
+      "reason_code": "voice.factory_mapped",
+      "service_id": "cartesia.websocket-tts"
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.deepgram.tts.DeepgramHttpTTSService",
+      "identity_id": "deepgram",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.deepgram.tts.DeepgramTTSService",
+      "identity_id": "deepgram",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "flux",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.deepgram.flux.tts.DeepgramFluxTTSService",
+      "identity_id": "deepgram.flux",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "sagemaker",
+      "disposition": "not_live_compatible",
+      "fully_qualified_name": "pipecat.services.deepgram.sagemaker.tts.DeepgramSageMakerTTSService",
+      "identity_id": "deepgram.sagemaker",
+      "reason_code": "voice.external_endpoint_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.elevenlabs.tts.ElevenLabsHttpTTSService",
+      "identity_id": "elevenlabs",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.elevenlabs.tts.ElevenLabsTTSService",
+      "identity_id": "elevenlabs",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.fish.tts.FishAudioTTSService",
+      "identity_id": "fish",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "provider_sdk",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.google.tts.GeminiTTSService",
+      "identity_id": "google",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.google.tts.GoogleHttpTTSService",
+      "identity_id": "google",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "provider_sdk",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.google.tts.GoogleTTSService",
+      "identity_id": "google",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.gradium.tts.GradiumTTSService",
+      "identity_id": "gradium",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "provider_sdk",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.groq.tts.GroqTTSService",
+      "identity_id": "groq",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.hume.tts.HumeTTSService",
+      "identity_id": "hume",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.inworld.tts.InworldHttpTTSService",
+      "identity_id": "inworld",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.inworld.tts.InworldTTSService",
+      "identity_id": "inworld",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "local",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.kokoro.tts.KokoroTTSService",
+      "identity_id": "kokoro",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.lmnt.tts.LmntTTSService",
+      "identity_id": "lmnt",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.minimax.tts.MiniMaxHttpTTSService",
+      "identity_id": "minimax",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "provider_sdk",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.mistral.tts.MistralTTSService",
+      "identity_id": "mistral",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.neuphonic.tts.NeuphonicHttpTTSService",
+      "identity_id": "neuphonic",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.neuphonic.tts.NeuphonicTTSService",
+      "identity_id": "neuphonic",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "provider_sdk",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.nvidia.tts.NvidiaTTSService",
+      "identity_id": "nvidia",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "sagemaker",
+      "disposition": "not_live_compatible",
+      "fully_qualified_name": "pipecat.services.nvidia.sagemaker.tts.NvidiaSageMakerHTTPTTSService",
+      "identity_id": "nvidia.sagemaker",
+      "reason_code": "voice.external_endpoint_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "sagemaker",
+      "disposition": "not_live_compatible",
+      "fully_qualified_name": "pipecat.services.nvidia.sagemaker.tts.NvidiaSageMakerTTSService",
+      "identity_id": "nvidia.sagemaker",
+      "reason_code": "voice.external_endpoint_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.openai.tts.OpenAITTSService",
+      "identity_id": "openai",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.piper.tts.PiperHttpTTSService",
+      "identity_id": "piper",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "local",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.piper.tts.PiperTTSService",
+      "identity_id": "piper",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "local",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.pocket_tts.tts.PocketTTSService",
+      "identity_id": "pocket-tts",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.resembleai.tts.ResembleAITTSService",
+      "identity_id": "resembleai",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.rime.tts.RimeHttpTTSService",
+      "identity_id": "rime",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "non_json_http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.rime.tts.RimeNonJsonTTSService",
+      "identity_id": "rime",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.rime.tts.RimeTTSService",
+      "identity_id": "rime",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.sarvam.tts.SarvamHttpTTSService",
+      "identity_id": "sarvam",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.sarvam.tts.SarvamTTSService",
+      "identity_id": "sarvam",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.smallest.tts.SmallestTTSService",
+      "identity_id": "smallest",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.soniox.tts.SonioxTTSService",
+      "identity_id": "soniox",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.speechmatics.tts.SpeechmaticsTTSService",
+      "identity_id": "speechmatics",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.together.tts.TogetherTTSService",
+      "identity_id": "together",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "http",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.xai.tts.XAIHttpTTSService",
+      "identity_id": "xai",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "websocket",
+      "disposition": "rejected",
+      "fully_qualified_name": "pipecat.services.xai.tts.XAITTSService",
+      "identity_id": "xai",
+      "reason_code": "voice.adapter_not_approved",
+      "service_id": null
+    },
+    {
+      "adapter_id": null,
+      "adapter_kind": "local",
+      "disposition": "deprecated",
+      "fully_qualified_name": "pipecat.services.xtts.tts.XTTSService",
+      "identity_id": "xtts",
+      "reason_code": "voice.adapter_deprecated",
+      "service_id": null
+    }
+  ],
+  "preimage_sha256": "29624f612f903f0153b8d82a114cdc416d5443b57852367c06b1d660caa756d6",
+  "release_commit": "c49bf69df42f235c125a2602fbfe8aec005b02e9",
+  "schema_version": "pdo.pipecat-tts-constructor-cases.v1"
+}

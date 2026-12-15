@@ -1,0 +1,201 @@
+[server]
+port = 8840
+host = "127.0.0.1"
+data_dir = "./data"
+
+[database]
+# Product persistence is Postgres-only. SOPS/local runtime must inject
+# PDO_DATABASE_URL before API startup.
+mode = "postgres"
+
+[local_runtime]
+gateway_host = "0.0.0.0"
+gateway_port = 7110
+public_target = ""
+reflection = false
+allow_insecure_loopback = false
+
+[frontend]
+dev_host = "127.0.0.1"
+dev_port = 8800
+
+# Multi-tenant direction (owner, 2026-12-13): self-service signup is the
+# account-creation path and the creator owns their organization, so
+# single-owner mode is off. The loopback local-owner setup route retires with
+# it; a machine's first account is created by signup. The hosted first-owner
+# activation grant stays available through its own database grant row.
+[auth]
+internal_open = false
+single_owner = false
+hosted_owner_activation = true
+
+[home]
+# OpenHands-inspired repository start surface. Keep committed roots narrow;
+# add machine-specific workspace roots in config.local.toml.
+local_repository_roots = ["../.."]
+
+# Add agents here. Each gets a status pill, @mention routing, and color.
+# "cwd" is the working directory for the agent's terminal session.
+# "command" is the CLI command (must be on PATH).
+
+[agents.claude]
+command = "claude"
+cwd = ".."
+color = "#da7756"
+label = "Claude"
+
+[agents.codex]
+command = "codex"
+cwd = ".."
+color = "#10a37f"
+label = "Codex"
+
+[agents.grok]
+command = "grok"
+cwd = ".."
+color = "#111111"
+label = "Grok"
+# Grok Build TUI manages MCP via `grok mcp`; no wrapper mcp_inject yet.
+
+[agents.gemini]
+command = "gemini"
+cwd = ".."
+color = "#4285f4"
+label = "Gemini"
+
+[agents.kimi]
+command = "kimi"
+cwd = ".."
+color = "#1783ff"
+label = "Kimi"
+
+[agents.qwen]
+command = "qwen"
+cwd = ".."
+color = "#8b5cf6"
+label = "Qwen"
+mcp_inject = "settings_file"
+mcp_settings_path = ".qwen/settings.json"
+mcp_transport = "http"
+inject_delay = 1.0
+
+[agents.kilo]
+command = "kilo"
+cwd = ".."
+color = "#f7f677"
+label = "Kilo"
+
+[agents.codebuddy]
+command = "codebuddy"
+cwd = ".."
+color = "#6C4DFF"
+label = "CodeBuddy"
+mcp_inject = "settings_file"
+mcp_settings_path = "~/.codebuddy/.mcp.json"
+mcp_transport = "http"
+mcp_http_key = "url"
+
+[agents.copilot]
+command = "copilot"
+cwd = ".."
+color = "#8534F3"
+label = "Copilot"
+mcp_inject = "settings_file"
+mcp_settings_path = "~/.copilot/mcp-config.json"
+mcp_transport = "http"
+mcp_http_key = "url"
+enter_backend = "wm_setfocus"
+# Per-agent transport switch: "console" (default) = legacy injection runners;
+# "pty" = owned pseudoterminal (ConPTY/openpty), no injection, no enter_backend.
+# See DESIGN.md and STACK.md for the current PTY ownership contract.
+# transport = "pty"
+
+[agents.minimax]
+type = "api"
+base_url = "https://api.minimax.io/v1"
+model = "MiniMax-M2.7"
+color = "#2fe898"
+label = "MiniMax"
+api_key_env = "MINIMAX_API_KEY"
+temperature = 1.0
+
+[routing]
+# "none" = only route on explicit @mention. "all" = route to all agents by default.
+# 2026-07-31: set to "all" so human messages wake registered agents without @mention
+# (room_settings.default_mention can still override at runtime if set).
+default = "all"
+# PO multi-agent cells hop more than the toy default; 4 pauses too early.
+max_agent_hops = 16
+
+[mcp]
+# PDO local runtime:
+#   Frontend Vite: 8800
+#   API/WebSocket: 8840
+#   MCP streamable HTTP: 8841
+#   MCP SSE: 8842
+# Legacy 8300/8301/8302 ports are reference-only and must not be required.
+http_port = 8841
+sse_port = 8842
+
+[images]
+max_size_mb = 10
+
+[object_storage]
+# Runtime blob storage is R2-only. Do not add a local file fallback here.
+# Load credentials through SOPS/env before using upload, attachment, or export
+# object paths.
+mode = "r2"
+key_prefix = "pdo"
+
+[r2]
+# Secrets are SOPS/env-only:
+#   PDO_R2_BUCKET
+#   PDO_R2_ACCESS_KEY_ID
+#   PDO_R2_SECRET_ACCESS_KEY
+#   PDO_R2_ACCOUNT_ID or CLOUDFLARE_ACCOUNT_ID
+# Existing repo-standard fallbacks are also accepted when loaded through SOPS:
+#   R2_BUCKET_DEV / R2_BUCKET_PROD, R2_ENDPOINT_URL, R2_ACCESS_KEY_ID,
+#   R2_SECRET_ACCESS_KEY, STORAGE_BUCKET, STORAGE_ENDPOINT_URL,
+#   STORAGE_ACCESS_KEY, STORAGE_SECRET_KEY
+
+# --- MCP injection modes ---
+# By default, claude/codex/gemini/kimi use built-in MCP config injection.
+# For other CLI agents, set mcp_inject to tell the wrapper how to inject auth:
+#
+# mcp_inject modes:
+#   "settings_file" — write a JSON settings file at mcp_settings_path (merges, not overwrites)
+#   "env"           — write a settings file, expose path via mcp_env_var
+#   "flag"          — write a config file, pass via CLI flag (mcp_flag, default: --mcp-config)
+#   "proxy_flag"    — start a local proxy, pass URL via CLI flag template
+#
+# Example: Qwen Code CLI
+#   [agents.qwen]
+#   command = "qwen"
+#   cwd = ".."
+#   color = "#8b5cf6"
+#   label = "Qwen"
+#   mcp_inject = "settings_file"
+#   mcp_settings_path = ".qwen/settings.json"
+#   mcp_transport = "http"
+#
+# Example: CLI with env var for settings
+#   [agents.mycli]
+#   command = "mycli"
+#   mcp_inject = "env"
+#   mcp_env_var = "MYCLI_MCP_SETTINGS"
+#   mcp_transport = "http"
+
+# --- API agents (local models) ---
+# Add local model agents in config.local.toml (gitignored).
+# Example config.local.toml:
+#
+#   [agents.qwen]
+#   type = "api"
+#   base_url = "http://localhost:8189/v1"
+#   model = "qwen3-4b"
+#   color = "#8b5cf6"
+#   label = "Qwen"
+#   # api_key_env = "MY_API_KEY"     # optional: env var name for API key
+#   # system_prompt = "You are ..."   # optional: custom system prompt
+#
+# Then run: python wrapper_api.py qwen

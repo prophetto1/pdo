@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pdo.local/schemas/pdo-fleet-manifest-v1.schema.json",
+  "title": "PDO repository-local fleet manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "kind", "repository_id", "agents"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "kind": { "const": "pdo.fleet" },
+    "repository_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+    },
+    "agents": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["agent_id", "manifest", "memory", "instructions"],
+        "properties": {
+          "agent_id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,79}$" },
+          "manifest": { "type": "string", "pattern": "^agents/[a-z][a-z0-9-]{0,79}/agent\\.json$" },
+          "memory": { "type": "string", "pattern": "^agents/[a-z][a-z0-9-]{0,79}/memory\\.db$" },
+          "instructions": { "type": "string", "pattern": "^agents/[a-z][a-z0-9-]{0,79}/instructions\\.md$" }
+        }
+      }
+    }
+  }
+}

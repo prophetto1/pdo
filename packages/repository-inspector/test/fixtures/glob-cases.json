@@ -1,0 +1,22 @@
+{
+  "schema_version": "pdo.repository-inspector.glob-cases.v1",
+  "valid": [
+    {"pattern": "**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}", "path": "apps/web/src/App.tsx", "matches": true},
+    {"pattern": "apps/**/icons/*.tsx", "path": "apps/web/src/icons/Save.tsx", "matches": true},
+    {"pattern": "apps/**/icons/*.tsx", "path": "apps/icons/Save.tsx", "matches": true},
+    {"pattern": "src/?.ts", "path": "src/a.ts", "matches": true},
+    {"pattern": "src/?.ts", "path": "src/ab.ts", "matches": false},
+    {"pattern": "**/*.tsx", "path": ".hidden/Icon.tsx", "matches": true},
+    {"pattern": "src/{a,b}.ts", "path": "src/b.ts", "matches": true},
+    {"pattern": "src/{a,b}.ts", "path": "src/c.ts", "matches": false}
+  ],
+  "invalid": [
+    "/absolute/**/*.ts",
+    "C:/workspace/**/*.ts",
+    "../escape/**/*.ts",
+    "src/[ab].ts",
+    "src/{a,{b,c}}.ts",
+    "src/{a,b}/../escape.ts",
+    "src/\u0000.ts"
+  ]
+}

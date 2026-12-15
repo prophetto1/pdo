@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package pdo.local_runtime.v1;
+
+import "google/protobuf/timestamp.proto";
+import "pdo/local_runtime/v1/common.proto";
+
+service LocalRuntimeControlService {
+  rpc Connect(stream ClientFrame) returns (stream ServerFrame);
+}
+
+message ClientHello {
+  uint32 protocol_version = 1;
+  string binding_id = 2;
+  string installation_id = 3;
+  uint64 last_acked_server_sequence = 4;
+  uint64 next_client_sequence = 5;
+  repeated Capability capabilities = 6;
+}
+
+message ServerHello {
+  uint32 protocol_version = 1;
+  string connection_id = 2;
+  string binding_id = 3;
+  uint64 last_accepted_client_sequence = 4;
+  uint32 heartbeat_interval_seconds = 5;
+  uint32 stale_after_seconds = 6;
+  uint32 maximum_frame_bytes = 7;
+  google.protobuf.Timestamp connected_at = 8;
+}
+
+message Heartbeat {
+  google.protobuf.Timestamp observed_at = 1;
+}
+
+message CapabilitySnapshot {
+  repeated Capability capabilities = 1;
+}
+
+message DiagnosticRequest {
+  string request_id = 1;
+  bytes echo_payload = 2;
+}
+
+message DiagnosticResult {
+  string request_id = 1;
+  bytes echo_payload = 2;
+  string runtime_version = 3;
+}
+
+enum RuntimeEventKind {
+  RUNTIME_EVENT_KIND_UNSPECIFIED = 0;
+  RUNTIME_EVENT_KIND_STARTED = 1;
+  RUNTIME_EVENT_KIND_STOPPING = 2;
+  RUNTIME_EVENT_KIND_STATE_RECOVERED = 3;
+}
+
+message RuntimeEvent {
+  RuntimeEventKind kind = 1;
+  string safe_detail = 2;
+}
+
+message RevokeNotice {
+  string safe_reason = 1;
+  google.protobuf.Timestamp revoked_at = 2;
+}
+
+message ClientFrame {
+  FrameMetadata metadata = 1;
+  oneof payload {
+    ClientHello hello = 10;
+    Heartbeat heartbeat = 11;
+    Acknowledgement acknowledgement = 12;
+    CapabilitySnapshot capability_snapshot = 13;
+    DiagnosticResult diagnostic_result = 14;
+    RuntimeEvent runtime_event = 15;
+  }
+}
+
+message ServerFrame {
+  FrameMetadata metadata = 1;
+  oneof payload {
+    ServerHello hello = 10;
+    Acknowledgement acknowledgement = 11;
+    DiagnosticRequest diagnostic_request = 12;
+    RevokeNotice revoke_notice = 13;
+    ProtocolError protocol_error = 14;
+  }
+}

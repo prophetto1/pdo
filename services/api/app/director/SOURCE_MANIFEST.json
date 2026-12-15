@@ -1,0 +1,1995 @@
+{
+  "donor_repository": "https://github.com/NousResearch/hermes-agent.git",
+  "donor_commit": "4f675cf2fc1dede6a6f951f682c3232f41c4efb7",
+  "license": "MIT",
+  "disposition": "copy-keep-layout",
+  "note": "Full agent/+tools/ trees plus run_agent.py (DirectorAgent). hermes_cli/ and gateway/ donor trees not copied.",
+  "files": [
+    {
+      "donor_path": "agent/__init__.py",
+      "donor_blob": "41136f9b639ed85935d593ec7a642e1a5989b137",
+      "destination": "agent/__init__.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/agent_runtime_helpers.py",
+      "donor_blob": "e64fd9ad72309a8bd083f2afa4e439e343844ea1",
+      "destination": "agent/agent_runtime_helpers.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/anthropic_adapter.py",
+      "donor_blob": "39edd74d006b1dc457642e165619c8531dee977c",
+      "destination": "agent/anthropic_adapter.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/async_utils.py",
+      "donor_blob": "07442b63c543cb9469f2ce5ede5036cc8db083f7",
+      "destination": "agent/async_utils.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/aux_accounting.py",
+      "donor_blob": "6f851a642ecd1979b5d955d31d5a6a930d939a96",
+      "destination": "agent/aux_accounting.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/auxiliary_client.py",
+      "donor_blob": "6ead8eff6aadf4c6ab05976d774a53a92066e1ab",
+      "destination": "agent/auxiliary_client.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/azure_identity_adapter.py",
+      "donor_blob": "dd0f62ab97377584a9775c5951e32c5615781a57",
+      "destination": "agent/azure_identity_adapter.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/backend_identity.py",
+      "donor_blob": "7a7e9efb6bfe2d77ef755e6dfeb3a03f4eb9220f",
+      "destination": "agent/backend_identity.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/bedrock_adapter.py",
+      "donor_blob": "c399081619ffa9c1e78a6215fea2c6b5025152fa",
+      "destination": "agent/bedrock_adapter.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/billing_links.py",
+      "donor_blob": "1e9320ebb45aa6a32448ea672c9ecd7a5214a330",
+      "destination": "agent/billing_links.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/bounded_response.py",
+      "donor_blob": "e5177bc8a2b7bf761803cda7ac4aa0a9d168a769",
+      "destination": "agent/bounded_response.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/chat_completion_helpers.py",
+      "donor_blob": "364af69085a42bb79561bd67fb3fb40c173c5dd6",
+      "destination": "agent/chat_completion_helpers.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/codex_responses_adapter.py",
+      "donor_blob": "074fa942f0faaea0064868b7a0094829c2072d6b",
+      "destination": "agent/codex_responses_adapter.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/codex_runtime.py",
+      "donor_blob": "f36f1c78fedac883b2385987625f14f120df319b",
+      "destination": "agent/codex_runtime.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/coding_context.py",
+      "donor_blob": "aa38305e016fa7c70c41c72fec4d31dbbfce55f1",
+      "destination": "agent/coding_context.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/context_compressor.py",
+      "donor_blob": "3eb05b6b9713b3307a002e69c19e963348feb8b1",
+      "destination": "agent/context_compressor.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/context_engine.py",
+      "donor_blob": "b772125c0cbe393ccc1188b90f42ea21ade52539",
+      "destination": "agent/context_engine.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/conversation_compression.py",
+      "donor_blob": "8282bab2214e54d2d980ecc790ef22701c9b7d7f",
+      "destination": "agent/conversation_compression.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/conversation_loop.py",
+      "donor_blob": "01a256d5dce1651d0d7f5f40a46c897893b91f44",
+      "destination": "agent/conversation_loop.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/copilot_acp_client.py",
+      "donor_blob": "9cbdcd3494466c8a1b9b5972be4c4763e899a31d",
+      "destination": "agent/copilot_acp_client.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/credential_persistence.py",
+      "donor_blob": "9217f9535ec8a6894e2f96305d2ac242bcb90949",
+      "destination": "agent/credential_persistence.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/credential_pool.py",
+      "donor_blob": "072140134e76883e1958d553e65b1f671065d2ca",
+      "destination": "agent/credential_pool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/credits_tracker.py",
+      "donor_blob": "b47c3f274edf8df7bcd601b006c75f6f68c48a28",
+      "destination": "agent/credits_tracker.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/delegation_context.py",
+      "donor_blob": "9b8bce97597a964e01507a744d9b67a0a41762bc",
+      "destination": "agent/delegation_context.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/error_classifier.py",
+      "donor_blob": "d583c36f75385cff9c3f9546dda67754cb9b54a9",
+      "destination": "agent/error_classifier.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/errors.py",
+      "donor_blob": "8b3db5a3589cfd1f842cd887aa178ae20cead31b",
+      "destination": "agent/errors.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/file_safety.py",
+      "donor_blob": "2e08db3d02229b72eecaafaf5ad030595747ceea",
+      "destination": "agent/file_safety.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/gemini_native_adapter.py",
+      "donor_blob": "0fb31b7aa3431a8f0b229212a051ecd219b57124",
+      "destination": "agent/gemini_native_adapter.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/gemini_schema.py",
+      "donor_blob": "665fd79a37e4a2f897e2b9343c535d478369a6ca",
+      "destination": "agent/gemini_schema.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/i18n.py",
+      "donor_blob": "7c0dcf5c87e7ab333eb4e57dd898405f4f3f357e",
+      "destination": "agent/i18n.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/image_routing.py",
+      "donor_blob": "a8337c9ac6adb612d31e93557a3bc4e16588a17a",
+      "destination": "agent/image_routing.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/iteration_budget.py",
+      "donor_blob": "7d50026c1701b791ea47dcffe4eadbcc77e58ce0",
+      "destination": "agent/iteration_budget.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/kanban_stop.py",
+      "donor_blob": "e7c2eae828a6caea0d6ab5693561e08faa084541",
+      "destination": "agent/kanban_stop.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/learn_prompt.py",
+      "donor_blob": "5b8e8eb32d7fb67bcbd074b99187955d394d481f",
+      "destination": "agent/learn_prompt.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/lmstudio_reasoning.py",
+      "donor_blob": "f9ba588df53e98eba835c0d5cb84c1aa3188b0f0",
+      "destination": "agent/lmstudio_reasoning.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/memory_manager.py",
+      "donor_blob": "6f3bbadd6f0591b19b0fb98f34f39f655e376e8f",
+      "destination": "agent/memory_manager.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/memory_provider.py",
+      "donor_blob": "559fc3df6c8898b12b780103149754ea8dbc19af",
+      "destination": "agent/memory_provider.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/message_content.py",
+      "donor_blob": "c42bf408550e069a7d22fa0df1d3eb61d42b049b",
+      "destination": "agent/message_content.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/message_sanitization.py",
+      "donor_blob": "0fa7d95fff0a75f85f8525b05b31b567bc37f6bb",
+      "destination": "agent/message_sanitization.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/moa_loop.py",
+      "donor_blob": "0e15492a8fca1aaaa66326b1e85801b2cd8fccbc",
+      "destination": "agent/moa_loop.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/moa_trace.py",
+      "donor_blob": "37a51700812fb0e1e6aa68facbc3d00626d4ec61",
+      "destination": "agent/moa_trace.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/model_metadata.py",
+      "donor_blob": "45baf18f3c3115327a904935b8cfde7212ebd235",
+      "destination": "agent/model_metadata.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/models_dev.py",
+      "donor_blob": "71af78625a42d12c86c873a285e5a3e94b30ae07",
+      "destination": "agent/models_dev.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/moonshot_schema.py",
+      "donor_blob": "3f1708ceb0ae229ed60d2c1a208d71734eabe9fb",
+      "destination": "agent/moonshot_schema.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/native_compaction.py",
+      "donor_blob": "10395c462b321a19f72958a87789a5a97c9736f7",
+      "destination": "agent/native_compaction.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/nous_rate_guard.py",
+      "donor_blob": "0234eef2ea2340db076326520aadc1186c55742d",
+      "destination": "agent/nous_rate_guard.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/portal_tags.py",
+      "donor_blob": "ecfecdc6c57ab6b077c636c81bbefe8d628af4c7",
+      "destination": "agent/portal_tags.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/process_bootstrap.py",
+      "donor_blob": "89b6278a8c258f49f9fda3c8ed35d9eba3117b96",
+      "destination": "agent/process_bootstrap.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/prompt_builder.py",
+      "donor_blob": "dc583c75295802c404cc2e98683f0ce91f1eb36f",
+      "destination": "agent/prompt_builder.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/prompt_cache_boundary.py",
+      "donor_blob": "b55ce55303eccb1ea2807eb723dc270ebe25cc2e",
+      "destination": "agent/prompt_cache_boundary.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/prompt_caching.py",
+      "donor_blob": "a9488345c695971998922e10c725cdbc338a15de",
+      "destination": "agent/prompt_caching.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/reactions.py",
+      "donor_blob": "375366ff7099efa083d965a1f427f98bc170b67a",
+      "destination": "agent/reactions.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/reasoning_summaries.py",
+      "donor_blob": "2dd1144fce992cb88eb050410fe0fcb58597774d",
+      "destination": "agent/reasoning_summaries.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/reasoning_timeouts.py",
+      "donor_blob": "da7fcd2fcbedd6b0ac64d495d8b6db98fd60c225",
+      "destination": "agent/reasoning_timeouts.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/redact.py",
+      "donor_blob": "b5dca332c4ade1cee8564a02e22f8b9d10f750b9",
+      "destination": "agent/redact.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/retry_utils.py",
+      "donor_blob": "58c6231b60069e2f9ffece4375193ed3019a96ca",
+      "destination": "agent/retry_utils.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/runtime_cwd.py",
+      "donor_blob": "712e38ed137efdaa2d086b311764cadb28b58839",
+      "destination": "agent/runtime_cwd.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/secret_scope.py",
+      "donor_blob": "919fe3e27bd37a47f22e1153ee115701b1b08d3e",
+      "destination": "agent/secret_scope.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/session_activity.py",
+      "donor_blob": "243f30a5a4991ae095533ab65aa570088826df33",
+      "destination": "agent/session_activity.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/skill_commands.py",
+      "donor_blob": "a14aebb1187efb56475d2521e11ed2c03dbeb324",
+      "destination": "agent/skill_commands.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/skill_preprocessing.py",
+      "donor_blob": "44c5714b9b3915319d37d2bf8e866f962d928756",
+      "destination": "agent/skill_preprocessing.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/skill_utils.py",
+      "donor_blob": "0454f3f7e946e78ce0dfc363806e20b15657f3c1",
+      "destination": "agent/skill_utils.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/ssl_verify.py",
+      "donor_blob": "885702185d7e1459576140a9b26d04da46a1b570",
+      "destination": "agent/ssl_verify.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/stream_single_writer.py",
+      "donor_blob": "c0b18245187dd79af02bb5d465974a2c61584cbf",
+      "destination": "agent/stream_single_writer.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/system_prompt.py",
+      "donor_blob": "5d405922427e80ac6d0798cfcac7792d6e9089e6",
+      "destination": "agent/system_prompt.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/thinking_timeout_guidance.py",
+      "donor_blob": "bd8a44cb71f5588adec9d7c0b58b11afa2c74c3d",
+      "destination": "agent/thinking_timeout_guidance.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/thread_scoped_output.py",
+      "donor_blob": "e46608e49275211b8de5fc69b0cd368145bc96a1",
+      "destination": "agent/thread_scoped_output.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/title_generator.py",
+      "donor_blob": "cb8b662fa442e4ceb1ce9ff4a0411ced1344e3cf",
+      "destination": "agent/title_generator.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/tool_dispatch_helpers.py",
+      "donor_blob": "6e76e52081779fda730e77a53099199849ada2b1",
+      "destination": "agent/tool_dispatch_helpers.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/tool_executor.py",
+      "donor_blob": "9645199ef012d50ced342d10dbfaea6c23117b52",
+      "destination": "agent/tool_executor.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/tool_result_classification.py",
+      "donor_blob": "c71fc6c31db124b9449d1f757881f51a01b1819f",
+      "destination": "agent/tool_result_classification.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/trajectory.py",
+      "donor_blob": "90696eb8a327a6872acf8569ee66157f0e1cd495",
+      "destination": "agent/trajectory.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/transports/__init__.py",
+      "donor_blob": "b606da7fecaea55aefba3e5dcf5d1600bf9eedb3",
+      "destination": "agent/transports/__init__.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/transports/anthropic.py",
+      "donor_blob": "98721f7c5e638b9341561132583b16010b078775",
+      "destination": "agent/transports/anthropic.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/transports/base.py",
+      "donor_blob": "b516967b6af02ce59f32755d0c80cbadfc2e0e2d",
+      "destination": "agent/transports/base.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/transports/bedrock.py",
+      "donor_blob": "af549e7eae66eb437a0c7fe0952f9a715f24317a",
+      "destination": "agent/transports/bedrock.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/transports/chat_completions.py",
+      "donor_blob": "f97364448261d512c0648307d404944eb7b986b3",
+      "destination": "agent/transports/chat_completions.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/transports/codex.py",
+      "donor_blob": "9c361e3d58cd1dea5064c24c1bf49b382691057e",
+      "destination": "agent/transports/codex.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/transports/codex_app_server.py",
+      "donor_blob": "c23ff836ed89f56ad2c09529d9594b8951986cf8",
+      "destination": "agent/transports/codex_app_server.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/transports/codex_app_server_session.py",
+      "donor_blob": "384a7de8ab818532e38fee9f67e3ec196df9f80c",
+      "destination": "agent/transports/codex_app_server_session.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/transports/codex_event_projector.py",
+      "donor_blob": "f375529a016b98bdceddc9f9159cd850bbfe8a27",
+      "destination": "agent/transports/codex_event_projector.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/transports/types.py",
+      "donor_blob": "6ad20f2376d1c3d65c8902ddc05599c082e617f0",
+      "destination": "agent/transports/types.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/turn_context.py",
+      "donor_blob": "7c36a923aabf888b0f1f785d43d7fd610095406c",
+      "destination": "agent/turn_context.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/turn_finalizer.py",
+      "donor_blob": "de31bbabd48a559750a114a69650e70c89120371",
+      "destination": "agent/turn_finalizer.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/turn_retry_state.py",
+      "donor_blob": "49790c6528c9428ca7d90f4b51d8f5d9879a03d8",
+      "destination": "agent/turn_retry_state.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/usage_pricing.py",
+      "donor_blob": "04d34d13372c9455831c2525b2996273ae391094",
+      "destination": "agent/usage_pricing.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/verification_evidence.py",
+      "donor_blob": "3d5af6b81c25da9250a09b9efaef7c6e3bc242df",
+      "destination": "agent/verification_evidence.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/verification_stop.py",
+      "donor_blob": "2a47c4d13a9634d0a4dc1c5b2e95a6573068e14d",
+      "destination": "agent/verification_stop.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/verify/environment.py",
+      "donor_blob": "dc902fb6c1ad5d37fda12cbe6570ee8de18ced9d",
+      "destination": "agent/verify/environment.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/verify/recipes.py",
+      "donor_blob": "66578cb4fc2c1d46afd3bd21ca373c6279ed2e0b",
+      "destination": "agent/verify/recipes.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/verify_hooks.py",
+      "donor_blob": "e051080202c86990e1c739a6e09f73f9e20c7afe",
+      "destination": "agent/verify_hooks.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/vertex_adapter.py",
+      "donor_blob": "6e425753f053ae5ce5051d79939e74cf240fa2c5",
+      "destination": "agent/vertex_adapter.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/web_search_provider.py",
+      "donor_blob": "e0f7ea1f1de4b7c720658b966d241114cebcada6",
+      "destination": "agent/web_search_provider.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/web_search_registry.py",
+      "donor_blob": "dd46eb681186c247c8b31bec5a85f63eabd9d5f6",
+      "destination": "agent/web_search_registry.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "hermes_constants.py",
+      "donor_blob": "96b922732213109c020f0273a37788df6e7d7f9c",
+      "destination": "pdo_constants.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "hermes_logging.py",
+      "donor_blob": "d371af25aaf051875aaa9eac1240a6e15a378065",
+      "destination": "pdo_logging.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "hermes_state.py",
+      "donor_blob": "c510ff41d19e645a98aa658c582a452f02a38c70",
+      "destination": "pdo_state.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "hermes_time.py",
+      "donor_blob": "08f865333ba3b1a3b5454aa70512dbecf61cd5c5",
+      "destination": "pdo_time.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "model_tools.py",
+      "donor_blob": "dda40405b7064052edd8c5d8e351f59c57db5403",
+      "destination": "model_tools.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/__init__.py",
+      "donor_blob": "3214b979e51443f7d451dc9b9a9aac194d925f81",
+      "destination": "tools/__init__.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/ansi_strip.py",
+      "donor_blob": "47ff14bfb617f07b374b23b018b49a15fff8b9f7",
+      "destination": "tools/ansi_strip.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/approval.py",
+      "donor_blob": "50111de8d67b89e6605071db8202fc91657c3e9a",
+      "destination": "tools/approval.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/async_delegation.py",
+      "donor_blob": "3fd08531e0fd0926ae76894dc9ae4c17a0d9a238",
+      "destination": "tools/async_delegation.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/binary_extensions.py",
+      "donor_blob": "bd4bb8d1de53003af097a8b5ad32153bb99d2cef",
+      "destination": "tools/binary_extensions.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/budget_config.py",
+      "donor_blob": "8e47479446e060337fd004ced07f53f91fde686d",
+      "destination": "tools/budget_config.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/clarify_tool.py",
+      "donor_blob": "98bc9e4b42f4687d477ad4c6cab12e7bffe579b2",
+      "destination": "tools/clarify_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/code_execution_tool.py",
+      "donor_blob": "6bead21f18a343a6db7b41584eb9659bd31bdc6b",
+      "destination": "tools/code_execution_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/credential_files.py",
+      "donor_blob": "cd1234a92f43ffa679a8b97ca48b8dd1d70a023b",
+      "destination": "tools/credential_files.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/daemon_pool.py",
+      "donor_blob": "2fb5a61d0a24dd4269a6f359fea0246229e8d064",
+      "destination": "tools/daemon_pool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/debug_helpers.py",
+      "donor_blob": "bb124b45eba469b24f2bbf9ace0d2190d03a6a26",
+      "destination": "tools/debug_helpers.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/env_passthrough.py",
+      "donor_blob": "5c7a4c10469f7949f5fcefdb58b2e0e2c66b77ee",
+      "destination": "tools/env_passthrough.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/env_probe.py",
+      "donor_blob": "f656af3edcfd5604da4c6a2fff09759ac4dea665",
+      "destination": "tools/env_probe.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/file_operations.py",
+      "donor_blob": "41444667d69dbe8032b7e6a79e2c6dc377bf5e68",
+      "destination": "tools/file_operations.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/file_tools.py",
+      "donor_blob": "0a8f08cb9b0bcf29683cda11efa192c9640331e5",
+      "destination": "tools/file_tools.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/fuzzy_match.py",
+      "donor_blob": "15feb9404b1096504d4386f6290038c2be04732d",
+      "destination": "tools/fuzzy_match.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/hook_output_spill.py",
+      "donor_blob": "58275d6db97180d943caaf9c13615f2c03a00301",
+      "destination": "tools/hook_output_spill.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/image_source.py",
+      "donor_blob": "8e60c0812b87562f920f81c2b0c0c88b56a84166",
+      "destination": "tools/image_source.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/interrupt.py",
+      "donor_blob": "da31dcfeb7867c4d10abe11ee23256a771b7e204",
+      "destination": "tools/interrupt.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/lazy_deps.py",
+      "donor_blob": "dd1eea50e8b5f1fdc9e810235cf9e0396effdf26",
+      "destination": "tools/lazy_deps.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/managed_tool_gateway.py",
+      "donor_blob": "0ec3b52460855752668f20b6f520492eda29878c",
+      "destination": "tools/managed_tool_gateway.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/mcp_dashboard_oauth.py",
+      "donor_blob": "31663e0f37b0d4d8f18a988d04c60404daab91cb",
+      "destination": "tools/mcp_dashboard_oauth.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/mcp_oauth.py",
+      "donor_blob": "ea1933800bdad0a380ee179dfe2fe0fb50005a7a",
+      "destination": "tools/mcp_oauth.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/mcp_oauth_manager.py",
+      "donor_blob": "b64dc81f4a02545ecb4974ab7844d93d14707810",
+      "destination": "tools/mcp_oauth_manager.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/mcp_schema_cache.py",
+      "donor_blob": "0fef2cdc32c8a3235440b618a130b3d93f6914a5",
+      "destination": "tools/mcp_schema_cache.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/mcp_tool.py",
+      "donor_blob": "dc8ca38f84d85fe9925532c1bc68ca99c161332f",
+      "destination": "tools/mcp_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/memory_tool.py",
+      "donor_blob": "d77aa9e285c670609a0ebcbeb9b4e6055c2c90fa",
+      "destination": "tools/memory_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/osv_check.py",
+      "donor_blob": "b543dd7f33199f984f9b9d8609303c2781ccf98f",
+      "destination": "tools/osv_check.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/patch_parser.py",
+      "donor_blob": "37412336ee5f60c11a0824e085c5d1c80c312eaa",
+      "destination": "tools/patch_parser.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/path_security.py",
+      "donor_blob": "9d73a613c52e561bb878ac03f252000101444651",
+      "destination": "tools/path_security.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/process_registry.py",
+      "donor_blob": "a9e142eedf11c13dcfd0756eb2d66bb593bb294b",
+      "destination": "tools/process_registry.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/read_extract.py",
+      "donor_blob": "df09c3def23f27fc2218f212409d20847759d316",
+      "destination": "tools/read_extract.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/read_preview_tool.py",
+      "donor_blob": "21376ab39008f36561789e09f8c6a0325347e172",
+      "destination": "tools/read_preview_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/read_terminal_tool.py",
+      "donor_blob": "5cd977c0eaf7433e77ca32243848e7f0c87f2025",
+      "destination": "tools/read_terminal_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/read_window_tool.py",
+      "donor_blob": "c5d3156db3c8a64bec05d3febea1de2c951bf514",
+      "destination": "tools/read_window_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/registry.py",
+      "donor_blob": "fc5f98ec23bf824a18b96e3583940577d9a5b9f1",
+      "destination": "tools/registry.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/schema_sanitizer.py",
+      "donor_blob": "924fd3d01964ed7538899a7e9f6eaad7aa387dee",
+      "destination": "tools/schema_sanitizer.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/self_repo_guard.py",
+      "donor_blob": "218367adffaeb8978ec8ed613fea6c8b295eeaf2",
+      "destination": "tools/self_repo_guard.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/session_search_tool.py",
+      "donor_blob": "1c15aca5bf4db40dd5afb950a07782d9b2ea86ec",
+      "destination": "tools/session_search_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/skill_linter.py",
+      "donor_blob": "bce44d21754eb19406dd0c4f12f8293ffc2f14e6",
+      "destination": "tools/skill_linter.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/skill_manager_tool.py",
+      "donor_blob": "0d80722025e99ce8d4c7f31a9a71fdd2f1713dcc",
+      "destination": "tools/skill_manager_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/skill_provenance.py",
+      "donor_blob": "9f43efc3fc598443d4b1a783876e437421e2f97d",
+      "destination": "tools/skill_provenance.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/skill_usage.py",
+      "donor_blob": "2208e29ae9c09c23a93518a795ba90de7b3d2fda",
+      "destination": "tools/skill_usage.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/skills_guard.py",
+      "donor_blob": "eeaa7be33e0351e38bb1cbb9fac37707e159c8bf",
+      "destination": "tools/skills_guard.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/skills_tool.py",
+      "donor_blob": "8a39216f80bba5f7af3fee5d5eea724fd18fe26a",
+      "destination": "tools/skills_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/terminal_hints.py",
+      "donor_blob": "8410b3e645c57112a879d24fa3d0f2f729c2f46b",
+      "destination": "tools/terminal_hints.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/terminal_tool.py",
+      "donor_blob": "f9dd09114fc36270a2e7a83399d157b8fc480d1d",
+      "destination": "tools/terminal_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/thread_context.py",
+      "donor_blob": "8d9a2722902d84badc526d43b7b8e11132e6ab5d",
+      "destination": "tools/thread_context.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/threat_patterns.py",
+      "donor_blob": "f101a5a290957e54ee6dcfd8e599956032480ced",
+      "destination": "tools/threat_patterns.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/tirith_security.py",
+      "donor_blob": "a284c6d4007cd99521673a41b92a465cd17edc1b",
+      "destination": "tools/tirith_security.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/todo_tool.py",
+      "donor_blob": "13b5fd4aad939d6f27c66b52dcfb1c646b14de55",
+      "destination": "tools/todo_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/tool_backend_helpers.py",
+      "donor_blob": "b00814c0ad233c03d8e91207d9a49aa55c74839f",
+      "destination": "tools/tool_backend_helpers.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/tool_output_limits.py",
+      "donor_blob": "0a7cc156460dc1042c82885682d77118fe333bb9",
+      "destination": "tools/tool_output_limits.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/tool_result_storage.py",
+      "donor_blob": "b9ceccf75b4336cb5fc2faa8ffef2eff300413ea",
+      "destination": "tools/tool_result_storage.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/tool_search.py",
+      "donor_blob": "686e0f34ea53a7fdec103aaf8d78703f36a32f0b",
+      "destination": "tools/tool_search.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/url_safety.py",
+      "donor_blob": "6442fe4bf55fc53f262620478ab26267879c08f9",
+      "destination": "tools/url_safety.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/vision_tools.py",
+      "donor_blob": "1c2b308e86e5ef496626130b64d498b5ef6de0b2",
+      "destination": "tools/vision_tools.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/web_tools.py",
+      "donor_blob": "31c425f9a1bedbc8e8855c33e0d58884c95bcbb0",
+      "destination": "tools/web_tools.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/website_policy.py",
+      "donor_blob": "e193110fad91c37b1e48e190cc2f9ad00005feb2",
+      "destination": "tools/website_policy.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/write_approval.py",
+      "donor_blob": "b017299d806b83e5a0fa9f9d7f22c0bf5c8f7309",
+      "destination": "tools/write_approval.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/xai_http.py",
+      "donor_blob": "d7b60b8d0575d178bc3cf6f708353bdf1c19b81d",
+      "destination": "tools/xai_http.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "toolsets.py",
+      "donor_blob": "f7f7939257b50da21174a0a2bcd69c7457cca3ac",
+      "destination": "toolsets.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "utils.py",
+      "donor_blob": "66d2f82be56ebb2f447802242df4c3c43c0515cf",
+      "destination": "utils.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/voice_mode.py",
+      "donor_blob": "aef09fdafcf2d6103be8f8c48890824087c5a4fd",
+      "destination": "tools/voice_mode.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/tts_tool.py",
+      "donor_blob": "84944d57836f46cb2517c1b3eb6182c40fd21d6c",
+      "destination": "tools/tts_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/transcription_tools.py",
+      "donor_blob": "e31127384973eb41c14d3ddde8d19bee02b4af47",
+      "destination": "tools/transcription_tools.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/environments/base.py",
+      "donor_blob": "5375e19bfee4290383de4220eaa13358c4fdaf88",
+      "destination": "tools/environments/base.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/environments/local.py",
+      "donor_blob": "330d46c53dd6ac969501712de7be3113b263cd2f",
+      "destination": "tools/environments/local.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/environments/__init__.py",
+      "donor_blob": "0134dc16dcb88d31fc83be75bafa82d29d8f8fb4",
+      "destination": "tools/environments/__init__.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "LICENSE",
+      "donor_blob": "75410e73319c72cd3e991a501c5455eb78f38375",
+      "destination": "NOTICE/LICENSE.pdo-director.txt",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/jiter_preload.py",
+      "donor_blob": "787e45afa6160d48986d6595acf88b8c8fc10c9d",
+      "destination": "agent/jiter_preload.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/account_usage.py",
+      "donor_blob": "b7abb18017644345b74263ceac61d183462702ee",
+      "destination": "agent/account_usage.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/agent_init.py",
+      "donor_blob": "797c18c6dfcdce279bc88919e0f08720c2b6135e",
+      "destination": "agent/agent_init.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/background_review.py",
+      "donor_blob": "cfccfb323da7a6e1b20721e5215e1ed316298a27",
+      "destination": "agent/background_review.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/battery.py",
+      "donor_blob": "a1c0f32fa4d1c5f2e78bef57001520d124c544c5",
+      "destination": "agent/battery.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/billing_usage.py",
+      "donor_blob": "c3ab6203e30c89e2d9c79f86c656f83890148d36",
+      "destination": "agent/billing_usage.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/billing_view.py",
+      "donor_blob": "01a804e65f090fd6a12145715000f0e2d8ee79ac",
+      "destination": "agent/billing_view.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/browser_provider.py",
+      "donor_blob": "3e96fa9c85e6634a17d884850e56372d04e6a236",
+      "destination": "agent/browser_provider.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/browser_registry.py",
+      "donor_blob": "122eab4e565a20b4fca2913252463c4520e0b05d",
+      "destination": "agent/browser_registry.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/context_breakdown.py",
+      "donor_blob": "4527c5dca220ac2e9e51ece5b766b203c70b579b",
+      "destination": "agent/context_breakdown.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/context_references.py",
+      "donor_blob": "a44b90d90704ef70894be2660d6698b33118f0ce",
+      "destination": "agent/context_references.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/credential_sources.py",
+      "donor_blob": "4c0e35d588e6ccd8cc2a430dca44d766cbc520c5",
+      "destination": "agent/credential_sources.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/curator.py",
+      "donor_blob": "ab0adddae118d3f0ee56361c24d824db62af90f1",
+      "destination": "agent/curator.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/curator_backup.py",
+      "donor_blob": "d7ea51755cfa4511425637bf073555719e9e39e2",
+      "destination": "agent/curator_backup.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/display.py",
+      "donor_blob": "d6bea7e54e872bc736be6dccfc043be3eba21000",
+      "destination": "agent/display.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/estop.py",
+      "donor_blob": "92cd7c32da7dba6358b099ad725f54ff2aa432a1",
+      "destination": "agent/estop.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/image_gen_provider.py",
+      "donor_blob": "b76bc8c01a79e495c46a7fd9481ed01fabaf5ed2",
+      "destination": "agent/image_gen_provider.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/image_gen_registry.py",
+      "donor_blob": "47538c8cf25e4ecc3a436b92392cea2014a54099",
+      "destination": "agent/image_gen_registry.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/insights.py",
+      "donor_blob": "34e78a6ff9d639ca520de3d1fa66691711616cea",
+      "destination": "agent/insights.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/interrupt_compat.py",
+      "donor_blob": "bf56849495c79790d009a288232014db2aa1b844",
+      "destination": "agent/interrupt_compat.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/learning_graph.py",
+      "donor_blob": "b655e3e948d7a680e2bf4309c6dfa2e56ddeccad",
+      "destination": "agent/learning_graph.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/learning_graph_render.py",
+      "donor_blob": "479b2f5b4b74299698340dc2bb32b8dd10aae768",
+      "destination": "agent/learning_graph_render.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/learning_mutations.py",
+      "donor_blob": "c723b6153bc6e849a57e9b142ca9151e66dac9b2",
+      "destination": "agent/learning_mutations.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/lsp/__init__.py",
+      "donor_blob": "7819162dd4598dc13a4224f8ff6aa0773d46c2e9",
+      "destination": "agent/lsp/__init__.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/lsp/cli.py",
+      "donor_blob": "607c156d102a293f5dcb4e0b917675a6b915bc35",
+      "destination": "agent/lsp/cli.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/lsp/client.py",
+      "donor_blob": "3411f5300b34497880c180dde747c1d5c68349a7",
+      "destination": "agent/lsp/client.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/lsp/eventlog.py",
+      "donor_blob": "f118ccf0acea1e5723a756069dd13a62dc2cd6bf",
+      "destination": "agent/lsp/eventlog.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/lsp/install.py",
+      "donor_blob": "fc9bea59307b1214752349ecc68245cf5f17a207",
+      "destination": "agent/lsp/install.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/lsp/manager.py",
+      "donor_blob": "7ba1b914f74c3728b97650ade147fa38d4c2bc53",
+      "destination": "agent/lsp/manager.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/lsp/protocol.py",
+      "donor_blob": "2b35b741f5516ec3aab281cb7cd1bb261be125ae",
+      "destination": "agent/lsp/protocol.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/lsp/range_shift.py",
+      "donor_blob": "8efdfc30982117a898c9a2d7a678c8bd527ad998",
+      "destination": "agent/lsp/range_shift.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/lsp/reporter.py",
+      "donor_blob": "2be1779ccedb2ed9e873630d6fa6a1acd7808a90",
+      "destination": "agent/lsp/reporter.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/lsp/servers.py",
+      "donor_blob": "fc2a0b26169309b9d9400a636825a3500eb32cd0",
+      "destination": "agent/lsp/servers.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/lsp/workspace.py",
+      "donor_blob": "4f5beacfbbe971f414412797a9dca6fe1259ae10",
+      "destination": "agent/lsp/workspace.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/manual_compression_feedback.py",
+      "donor_blob": "b2e12d6834238bf12bb0193b2e7261d59bf4317b",
+      "destination": "agent/manual_compression_feedback.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/markdown_tables.py",
+      "donor_blob": "f37569cede9dfa980eba5339694561da006efeee",
+      "destination": "agent/markdown_tables.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/monitoring/__init__.py",
+      "donor_blob": "ee45ff01649efea90e976cb8792cb45517a4c028",
+      "destination": "agent/monitoring/__init__.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/monitoring/cron_health.py",
+      "donor_blob": "2ed0f1cb9b2e94852be556747cc0c93e7cbb7606",
+      "destination": "agent/monitoring/cron_health.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/monitoring/emitter.py",
+      "donor_blob": "18a0d4851ae0edebd9e5b66fdd58f9bba0beb878",
+      "destination": "agent/monitoring/emitter.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/monitoring/events.py",
+      "donor_blob": "a17f4a49425d3ee3898a4ac8ed4de28288d90e22",
+      "destination": "agent/monitoring/events.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/monitoring/gateway_health.py",
+      "donor_blob": "752473fe31bbb204bd285ffe6a5b2378f1a7fa6e",
+      "destination": "agent/monitoring/gateway_health.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/monitoring/gateway_health_export.py",
+      "donor_blob": "0a377c99ab30acd2a1ae4b19f2f8551206fcae07",
+      "destination": "agent/monitoring/gateway_health_export.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/monitoring/otlp_exporter.py",
+      "donor_blob": "17c85cb8b6a0cb0714279ca95e234ea4a203c911",
+      "destination": "agent/monitoring/otlp_exporter.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/monitoring/policy.py",
+      "donor_blob": "1a42ce195caaf13fa94b24d53fc7883c40d51a1c",
+      "destination": "agent/monitoring/policy.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/monitoring/redaction.py",
+      "donor_blob": "312875901e6b188abe3016df1ff26aa95f25dadf",
+      "destination": "agent/monitoring/redaction.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/onboarding.py",
+      "donor_blob": "148fbcc9fdaee3be90aaee9b4d796b6a0486c91c",
+      "destination": "agent/onboarding.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/oneshot.py",
+      "donor_blob": "9ab92cf150e3478fd422a6c1cd6fcf2651704a50",
+      "destination": "agent/oneshot.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/outbound_webhooks.py",
+      "donor_blob": "f437b809f353765f7afbaed21b8f3bec4f1a6d89",
+      "destination": "agent/outbound_webhooks.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/pet/__init__.py",
+      "donor_blob": "b045598d2ebdad96cfca3004d703035a2c61989d",
+      "destination": "agent/pet/__init__.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/pet/constants.py",
+      "donor_blob": "a7e816c4012e08276a1d02865607a1debbb67cf9",
+      "destination": "agent/pet/constants.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/pet/generate/__init__.py",
+      "donor_blob": "b75a03cd985fc11305bfd112cefe8603421cc178",
+      "destination": "agent/pet/generate/__init__.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/pet/generate/atlas.py",
+      "donor_blob": "b631d79f3591844a7241aaf633d2a1856cc8857b",
+      "destination": "agent/pet/generate/atlas.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/pet/generate/imagegen.py",
+      "donor_blob": "4f5000fd7032427cbad9a5e1fdc6a325900cac5d",
+      "destination": "agent/pet/generate/imagegen.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/pet/generate/orchestrate.py",
+      "donor_blob": "54a1adf5b078c85956347c5e12fd3026238a2002",
+      "destination": "agent/pet/generate/orchestrate.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/pet/generate/prompts.py",
+      "donor_blob": "085f8a05fc649d081412ed7a69c0c1f73ee7ed5f",
+      "destination": "agent/pet/generate/prompts.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/pet/manifest.py",
+      "donor_blob": "98a0e4a3f7edb779f5ec7db61957302be1966630",
+      "destination": "agent/pet/manifest.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/pet/render.py",
+      "donor_blob": "7fe22fc41f283016bed59c86f984947c2fae39b4",
+      "destination": "agent/pet/render.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/pet/state.py",
+      "donor_blob": "a9ad5afd801d3b1ef6e15bd27537f7cad6987633",
+      "destination": "agent/pet/state.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/pet/store.py",
+      "donor_blob": "42627c1ac8184cb0878dddd3383db863054613e7",
+      "destination": "agent/pet/store.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/plugin_llm.py",
+      "donor_blob": "8fcd3364b1c285518919e61c810904a7dedfe219",
+      "destination": "agent/plugin_llm.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/proxy_sources/__init__.py",
+      "donor_blob": "34af31ca6fb2d93f83b58c8c16f0f7bda2ffabea",
+      "destination": "agent/proxy_sources/__init__.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/proxy_sources/iron_proxy.py",
+      "donor_blob": "277cd01865491b3e06a63b2b63cf10e305a1cb4c",
+      "destination": "agent/proxy_sources/iron_proxy.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/rate_limit_tracker.py",
+      "donor_blob": "e20c683341b457523e9a6d70a90ecf7e31d6fc33",
+      "destination": "agent/rate_limit_tracker.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/relay_llm.py",
+      "donor_blob": "58a5c1bd5e7d4d59c9ad068a50081875a7ec8173",
+      "destination": "agent/relay_llm.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/relay_runtime.py",
+      "donor_blob": "095fbb83151330479da615842dfeaadf7cfa797e",
+      "destination": "agent/relay_runtime.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/relay_tools.py",
+      "donor_blob": "91c0926b7e4fb1a04938b5b6b02fb193cca5a728",
+      "destination": "agent/relay_tools.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/replay_cleanup.py",
+      "donor_blob": "780fe761bbdaf19d2a5d10e6fe95c294385e603e",
+      "destination": "agent/replay_cleanup.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/secret_sources/__init__.py",
+      "donor_blob": "70343714abcbe356d876dad592ca483f51da11b5",
+      "destination": "agent/secret_sources/__init__.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/secret_sources/_cache.py",
+      "donor_blob": "64e1e5e13ca062016e967f73f4456883c96e2abd",
+      "destination": "agent/secret_sources/_cache.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/secret_sources/base.py",
+      "donor_blob": "a7bc345baa2cd55be84a52a8614866882e20d891",
+      "destination": "agent/secret_sources/base.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/secret_sources/bitwarden.py",
+      "donor_blob": "357f69cc6fb17237701b94c612e7dece3d7cd4aa",
+      "destination": "agent/secret_sources/bitwarden.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/secret_sources/command.py",
+      "donor_blob": "083164841899d34e1913030287bcbef4b3303121",
+      "destination": "agent/secret_sources/command.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/secret_sources/onepassword.py",
+      "donor_blob": "3aef02df5b8ad11b9409fec95739cf6c6100398f",
+      "destination": "agent/secret_sources/onepassword.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/secret_sources/registry.py",
+      "donor_blob": "216db858baa2d5f0728ac66dd3482701ffa4b451",
+      "destination": "agent/secret_sources/registry.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/shell_hooks.py",
+      "donor_blob": "2bdd9af13359029864cc1b2f4f5c59d3ec21f877",
+      "destination": "agent/shell_hooks.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/skill_bundles.py",
+      "donor_blob": "2727b5837c9c769e8d39623200f0a0815fb8af46",
+      "destination": "agent/skill_bundles.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/ssl_guard.py",
+      "donor_blob": "35c3e476211b7e2ab2141e3a38faeef422ebbcc5",
+      "destination": "agent/ssl_guard.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/stream_diag.py",
+      "donor_blob": "cd10e74367a6f1307ca4de9ba70a8dabc3c9fa90",
+      "destination": "agent/stream_diag.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/subagent_lifecycle.py",
+      "donor_blob": "55e110aae5a63f53483012baabfe2909f5e7c555",
+      "destination": "agent/subagent_lifecycle.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/subdirectory_hints.py",
+      "donor_blob": "4e9f7f5ed335e72e4f3abd9b26b44ba0bc20d983",
+      "destination": "agent/subdirectory_hints.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/subscription_view.py",
+      "donor_blob": "c2c55e0ee20b65a89ec8e9002209506a2af35590",
+      "destination": "agent/subscription_view.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/think_scrubber.py",
+      "donor_blob": "374035e99767ad4fabbcfedf4c4605b6ba310759",
+      "destination": "agent/think_scrubber.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/tool_guardrails.py",
+      "donor_blob": "444ce37395962c57cad9b22f14ad6990ad239e58",
+      "destination": "agent/tool_guardrails.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/trace_upload.py",
+      "donor_blob": "404d9be70b1360e3665d635407ee59a5e63befbd",
+      "destination": "agent/trace_upload.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/transcription_provider.py",
+      "donor_blob": "2586b8cc43a3e4ba1d19b0ee8b155037794519ac",
+      "destination": "agent/transcription_provider.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/transcription_registry.py",
+      "donor_blob": "b04a8593a576e43c6749f1c674f0861f7dafc4c8",
+      "destination": "agent/transcription_registry.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/transports/hermes_tools_mcp_server.py",
+      "donor_blob": "7fc23cf506d96345d80999ea63294e87d81cb0da",
+      "destination": "agent/transports/pdo_tools_mcp_server.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/tts_provider.py",
+      "donor_blob": "c19166a70249faea23e3d721e3459866cdf20695",
+      "destination": "agent/tts_provider.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/tts_registry.py",
+      "donor_blob": "a43359ec5958c6d85f3c2a2dab636e50678966b2",
+      "destination": "agent/tts_registry.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/turn_summary.py",
+      "donor_blob": "f4440afb50aa6d22e294717c6da82550d2f8ae08",
+      "destination": "agent/turn_summary.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/verify/__init__.py",
+      "donor_blob": "e9e1a89e63624ddc79a837aec50044eda38c6e10",
+      "destination": "agent/verify/__init__.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/verify/runner.py",
+      "donor_blob": "ba377d69844b4294ed9939787fda0c4679ecf9d0",
+      "destination": "agent/verify/runner.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/video_gen_provider.py",
+      "donor_blob": "c444979f7eb991917f611f0ca3979e4db20b6aab",
+      "destination": "agent/video_gen_provider.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "agent/video_gen_registry.py",
+      "donor_blob": "d78babfc9bb8a252196d0a3d0cfe56741eaad617",
+      "destination": "agent/video_gen_registry.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/audio_container.py",
+      "donor_blob": "9a22ecf0489a201ac326daece4eada25e0a411b1",
+      "destination": "tools/audio_container.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/blueprints.py",
+      "donor_blob": "c236a32a8b4114fbfb9c4e403ca039b0e36ea18c",
+      "destination": "tools/blueprints.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/browser_camofox.py",
+      "donor_blob": "ef68112f55ebc7cdfbd04e777fd74c9f529af434",
+      "destination": "tools/browser_camofox.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/browser_camofox_state.py",
+      "donor_blob": "3a2bde03fa5b1988f3fffa5d206f0fbea7c2dd41",
+      "destination": "tools/browser_camofox_state.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/browser_cdp_tool.py",
+      "donor_blob": "eccd8f8fc1c5608c1cf1c6effe95b010947e7b19",
+      "destination": "tools/browser_cdp_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/browser_dialog_tool.py",
+      "donor_blob": "e37337b9bbaeaae235d924288653a8fb546532f8",
+      "destination": "tools/browser_dialog_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/browser_supervisor.py",
+      "donor_blob": "d17806f4b2ada0df70a74b69c1311296aee5b985",
+      "destination": "tools/browser_supervisor.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/browser_tool.py",
+      "donor_blob": "337c00477bc29769b12f5b5a876f16a80f17238a",
+      "destination": "tools/browser_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/checkpoint_manager.py",
+      "donor_blob": "df3666f134b39a7f25713e10f3e47927d81326f3",
+      "destination": "tools/checkpoint_manager.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/clarify_gateway.py",
+      "donor_blob": "76bb3b4d09d30233b6013bfaa03044a02ac60c85",
+      "destination": "tools/clarify_gateway.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/close_terminal_tool.py",
+      "donor_blob": "24277f44da2f7ef4f1b9bc61cbe02e917a56c7de",
+      "destination": "tools/close_terminal_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/computer_use/__init__.py",
+      "donor_blob": "a1edbacf478146358f68193902548cb7b6139485",
+      "destination": "tools/computer_use/__init__.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/computer_use/backend.py",
+      "donor_blob": "9e233459f75e010ec2cb2fd1609f228ec026da25",
+      "destination": "tools/computer_use/backend.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/computer_use/browser_route.py",
+      "donor_blob": "2f46959b97e7e509ea347b37b0f973a00a9235ad",
+      "destination": "tools/computer_use/browser_route.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/computer_use/cua_backend.py",
+      "donor_blob": "d42a93288d92ab108bda4626a31c0ac6b5e0a0c7",
+      "destination": "tools/computer_use/cua_backend.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/computer_use/doctor.py",
+      "donor_blob": "865a1df0e9a3875c6bb1e352879a1532fbed9717",
+      "destination": "tools/computer_use/doctor.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/computer_use/permissions.py",
+      "donor_blob": "65eac7877c18d59313167951a1f30cb5f0aa5435",
+      "destination": "tools/computer_use/permissions.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/computer_use/schema.py",
+      "donor_blob": "2ef4ba9dfb2325333497ef5a1aefefc548f280a4",
+      "destination": "tools/computer_use/schema.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/computer_use/tool.py",
+      "donor_blob": "1422ff67e43633f3f62626bd95b060830f8a8ee8",
+      "destination": "tools/computer_use/tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/computer_use/vision_routing.py",
+      "donor_blob": "5cc9e2fb61c2fb79c2038c29a60fb7057ac5b00f",
+      "destination": "tools/computer_use/vision_routing.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/computer_use_tool.py",
+      "donor_blob": "9593795768eec75faac8f2aa483c11c77dc8abf2",
+      "destination": "tools/computer_use_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/cronjob_tools.py",
+      "donor_blob": "de5ba5441b26dd68d157293c9d50044219bfd21a",
+      "destination": "tools/cronjob_tools.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/delegate_tool.py",
+      "donor_blob": "25b8c81d07039df8484715b13d8a14e09f4d9ee3",
+      "destination": "tools/delegate_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/delegation_live_log.py",
+      "donor_blob": "86415c96c722e19dcc775badee073f2d166d89c8",
+      "destination": "tools/delegation_live_log.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/delegation_output_schema.py",
+      "donor_blob": "e30a3c674a26d090a6d07e5cd26c395eacbc06b3",
+      "destination": "tools/delegation_output_schema.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/desktop_ui.py",
+      "donor_blob": "94955a29bda108a9c097d77cb36da51aba591324",
+      "destination": "tools/desktop_ui.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/discord_tool.py",
+      "donor_blob": "db979a21d87d225b75b8329697a9c235ee553c8b",
+      "destination": "tools/discord_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/environments/daytona.py",
+      "donor_blob": "8aba71280410de799df1af73605c1c512099b972",
+      "destination": "tools/environments/daytona.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/environments/docker.py",
+      "donor_blob": "dc16c366010dcca080f1d06052d437618e3d1440",
+      "destination": "tools/environments/docker.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/environments/file_sync.py",
+      "donor_blob": "84a314f5ee8a77b1cc3e69782140e5d0dc5941f2",
+      "destination": "tools/environments/file_sync.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/environments/managed_modal.py",
+      "donor_blob": "52b00f19a3d28071d7cb4dc4cdfa3ac8b02decd2",
+      "destination": "tools/environments/managed_modal.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/environments/modal.py",
+      "donor_blob": "3137b322113ff5b9a98dc18cec6babad5051db24",
+      "destination": "tools/environments/modal.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/environments/modal_utils.py",
+      "donor_blob": "167ac3856cdfefc2af8a8e3b6fa0a21d7002187f",
+      "destination": "tools/environments/modal_utils.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/environments/singularity.py",
+      "donor_blob": "0ea92c43b7e6fb8467a800f13047300f4fff78e2",
+      "destination": "tools/environments/singularity.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/environments/ssh.py",
+      "donor_blob": "9fff7c95cfbe476a364e7bed2d70b20c42e84724",
+      "destination": "tools/environments/ssh.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/environments/vercel_sandbox.py",
+      "donor_blob": "4b6e4ea65691c73bcfbab76eb4b9502fbf91fdd1",
+      "destination": "tools/environments/vercel_sandbox.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/fal_common.py",
+      "donor_blob": "27636f90388032fc60142a5512dd6077a879e9ba",
+      "destination": "tools/fal_common.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/feishu_doc_tool.py",
+      "donor_blob": "6d2aad8fc6c7fda99a7d5b41d2e6eda3c9668000",
+      "destination": "tools/feishu_doc_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/feishu_drive_tool.py",
+      "donor_blob": "76e50ca8006d5697818d37c9b2ac6d58716acc57",
+      "destination": "tools/feishu_drive_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/file_state.py",
+      "donor_blob": "f22a966e1d261440cc967fb95fbd09c7227c3255",
+      "destination": "tools/file_state.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/flux3_video_tool.py",
+      "donor_blob": "8f7ae6754fb3fb65cc999654555b5a845c15316b",
+      "destination": "tools/flux3_video_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/focus_pane_tool.py",
+      "donor_blob": "066341876ad12796fcbda81eaf159ad54f0c80e1",
+      "destination": "tools/focus_pane_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/homeassistant_tool.py",
+      "donor_blob": "771387b4d26772a2946231209396addb9932a752",
+      "destination": "tools/homeassistant_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/image_generation_tool.py",
+      "donor_blob": "c7c5ccbf935e31800dae642c1230221c26956803",
+      "destination": "tools/image_generation_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/kanban_tools.py",
+      "donor_blob": "fdf846d7353a42cd248b188604cd1b7c177c47bc",
+      "destination": "tools/kanban_tools.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/mcp_stdio_watchdog.py",
+      "donor_blob": "a39f36d6febd4ca441ab82f5ba07d4c71f07651c",
+      "destination": "tools/mcp_stdio_watchdog.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/microsoft_graph_auth.py",
+      "donor_blob": "46e3aa38753a2b48e169817cc4eb0314487faad3",
+      "destination": "tools/microsoft_graph_auth.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/microsoft_graph_client.py",
+      "donor_blob": "a6d1a4be15cca3efbaa5937afe3b2d0dcbb2e332",
+      "destination": "tools/microsoft_graph_client.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/neutts_synth.py",
+      "donor_blob": "56ecee434da71354a2144e496f630d1a5ba952d8",
+      "destination": "tools/neutts_synth.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/open_preview_tool.py",
+      "donor_blob": "f230b563d04605ea88276020cd604377a055c0b6",
+      "destination": "tools/open_preview_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/openrouter_client.py",
+      "donor_blob": "9c857076c87531d82eb39a2c50508e5b4405ab90",
+      "destination": "tools/openrouter_client.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/project_tools.py",
+      "donor_blob": "2b52e3144d6130898da60f639bffceaacafd995a",
+      "destination": "tools/project_tools.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/react_to_message_tool.py",
+      "donor_blob": "a79bb25508baed2cedefec7244472525f51da35d",
+      "destination": "tools/react_to_message_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/send_message_tool.py",
+      "donor_blob": "2853c6275c49489c5a8d4349c1a8058b9845d07f",
+      "destination": "tools/send_message_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/skills_ast_audit.py",
+      "donor_blob": "e127556c1d9ee3a86b46c2251f4c58690131239a",
+      "destination": "tools/skills_ast_audit.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/skills_hub.py",
+      "donor_blob": "4a02998805a48f35059aa73a2cce761d5e2e2a72",
+      "destination": "tools/skills_hub.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/skills_sync.py",
+      "donor_blob": "0a8106d6690b5e300d213d0f71cc54f2b6ead86a",
+      "destination": "tools/skills_sync.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/skills_sync_client.py",
+      "donor_blob": "1689edbe869ac2d755ffa78c77f155b9eec0dc4f",
+      "destination": "tools/skills_sync_client.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/slash_confirm.py",
+      "donor_blob": "21db18fe31979520f082d3c2b4b850a5ed4f9e2d",
+      "destination": "tools/slash_confirm.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/tts_streaming.py",
+      "donor_blob": "aa0f1e45404f971d45d0a135a06365d896777823",
+      "destination": "tools/tts_streaming.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/tts_text_normalize.py",
+      "donor_blob": "5693e74388f901a821dcf801ba7706e7a4c7b048",
+      "destination": "tools/tts_text_normalize.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/video_generation_tool.py",
+      "donor_blob": "1b4864151b137dde1dd89eaa9450738c42d5e820",
+      "destination": "tools/video_generation_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/wake_word.py",
+      "donor_blob": "f433dc660233cb010d75d2f38fccfece60794113",
+      "destination": "tools/wake_word.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/working_diff.py",
+      "donor_blob": "a5df51d4f6f23bbb757855c0ffff4ed746f37d84",
+      "destination": "tools/working_diff.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/x_search_tool.py",
+      "donor_blob": "8a89ead21ca2b71f7a875187d3048f672a92fa7d",
+      "destination": "tools/x_search_tool.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/xai_video_tools.py",
+      "donor_blob": "db63cc925cf78f1c2a9ab822fa55f63528fe33ac",
+      "destination": "tools/xai_video_tools.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "tools/yuanbao_tools.py",
+      "donor_blob": "46f635c9829dc0e518d7c3ddcd4da5d1abd53cf5",
+      "destination": "tools/yuanbao_tools.py",
+      "disposition": "copy-keep-layout"
+    },
+    {
+      "donor_path": "run_agent.py",
+      "donor_blob": "5992d542e6144ede971a0a95ddeecc079f518756",
+      "destination": "run_agent.py",
+      "disposition": "copy-keep-layout"
+    }
+  ]
+}

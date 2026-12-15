@@ -1,0 +1,324 @@
+{
+  "schema_version": "pdo.openagents-source-adaptation.v1",
+  "recorded_at_utc": "2026-12-02T15:16:58.342254+00:00",
+  "upstream_repository": "https://github.com/openagents-org/openagents",
+  "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+  "source": {
+    "path": "workspace/frontend/components/layout/use-thread-view-state.ts",
+    "sha256": "ffb7daaba52e6aeaed42f16a81497ed2d8c104920e8db2f444b09ebf1d4510f4",
+    "symbols": [
+      "useThreadViewState",
+      "update",
+      "applyDefault",
+      "read width validation"
+    ]
+  },
+  "license": {
+    "path": "LICENSE",
+    "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6",
+    "identifier": "Apache-2.0",
+    "retained_as": "LICENSE.Apache-2.0"
+  },
+  "target_paths": [
+    "apps/web/src/lib/workbench-view-state.ts",
+    "apps/web/src/stores/workbench-view-store.ts"
+  ],
+  "disposition": "adapt",
+  "modifications": [
+    "five-part scope key",
+    "60 percent initial conversation width",
+    "Zustand in-memory maps",
+    "manual/default precedence without storage",
+    "scoped lifetime fencing after clear/reset",
+    "explicit creation draft ownership and defensive projection"
+  ],
+  "exclusions": [
+    "localStorage and live-browser state",
+    "conditional launcher MIT source",
+    "runtime/identity/resource authority",
+    "result-attention integration"
+  ],
+  "additional_adaptations": [
+    {
+      "id": "FE-REUSE-03",
+      "source": {
+        "repository": "https://github.com/openagents-org/openagents",
+        "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+        "path": "workspace/frontend/components/layout/app-header.tsx",
+        "symbols": [
+          "AppHeader"
+        ],
+        "sha256": "12ab2903b32084efae5ca9959d24ea6a97bd4465ba25c85824a0cfa970db4c2b",
+        "lines": 222
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/layout/PdoContextHeader.tsx"
+      ],
+      "modifications": [
+        "Header title/actions row controlled by explicit PDO props; no portals, account singleton or onboarding inference."
+      ],
+      "license": "Apache-2.0",
+      "copied_donor_runtime_dependencies": false
+    },
+    {
+      "id": "FE-REUSE-04",
+      "source": {
+        "repository": "https://github.com/openagents-org/openagents",
+        "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+        "path": "workspace/frontend/components/layout/nav-main.tsx",
+        "symbols": [
+          "NavItem",
+          "NavMain menu mapping"
+        ],
+        "sha256": "9b2af7c6636f65efce3527a752c6c4fc1b7d38473066341132aa0b5ac15eb399",
+        "lines": 138
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/layout/PdoContextSidebar.tsx"
+      ],
+      "modifications": [
+        "Typed item array, keyed row and active menu rendering using PDO callbacks and scoped destinations; no synthetic counts or foreign workspace authority."
+      ],
+      "license": "Apache-2.0",
+      "copied_donor_runtime_dependencies": false
+    },
+    {
+      "id": "FE-REUSE-05",
+      "source": {
+        "repository": "https://github.com/openagents-org/openagents",
+        "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+        "path": "workspace/frontend/components/layout/list-panel.tsx",
+        "symbols": [
+          "ListPanel visited-view behavior"
+        ],
+        "sha256": "38c93846a7c5789d72e6ba3b11d165ffea4ee600a8bdfcdcd598ff7a52e78a49",
+        "lines": 30
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/routes/workbench.tsx",
+        "apps/web/src/components/layout/PdoContextSidebar.tsx"
+      ],
+      "modifications": [
+        "Keep ordinary authorized chat/files mounted with hidden/inert; forms and transient browser/terminal are unmounted; existing document controller retains buffers."
+      ],
+      "license": "Apache-2.0",
+      "copied_donor_runtime_dependencies": false
+    },
+    {
+      "id": "FE-REUSE-06",
+      "source": {
+        "repository": "https://github.com/openagents-org/openagents",
+        "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+        "path": "workspace/frontend/components/layout/app-sidebar.tsx",
+        "symbols": [
+          "AppSidebar",
+          "SidebarRailToggle"
+        ],
+        "sha256": "83330c3f9f7ab6f24e8c1aac448bfa73a151baa404215c35d140bc222162834c",
+        "lines": 77
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/layout/PdoContextSidebar.tsx"
+      ],
+      "modifications": [
+        "Retain navigation while collapsed and place accessible seam toggle in same sidebar; existing shell UI store owns collapse, no donor dual-sidebar layout."
+      ],
+      "license": "Apache-2.0",
+      "copied_donor_runtime_dependencies": false
+    },
+    {
+      "id": "FE-REUSE-09",
+      "source": {
+        "repository": "https://github.com/openagents-org/openagents",
+        "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+        "path": "workspace/frontend/components/artifacts/message-artifacts.tsx",
+        "symbols": [
+          "MessageArtifacts card JSX and keyed card rendering"
+        ],
+        "sha256": "54266db1a9678f9302d6d7dfa9a2fd84fcbe6279dbe284f3b99f515d7b35b0ac",
+        "lines": 49
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/workbench/ToolResultCard.tsx"
+      ],
+      "modifications": [
+        "Port button/card markup and explicit open-adjacent affordance.",
+        "Receive typed already-authorized result reference, agent/message/run attribution and real status as props.",
+        "Map icons/token classes to existing PDO set."
+      ],
+      "license": "Apache-2.0",
+      "copied_donor_runtime_dependencies": false
+    },
+    {
+      "id": "FE-REUSE-10",
+      "source": {
+        "repository": "https://github.com/openagents-org/openagents",
+        "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+        "path": "workspace/frontend/components/artifacts/artifact-panel.tsx",
+        "symbols": [
+          "ArtifactPanel selected header/control markup"
+        ],
+        "sha256": "9146ca40d63eea621cc29ae9560e50087d66ba1543e585e2c3a9b3112a64f621",
+        "lines": 81
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/workbench/AdjacentWorkPane.tsx"
+      ],
+      "modifications": [
+        "Port selected title/close/refresh/pin affordance layout around existing PDO renderer child.",
+        "Personal pin is ephemeral attention protection; real shared pin is not added.",
+        "Use current file API/controller and explicit origin link."
+      ],
+      "license": "Apache-2.0",
+      "copied_donor_runtime_dependencies": false
+    },
+    {
+      "id": "THREADS-01",
+      "source": {
+        "repository": "https://github.com/openagents-org/openagents",
+        "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+        "path": "workspace/frontend/components/threads/thread-row.tsx",
+        "symbols": [
+          "ThreadRow selected row, avatar, title, preview and trailing time"
+        ],
+        "sha256": "ae84aba4bb430cbccd70c07f7005890e3e288f2e425fe88c6dfb3b3f30a7eaa5",
+        "lines": 202
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/workbench/ChatHistoryPanel.tsx",
+        "apps/web/src/components/workbench/project-threads.css"
+      ],
+      "modifications": [
+        "Port selected link, two-line row, trailing metadata, avatar position and inset focus/selection. Bind rows to scoped PDO project conversations."
+      ],
+      "license": "Apache-2.0",
+      "copied_donor_runtime_dependencies": false
+    },
+    {
+      "id": "THREADS-02",
+      "source": {
+        "repository": "https://github.com/openagents-org/openagents",
+        "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+        "path": "workspace/frontend/components/chat/chat-input.tsx",
+        "symbols": [
+          "ChatInput textarea and lower input toolbar"
+        ],
+        "sha256": "c0264ae3afe71af5de831fd671c580ec6673e19c85af6aa9ec0be30408d076be",
+        "lines": 303
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/routes/workbench.tsx",
+        "apps/web/src/components/workbench/project-threads.css"
+      ],
+      "modifications": [
+        "Adapt textarea and lower action groups around the existing PDO attachment, voice and durable submission controls."
+      ],
+      "license": "Apache-2.0",
+      "copied_donor_runtime_dependencies": false
+    },
+    {
+      "id": "THREADS-03",
+      "source": {
+        "repository": "https://github.com/openagents-org/openagents",
+        "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+        "path": "workspace/frontend/components/layout/mobile-shell.tsx",
+        "symbols": [
+          "MobileShell thread list, conversation and artifact switching"
+        ],
+        "sha256": "1ba257a5cb5a8de883d82aa49360df048cf7921154c15852e414e9008a323b80",
+        "lines": 132
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/routes/workbench.tsx"
+      ],
+      "modifications": [
+        "Adapt the single visible list/detail transition to the existing scoped conversation and adjacent result pane."
+      ],
+      "license": "Apache-2.0",
+      "copied_donor_runtime_dependencies": false
+    },
+    {
+      "id": "THREADS-04",
+      "source": {
+        "repository": "https://github.com/openagents-org/openagents",
+        "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+        "path": "workspace/frontend/components/threads/thread-list-utils.tsx",
+        "symbols": [
+          "ROW_BASE",
+          "ROW_SELECTED",
+          "ROW_IDLE"
+        ],
+        "sha256": "af230b156cef1fcfefa3a0dc3492ef4be7b337d7e4ae606e566f7a63f646b0d0",
+        "lines": 76
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/workbench/project-threads.css"
+      ],
+      "modifications": [
+        "Adapt the inset border, focus, selection and hover rules to the scoped PDO router link."
+      ],
+      "license": "Apache-2.0",
+      "copied_donor_runtime_dependencies": false
+    },
+    {
+      "id": "THREADS-05",
+      "source": {
+        "repository": "https://github.com/openagents-org/openagents",
+        "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+        "path": "workspace/frontend/components/threads/thread-list-header.tsx",
+        "symbols": [
+          "ThreadListHeader"
+        ],
+        "sha256": "5546f8a675002a26ae1a0b5c0a0cef56d402924b0fe16558c7a78f41624d458d",
+        "lines": 114
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/workbench/ChatHistoryPanel.tsx"
+      ],
+      "modifications": [
+        "Adapt the leading list toggle, heading and compact New thread action to the current project."
+      ],
+      "license": "Apache-2.0",
+      "copied_donor_runtime_dependencies": false
+    }
+  ],
+  "pdo_substitutions": [
+    "PdoModeSwitch uses existing PDO Tabs; conditional launcher MIT provenance remains unresolved and no launcher snippet is copied.",
+    "Existing react-resizable-panels controller and scoped F1 view store; no new resize, persistence, recovery or product authority."
+  ],
+  "p1a_extension": {
+    "target": "apps/web/src/components/layout/PdoContextSidebar.tsx",
+    "upstream_selection": "Existing qualified nav-main.tsx and app-sidebar.tsx entries at same pinned commit",
+    "changes": [
+      "Explicit project versus chat presentation with canonical project links",
+      "Project-only entry has no manufactured session/chat and uses existing Computer route",
+      "Existing shell collapse store and qualified sidebar logic retained"
+    ],
+    "additional_donor_copy": false,
+    "existing_license_unchanged": true
+  },
+  "f31_extension": {
+    "target_paths": [
+      "apps/web/src/lib/workbench-view-state.ts",
+      "apps/web/src/stores/workbench-view-store.ts"
+    ],
+    "changes": [
+      "Add expectedExecutionRevision paired with the existing executionOptionId to the owned non-secret draft shape and defensive projection",
+      "Share empty defaults with current PDO create consumers; preserve in-memory lifetime/reset owner"
+    ],
+    "additional_donor_copy": false,
+    "existing_license_unchanged": true,
+    "recorded_at": "2026-12-03"
+  }
+}

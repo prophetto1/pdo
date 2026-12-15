@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pdo.local/schemas/visual.manifest.schema.json",
+  "title": "Product Development Operations Visual Manifest",
+  "description": "Single source of truth for colors, typography, fonts, and theme presets. tokens.css is generated from this file.",
+  "type": "object",
+  "required": ["version", "id", "label", "fonts", "typography", "presets", "css"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "label": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "fonts": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/fontFamily" },
+      "required": ["ui", "display", "mono", "prose"]
+    },
+    "typography": {
+      "type": "object",
+      "required": ["roles"],
+      "additionalProperties": false,
+      "properties": {
+        "roles": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/typographyRole" }
+        }
+      }
+    },
+    "presets": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/preset" },
+      "minItems": 1
+    },
+    "css": {
+      "type": "object",
+      "required": ["header", "sections"],
+      "additionalProperties": false,
+      "properties": {
+        "header": { "type": "string" },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "content"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string" },
+              "content": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "fontFamily": {
+      "type": "object",
+      "required": ["cssVariable", "stack", "purpose", "default", "options"],
+      "additionalProperties": false,
+      "properties": {
+        "cssVariable": { "type": "string", "pattern": "^--[a-z0-9-]+$" },
+        "stack": { "type": "array", "items": { "type": "string" } },
+        "purpose": { "type": "string" },
+        "default": { "type": "string" },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["value", "label", "stack"],
+            "additionalProperties": false,
+            "properties": {
+              "value": { "type": "string" },
+              "label": { "type": "string" },
+              "stack": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "typographyRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "family": { "type": "string" },
+        "size": { "type": "string" },
+        "line": { "type": "string" },
+        "weight": { "type": ["number", "string"] },
+        "tracking": { "type": "string" },
+        "transform": { "type": "string" },
+        "numeric": { "type": "string" },
+        "selectedWeight": { "type": ["number", "string"] },
+        "rowHeight": { "type": "string" },
+        "purpose": { "type": "string" }
+      }
+    },
+    "preset": {
+      "type": "object",
+      "required": ["id", "label", "colorScheme", "htmlClasses", "cssSectionId"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "description": { "type": "string" },
+        "colorScheme": { "type": "string", "enum": ["light", "dark"] },
+        "htmlClasses": { "type": "array", "items": { "type": "string" } },
+        "cssSectionId": { "type": "string" },
+        "default": { "type": "boolean" }
+      }
+    }
+  }
+}

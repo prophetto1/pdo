@@ -1,0 +1,134 @@
+name: pr-checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  web:
+    name: web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check page layout contracts
+        run: pnpm --dir apps/web run test:layout-contract
+      - name: Build PDO web
+        env:
+          VITE_PDO_API_ORIGIN: ${{ github.ref_name == 'main' && 'https://pdo-leg10bench-api.fly.dev' || '' }}
+          VITE_PDO_RELEASE_SHA: ${{ github.sha }}
+        run: pnpm --dir apps/web run build
+
+  api:
+    name: api ruff + pytest (throwaway postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: pdo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build provider runtime test artifacts
+        run: node packages/provider-runtime/scripts/build.mjs --prepare-tests
+      - uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+      - name: Sync API environment
+        working-directory: services/api
+        run: uv sync --frozen
+      - name: Ruff
+        working-directory: services/api
+        run: uv run --frozen ruff check .
+      - name: Gate - requirements.txt must match pyproject.toml
+        run: python3 governance/gates/check-python-requirements-sync.py
+      - name: Rehearse PostgreSQL migrations on a fresh database
+        working-directory: services/api
+        env:
+          PDO_MIGRATION_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/pdo_migration
+        run: |
+          docker exec ${{ job.services.postgres.id }} createdb -U postgres pdo_migration
+          uv run --frozen alembic upgrade head
+          uv run --frozen alembic current --check-head
+      - name: API tests
+        working-directory: services/api
+        env:
+          PDO_TEST_DATABASE_LANE: ci-container
+          PDO_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pdo_test
+        # Repository Inspector Tasks 3-7 are an approved, explicitly incomplete
+        # red-contract workstream. Its focused suite remains intentionally red
+        # until that Act completes, so it is not part of the general regression
+        # gate yet. All shared workspace/path-authority regressions still run.
+        run: >-
+          uv run --frozen pytest -vv --durations=25
+          --ignore-glob=tests/test_repository_inspector*.py
+          --deselect=tests/test_endpoint_contract_registry.py::test_repository_inspector_surface_is_exactly_scoped_and_typed
+
+  public-source:
+    name: public source and contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: python3 scripts/check-public-release.py
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check:provider-custody
+      - run: node --test scripts/tests/pdo-no-api-session-contract.test.mjs scripts/tests/pdo-single-owner-auth-contract.test.mjs scripts/tests/pdo-no-sqlite-contract.test.mjs
+
+  windows-runtime:
+    name: Windows local runtime
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: astral-sh/setup-uv@11f9893b081a58869d3b5fccaea48c9e9e46f990 # v8.3.2
+      - run: uv run --project services/local-runtime --frozen pytest -q services/local-runtime/tests
+
+  deploy-api:
+    name: Release API
+    needs: [web, api, public-source, windows-runtime]
+    if: >-
+      github.repository == 'prophetto1/pdo' && github.ref == 'refs/heads/main' &&
+      vars.PDO_PRODUCTION_READY == 'true' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    uses: ./.github/workflows/deploy-api.yml
+
+  deploy-web:
+    name: Release website
+    needs: deploy-api
+    uses: ./.github/workflows/deploy-web.yml

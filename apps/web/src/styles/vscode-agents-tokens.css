@@ -1,0 +1,114 @@
+/**
+ * PDO bridge: CSS custom properties consumed by brought-over
+ * `vs/sessions` stylesheets.
+ *
+ * VS Code sets these at runtime via its theme service. We do not invent
+ * palette values: dark defaults below come from upstream sources cited in
+ * comments. Light values are the registered light defaults from the same
+ * theme registration tables.
+ *
+ * Sources:
+ * - src/vs/sessions/common/theme.ts (agents.* / agentsPanel.* mappings)
+ * - src/vs/workbench/common/theme.ts SIDE_BAR_BACKGROUND defaults
+ * - src/vs/sessions/common/layoutConstants.ts AGENTS_FLOATING_PANEL_GAP = 5
+ * - src/vs/sessions/common/sizes.ts font ramp
+ * - extensions/theme-defaults/themes/dark_modern.json (dark editor/sideBar hex)
+ */
+
+.monaco-workbench.agent-sessions-workbench,
+[data-testid='project-customizations-dialog'],
+[data-testid='project-agents-dialog'] {
+  /* layoutConstants.ts */
+  --vscode-agents-layout-floatingPanelGap: 5px;
+
+  /* sizes.ts — agents font ramp */
+  --vscode-agents-fontSize-heading1: 26px;
+  --vscode-agents-fontSize-heading2: 18px;
+  --vscode-agents-fontSize-heading3: 13px;
+  --vscode-agents-fontSize-body1: 13px;
+  --vscode-agents-fontSize-body2: 11px;
+  --vscode-agents-fontSize-label1: 12px;
+  --vscode-agents-fontSize-label2: 11px;
+  --vscode-agents-fontSize-label3: 10px;
+  --vscode-agents-fontWeight-regular: 400;
+  --vscode-agents-fontWeight-semiBold: 600;
+
+  /* workbench.css corner radii used by agents-part-card / aux bar */
+  --vscode-cornerRadius-large: 8px;
+  --vscode-cornerRadius-medium: 6px;
+  --vscode-cornerRadius-small: 4px;
+  --vscode-cornerRadius-circle: 9999px;
+  --vscode-strokeThickness: 1px;
+  --vscode-sash-size: 4px;
+  --vscode-sash-hover-size: 4px;
+  --vscode-codiconFontSize-compact: 12px;
+
+  /* dark_modern.json */
+  --vscode-editor-background: #1f1f1f;
+  --vscode-sideBar-background: #181818;
+  --vscode-sideBar-foreground: #cccccc;
+  --vscode-foreground: #cccccc;
+  --vscode-descriptionForeground: #9d9d9d;
+  --vscode-focusBorder: #0078d4;
+  --vscode-button-background: #0078d4;
+  --vscode-input-background: #313131;
+  --vscode-input-foreground: #cccccc;
+  --vscode-input-border: #3c3c3c;
+  --vscode-input-placeholderForeground: #989898;
+  --vscode-list-hoverBackground: #2a2d2e;
+  --vscode-list-activeSelectionBackground: #04395e;
+  --vscode-list-activeSelectionForeground: #ffffff;
+  --vscode-list-inactiveSelectionBackground: #37373d;
+  --vscode-widget-border: #454545;
+  --vscode-editorWidget-border: #454545;
+  --vscode-editorWidget-background: #252526;
+
+  /*
+   * theme.ts agents.background (dark) → editorBackground
+   * theme.ts agentsPanel.background (dark) → SIDE_BAR_BACKGROUND
+   * dark_modern substitutes modern hex for those roles.
+   */
+  --vscode-agents-background: var(--vscode-editor-background);
+  --vscode-agentsPanel-background: var(--vscode-sideBar-background);
+  --vscode-agentsPanel-foreground: var(--vscode-sideBar-foreground);
+  /* theme.ts agentsPanel.border dark: transparent(foreground, 0.15) */
+  --vscode-agentsPanel-border: color-mix(in srgb, var(--vscode-foreground) 15%, transparent);
+  /* theme.ts agentsGradient.tintColor → buttonBackground */
+  --vscode-agentsGradient-tintColor: var(--vscode-button-background);
+
+  /* agentsPartCard.ts applyAgentsPartCardStyles sets these on the card */
+  --part-background: var(--vscode-agentsPanel-background);
+  --part-border-color: var(--vscode-agentsPanel-border);
+  --part-foreground: var(--vscode-agentsPanel-foreground);
+
+  color: var(--vscode-agentsPanel-foreground);
+  background-color: var(--vscode-agents-background);
+  font-size: var(--vscode-agents-fontSize-body1);
+  font-weight: var(--vscode-agents-fontWeight-regular);
+}
+
+/* Light defaults when app is not .dark (registered light SIDE_BAR / editor) */
+html:not(.dark) .monaco-workbench.agent-sessions-workbench,
+html:not(.dark) [data-testid='project-customizations-dialog'],
+html:not(.dark) [data-testid='project-agents-dialog'] {
+  --vscode-editor-background: #ffffff;
+  --vscode-sideBar-background: #f3f3f3;
+  --vscode-sideBar-foreground: #616161;
+  --vscode-foreground: #616161;
+  --vscode-descriptionForeground: #717171;
+  --vscode-focusBorder: #0090f1;
+  --vscode-button-background: #0078d4;
+  --vscode-input-background: #ffffff;
+  --vscode-input-foreground: #616161;
+  --vscode-input-border: #cecece;
+  --vscode-input-placeholderForeground: #767676;
+  --vscode-list-hoverBackground: #f0f0f0;
+  --vscode-list-activeSelectionBackground: #0060c0;
+  --vscode-list-activeSelectionForeground: #ffffff;
+  --vscode-list-inactiveSelectionBackground: #e4e6f1;
+  --vscode-widget-border: #c8c8c8;
+  --vscode-editorWidget-border: #c8c8c8;
+  --vscode-editorWidget-background: #f3f3f3;
+  --vscode-agents-background: var(--vscode-sideBar-background);
+  --vscode-agentsPanel-background: var(--vscode-editor-background);
+}

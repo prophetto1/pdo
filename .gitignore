@@ -1,0 +1,143 @@
+node_modules
+dist
+storybook-static
+out
+.next
+services/api/static/
+.source
+*.tsbuildinfo
+.wrangler
+*.local
+.DS_Store
+.env
+.env.*
+.tmp-llm-providers.json
+.tmp-*.log
+.tmp-*.err
+/.tmp-*.log
+/.tmp-*.err
+/debug.log
+*.log
+
+# Local runtime process noise (dev wrappers, full-stack dumps)
+/runtime-*-stdout.log
+/runtime-*-stderr.log
+/runtime-dev/
+/runtime-api-*.log
+/runtime-full-*.log
+.runtime/
+
+# Cursor / local agent hook state (machine-local)
+.cursor/hooks/
+
+# Root-level screenshots/captures are local artifacts. Put committed assets under an explicit app path.
+/*.png
+/output/
+
+__pycache__/
+*.pyc
+.venv
+
+# Machine-local worker access map (pointers to SOPS, no secrets) — not shared
+WORKER-ACCESS.md
+CLAUDE.local.md
+
+# Local-only external reference repos (e.g. OpenHands) — never committed (size + license boundary)
+_references/
+_extract_ref/
+
+# Local-only source staging/import packages — never committed until promoted through governance.
+_staging/
+
+# Operator-local scratch at repo root — never committed.
+/_jon/
+
+# Runtime-owned SQLite + data dirs (services/api owns its DB; never committed)
+data/
+*.sqlite3
+
+# MCP / Playwright agent capture artifacts (machine-generated; never product)
+.playwright-mcp/
+.playwright-cli/
+.state/
+
+# Playwright test artifacts
+tests/test-results/
+tests/e2e-results-first-login-recovery/
+test-results/
+playwright-report/
+blob-report/
+coverage/
+.nyc_output/
+
+# Local live-room/browser verification capture payloads. Commit concise
+# summaries or selected proof screenshots/JSON explicitly; do not publish raw
+# traces, videos, OTEL dumps, or per-run machine reports by default.
+dod/audits/verification/**/api-data-*/
+dod/audits/verification/**/playwright/
+dod/audits/verification/**/playwright-report.json
+dod/audits/verification/**/run-context.json
+
+# Local temp / pytest isolation dirs (often locked while workers run)
+.tmp/
+tmp/
+temp/
+
+# Local agent/runtime control-plane state (machine-local)
+.pdo/
+
+# Brainstorming visual-companion scratch (mockups regenerated per session)
+.superpowers/
+
+# Session scratch screenshots (regenerated per session, not project history)
+docs/images/scratch/
+
+# Local ops capture dumps (keep ops/otel configs trackable if committed)
+/ops/output/
+
+# Ad-hoc API session dumps / harness input (never product SoR)
+services/api/codex_input.jsonl
+services/api/*.jsonl
+
+# Root session junk
+/untitled.txt
+/*.tgz
+/*.zip
+
+# Retired local planning tree — do not recreate. Ops docs live under dod/.
+# Public/operator docs under docs/ are tracked (see docs/README.md).
+_docs/
+!apps/web/functions/docs/
+!apps/web/functions/docs/**
+
+# Python tooling caches & coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Monorepo / editor
+.turbo/
+
+# Operator-local service config — holds local overrides/secrets (*.local does not match *.toml; keep the .example tracked)
+secrets/dev/pdo-supabase.yaml
+*.local.toml
+
+# Agent session memory/handoffs are machine-local, never published.
+.remember/
+
+# PDO-local decision/finding store (SQLite). Never commit.
+/memory/*.db
+/memory/*.db-*
+/memory/memory-backups/
+
+# Ad-hoc service restart logs (process holds these open while running)
+services/api/api-restart.*.log
+# Browser-probe capture artifacts (a11y snapshots etc.), never stage
+auth-creds.json
+.tmp-shots/
+
+# throwaway probe artifacts
+.tmp_*

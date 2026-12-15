@@ -1,0 +1,563 @@
+{
+  "schema_version": 1,
+  "donor_repository": "https://github.com/sst/opencode",
+  "donor_commit": "38e10eb1408feb700021b8e8766fb0ab41bf84e2",
+  "license": "MIT",
+  "rows": [
+    {
+      "donor_path": "packages/llm/src/cache-policy.ts",
+      "donor_blob": "60f96dc69aaa84e7b7d62fca97b96dac9f674924",
+      "donor_sha256": "bd5e4474939247b5f5186887eabebbad5a807f16e127cacbe050579dc8e7eea4",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/cache-policy.ts",
+      "local_sha256": "bd5e4474939247b5f5186887eabebbad5a807f16e127cacbe050579dc8e7eea4",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/index.ts",
+      "donor_blob": "735520ff77c2c8a106b5e5b27f7301f1907d46a8",
+      "donor_sha256": "2e3752d5c2ef7af82004c1cd6174790bf2f74d0cfc1239995f0e3f98c2a8e297",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/index.ts",
+      "local_sha256": "2e3752d5c2ef7af82004c1cd6174790bf2f74d0cfc1239995f0e3f98c2a8e297",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/llm.ts",
+      "donor_blob": "e4781d8608b0185c500866aae20fda8335640550",
+      "donor_sha256": "7203d72143ee38bf2bac9d77fcc3b8d9ac37788d77f39e1be3011ba93a0a8f56",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/llm.ts",
+      "local_sha256": "7203d72143ee38bf2bac9d77fcc3b8d9ac37788d77f39e1be3011ba93a0a8f56",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/protocols/anthropic-messages.ts",
+      "donor_blob": "1c0dcd32a4332261a1361010f2f314cbda4fda54",
+      "donor_sha256": "3d709da9544cdfcca885d4d546cc31988cbbf13d3ed5d4241ab0cf402668e1a3",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/protocols/anthropic-messages.ts",
+      "local_sha256": "3d709da9544cdfcca885d4d546cc31988cbbf13d3ed5d4241ab0cf402668e1a3",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/protocols/gemini.ts",
+      "donor_blob": "c4bb9476a49dd6f53d98f323063cb67794b45f16",
+      "donor_sha256": "45e0c19b39db16189c90c9f12cc88545432c4990c64d1024251bf2637360aebe",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/protocols/gemini.ts",
+      "local_sha256": "45e0c19b39db16189c90c9f12cc88545432c4990c64d1024251bf2637360aebe",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/protocols/openai-chat.ts",
+      "donor_blob": "9ac85b07b139f2a7a87f1a62d829a274b9cfd1ca",
+      "donor_sha256": "e6456cc6e5cc64e46c420188782d91c133209ba7c273f1c8955b2bd16617c6de",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/protocols/openai-chat.ts",
+      "local_sha256": "e6456cc6e5cc64e46c420188782d91c133209ba7c273f1c8955b2bd16617c6de",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/protocols/openai-compatible-chat.ts",
+      "donor_blob": "ce3f0a83d75a8dd646a9b7d588e9aa2dd6a61807",
+      "donor_sha256": "7520a5f29b4fea67920df3d0fd3685b739c334e6ffbbed0f7f140db0b73e87b6",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/protocols/openai-compatible-chat.ts",
+      "local_sha256": "7520a5f29b4fea67920df3d0fd3685b739c334e6ffbbed0f7f140db0b73e87b6",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/protocols/openai-responses.ts",
+      "donor_blob": "4936d31c921b229d3e56a43e0c831d5bdd1d1790",
+      "donor_sha256": "09151e8672b6f76fb26d29239e07abd44925b6b2449c653a53c304a61ad875d5",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/protocols/openai-responses.ts",
+      "local_sha256": "6996385082d8a9eedd3d536c11c16405064960419dbf85048fa1fea9cb75a62e",
+      "disposition": "ADAPT",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/protocols/shared.ts",
+      "donor_blob": "173dc511bb034c52647d8f61faec4ab9826ecb18",
+      "donor_sha256": "e35fd1e81a8bde26296022e4e375e68079dbe17272f6ea3c00dc1d99814b9d7e",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/protocols/shared.ts",
+      "local_sha256": "e35fd1e81a8bde26296022e4e375e68079dbe17272f6ea3c00dc1d99814b9d7e",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/protocols/utils/cache.ts",
+      "donor_blob": "dd3e213e0eecf08c5f8fe0667ba2aeaec719f43d",
+      "donor_sha256": "180b76060268b5111defdf98e5e044ada85f6af3d86e1f26f225304e948a2f3e",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/protocols/utils/cache.ts",
+      "local_sha256": "180b76060268b5111defdf98e5e044ada85f6af3d86e1f26f225304e948a2f3e",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/protocols/utils/gemini-tool-schema.ts",
+      "donor_blob": "efdbe3f6ec65cdfa82b0a2e2c02ca6ea5e810197",
+      "donor_sha256": "5307da600299206258e67775e3da1335fd5c0084b57b2adfb2cbf1569551c6ba",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/protocols/utils/gemini-tool-schema.ts",
+      "local_sha256": "5307da600299206258e67775e3da1335fd5c0084b57b2adfb2cbf1569551c6ba",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/protocols/utils/lifecycle.ts",
+      "donor_blob": "eb6c95dfbdabf0b92b697c2377d5329dbfb222d1",
+      "donor_sha256": "5efe4fc823f79e43eca3b7ea73d46582a8ac267e32d86ee0340938dc28cc3edf",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/protocols/utils/lifecycle.ts",
+      "local_sha256": "5efe4fc823f79e43eca3b7ea73d46582a8ac267e32d86ee0340938dc28cc3edf",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/protocols/utils/openai-options.ts",
+      "donor_blob": "51e56ae21642fa4a717c11b15177fd2922f532b8",
+      "donor_sha256": "b0ad5945c7a6ef3434238372de60689d4dabff300de80c0a6cd33634994a0c3d",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/protocols/utils/openai-options.ts",
+      "local_sha256": "b0ad5945c7a6ef3434238372de60689d4dabff300de80c0a6cd33634994a0c3d",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/protocols/utils/tool-schema.ts",
+      "donor_blob": "3a311eb34ce9ca72e0d801c58bb854161c3258e9",
+      "donor_sha256": "0c2511c465dd7ec4573ee7f788360be158d3ac4bc44ed2004ac4acd3fbe188cd",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/protocols/utils/tool-schema.ts",
+      "local_sha256": "0c2511c465dd7ec4573ee7f788360be158d3ac4bc44ed2004ac4acd3fbe188cd",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/protocols/utils/tool-stream.ts",
+      "donor_blob": "8e07a64bfed843d2c0fcca5b6651de5ef09d23a7",
+      "donor_sha256": "d4e2cc6bd4b15f6c20ab9d0c9b3b97ae03d5b1f1dd537a0354aabd05777fd548",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/protocols/utils/tool-stream.ts",
+      "local_sha256": "d4e2cc6bd4b15f6c20ab9d0c9b3b97ae03d5b1f1dd537a0354aabd05777fd548",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/provider-error.ts",
+      "donor_blob": "f8b8a5c013e1d307475870a1a93b27c4facb2d8e",
+      "donor_sha256": "c0bd1942622050c42ef2f5d00715174055aa7acdfa7bbb9e7ef9829572591c1e",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/provider-error.ts",
+      "local_sha256": "c0bd1942622050c42ef2f5d00715174055aa7acdfa7bbb9e7ef9829572591c1e",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/provider.ts",
+      "donor_blob": "c0406f3da02d611523142e39b4949118c1c8bd6d",
+      "donor_sha256": "8dcce0a3a06d3fafd399f4b303f7aca0a93c94851eec1f89b3c0ca4b2d32ae36",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/provider.ts",
+      "local_sha256": "8dcce0a3a06d3fafd399f4b303f7aca0a93c94851eec1f89b3c0ca4b2d32ae36",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/providers/anthropic.ts",
+      "donor_blob": "0c9640af5ea65bda1c50f73e5f8fdf3b35922841",
+      "donor_sha256": "d164e694778f38c638da4d9c5809c6d79eeb35d437a08b197a20f600fa3387a5",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/providers/anthropic.ts",
+      "local_sha256": "d164e694778f38c638da4d9c5809c6d79eeb35d437a08b197a20f600fa3387a5",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/providers/google.ts",
+      "donor_blob": "c8a72c31f671fb0b82686c8e082d4456c8001604",
+      "donor_sha256": "f3d134377bd32cccbc298192a4cc18fa7fadc665793a1f264982728ab930dbbe",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/providers/google.ts",
+      "local_sha256": "f3d134377bd32cccbc298192a4cc18fa7fadc665793a1f264982728ab930dbbe",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/providers/index.ts",
+      "donor_blob": "774274cf2d4a7dac165793b273d470d61a748b63",
+      "donor_sha256": "a097d659d80bc817d62bd8c502dec924e1e66a83ae6bd74f21354b64695bfae9",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/providers/index.ts",
+      "local_sha256": "9e2780b39544d23fef4a81d7b27b29211fa8c70772e57526fda774fa61c4007a",
+      "disposition": "ADAPT",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/providers/openai-compatible-profile.ts",
+      "donor_blob": "30770c9671cdc546c98c213cc24a2fe500f7574e",
+      "donor_sha256": "3abe752b332f33f6ef53be80181fe17f2f7da7d112502db1f51dd0f3152e9f2a",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/providers/openai-compatible-profile.ts",
+      "local_sha256": "3abe752b332f33f6ef53be80181fe17f2f7da7d112502db1f51dd0f3152e9f2a",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/providers/openai-compatible.ts",
+      "donor_blob": "a79f65f6dfe070c292ffe40722cf9d6a021a4ea7",
+      "donor_sha256": "1461e7c7d6de701b0db9cce07c16c0722a108751f302f5eb127ad84071897683",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/providers/openai-compatible.ts",
+      "local_sha256": "1461e7c7d6de701b0db9cce07c16c0722a108751f302f5eb127ad84071897683",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/providers/openai-options.ts",
+      "donor_blob": "fb548dd79726bb7eca588882b02a72008a7bc4d1",
+      "donor_sha256": "381f5db009693b5940306cbea28cf1cc1f78da0f4f76a456ff3054562bff8c2a",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/providers/openai-options.ts",
+      "local_sha256": "381f5db009693b5940306cbea28cf1cc1f78da0f4f76a456ff3054562bff8c2a",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/providers/openai.ts",
+      "donor_blob": "098cad84939bc46c5d15ea2ebcdc396feb1edfeb",
+      "donor_sha256": "48f0490d84bbb4102cdca76153f1c6dc2f05e3144c1a87a2320d93a7f2d7c049",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/providers/openai.ts",
+      "local_sha256": "3bb6d22640a0b930587a6f37c048cf0589a2290148ab64409b19bbc6ecbed156",
+      "disposition": "ADAPT",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/providers/xai.ts",
+      "donor_blob": "321db97db1049166f21f5aedc650894fe6f7bcd1",
+      "donor_sha256": "4ed0f8eec4e50202be428744322aef3c24dafa6cd25c883fec8cbdd4b8999e07",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/providers/xai.ts",
+      "local_sha256": "4ed0f8eec4e50202be428744322aef3c24dafa6cd25c883fec8cbdd4b8999e07",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/route/auth-options.ts",
+      "donor_blob": "7e40aa12a2103369a1ee9f884fdef42e7ebb5b33",
+      "donor_sha256": "187a8244e60ef029e33fa4246f122d119a53f9a99f94b919b81e21123745a055",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/route/auth-options.ts",
+      "local_sha256": "187a8244e60ef029e33fa4246f122d119a53f9a99f94b919b81e21123745a055",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/route/auth.ts",
+      "donor_blob": "32871c04547e7b4cdb3fccc8adf1050f2fb6b110",
+      "donor_sha256": "91c13b98a6d5636a64f10d1bf70e458ec0eebfcf0941692435d62b84ef815d29",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/route/auth.ts",
+      "local_sha256": "91c13b98a6d5636a64f10d1bf70e458ec0eebfcf0941692435d62b84ef815d29",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/route/client.ts",
+      "donor_blob": "d3b41f5817f14a6dc082fd92b37becda33408ea1",
+      "donor_sha256": "7dfbf7af348682f75c9773ae097935b725ad8f2fecfd60d3d42c308fb56d53ab",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/route/client.ts",
+      "local_sha256": "f8f039cd9280346f8b5f3c0eb3224e02b3334dddc3451d39d5e358339577c569",
+      "disposition": "ADAPT",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/route/endpoint.ts",
+      "donor_blob": "accbe5324311a8d3e9105fbb6a2c03a7e206fabe",
+      "donor_sha256": "d24b0a277464cf44053531654b9ae3088caa0c04c60c9cee70249151a7d1f4d3",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/route/endpoint.ts",
+      "local_sha256": "d24b0a277464cf44053531654b9ae3088caa0c04c60c9cee70249151a7d1f4d3",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/route/executor.ts",
+      "donor_blob": "b2f679c683547f78e5c7067649d1fd4ced1ab1c3",
+      "donor_sha256": "62773fca0055105dbf459a18bd1d7ec6613766dcfa75c1d192c64abf365be96e",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/route/executor.ts",
+      "local_sha256": "62773fca0055105dbf459a18bd1d7ec6613766dcfa75c1d192c64abf365be96e",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/route/framing.ts",
+      "donor_blob": "ef4855817d081a5dea636f659c9ee6645ef31b73",
+      "donor_sha256": "8bf11fb04db7180cd77653bfaf7351b05f1b735e93b069b949367c5e398e4002",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/route/framing.ts",
+      "local_sha256": "8bf11fb04db7180cd77653bfaf7351b05f1b735e93b069b949367c5e398e4002",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/route/index.ts",
+      "donor_blob": "48f4b7bc33929c464d37e87425bfe0ffb18a9b71",
+      "donor_sha256": "458d5fdace8f2b1e7fba27c1d272c3c9664a6447d0da16b37931c617d3c6200e",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/route/index.ts",
+      "local_sha256": "b68703c2c505236309b8f6f6f3b258230fd6cdfafd48da8d56e4817dca9ca7e8",
+      "disposition": "ADAPT",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/route/protocol.ts",
+      "donor_blob": "acb1e78c67bb156c2cf83f89b436159476d1bcef",
+      "donor_sha256": "64ee55107ad3459891b9682b55ac2362de3243fbb0c9b73b8b7330e182686ce4",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/route/protocol.ts",
+      "local_sha256": "64ee55107ad3459891b9682b55ac2362de3243fbb0c9b73b8b7330e182686ce4",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/route/transport/http.ts",
+      "donor_blob": "acc52c6ea173c28f92247b0fd31d58ea688df7e5",
+      "donor_sha256": "dc131615d6d35a91bf4e6b42dab5171c80613ad1963547c3337984f353170507",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/route/transport/http.ts",
+      "local_sha256": "dc131615d6d35a91bf4e6b42dab5171c80613ad1963547c3337984f353170507",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/route/transport/index.ts",
+      "donor_blob": "fde9d6c4154aaff56c7f908d153f03a0a5a7617a",
+      "donor_sha256": "e2eada80a239c1af6690d213488b6018379a73d64937ecd42811922b87d9d6da",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/route/transport/index.ts",
+      "local_sha256": "8851e909e1f4f66f2145de2fe458aec2e6551b39a9bba9893017f267931070b5",
+      "disposition": "ADAPT",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/schema/errors.ts",
+      "donor_blob": "072e4e83892890ba48b25e45eb3cd2592afc9f86",
+      "donor_sha256": "c7b64a02b2cf50a3ea2f456f399b4ab39308a145ec54d978b22edc23e10a83a2",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/schema/errors.ts",
+      "local_sha256": "c7b64a02b2cf50a3ea2f456f399b4ab39308a145ec54d978b22edc23e10a83a2",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/schema/events.ts",
+      "donor_blob": "98fcc9a24d417e70589e529fa1a1dd21ef35769c",
+      "donor_sha256": "817c45725e64e1975b50baadab109bf0317d2eb3af36d107bb7dd0cb9546e0e0",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/schema/events.ts",
+      "local_sha256": "817c45725e64e1975b50baadab109bf0317d2eb3af36d107bb7dd0cb9546e0e0",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/schema/ids.ts",
+      "donor_blob": "7eb7409802cd9bc4c79682276eb8b7f6d42aa1ef",
+      "donor_sha256": "495e1dfdbd182682ab64e38ce653bfb084b48498eae560518f0b63ef0b2e4961",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/schema/ids.ts",
+      "local_sha256": "6b8c9867dd2bc4151b01fd4436f868f4d45e00ee80bdd8c017816c8bc90b5522",
+      "disposition": "ADAPT",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/schema/index.ts",
+      "donor_blob": "0c0fede8fa79366bd6b086551889e0aaea9e7e8d",
+      "donor_sha256": "9c1a88ff09a5b03a23f401b7c2792a55504d02bd8836f40701ae450c0acc551e",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/schema/index.ts",
+      "local_sha256": "9c1a88ff09a5b03a23f401b7c2792a55504d02bd8836f40701ae450c0acc551e",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/schema/messages.ts",
+      "donor_blob": "4a9de3a735e48faa98e8bdf26a4409743d8328cf",
+      "donor_sha256": "3a23947090eead1d9d051bac03ddb155d007bedc38b756139e9baea2c9be889f",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/schema/messages.ts",
+      "local_sha256": "537b3f93e071a5b441342d5ccfb8a8fcbcc6c944e810eb7db32a01bfd731ce1f",
+      "disposition": "ADAPT",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/schema/options.ts",
+      "donor_blob": "6d11333b536de11b99657edc15791247fa1aaa3c",
+      "donor_sha256": "8a0811734c468c6057a6fb6602a2ed555d3ff5352facbf45b7b42c0e2f543f43",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/schema/options.ts",
+      "local_sha256": "8a0811734c468c6057a6fb6602a2ed555d3ff5352facbf45b7b42c0e2f543f43",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/tool-runtime.ts",
+      "donor_blob": "d69bbb9d478ca532a1481e8d7502c8e5c2b55dc6",
+      "donor_sha256": "f10ac5f056aad6a6cdab7fa64cb76468c84beca5fd2f5d4386295ac0ea046938",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/tool-runtime.ts",
+      "local_sha256": "f10ac5f056aad6a6cdab7fa64cb76468c84beca5fd2f5d4386295ac0ea046938",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/tool.ts",
+      "donor_blob": "11ed9854ca38a9ef648705d1091aaa35e1660da0",
+      "donor_sha256": "edd43a4869db1ab8f0ca0150dd5ca2c093d04f096262539812860958d228bd8e",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/tool.ts",
+      "local_sha256": "edd43a4869db1ab8f0ca0150dd5ca2c093d04f096262539812860958d228bd8e",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/src/utils/record.ts",
+      "donor_blob": "a121fbde11a543fc674b2037fc051124492c1775",
+      "donor_sha256": "509f5505d91ffa6afcbfd4bd7d69d4236ad29330798498a4ee04904a0a3a8958",
+      "destination": "packages/provider-runtime/src/adopted/opencode/llm/utils/record.ts",
+      "local_sha256": "509f5505d91ffa6afcbfd4bd7d69d4236ad29330798498a4ee04904a0a3a8958",
+      "disposition": "TAKE",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    },
+    {
+      "donor_path": "packages/schema/src/llm.ts",
+      "donor_blob": "44101dd87671745c56151d74417a9e6ba6ade97d",
+      "donor_sha256": "3e288a7b1b17347cfb55ee8df055f3404ee5b6d7a05dd47b92e565b5ac07d274",
+      "destination": "packages/provider-runtime/src/adopted/opencode/schema/llm.ts",
+      "local_sha256": "033a05a8bb3f49afbd00bd3fcecb969d43b76d37edccca79251671a9d05be174",
+      "disposition": "ADAPT",
+      "parity_tests": [
+        "donor-provider-parity",
+        "donor-schema-route-parity"
+      ]
+    }
+  ],
+  "excluded_tests": [
+    {
+      "donor_path": "packages/llm/test/provider/openai-responses.test.ts",
+      "cases": [
+        "websocket route",
+        "Azure OpenAI Responses"
+      ]
+    },
+    {
+      "donor_path": "packages/llm/test/provider/openai-chat.test.ts",
+      "cases": [
+        "Azure OpenAI Chat"
+      ]
+    }
+  ]
+}

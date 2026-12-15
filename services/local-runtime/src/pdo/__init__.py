@@ -1,0 +1,1 @@
+"""Generated PDO protocol namespace."""

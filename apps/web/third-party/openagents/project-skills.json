@@ -1,0 +1,144 @@
+{
+  "source": "https://github.com/openagents-org/openagents",
+  "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+  "license": "Apache-2.0",
+  "license_copy": "LICENSE.Apache-2.0",
+  "source_hashes": "SHA-256 of Git blob contents",
+  "adapted": [
+    {
+      "path": "workspace/frontend/components/skills/skills-view.tsx",
+      "symbols": "SkillsView and SkillSection",
+      "sha256": "a83fba4c8b75a72f1c6deae50b50fd115b5bdc7f9447d65bed3a66818fb10107"
+    },
+    {
+      "path": "workspace/frontend/components/skills/skill-filters.tsx",
+      "symbols": "SkillSearch and SkillCategoryFilter",
+      "sha256": "363769d65b16eed46295cf9524e491537b034a7af232d02254addf71a5862427"
+    },
+    {
+      "path": "workspace/frontend/components/skills/skill-card.tsx",
+      "symbols": "GRID_CLASS, SkillLogo and SkillCard",
+      "sha256": "2356dbc99a14832f38f21a14f27209cc2dc2c32b0627140b3bf81d426530438e"
+    },
+    {
+      "path": "workspace/frontend/components/skills/skill-detail-dialog.tsx",
+      "symbols": "SkillDetailDialog and SkillDetail",
+      "sha256": "8d2ae74a7289d04348e568b13f5674595d87d43d5655ff54bab112242c616709"
+    },
+    {
+      "path": "workspace/frontend/components/skills/skill-agent-installs.tsx",
+      "symbols": "SkillAgentInstalls and InstallAction",
+      "sha256": "0745810bc7bce556931bc3df1c698086d855b6befaf3caf71b20c4e2543b7aee"
+    },
+    {
+      "path": "workspace/frontend/components/skills/skill-facts.tsx",
+      "symbols": "SkillDetailsCard and SkillCliInstall",
+      "sha256": "d52843749235a74bf485d42aabfff12a24a9501975aafdec635ce510bb6e1bde"
+    },
+    {
+      "path": "workspace/frontend/components/skills/upload-skill-dialog.tsx",
+      "symbols": "UploadSkillDialog",
+      "sha256": "04892388323009c3288527587c101d24dc96d3265c2cd8522c367ca4ca7674e5"
+    },
+    {
+      "path": "workspace/frontend/components/skills/skill-file-field.tsx",
+      "symbols": "SkillFileField",
+      "sha256": "88b4dd99ee812d976d8b507381d73d6ec14628343865ca016196f2c478cbc17c"
+    },
+    {
+      "path": "workspace/frontend/components/skills/use-skill-install.ts",
+      "symbols": "useSkillInstall",
+      "sha256": "bef961fa9a4f02f663a4750e31db3bbbcbb02e36bd1401bf227a91488c508579"
+    },
+    {
+      "path": "workspace/frontend/components/skills/skill-utils.ts",
+      "symbols": "CUSTOM_SKILL_ID_RE and deriveSkillId",
+      "sha256": "515b8ea0fa61226731736874383f774bcb20be6aff60affbb2c356e9c9373834"
+    },
+    {
+      "path": "workspace/frontend/components/issues/issues-view.tsx",
+      "symbols": "IssuesView and IssueWorkspace",
+      "sha256": "78413e7480f040b6769470665bd15c72b82c717d180cfbb487201398d5c5a7d1"
+    },
+    {
+      "path": "workspace/frontend/components/issues/issue-row.tsx",
+      "symbols": "IssueRow",
+      "sha256": "a58c2a0083de426bf32b9b0ac86c1952c68fe5be88829c905fcdb44072ff2b22"
+    },
+    {
+      "path": "workspace/frontend/components/issues/issue-list-states.tsx",
+      "symbols": "IssuesEmpty and IssueBoardColumns",
+      "sha256": "0ab29da8c4ee5701e984503bbc455830e64617418e249388765fa3ef63638d05"
+    },
+    {
+      "path": "workspace/frontend/components/issues/issue-editor.tsx",
+      "symbols": "IssueEditor",
+      "sha256": "5cc8d245cfdd3e87c14f80e12040ed9595b59432a9ea50eafa8d8a065a52faee"
+    },
+    {
+      "path": "workspace/frontend/components/issues/issue-discussion.tsx",
+      "symbols": "IssueDiscussion",
+      "sha256": "906f1e08904fff70392d0efd854a5d3ab8441a31f1789ca677d67b77860a0730"
+    },
+    {
+      "path": "workspace/frontend/components/issues/issue-properties.tsx",
+      "symbols": "issue property rows",
+      "sha256": "c2a401d7bd755c5a70a4f3e3e106912c034e055755a9cec5ff963a42b777acf4"
+    },
+    {
+      "path": "workspace/frontend/components/issues/issue-ui.tsx",
+      "symbols": "StatusIcon, IssueAvatar, statusKeys",
+      "sha256": "28622bccddb5886ec330cc0dc585d62fdf05461cfbb4e592afbac2bda2076d50"
+    },
+    {
+      "path": "workspace/frontend/components/issues/issues-toolbar.tsx",
+      "symbols": "IssuesToolbar (status, search, view)",
+      "sha256": "bb3959dcc671753915d703bae5cea73cf3e11a12f3f0508408988bf4922ca2cc"
+    },
+    {
+      "path": "workspace/frontend/components/issues/issue-boards.tsx",
+      "symbols": "IssueBoardTabs",
+      "sha256": "9fc78bf0c124bcf9b12ee60ac595ee934a825056fbf65ea4097a140f26302534"
+    },
+    {
+      "path": "workspace/frontend/components/knowledge/knowledge-view.tsx",
+      "symbols": "KnowledgeView",
+      "sha256": "97854672f20d66e527a8e0f38af3caa87d901fe0cfa16524c331f21eca6d9051"
+    },
+    {
+      "path": "workspace/frontend/components/knowledge/knowledge-list.tsx",
+      "symbols": "KnowledgeList",
+      "sha256": "09464cdfe5ae7b6248d3d2c29f5e1b4c01f2feac2774e13bbf82d4615dc523cf"
+    },
+    {
+      "path": "workspace/frontend/components/knowledge/knowledge-entry-row.tsx",
+      "symbols": "KnowledgeEntryRow",
+      "sha256": "f1004d2b10f055018b4124f9e1adb3e9e75d323a27d215f37ae49e61683d5d91"
+    },
+    {
+      "path": "workspace/frontend/components/knowledge/knowledge-editor.tsx",
+      "symbols": "KnowledgeEditor",
+      "sha256": "7b5a93d873f5a3c0eeb030c90999b867f858df20f47de6600b5f9e5f962aca6a"
+    }
+  ],
+  "pdo_targets": [
+    "src/components/workbench/project-skills/ProjectSkillsHub.tsx",
+    "src/components/workbench/project-skills/ProjectSkillCard.tsx",
+    "src/components/workbench/project-skills/ProjectSkillDetailDialog.tsx",
+    "src/components/workbench/project-skills/ProjectSkillUploadDialog.tsx",
+    "src/components/workbench/project-skills/SkillFileField.tsx",
+    "src/hooks/use-project-skills.ts",
+    "src/lib/project-skills-api.ts",
+    "src/components/workbench/project-issues/ProjectIssuesView.tsx",
+    "src/components/workbench/project-issues/IssueRow.tsx",
+    "src/components/workbench/project-issues/IssueEditor.tsx",
+    "src/components/workbench/project-issues/IssueDetail.tsx",
+    "src/components/workbench/project-issues/IssueUi.tsx",
+    "src/components/workbench/project-knowledge/ProjectKnowledgeView.tsx",
+    "src/lib/project-issues-api.ts",
+    "src/lib/project-knowledge-api.ts",
+    "src/hooks/use-project-issues.ts",
+    "src/hooks/use-project-knowledge.ts"
+  ],
+  "modification": "Port of the donor skill catalogue: view header with count, search and category filter, stepped responsive grid, whole-card button, card anatomy (logo tile, name, clamped summary, tags, identity footer), detail dialog body in the donor order (Add to agent, details, version history), the per-agent install rows, and the upload dialog with its file field and id derived from the file name. PDO adaptations: the public registry, leaderboard, featured section, publish/fork/unlist, license/namespace/source rows, the CLI install block and 'compatible with' badges are omitted because PDO has no registry or upstream packages; install state reads PDO's project skill installations and says Assigned until a runtime projection writes SKILL.md into an agent folder; .zip packages are refused until package storage exists. Issues and knowledge are ported the same way: the donor's view, row, editor, detail/properties, list states and knowledge list/editor drive the layout, while attachments, mentions, agent progress, participants, export and document uploads are omitted because PDO's project issue and knowledge APIs do not carry them."
+}

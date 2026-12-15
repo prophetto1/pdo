@@ -1,0 +1,71 @@
+{
+  "source": "https://github.com/openagents-org/openagents",
+  "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+  "license": "Apache-2.0",
+  "license_file": "apps/web/third-party/openagents/LICENSE.Apache-2.0",
+  "status": "reference-import-only",
+  "notes": [
+    "Raw source imported for evaluation and adaptation. Not yet wired into PDO.",
+    "OpenAgents routines are workspace/channel scoped; PDO will adapt them to project/agent scope.",
+    "PDO already has per-message schedules; routines are a separate durable surface."
+  ],
+  "files": [
+    {
+      "upstream_path": "workspace/frontend/components/routines/routine-details.tsx",
+      "local_path": "frontend/routine-details.tsx",
+      "sha256": "f4941626d006fa53cb98780ef9ead29ecef7fbd6e6ce5fa4f4592dd64a62fb7e"
+    },
+    {
+      "upstream_path": "workspace/frontend/components/routines/routine-dialog.tsx",
+      "local_path": "frontend/routine-dialog.tsx",
+      "sha256": "e71acc1327abb0de31e32df303976063dc594ec687e2354d808827aa494fa5b7"
+    },
+    {
+      "upstream_path": "workspace/frontend/components/routines/routine-error.ts",
+      "local_path": "frontend/routine-error.ts",
+      "sha256": "d4190c7d8afbfc9d692e584ea787674321f30eb9a3784098377ae29b4594cfe0"
+    },
+    {
+      "upstream_path": "workspace/frontend/components/routines/routine-list.tsx",
+      "local_path": "frontend/routine-list.tsx",
+      "sha256": "d7bc76ee60aea452836be2e5a7c017ec1bdca2a73b2b17e56c9245d373688d78"
+    },
+    {
+      "upstream_path": "workspace/frontend/components/routines/routine-schedule-fields.tsx",
+      "local_path": "frontend/routine-schedule-fields.tsx",
+      "sha256": "7363ea9fc4d31df83d699b806f9099361d68618fe1c5b2b0b7e3a0db987e205d"
+    },
+    {
+      "upstream_path": "workspace/frontend/components/routines/routine-status.tsx",
+      "local_path": "frontend/routine-status.tsx",
+      "sha256": "2796348ed7dba960ccdc8db126d957f0d6bb17fb46c9c12f61180f22670f0a72"
+    },
+    {
+      "upstream_path": "workspace/frontend/components/routines/use-routine-format.ts",
+      "local_path": "frontend/use-routine-format.ts",
+      "sha256": "f95dbca401d49f1a01ed80467c8f264c3d9b9ea998b9c0064329410b07aa8251"
+    },
+    {
+      "upstream_path": "workspace/frontend/components/routines/use-routine-navigation.ts",
+      "local_path": "frontend/use-routine-navigation.ts",
+      "sha256": "dbe4cf870e6a9291769210e41e41a8afec7677c13c62e015d07c13d1e776d963"
+    },
+    {
+      "upstream_path": "workspace/frontend/components/routines/use-routines.ts",
+      "local_path": "frontend/use-routines.ts",
+      "sha256": "0f42a6cc6da674488551e9e9f1194d5dc89656fc96970a74636da3f6c5dc790d"
+    },
+    {
+      "upstream_path": "workspace/backend/app/routers/routines.py",
+      "local_path": "backend/routines.py",
+      "sha256": "59015503105107c3793118d42f963ede858b0c95a602859a969264cf5ced6c70"
+    }
+  ],
+  "pdo_targets": [
+    "apps/web/src/routes/routines.tsx",
+    "apps/web/src/features/routines",
+    "services/api/app/routes/routines.py",
+    "services/api/app/stores/routines_db.py",
+    "services/api/migrations/versions/*_project_routines.py"
+  ]
+}

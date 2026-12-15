@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "products": [
+    "jwc-admin",
+    "pdo",
+    "lia"
+  ],
+  "ownerSource": "codex://threads/01a26c41-8868-7480-8766-5c69f498aa63",
+  "directed": {
+    "sidebar": {
+      "normalWidthPx": 240,
+      "compactWidthPx": 60,
+      "source": "Lia product shell"
+    },
+    "night": {
+      "canvas": "#08090A",
+      "canvasSource": "PDO Night",
+      "content": {
+        "source": "Lia Night",
+        "page": "#222222",
+        "panel": "#222222",
+        "card": "#262626",
+        "raisedCard": "#2D2D2D",
+        "menu": "#2D2D2D",
+        "dialog": "#262626",
+        "table": "#222222",
+        "input": "#2B2826",
+        "muted": "#212121",
+        "inset": "#222120"
+      },
+      "ink": "#EBEBEB",
+      "secondaryInk": "#C5C5C5",
+      "mutedInk": "#949494",
+      "border": "#373737",
+      "controlBorder": "#515151"
+    },
+    "point": {
+      "background": "#D9FF7A",
+      "foreground": "#171717",
+      "source": "PDO and Lia shared point",
+      "scope": "night"
+    }
+  },
+  "version": 2,
+  "approved": {
+    "day": {
+      "source": "Lia Day",
+      "canvas": "#F7F7F7",
+      "rail": "#F5F5F5",
+      "page": "#FFFFFF",
+      "panel": "#FFFFFF",
+      "card": "#FAFAF9",
+      "raisedCard": "#FDFDFD",
+      "menu": "#FFFFFF",
+      "dialog": "#FFFFFF",
+      "header": "#F7F7F7",
+      "table": "#FFFFFF",
+      "input": "#FFFFFF",
+      "muted": "#F5F5F3",
+      "inset": "#F5F5F3",
+      "ink": "#151515",
+      "secondaryInk": "#454545",
+      "mutedInk": "#737373",
+      "border": "#D5D5D5",
+      "controlBorder": "#BDBDBD",
+      "point": {
+        "background": "#135B45",
+        "foreground": "#FFFFFF",
+        "tint": "#E7F0EC"
+      }
+    },
+    "chrome": {
+      "source": "Lia product title row",
+      "heightPx": 50,
+      "nightRailAndHeader": "#0D0E10",
+      "leading": [
+        "page title or breadcrumb"
+      ],
+      "middle": [
+        "search where available"
+      ],
+      "trailing": [
+        "page actions",
+        "appearance",
+        "account"
+      ],
+      "sidebarEdgeBorderPx": 0,
+      "headerBottomBorderPx": 0
+    },
+    "verification": {
+      "viewportWidthsPx": [
+        390,
+        1024,
+        1440
+      ],
+      "themes": [
+        "day",
+        "night"
+      ],
+      "desktopSidebarStates": [
+        "normal",
+        "compact"
+      ],
+      "surfaceOpacity": 1,
+      "failOnDrift": true,
+      "desktopViewportWidthsPx": [
+        1024,
+        1440
+      ]
+    },
+    "sidebarToggle": {
+      "placement": "sidebar brand row",
+      "normalBrandAlignment": "start",
+      "normalToggleAlignment": "end",
+      "compactBehavior": "brand swaps to layout icon on pointer hover or keyboard focus",
+      "touchBehavior": "layout icon visible without hover",
+      "icon": {
+        "source": "PDO RailSidebarToggleIcon at 343bb4c",
+        "sizePx": 18,
+        "viewBox": "0 0 24 24",
+        "strokeWidth": 1.7,
+        "rectangle": {
+          "x": 4,
+          "y": 4,
+          "width": 16,
+          "height": 16,
+          "rx": 2
+        },
+        "dividerPath": "M9 7.5v9"
+      }
+    }
+  }
+}
