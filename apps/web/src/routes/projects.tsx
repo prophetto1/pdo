@@ -93,7 +93,7 @@ function projectPdoLabel(project: Project) {
   if (project.pdo?.status === 'uninitialized') return '.pdo will initialize on open'
   if (project.pdo?.status === 'unavailable') {
     const hosted = typeof window !== 'undefined' && !isLocalPdoRuntime(window.location.href)
-    return hosted ? 'Local folder — open local PDO' : 'Attached folder unavailable'
+    return hosted ? 'Local folder unavailable online' : 'Attached folder unavailable'
   }
   return 'Local folder not attached'
 }

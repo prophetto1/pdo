@@ -41,34 +41,25 @@ export function SelectWorkingFolderDialog(props: SelectWorkingFolderDialogProps)
   if (isLocalPdoRuntime(window.location.href)) return <LocalWorkingFolderDialog {...props} />
 
   const { onOpenChange, open, projectFilesHref } = props
-  const localPdoUrl = 'http://127.0.0.1:8800'
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg" data-testid="select-working-folder-dialog">
+      <DialogContent className="sm:max-w-lg" data-testid="select-working-folder-dialog" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>{projectFilesHref ? 'Project working folder' : 'New project'}</DialogTitle>
           <DialogDescription>
             {projectFilesHref
-              ? 'This project’s working folder is on a local device. The hosted PDO cannot read it. Open PDO on that device to use the folder.'
-              : 'Creating a project with a folder on this computer requires the local PDO app. The hosted PDO cannot read folders on your computer.'}
+              ? 'Folder access from hosted PDO is unavailable. Project Files contains this project’s uploads and chat artifacts.'
+              : 'Selecting a folder on your computer is unavailable in hosted PDO.'}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-end">
           <Button onClick={() => onOpenChange(false)} type="button" variant="outline">Close</Button>
-          <Button asChild>
-            <a href={localPdoUrl} rel="noreferrer" target="_blank">Open local PDO</a>
-          </Button>
           {projectFilesHref && (
-            <Button asChild variant="outline">
-              <Link to={projectFilesHref}>Open cloud Project Files</Link>
+            <Button asChild>
+              <Link to={projectFilesHref}>Open Project Files</Link>
             </Button>
           )}
         </DialogFooter>
-        {projectFilesHref && (
-          <p className="text-[10px] leading-relaxed text-muted-foreground">
-            Cloud Project Files are uploaded assets in PDO; they are not the working folder on your computer.
-          </p>
-        )}
       </DialogContent>
     </Dialog>
   )

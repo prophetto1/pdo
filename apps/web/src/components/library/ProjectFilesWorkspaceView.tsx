@@ -287,7 +287,7 @@ function ExplorerSurface({ scope, tabs }: { scope: LibraryScope; tabs: ReactNode
   const treeErrorMessage = treeQuery.isError
     ? treeErrorStatus === 401 || treeErrorStatus === 403
       ? hosted
-        ? 'This project’s working folder is on a local device. Open the local PDO app to use it.'
+        ? 'Working folder access is unavailable in hosted PDO.'
         : 'This project working folder is only available on the device where the folder is attached and the local runtime is connected.'
       : treeQuery.error instanceof Error
         ? treeQuery.error.message

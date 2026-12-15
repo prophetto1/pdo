@@ -13,15 +13,13 @@ export function projectNeedsFolderSelection(project: Project) {
 }
 
 export function projectOpenAction(project: Project) {
-  switch (project.pdo?.status) {
-    case 'unattached': return 'Select folder'
-    case 'unavailable': {
-      const hosted = typeof window !== 'undefined' && !isLocalPdoRuntime(window.location.href)
-      return hosted ? 'Local folder' : 'Locate folder'
-    }
-    case 'invalid': return 'Review folder'
-    default: return 'Open'
-  }
+  const status = project.pdo?.status
+  if (status !== 'unattached' && status !== 'unavailable' && status !== 'invalid') return 'Open'
+
+  const hosted = typeof window !== 'undefined' && !isLocalPdoRuntime(window.location.href)
+  if (hosted) return 'Working folder'
+  if (status === 'unattached') return 'Select folder'
+  return status === 'unavailable' ? 'Locate folder' : 'Review folder'
 }
 
 /** Both entries use the registry's room resolver and leave folder recovery in Projects. */
