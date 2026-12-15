@@ -13,3 +13,9 @@ The default Windows home is `%LOCALAPPDATA%\PDO\local-runtime`. Development
 uses the external uv environment configured by
 `scripts/dev/local-runtime-uv-env.ps1`; no repository-local virtual environment
 is created.
+
+## Gateway transport and release status
+
+The private local runtime gateway listens on loopback port 7110. A hosted
+gateway requires TLS and HTTP/2 on port 443. The hosted gateway is package-ready
+and pending deployment.

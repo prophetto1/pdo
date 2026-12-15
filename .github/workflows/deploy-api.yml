@@ -23,7 +23,10 @@ jobs:
       - name: Gate - requirements.txt must match pyproject.toml
         run: python3 governance/gates/check-python-requirements-sync.py
       - name: Build the API image from this revision
-        run: docker build --file services/api/Dockerfile --platform linux/amd64 --provenance=false --tag "registry.fly.io/$FLY_APP:git-$GITHUB_SHA" .
+        run: >-
+          docker build --file services/api/Dockerfile --platform linux/amd64 --provenance=false
+          --label "org.opencontainers.image.revision=$GITHUB_SHA"
+          --tag "registry.fly.io/$FLY_APP:git-$GITHUB_SHA" .
       - uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be # 1.5
         with:
           version: '0.5.16'
@@ -53,7 +56,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           PDO_R2_PARENT_ACCESS_KEY_ID: ${{ secrets.PDO_R2_PARENT_ACCESS_KEY_ID }}
         run: python scripts/deploy/renew-r2-credentials.py stage
-      - name: Deploy the exact built image
+      - name: Apply and verify PDO Prod migrations, then deploy the exact API image
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_PDO_PROD_DEPLOY_TOKEN }}
         shell: bash
@@ -61,11 +64,13 @@ jobs:
           : "${FLY_API_TOKEN:?A deployment token for this branch is required}"
           volume=$(node scripts/deploy/verify-fly-production.mjs before)
           image="registry.fly.io/$FLY_APP:git-$GITHUB_SHA"
+          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")" = "$GITHUB_SHA"
           flyctl auth docker
           docker push "$image"
           digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")
           flyctl deploy . --image "$digest" --config "$FLY_CONFIG" --app "$FLY_APP" --ha=false --yes
           node scripts/deploy/verify-fly-production.mjs after "$volume" "$digest"
+          printf "PDO API %s: %s\n" "$GITHUB_SHA" "$digest" >> "$GITHUB_STEP_SUMMARY"
       - name: Check the public API and PostgreSQL readiness
         shell: bash
         run: |

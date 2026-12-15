@@ -354,13 +354,15 @@ def test_health_probe_rejects_hostname_alias_for_plaintext(monkeypatch, capsys) 
     assert capsys.readouterr() == ("INVALID_ARGUMENT\n", "")
 
 
-def test_stack_documents_private_runtime_plane_without_deployment_claims() -> None:
-    stack = (REPO_ROOT / "governance" / "STACK.md").read_text(encoding="utf-8")
-    normalized = stack.casefold()
+def test_public_runtime_docs_describe_private_gateway_release_status() -> None:
+    readme = (REPO_ROOT / "services" / "local-runtime" / "README.md").read_text(
+        encoding="utf-8"
+    )
+    normalized = readme.casefold()
 
-    assert "7110" in stack
-    assert "443" in stack
+    assert "7110" in readme
+    assert "443" in readme
     assert "tls" in normalized
     assert "http/2" in normalized
     assert "package-ready" in normalized
-    assert "not deployed" in normalized
+    assert "pending deployment" in normalized

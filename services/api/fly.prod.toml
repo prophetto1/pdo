@@ -6,6 +6,7 @@ swap_size_mb = 256
   dockerfile = "Dockerfile"
 
 [deploy]
+release_command = "python /app/services/api/scripts/release-migrations.py"
   strategy = "immediate"
 
 [env]

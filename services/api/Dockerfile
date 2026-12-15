@@ -60,6 +60,7 @@ COPY services/api/app /app/services/api/app
 COPY services/api/pdo /app/services/api/pdo
 COPY services/api/config.toml /app/services/api/config.toml
 COPY services/api/migrations /app/services/api/migrations
+COPY services/api/scripts/release-migrations.py /app/services/api/scripts/release-migrations.py
 COPY services/api/session_templates /app/services/api/session_templates
 COPY apps/web/src/config/visual.manifest.json /app/services/api/schemas/visual.manifest.json
 COPY --from=provider-build /workspace/packages/provider-catalog/generated /app/packages/provider-catalog/generated
