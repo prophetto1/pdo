@@ -91,3 +91,5 @@ Do not claim complete until the integrator has regenerated shared artifacts and 
 - Callers migrated or recorded with an owner; deletion evidence covers a defined period or approved break.
 - Generated artifacts and route ledger current.
 - No unexplained changes outside `paths_in_scope`.
+
+The maintainer verification commands use the local PDO governance files and Windows acceptance fixtures. The public CI jobs run from a fresh checkout.
