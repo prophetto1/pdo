@@ -96,6 +96,13 @@ def create_security_middleware(
             if path.startswith(("/auth/", "/api/user/", "/w/")):
                 return await _with_cors(call_next, request, cors_origin)
 
+            # These two Tasker service calls enforce a separate credential at the route.
+            if (request.method, path) in {
+                ("POST", "/api/tasker/authorization-codes/redeem"),
+                ("GET", "/api/tasker/authority/ready"),
+            }:
+                return await _with_cors(call_next, request, cors_origin)
+
             if path == "/api/roles" or path.startswith("/api/roles/"):
                 client_ip = request.client.host if request.client else ""
                 if client_ip in ("127.0.0.1", "::1", "localhost") or resolve_authenticated_agent(request):

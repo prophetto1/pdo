@@ -1,0 +1,513 @@
+{
+  "schema_version": "lia-kaneo-calendar-source-manifest/1",
+  "donor_repository": "https://github.com/usekaneo/kaneo",
+  "donor_pin": "b760dcec37edf22c390ec973d7fbed9a4c110578",
+  "calendar_merge_commit": "3668f71d4b9d1d84d87f6e8c5961826c3b0f8fd3",
+  "license": "MIT",
+  "algorithm": "SHA-256(sorted UTF-8 \"path NUL git-blob-oid LF\")",
+  "target_digest_algorithm": {
+    "name": "SHA-256",
+    "input": "final working-tree destination bytes",
+    "procedure": "decode as UTF-8, replace CRLF and lone CR line endings with LF, then encode as UTF-8",
+    "output": "lowercase hexadecimal"
+  },
+  "custody_rows": 37,
+  "custody_set_digest": "391652acd9b6d3ccde0a32a817a89f574251a9667b05e31bd4137f50a9d91913",
+  "rows": [
+    {
+      "donor_path": "apps/web/src/components/calendar/calendar-task-bar.test.tsx",
+      "donor_blob": "91f2d33571a26f9369f29ff9c4d7f87a6090ebeb",
+      "kind": "authored_focused_test",
+      "disposition": "ADAPT",
+      "destinations": [
+        "tests/web/src/components/web/projects/calendar-task-bar.component.test.tsx"
+      ],
+      "target_digests": {
+        "tests/web/src/components/web/projects/calendar-task-bar.component.test.tsx": "59c5ca828215c951c76738c42fcd0b9acfddc39b6502d609070a96511bfec8f6"
+      },
+      "notes": "All 2 donor cases retained under Lia component-test naming and live-overlay imports."
+    },
+    {
+      "donor_path": "apps/web/src/components/calendar/calendar-task-bar.tsx",
+      "donor_blob": "88397320cff91692d7136741b86e4cdb0e7e5edb",
+      "kind": "authored_runtime",
+      "disposition": "ADAPT",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/components/calendar/calendar-task-bar.tsx"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/components/calendar/calendar-task-bar.tsx": "44b50f3be26390cbf6e1b5bf7813518719d25f08cb3ef1305746206e29a88341"
+      },
+      "notes": "Runtime and accessible labeling retained in Lia-owned live source; presentation adapts the donor translucent bar to the owner-directed solid-primary Lia treatment."
+    },
+    {
+      "donor_path": "apps/web/src/components/calendar/calendar-toolbar.tsx",
+      "donor_blob": "bf13b3594c7ebeeaa480d8d1f0e33d8956c2eb99",
+      "kind": "authored_runtime",
+      "disposition": "ADAPT",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/components/calendar/calendar-toolbar.tsx"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/components/calendar/calendar-toolbar.tsx": "0320b2f4a942c0f396b5d284db72ec9c640b76547cff7be065cddf786ddf9549"
+      },
+      "notes": "Runtime retained; icon import uses Lia Tasker icon seam."
+    },
+    {
+      "donor_path": "apps/web/src/components/calendar/day-overflow-popover.test.tsx",
+      "donor_blob": "c01f7ce97638acd8b239c5d19a3ee3039b1e4f47",
+      "kind": "authored_focused_test",
+      "disposition": "ADAPT",
+      "destinations": [
+        "tests/web/src/components/web/projects/day-overflow-popover.component.test.tsx"
+      ],
+      "target_digests": {
+        "tests/web/src/components/web/projects/day-overflow-popover.component.test.tsx": "eed3b838009604f1afd216eefeeaeafcabd45facdfee27fa05f7511fdfa35925"
+      },
+      "notes": "All 6 donor cases retained under Lia component-test naming and live-overlay imports."
+    },
+    {
+      "donor_path": "apps/web/src/components/calendar/day-overflow-popover.tsx",
+      "donor_blob": "73a68b9d223ac9bdc6421aee106b28bc8808ead8",
+      "kind": "authored_runtime",
+      "disposition": "TAKE",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/components/calendar/day-overflow-popover.tsx"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/components/calendar/day-overflow-popover.tsx": "df84397e909dc4eee680ec99e63efa1f398c3b55f80a1d2bd42c803b75cd778a"
+      },
+      "notes": "Authored runtime file retained in Lia-owned live source."
+    },
+    {
+      "donor_path": "apps/web/src/components/calendar/month-grid-model.test.ts",
+      "donor_blob": "39bcde6357ecb3a491824933bb36aa8449e18560",
+      "kind": "authored_focused_test",
+      "disposition": "ADAPT",
+      "destinations": [
+        "tests/packages/lia-tasker-task-surfaces/src/calendar/month-grid-model.test.ts"
+      ],
+      "target_digests": {
+        "tests/packages/lia-tasker-task-surfaces/src/calendar/month-grid-model.test.ts": "7696b842596fd27a683c947e8335028ef7bf571877869ba5bfa6f42221b2da7f"
+      },
+      "notes": "All 19 donor model cases retained with Node test/assert harness."
+    },
+    {
+      "donor_path": "apps/web/src/components/calendar/month-grid-model.ts",
+      "donor_blob": "6f039be7f193d6d898e744402fc656d37e8f2fc7",
+      "kind": "authored_runtime",
+      "disposition": "TAKE",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/components/calendar/month-grid-model.ts"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/components/calendar/month-grid-model.ts": "94c979b2ad262dfffaf36f3c42d2ef414cf9412b64a7e8efcff3ff932f800aa2"
+      },
+      "notes": "Authored runtime file retained in Lia-owned live source."
+    },
+    {
+      "donor_path": "apps/web/src/components/calendar/month-grid.tsx",
+      "donor_blob": "2062edc4ad3f61f998f147726729271f847892bc",
+      "kind": "authored_runtime",
+      "disposition": "TAKE",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/components/calendar/month-grid.tsx"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/components/calendar/month-grid.tsx": "7dc88e68bf640aed823984dd5ddaaf8666d4a87ce57e18fc820b3793a8e43f56"
+      },
+      "notes": "Authored runtime file retained in Lia-owned live source."
+    },
+    {
+      "donor_path": "apps/web/src/components/common/header/mobile-project-nav.tsx",
+      "donor_blob": "8c0f13d0dff5c4e76fe80e06580f9e5ef701f2f2",
+      "kind": "authored_navigation_integration",
+      "disposition": "MERGE",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/components/common/header/mobile-project-nav.tsx"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/components/common/header/mobile-project-nav.tsx": "e12b25c1858ed30a60cf4bc3221f9c3692b90c0ac5672f0ed404f854075adf8d"
+      },
+      "notes": "Calendar mobile navigation delta merged into live overlay."
+    },
+    {
+      "donor_path": "apps/web/src/components/common/project-layout.tsx",
+      "donor_blob": "1a3b5c285baa57c67d34d8efa0e0ea165dc8ffa6",
+      "kind": "authored_navigation_integration",
+      "disposition": "MERGE",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/components/common/project-layout.tsx"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/components/common/project-layout.tsx": "2276b25ebb7fd7ad73c8341837c65b3eb0ebd5b2adc5b19743898b826ac2ee16"
+      },
+      "notes": "Calendar desktop navigation delta merged into the Tasker-only live overlay; standalone Lia Notes remains outside the Tasker view switcher."
+    },
+    {
+      "donor_path": "apps/web/src/components/keyboard-shortcuts-help.tsx",
+      "donor_blob": "06d1afd389df3575de63108c8f61ec298decb580",
+      "kind": "authored_shortcut_integration",
+      "disposition": "MERGE",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/components/keyboard-shortcuts-help.tsx"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/components/keyboard-shortcuts-help.tsx": "5331813bf9e82b851a4f44b2dce6847865d8e4e2775ee0ccbe382d34ec34b73d"
+      },
+      "notes": "Calendar shortcut-help entry merged with Lia-compatible Kbd import."
+    },
+    {
+      "donor_path": "apps/web/src/constants/shortcuts.ts",
+      "donor_blob": "16c4c26c5ec066aaeedba3a697268438807a4321",
+      "kind": "authored_shortcut_integration",
+      "disposition": "MERGE",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/constants/shortcuts.ts"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/constants/shortcuts.ts": "b5a052a7b8cf7c9c479403a3fb0989e7cb90c72d8f55328e2379e505f2cf174c"
+      },
+      "notes": "Calendar v,c chord retained."
+    },
+    {
+      "donor_path": "apps/web/src/lib/task-schedule.test.ts",
+      "donor_blob": "ced809eb843ccce3c420e0407ac1595a5a228570",
+      "kind": "authored_focused_test",
+      "disposition": "ADAPT",
+      "destinations": [
+        "tests/packages/lia-tasker-task-surfaces/src/calendar/task-schedule-donor.test.ts"
+      ],
+      "target_digests": {
+        "tests/packages/lia-tasker-task-surfaces/src/calendar/task-schedule-donor.test.ts": "889d25df3fc8e5edb812a792c859cbb7f3252b34a29fc56205a9f8b0a621ef38"
+      },
+      "notes": "All 10 donor scheduling cases retained with Lia civil-date assertions."
+    },
+    {
+      "donor_path": "apps/web/src/lib/task-schedule.ts",
+      "donor_blob": "eef96b9298989831e5c8b256ac2313b33041afa8",
+      "kind": "authored_runtime",
+      "disposition": "ADAPT",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/lib/task-schedule.ts",
+        "packages/lia-tasker-task-surfaces/src/adapters/tasker-task-schedule.ts"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/lib/task-schedule.ts": "a8e37d85451defbd291336c371cfdd6d3d26f9bb4d38635d1382aed0fc1f609d",
+        "packages/lia-tasker-task-surfaces/src/adapters/tasker-task-schedule.ts": "371a2b5c096ba411cd35e0e58118c0f2c8c4bbe06feb8202f1120726b6494a11"
+      },
+      "notes": "Donor source retained; runtime uses Lia civil-date adapter."
+    },
+    {
+      "donor_path": "apps/web/src/routeTree.gen.ts",
+      "donor_blob": "57f8e94440e7827f46c65509877960d10bd5ccb3",
+      "kind": "generated_projection",
+      "disposition": "REGENERATE",
+      "destinations": [
+        "apps/web/src/lib/project-task-routes.ts",
+        "apps/web/src/lib/project-routes.ts",
+        "apps/web/src/lib/org-project-routes.ts",
+        "apps/web/src/router/org.tsx",
+        "apps/web/src/components/web/projects/ProjectShell.tsx",
+        "packages/lia-tasker-task-surfaces/src/TaskerProjectTasksSurface.tsx"
+      ],
+      "target_digests": {
+        "apps/web/src/lib/project-task-routes.ts": "ef598e4c9740fea33448533fcc6a93e9f6718c9d64b20fd74ff4f209fa86336f",
+        "apps/web/src/lib/project-routes.ts": "8293d23c68d93676453cf4c00a8c755783230aad3ae021a4943961b76aeb2f0b",
+        "apps/web/src/lib/org-project-routes.ts": "bc901957890ddb61c62cb10194e92f2524c2ba0c6e2ff15274a6c4970e402030",
+        "apps/web/src/router/org.tsx": "3a89ccabe1f18906386f12ee791b18709b457e085cf976e6870b00bfe916a444",
+        "apps/web/src/components/web/projects/ProjectShell.tsx": "68f145a51c8643ad5dfd309099710285503ab2726649aaab55547f48b8187247",
+        "packages/lia-tasker-task-surfaces/src/TaskerProjectTasksSurface.tsx": "ff87107b19a580c6f0f383fcf08dc7e39927a2518c546d0e9857e911e6208a19"
+      },
+      "notes": "TanStack generated route projection regenerated as Lia React Router and Tasker surface routes."
+    },
+    {
+      "donor_path": "apps/web/src/routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/backlog.tsx",
+      "donor_blob": "f573e1af32cd86717f056a5a4432a82cade720b6",
+      "kind": "authored_navigation_integration",
+      "disposition": "MERGE",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/routes/backlog.tsx"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/routes/backlog.tsx": "7bfed28c05fe19bafad044d22978433ac7ae4aab926f0eb639135a0f418d52ac"
+      },
+      "notes": "Calendar keyboard chord merged into live Backlog route."
+    },
+    {
+      "donor_path": "apps/web/src/routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/board.tsx",
+      "donor_blob": "692cf1caaa9854690571cc060fc957b68826bdd4",
+      "kind": "authored_navigation_integration",
+      "disposition": "MERGE",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/routes/board.tsx"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/routes/board.tsx": "f9067f354312efac6fecdfce26c8e7dfedc35078c2c9ee23d5b1a0f3ce0e39f0"
+      },
+      "notes": "Calendar keyboard chord merged into live Board route."
+    },
+    {
+      "donor_path": "apps/web/src/routes/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/calendar.tsx",
+      "donor_blob": "0910daaf737b5a75059c7c09799919c53f7c3d6e",
+      "kind": "authored_runtime",
+      "disposition": "ADAPT",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/routes/calendar.tsx"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/routes/calendar.tsx": "f721d0b910eb7998fe3ac4f4d314ab31cccd31e30e4f48b3bf1dcbe1222b5a68"
+      },
+      "notes": "Full route behavior retained through Lia Tasker adapters."
+    },
+    {
+      "donor_path": "i18n/de-DE.json",
+      "donor_blob": "e5549a50fce45882ef549d0c2cdb9af3c78c6325",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/de-DE.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/de-DE.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/el-GR.json",
+      "donor_blob": "9223b05b10b0e62885f4a9d73e09cd21a5316dfa",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/el-GR.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/el-GR.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/en-US.json",
+      "donor_blob": "b0e7a597ea28eb426e406d99f6894ca1566cd0ab",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/en-US.calendar.json",
+        "packages/lia-tasker-task-surfaces/src/live/i18n/en-US.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/en-US.calendar.json": "bd79b3db1da1dcedcd3ab623fe35472d363208ac9ce062b6940e17734d725518",
+        "packages/lia-tasker-task-surfaces/src/live/i18n/en-US.json": "2767cfa87193cc66aa954caf696d31773791c435ce561c4204200788dea371a3"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView are retained in the Calendar projection; the Lia-owned same-path English overlay retains the task-label edit/delete key delta while the embedded donor catalog remains byte-identical to the selected pin."
+    },
+    {
+      "donor_path": "i18n/es-ES.json",
+      "donor_blob": "bb4cfbecfe68311bc0432d1082174c715d727822",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/es-ES.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/es-ES.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/fr-FR.json",
+      "donor_blob": "434ae1c398fa2db85619311badfceeb61e0f1876",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/fr-FR.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/fr-FR.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/hi-IN.json",
+      "donor_blob": "032daedf9e73b751ecaa62d5764777ef8ac7867e",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/hi-IN.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/hi-IN.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/id-ID.json",
+      "donor_blob": "6cd4833f69a338fafddc1172292e6702682d3d23",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/id-ID.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/id-ID.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/it-IT.json",
+      "donor_blob": "4375e15d520e75d47b944295a0f0f76a25edef7e",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/it-IT.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/it-IT.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/ja-JP.json",
+      "donor_blob": "8719bcd4f0428f18ae921c5e89d4f9339868abd5",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/ja-JP.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/ja-JP.calendar.json": "2fb434d83bb41d7adaf08a59f501c76c34e602bec20dc91d41f3fe654371b70f"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/ko-KR.json",
+      "donor_blob": "2b594d7ca2218f1a6bed2fa15778d0d1ccb09daf",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/ko-KR.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/ko-KR.calendar.json": "60acf68a9a1a7f926f83181d25dcc16d022795ea9fddfc5d3facb0fab3911f4a"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/mk-MK.json",
+      "donor_blob": "4f587ae92d7ac2c1b266eff4c3c9a0815836595a",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/mk-MK.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/mk-MK.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/nl-NL.json",
+      "donor_blob": "ab369d44d24307d1930ab0027f6d87afb1525e83",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/nl-NL.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/nl-NL.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/pt-BR.json",
+      "donor_blob": "50f64fde8cda04da1db272c5b6a8d2637a88677c",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/pt-BR.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/pt-BR.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/ru-RU.json",
+      "donor_blob": "bbdc04e4cb6f090682661021cde2296489c5d058",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/ru-RU.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/ru-RU.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/schema.json",
+      "donor_blob": "2648324bec0b71bb91b32c34a153aade19feca77",
+      "kind": "generated_projection",
+      "disposition": "REGENERATE",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/calendar.schema.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/calendar.schema.json": "204921ad22aa21576748c6581b447a9561552726a35bedccf2a21a7796f1b9c8"
+      },
+      "notes": "Generated locale-schema projection regenerated for the Calendar key closure."
+    },
+    {
+      "donor_path": "i18n/tr-TR.json",
+      "donor_blob": "86ecb193425e0d39b7f3ff737db2679f70b0167c",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/tr-TR.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/tr-TR.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/uk-UA.json",
+      "donor_blob": "d4042e89932de63a26105690f06133d8cf37dec4",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/uk-UA.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/uk-UA.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/vi-VN.json",
+      "donor_blob": "1bd9a8955d8756404595eebf5d8229e2e13a812d",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/vi-VN.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/vi-VN.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    },
+    {
+      "donor_path": "i18n/zh-CN.json",
+      "donor_blob": "ef3755f5d6e22da3495df39a74e863a68c7cfe06",
+      "kind": "authored_locale",
+      "disposition": "MERGE_KEYS",
+      "destinations": [
+        "packages/lia-tasker-task-surfaces/src/live/i18n/zh-CN.calendar.json"
+      ],
+      "target_digests": {
+        "packages/lia-tasker-task-surfaces/src/live/i18n/zh-CN.calendar.json": "d75619d8aef8e02c56e6fe8be12d018c4d8c4535d30d4b78132c5c5eb16f3c61"
+      },
+      "notes": "All tasks.calendar keys and navigation.keyboardShortcuts.items.calendarView retained for this donor locale."
+    }
+  ]
+}

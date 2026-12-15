@@ -1,0 +1,24 @@
+{
+  "navigation": {
+    "keyboardShortcuts": {
+      "items": {
+        "calendarView": "カレンダービューに切り替え"
+      }
+    }
+  },
+  "tasks": {
+    "calendar": {
+      "pageTitle": "{{name}} – カレンダー",
+      "title": "カレンダー",
+      "previousMonth": "前月",
+      "nextMonth": "翌月",
+      "today": "今日",
+      "noTasks": "予定されたタスクはありません",
+      "noTasksSubtitle": "タスクに開始日、期限、またはその両方を追加すると、カレンダーに表示されます。",
+      "moreTasks": "+{{count}} 件",
+      "loadError": "タスクの読み込みに失敗しました。",
+      "dayTasksAriaLabel": "{{date}}のすべてのタスクを表示",
+      "taskAriaLabel": "{{title}}、{{range}}: タスクを開く"
+    }
+  }
+}

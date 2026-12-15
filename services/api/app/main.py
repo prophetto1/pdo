@@ -148,6 +148,8 @@ from app.routes.local_environment import router as local_environment_router
 from app.routes.local_runtimes import router as local_runtimes_router
 from app.routes.knowledge_bases import router as knowledge_bases_router
 from app.routes.issues import router as issues_router
+from app.routes.tasker_authorization import router as tasker_authorization_router
+from app.stores.tasker_authority import SqlAlchemyTaskerAuthorityStore
 from app.routes.library import router as library_router
 from app.routes.skills import router as skills_router
 from app.routes.routines import router as routines_router
@@ -290,6 +292,7 @@ app.include_router(library_router)
 app.include_router(documents_router)
 app.include_router(knowledge_bases_router)
 app.include_router(issues_router)
+app.include_router(tasker_authorization_router)
 app.include_router(skills_router)
 app.include_router(routines_router)
 app.include_router(projects_router)
@@ -1008,6 +1011,7 @@ def configure(cfg: dict, session_token: str = ""):
     # Identity/auth store (Plan 1.5 + Phase 0): postgres/Supabase-backed only.
     # File mode has no user identity store; /auth/* fails closed instead.
     app.state.identity_store = create_identity_store(cfg)
+    app.state.tasker_authority_store = SqlAlchemyTaskerAuthorityStore(create_database_engine(cfg))
     app.state.local_runtime_binding_store = create_local_runtime_binding_store(cfg)
     app.state.provider_connection_store = create_provider_connection_store(cfg)
     app.state.provider_verification_store = create_provider_verification_store(cfg)

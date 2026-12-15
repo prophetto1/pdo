@@ -14,6 +14,7 @@ EndpointAuth = Literal[
     "public",
     "platform-operator",
     "user-bearer",
+    "service-bearer",
     # Phase 0 auth unification: user-session* values validate PDO auth sessions.
     "user-session",
     "user-session-or-agent-bearer",

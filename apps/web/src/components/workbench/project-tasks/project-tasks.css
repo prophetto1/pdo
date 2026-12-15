@@ -1,0 +1,11 @@
+.pdo-project-tasks {
+  background: var(--background);
+  --tasker-board-canvas: var(--background);
+  --tasker-board-well: var(--muted);
+  --tasker-board-header: var(--muted);
+  --tasker-board-card: var(--card);
+  --tasker-board-well-border: var(--border);
+  --tasker-board-card-border: var(--border);
+  --tasker-board-card-shadow: var(--shadow-xs);
+  --tasker-board-card-shadow-hover: var(--shadow-sm);
+}

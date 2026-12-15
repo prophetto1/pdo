@@ -18,6 +18,8 @@ export const ORGANIZATION_PROJECT_ROUTE_PATTERNS = {
   skills: '/o/:organizationPublicId/p/:projectPublicId/skills',
   routines: '/o/:organizationPublicId/p/:projectPublicId/routines',
   issues: '/o/:organizationPublicId/p/:projectPublicId/issues',
+  tasks: '/o/:organizationPublicId/p/:projectPublicId/tasks',
+  task: '/o/:organizationPublicId/p/:projectPublicId/tasks/task/:taskId',
   knowledge: '/o/:organizationPublicId/p/:projectPublicId/knowledge',
   home: '/o/:organizationPublicId/home',
   organizationAgents: '/o/:organizationPublicId/agents',
@@ -163,6 +165,10 @@ export function projectRoutinesRoute(scope: ProjectRouteScope) {
 
 export function projectIssuesRoute(scope: ProjectRouteScope) {
   return `${projectBaseRoute(scope)}/issues`
+}
+
+export function projectTasksRoute(scope: ProjectRouteScope) {
+  return `${projectBaseRoute(scope)}/tasks`
 }
 
 export function projectKnowledgeRoute(scope: ProjectRouteScope) {

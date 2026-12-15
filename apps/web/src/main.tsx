@@ -41,6 +41,7 @@ import ProjectFilesPage from './routes/project-files'
 import ProjectSkillsPage from './routes/skills'
 import ProjectRoutinesPage from './routes/routines'
 import ProjectIssuesPage from './routes/issues'
+import ProjectTasksPage from './routes/tasks'
 import ProjectKnowledgePage from './routes/knowledge'
 import ProjectsPage from './routes/projects'
 import { ProjectRepositoriesPage } from './routes/workspace-unavailable'
@@ -492,6 +493,8 @@ const router = createBrowserRouter([
       { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.skills, element: <ProjectSkillsPage />, errorElement: <WorkbenchRouteError /> },
       { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.routines, element: <ProjectRoutinesPage />, errorElement: <WorkbenchRouteError /> },
       { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.issues, element: <ProjectIssuesPage />, errorElement: <WorkbenchRouteError /> },
+      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.tasks, element: <ProjectTasksPage />, errorElement: <WorkbenchRouteError /> },
+      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.task, element: <ProjectTasksPage />, errorElement: <WorkbenchRouteError /> },
       { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.knowledge, element: <ProjectKnowledgePage />, errorElement: <WorkbenchRouteError /> },
       { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.libraryNew, element: <LibraryPage />, errorElement: <WorkbenchRouteError /> },
       { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.libraryFileStores, element: <CanonicalProjectRouteRedirect routeFor={projectLibraryRoute} /> },

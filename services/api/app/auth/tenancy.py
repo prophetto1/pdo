@@ -75,7 +75,7 @@ def resolve_organization_context(
     )
 
 
-def resolve_project_context(
+def resolve_project_read_context(
     project_public_id: str,
     request: Request,
     organization: OrganizationContext = Depends(resolve_organization_context),
@@ -94,7 +94,6 @@ def resolve_project_context(
     )
     if membership is None or membership.get("status") != "active":
         raise NOT_FOUND
-    require_project_write_role(request, str(membership.get("role") or ""))
     return ProjectContext(
         user_id=organization.user_id,
         organization_id=organization.organization_id,
@@ -106,6 +105,16 @@ def resolve_project_context(
         project_membership_id=membership["id"],
         project_membership_role=membership["role"],
     )
+
+
+def resolve_project_context(
+    project_public_id: str,
+    request: Request,
+    organization: OrganizationContext = Depends(resolve_organization_context),
+) -> ProjectContext:
+    context = resolve_project_read_context(project_public_id, request, organization)
+    require_project_write_role(request, context.project_membership_role)
+    return context
 
 
 def organization_scoped(query, model, ctx: OrganizationContext | ProjectContext):

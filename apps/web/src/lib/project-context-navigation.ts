@@ -3,7 +3,11 @@ import { canonicalOrganizationPublicId, canonicalProjectPublicId } from './route
 
 export const projectContextDestinations = ['library', 'projectFiles', 'threads', 'routines', 'issues', 'knowledge', 'agents', 'skills'] as const
 export const PROJECT_THREADS_PARAM = 'threads'
-export type ProjectPage = (typeof projectContextDestinations)[number] | 'settings'
+export type ProjectPage = (typeof projectContextDestinations)[number] | 'settings' | 'tasks'
+export function projectNavigationDestinations(tasksEnabled: boolean): readonly Exclude<ProjectPage, 'settings'>[] {
+  if (!tasksEnabled) return projectContextDestinations
+  return projectContextDestinations.flatMap((item) => item === 'issues' ? [item, 'tasks'] as const : [item])
+}
 type Scope = { organizationPublicId: string; projectPublicId: string }
 
 /** Only a recognized conversation in this exact project can supply a return or a file tool. */

@@ -1,4 +1,4 @@
-import { BookOpen, Building2, ChevronDown, CircleDot, Clock, Files, Folder, FolderOpen, NotebookText, MessagesSquare, Users } from 'lucide-react'
+import { BookOpen, Building2, ChevronDown, CircleDot, Clock, Files, Folder, FolderOpen, ListChecks, NotebookText, MessagesSquare, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 
@@ -15,6 +15,7 @@ const destinations = {
   threads: { label: 'Threads', icon: MessagesSquare },
   routines: { label: 'Routines', icon: Clock },
   issues: { label: 'Issues', icon: CircleDot },
+  tasks: { label: 'Tasks', icon: ListChecks },
   knowledge: { label: 'Knowledge', icon: NotebookText },
   agents: { label: 'Agents', icon: Users },
   library: { label: 'File Explorer', icon: Files },

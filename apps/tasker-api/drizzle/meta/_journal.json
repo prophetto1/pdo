@@ -1,0 +1,55 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1784927069217,
+      "tag": "0000_init_tasker_core",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1785069755695,
+      "tag": "0001_tasker_settings_portability",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1785484831431,
+      "tag": "0002_create_note",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1786348800000,
+      "tag": "0003_tasker_behavior_notifications",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1788045000000,
+      "tag": "0004_note_scene",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796083200000,
+      "tag": "0005_lia_api_commands",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797120000000,
+      "tag": "0006_pdo_auth_session",
+      "breakpoints": true
+    }
+  ]
+}

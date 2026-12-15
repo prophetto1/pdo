@@ -35,6 +35,12 @@ GET /api/jobs
 GET /api/jobs/{job_id}/messages
 GET /api/launchers/profiles
 GET /api/launchers/status
+GET /api/local-runtime/access
+GET /api/local-runtime/local-environment/response-capture
+GET /api/local-runtime/local-repositories
+GET /api/local-runtime/room-invocation-options
+GET /api/local-runtime/visual-manifest
+GET /api/local-runtime/voice/config
 GET /api/locked
 GET /api/mcp/tools
 GET /api/messages
@@ -82,6 +88,8 @@ GET /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{sessi
 GET /api/o/{organization_public_id}/projects/{project_public_id}/skills
 GET /api/o/{organization_public_id}/projects/{project_public_id}/skills/{skill_id}
 GET /api/o/{organization_public_id}/projects/{project_public_id}/skills/{skill_id}/versions
+GET /api/o/{organization_public_id}/projects/{project_public_id}/tasker/assets/{asset_id}
+GET /api/o/{organization_public_id}/projects/{project_public_id}/tasker/members
 GET /api/o/{organization_public_id}/projects/{project_public_id}/workspace/capabilities
 GET /api/o/{organization_public_id}/projects/{project_public_id}/workspace/changes
 GET /api/o/{organization_public_id}/projects/{project_public_id}/workspace/diff
@@ -102,12 +110,6 @@ GET /api/organizations/{organization_public_id}/voice/catalog/{capability}
 GET /api/organizations/{organization_public_id}/voice/profiles
 GET /api/pins
 GET /api/platform
-GET /api/local-runtime/access
-GET /api/local-runtime/local-environment/response-capture
-GET /api/local-runtime/local-repositories
-GET /api/local-runtime/room-invocation-options
-GET /api/local-runtime/visual-manifest
-GET /api/local-runtime/voice/config
 GET /api/repositories
 GET /api/repositories/search
 GET /api/repositories/{repository:path}/branches
@@ -125,6 +127,7 @@ GET /api/settings
 GET /api/settings/schema
 GET /api/status
 GET /api/suggested-tasks
+GET /api/tasker/authority/ready
 GET /api/terminal-runtimes
 GET /api/terminal/{agent_name}
 GET /api/terminals
@@ -188,6 +191,12 @@ POST /api/label/{name}
 POST /api/launchers/dry-run
 POST /api/launchers/start
 POST /api/launchers/stop
+POST /api/local-runtime/local-environment/response-capture/run
+POST /api/local-runtime/local-repositories
+POST /api/local-runtime/local-repositories/pick-folder
+POST /api/local-runtime/local-repositories/{repository_id}/conversations
+POST /api/local-runtime/room-invocations
+POST /api/local-runtime/room-invocations/{runtime_session_id}/stop
 POST /api/locked
 POST /api/messages/{msg_id}/demote
 POST /api/messages/{msg_id}/demote_rule_proposal
@@ -230,6 +239,7 @@ POST /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{sess
 POST /api/o/{organization_public_id}/projects/{project_public_id}/skills
 POST /api/o/{organization_public_id}/projects/{project_public_id}/skills/{skill_id}/install
 POST /api/o/{organization_public_id}/projects/{project_public_id}/skills/{skill_id}/versions
+POST /api/o/{organization_public_id}/projects/{project_public_id}/tasker/authorization-codes
 POST /api/o/{organization_public_id}/projects/{project_public_id}/workspace/directory
 POST /api/o/{organization_public_id}/projects/{project_public_id}/workspace/file
 POST /api/o/{organization_public_id}/projects/{project_public_id}/workspace/import
@@ -245,12 +255,6 @@ POST /api/organizations/{organization_public_id}/provider-connections/{public_id
 POST /api/organizations/{organization_public_id}/voice/profiles
 POST /api/organizations/{organization_public_id}/voice/profiles/{profile_public_id}/verify
 POST /api/pins
-POST /api/local-runtime/local-environment/response-capture/run
-POST /api/local-runtime/local-repositories
-POST /api/local-runtime/local-repositories/pick-folder
-POST /api/local-runtime/local-repositories/{repository_id}/conversations
-POST /api/local-runtime/room-invocations
-POST /api/local-runtime/room-invocations/{runtime_session_id}/stop
 POST /api/register
 POST /api/roles/{agent_name}
 POST /api/rules
@@ -262,6 +266,7 @@ POST /api/sessions/request-draft
 POST /api/sessions/save-draft
 POST /api/sessions/start
 POST /api/sessions/{session_id}/end
+POST /api/tasker/authorization-codes/redeem
 POST /api/terminal/{agent_name}
 POST /api/terminal/{agent_name}/input
 POST /api/trigger-agent
@@ -278,6 +283,9 @@ POST /auth/oauth/exchange
 POST /auth/reset-password
 POST /auth/signup
 PUT /api/agents/{agent}/runtime-config
+PUT /api/local-runtime/local-environment/response-capture
+PUT /api/local-runtime/visual-manifest
+PUT /api/local-runtime/voice/config
 PUT /api/o/{organization_public_id}/projects/{project_public_id}/conversations/{session_hash}/workspace/file
 PUT /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/chats/order
 PUT /api/o/{organization_public_id}/projects/{project_public_id}/workspace/file
@@ -285,7 +293,4 @@ PUT /api/organizations/{organization_public_id}/provider-connections/{public_id}
 PUT /api/organizations/{organization_public_id}/provider-target-policies
 PUT /api/organizations/{organization_public_id}/service-roles/{role_id}/assignment
 PUT /api/organizations/{organization_public_id}/voice/default-profile
-PUT /api/local-runtime/local-environment/response-capture
-PUT /api/local-runtime/visual-manifest
-PUT /api/local-runtime/voice/config
 PUT /api/workspace/file

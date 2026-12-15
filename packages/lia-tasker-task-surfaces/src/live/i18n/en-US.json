@@ -1,0 +1,19 @@
+{
+  "tasks": {
+    "popover": {
+      "labels": {
+        "editTitle": "Edit label",
+        "recolorTitle": "Color for \"{{name}}\"",
+        "changeColor": "Color",
+        "save": "Save",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "deleteTitle": "Delete label",
+        "deleteWarning": "Delete \"{{name}}\" everywhere? It is removed from all tasks that use it.",
+        "updateSuccess": "Label updated",
+        "deleteSuccess": "Label deleted",
+        "editAriaLabel": "Edit {{name}}"
+      }
+    }
+  }
+}

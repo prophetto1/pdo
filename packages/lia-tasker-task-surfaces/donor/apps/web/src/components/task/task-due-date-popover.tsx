@@ -1,0 +1,86 @@
+// @ts-nocheck
+import { X } from "@tasker/icons";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { useUpdateTaskDueDate } from "@/hooks/mutations/task/use-update-task-due-date";
+import { useWorkspacePermission } from "@/hooks/use-workspace-permission";
+import {
+  parseTaskCalendarDate,
+  toCalendarDayString,
+} from "@/lib/gantt-dates";
+import { toast } from "@/lib/toast";
+import type Task from "@/types/task";
+
+type TaskDueDatePopoverProps = {
+  task: Task;
+  children: React.ReactNode;
+};
+
+export default function TaskDueDatePopover({
+  task,
+  children,
+}: TaskDueDatePopoverProps) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const { mutateAsync: updateTaskDueDate } = useUpdateTaskDueDate();
+  const { canManageTasks } = useWorkspacePermission();
+  const canEdit = canManageTasks();
+
+  const handleDateChange = async (date: Date | undefined) => {
+    try {
+      await updateTaskDueDate({
+        ...task,
+        dueDate: date ? toCalendarDayString(date) : null,
+      });
+      toast.success(t("tasks:popover.dueDate.updateSuccess"));
+      setOpen(false);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t("tasks:popover.dueDate.updateError"),
+      );
+    }
+  };
+
+  if (!canEdit) return <>{children}</>;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>{children}</PopoverTrigger>
+      <PopoverContent className="p-0" align="start">
+        <Calendar
+          mode="single"
+          selected={parseTaskCalendarDate(task.dueDate) ?? undefined}
+          onSelect={handleDateChange}
+          disabled={
+            task.startDate
+              ? { before: parseTaskCalendarDate(task.startDate) ?? undefined }
+              : undefined
+          }
+          className="w-full bg-popover"
+        />
+        {task.dueDate && (
+          <div className="pt-2 border-t border-border">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start gap-2 text-muted-foreground hover:text-foreground"
+              onClick={() => handleDateChange(undefined)}
+            >
+              <X className="h-4 w-4" />
+              {t("tasks:popover.dueDate.clear")}
+            </Button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}

@@ -1,0 +1,290 @@
+import { useWorkspacePermission } from "../hooks/use-workspace-permission";
+import {
+  createFileRoute,
+  useNavigate,
+  useTaskerSurfaceLayout,
+} from "@tanstack/react-router";
+import { Search } from "@tasker/icons";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import BoardToolbar from "@/components/board/board-toolbar";
+import ProjectLayout from "../components/common/project-layout";
+import KanbanBoard from "@/components/kanban-board";
+import ListView from "@/components/list-view";
+import PageTitle from "@/components/page-title";
+import CreateTaskModal from "@/components/shared/modals/create-task-modal";
+import TaskDetailsSheet from "@/components/task/task-details-sheet";
+import { Input } from "@/components/ui/input";
+import useGetLabelsByWorkspace from "@/hooks/queries/label/use-get-labels-by-workspace";
+import { useGetTasks } from "@/hooks/queries/task/use-get-tasks";
+import { useGetActiveWorkspaceUsers } from "@/hooks/queries/workspace-users/use-get-active-workspace-users";
+import { useTaskFiltersWithLabelsSupport } from "@/hooks/use-task-filters-with-labels-support";
+import type { SortConfig } from "@/lib/sort-tasks";
+import { sortTasks } from "@/lib/sort-tasks";
+import useProjectStore from "@/store/project";
+import { useTaskerSurfaceViewMode } from "../../adapters/tasker-project-store-context";
+
+type BoardSearchParams = {
+  taskId?: string;
+};
+
+export const Route = createFileRoute(
+  "/_layout/_authenticated/dashboard/workspace/$workspaceId/project/$projectId/board",
+)({
+  component: RouteComponent,
+  validateSearch: (search: Record<string, unknown>): BoardSearchParams => ({
+    taskId: typeof search.taskId === "string" ? search.taskId : undefined,
+  }),
+});
+
+const skeletonColumns = [
+  { key: "col-todo", cards: 3 },
+  { key: "col-progress", cards: 4 },
+  { key: "col-review", cards: 2 },
+  { key: "col-done", cards: 1 },
+];
+
+function BoardSkeleton() {
+  return (
+    <div className="flex h-full w-full gap-4 p-4 overflow-hidden">
+      {skeletonColumns.map((col) => (
+        <div key={col.key} className="flex w-72 shrink-0 flex-col gap-3">
+          <div className="flex items-center gap-2 px-1">
+            <div className="h-3 w-3 rounded-full bg-muted animate-pulse" />
+            <div className="h-4 w-24 rounded bg-muted animate-pulse" />
+            <div className="h-4 w-5 rounded bg-muted animate-pulse" />
+          </div>
+          <div className="flex flex-col gap-2.5">
+            {Array.from({ length: col.cards }, (_, i) => `${col.key}-${i}`).map(
+              (cardKey) => (
+                <div
+                  key={cardKey}
+                  className="rounded-lg border border-border bg-card p-3 space-y-2.5"
+                >
+                  <div className="h-3.5 w-4/5 rounded bg-muted animate-pulse" />
+                  <div className="h-3 w-3/5 rounded bg-muted animate-pulse" />
+                  <div className="flex items-center gap-2 pt-1">
+                    <div className="h-5 w-5 rounded-full bg-muted animate-pulse" />
+                    <div className="h-3 w-16 rounded bg-muted animate-pulse" />
+                  </div>
+                </div>
+              ),
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ListSkeleton() {
+  return (
+    <div
+      className="flex h-full w-full flex-col gap-0 overflow-hidden p-3"
+      data-tasker-view-skeleton="list"
+    >
+      {Array.from({ length: 8 }, (_, i) => `list-row-${i}`).map((rowKey) => (
+        <div
+          key={rowKey}
+          className="flex items-center gap-3 border-b border-border/60 px-2 py-2.5"
+        >
+          <div className="h-4 w-4 shrink-0 rounded bg-muted animate-pulse" />
+          <div className="h-3.5 min-w-0 flex-1 rounded bg-muted animate-pulse" />
+          <div className="h-5 w-5 shrink-0 rounded-full bg-muted animate-pulse" />
+          <div className="h-3 w-14 shrink-0 rounded bg-muted animate-pulse" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RouteComponent() {
+  const { t } = useTranslation();
+  const { canManageTasks } = useWorkspacePermission();
+  const { projectId, workspaceId } = Route.useParams();
+  const { taskId } = Route.useSearch();
+  const navigate = useNavigate();
+  const compactDock = useTaskerSurfaceLayout() === "dock";
+  const { data } = useGetTasks(projectId);
+  const { project, setProject } = useProjectStore();
+  const { viewMode, setViewMode } = useTaskerSurfaceViewMode();
+  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [boardSearchQuery, setBoardSearchQuery] = useState("");
+  const [isBoardSearchMounted, setIsBoardSearchMounted] = useState(false);
+  const [isBoardSearchVisible, setIsBoardSearchVisible] = useState(false);
+  const [boardSearchInput, setBoardSearchInput] =
+    useState<HTMLInputElement | null>(null);
+  const [sort, setSort] = useState<SortConfig>({
+    field: "position",
+    direction: "asc",
+  });
+
+  const { data: users } = useGetActiveWorkspaceUsers(workspaceId);
+  const { data: workspaceLabels = [] } = useGetLabelsByWorkspace(workspaceId);
+
+  const handleCloseTaskSheet = useCallback(() => {
+    navigate({
+      to: ".",
+      search: {},
+      replace: true,
+    });
+  }, [navigate]);
+
+  useEffect(() => {
+    if (data) {
+      setProject(data);
+    }
+  }, [data, setProject]);
+
+  const openBoardSearch = useCallback(() => {
+    setIsBoardSearchMounted(true);
+    window.requestAnimationFrame(() => setIsBoardSearchVisible(true));
+  }, []);
+
+  const closeBoardSearch = useCallback(() => {
+    setIsBoardSearchVisible(false);
+    window.setTimeout(() => setIsBoardSearchMounted(false), 180);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const isFindShortcut =
+        (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "f";
+
+      if (!isFindShortcut) return;
+
+      event.preventDefault();
+      openBoardSearch();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [openBoardSearch]);
+
+  useEffect(() => {
+    if (!isBoardSearchMounted) return;
+    window.requestAnimationFrame(() => boardSearchInput?.focus());
+  }, [isBoardSearchMounted, boardSearchInput]);
+
+  const {
+    filters,
+    updateFilter,
+    updateLabelFilter,
+    filteredProject,
+    hasActiveFilters,
+    clearFilters,
+  } = useTaskFiltersWithLabelsSupport(project, projectId, boardSearchQuery);
+
+  const sortedProject = useMemo(() => {
+    if (!filteredProject || sort.field === "position") return filteredProject;
+    return {
+      ...filteredProject,
+      columns: filteredProject.columns.map((column) => ({
+        ...column,
+        tasks: sortTasks(column.tasks, sort),
+      })),
+    };
+  }, [filteredProject, sort]);
+
+  const boardHeaderSearch = isBoardSearchMounted ? (
+    <div
+      className={`relative w-[240px] origin-top transition-all duration-180 ease-out ${
+        isBoardSearchVisible
+          ? "translate-y-0 scale-y-100 opacity-100"
+          : "pointer-events-none -translate-y-1 scale-y-95 opacity-0"
+      }`}
+    >
+      <Search className="-translate-y-1/2 pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 text-muted-foreground" />
+      <Input
+        ref={setBoardSearchInput}
+        value={boardSearchQuery}
+        onChange={(event) => setBoardSearchQuery(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && !boardSearchQuery.trim()) {
+            closeBoardSearch();
+          }
+        }}
+        onBlur={() => {
+          if (!boardSearchQuery.trim()) {
+            closeBoardSearch();
+          }
+        }}
+        placeholder={t("tasks:boardSearchPlaceholder")}
+        className="h-7.5 [&_[data-slot=input]]:h-7 [&_[data-slot=input]]:leading-7 [&_[data-slot=input]]:pl-8 [&_[data-slot=input]]:text-xs [&_[data-slot=input]]:placeholder:text-xs [&_[data-slot=input]]:placeholder:leading-7"
+      />
+    </div>
+  ) : null;
+
+  const boardToolbar = (
+    <BoardToolbar
+      compact={compactDock}
+      project={project}
+      filters={filters}
+      updateFilter={updateFilter}
+      updateLabelFilter={updateLabelFilter}
+      clearFilters={clearFilters}
+      hasActiveFilters={hasActiveFilters}
+      users={users}
+      workspaceLabels={workspaceLabels}
+      viewMode={viewMode === "board" ? "board" : "list"}
+      setViewMode={(mode) => {
+        setViewMode(mode);
+        if (!compactDock) {
+          void navigate({ to: `/dashboard/workspace/${workspaceId}/project/${projectId}/${mode}` });
+        }
+      }}
+      sort={sort}
+      onSortChange={setSort}
+    />
+  );
+
+  return (
+    <ProjectLayout
+      projectId={projectId}
+      workspaceId={workspaceId}
+      activeView="board"
+      headerActions={compactDock ? boardToolbar : boardHeaderSearch}
+    >
+      <PageTitle
+        title={`${project?.name} — ${viewMode === "board" ? t("tasks:view.board") : t("tasks:view.list")}`}
+        hideAppName
+      />
+      <div className="relative flex flex-col h-full min-h-0 overflow-hidden">
+        {compactDock ? null : boardToolbar}
+
+        <div className="flex h-full flex-1 overflow-hidden bg-background">
+          {sortedProject ? (
+            viewMode === "board" ? (
+              <KanbanBoard
+                project={sortedProject}
+                disableDragDrop={sort.field !== "position" || !canManageTasks()}
+              />
+            ) : (
+              <ListView
+                project={sortedProject}
+                disableDragDrop={sort.field !== "position" || !canManageTasks()}
+              />
+            )
+          ) : viewMode === "board" ? (
+            <BoardSkeleton />
+          ) : (
+            <ListSkeleton />
+          )}
+        </div>
+
+        <CreateTaskModal
+          open={isTaskModalOpen}
+          projectId={projectId}
+          onClose={() => setIsTaskModalOpen(false)}
+        />
+
+        <TaskDetailsSheet
+          taskId={taskId}
+          projectId={projectId}
+          workspaceId={workspaceId}
+          onClose={handleCloseTaskSheet}
+        />
+      </div>
+    </ProjectLayout>
+  );
+}

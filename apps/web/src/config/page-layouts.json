@@ -214,6 +214,18 @@
       ],
       "status": "ready"
     },
+    "project-tasks": {
+      "source": "src/routes/tasks.tsx",
+      "recipe": "standard",
+      "shell": "product",
+      "components": [
+        "ProjectTasksPage"
+      ],
+      "inventory": [
+        "P18"
+      ],
+      "status": "ready"
+    },
     "routines": {
       "source": "src/routes/routines.tsx",
       "recipe": "standard",

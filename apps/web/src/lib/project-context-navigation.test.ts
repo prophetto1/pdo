@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { projectContextDestinations, projectThreadReturn, withThreadReturn } from './project-context-navigation.ts'
+import { projectContextDestinations, projectNavigationDestinations, projectThreadReturn, withThreadReturn } from './project-context-navigation.ts'
 
 const a = { organizationPublicId: 'org_a', projectPublicId: 'project_a' }
 const chat = '/o/org_a/p/project_a/session/room_a/chat/child_a'
@@ -9,6 +9,13 @@ const from = (href: string) => new URLSearchParams({ from: href }).toString()
 
 test('project pages and threads expose the same eight primary destinations', () => {
   assert.deepEqual(projectContextDestinations, ['library', 'projectFiles', 'threads', 'routines', 'issues', 'knowledge', 'agents', 'skills'])
+})
+
+test('the Tasker pilot adds Tasks alongside Issues when configured', () => {
+  assert.deepEqual(projectNavigationDestinations(false), projectContextDestinations)
+  assert.deepEqual(projectNavigationDestinations(true), [
+    'library', 'projectFiles', 'threads', 'routines', 'issues', 'tasks', 'knowledge', 'agents', 'skills',
+  ])
 })
 
 test('the exact child thread survives a project page and a reload', () => {

@@ -43,6 +43,7 @@
     "@fontsource/roboto-mono": "^5.2.8",
     "@fontsource/source-code-pro": "^5.2.7",
     "@hookform/resolvers": "^5.5.7",
+    "@lia/tasker-task-surfaces": "workspace:*",
     "@material-symbols/svg-100": "0.45.10",
     "@mingcute/react": "^1.4.1",
     "@monaco-editor/react": "^4.7.0",

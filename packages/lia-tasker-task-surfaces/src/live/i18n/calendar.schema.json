@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lia.local/tasker/calendar-locale.schema.json",
+  "title": "Lia Tasker Calendar locale projection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "navigation",
+    "tasks"
+  ],
+  "properties": {
+    "navigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keyboardShortcuts"
+      ],
+      "properties": {
+        "keyboardShortcuts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "items"
+          ],
+          "properties": {
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "calendarView"
+              ],
+              "properties": {
+                "calendarView": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "calendar"
+      ],
+      "properties": {
+        "calendar": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pageTitle",
+            "title",
+            "previousMonth",
+            "nextMonth",
+            "today",
+            "noTasks",
+            "noTasksSubtitle",
+            "moreTasks",
+            "loadError",
+            "dayTasksAriaLabel",
+            "taskAriaLabel"
+          ],
+          "properties": {
+            "pageTitle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "previousMonth": {
+              "type": "string",
+              "minLength": 1
+            },
+            "nextMonth": {
+              "type": "string",
+              "minLength": 1
+            },
+            "today": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noTasks": {
+              "type": "string",
+              "minLength": 1
+            },
+            "noTasksSubtitle": {
+              "type": "string",
+              "minLength": 1
+            },
+            "moreTasks": {
+              "type": "string",
+              "minLength": 1
+            },
+            "loadError": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dayTasksAriaLabel": {
+              "type": "string",
+              "minLength": 1
+            },
+            "taskAriaLabel": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

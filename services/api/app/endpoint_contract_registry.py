@@ -3205,3 +3205,59 @@ _c(
     session="session_hash",
 )
 _c("GET", "/api/version_check", "user-session", "version", "global", "legacy", "package metadata")
+
+# --- tasker authority bridge (Tasks pilot) ---
+_c(
+    "GET",
+    "/api/o/{organization_public_id}/projects/{project_public_id}/tasker/assets/{asset_id}",
+    "user-session",
+    "projects",
+    "project",
+    "canonical",
+    "tasker_authority",
+    tenant="organization_public_id",
+    project="project_public_id",
+)
+_c(
+    "GET",
+    "/api/o/{organization_public_id}/projects/{project_public_id}/tasker/members",
+    "user-session",
+    "projects",
+    "project",
+    "canonical",
+    "tasker_authority",
+    tenant="organization_public_id",
+    project="project_public_id",
+)
+_c(
+    "POST",
+    "/api/o/{organization_public_id}/projects/{project_public_id}/tasker/authorization-codes",
+    "user-session",
+    "projects",
+    "project",
+    "canonical",
+    "tasker_authority",
+    tenant="organization_public_id",
+    project="project_public_id",
+    res="MintedCode",
+)
+_c(
+    "POST",
+    "/api/tasker/authorization-codes/redeem",
+    "service-bearer",
+    "projects",
+    "public",
+    "internal",
+    "tasker_authority",
+    req="RedeemCode",
+    res="TaskerContext",
+)
+_c(
+    "GET",
+    "/api/tasker/authority/ready",
+    "service-bearer",
+    "projects",
+    "public",
+    "internal",
+    "tasker_authority",
+)
