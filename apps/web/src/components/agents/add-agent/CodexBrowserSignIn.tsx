@@ -1,7 +1,8 @@
 // Adapted from OpenAgents BrowserAgentLogin and useRuntimeDetection.
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
+import { Snippet, SnippetAddon, SnippetCopyButton, SnippetInput } from '@/components/ai-elements/snippet'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import {
@@ -47,10 +48,12 @@ export function CodexBrowserSignIn({ account, scope }: {
   const attempt = pendingSignIn(account.data)
   const activeId = useRef<string | undefined>(undefined)
   const mounted = useRef(false)
+  const [copyStatus, setCopyStatus] = useState('')
   const { viewerId, organizationPublicId, projectPublicId } = scope
 
   useEffect(() => {
     activeId.current = attempt?.id
+    setCopyStatus('')
   }, [attempt?.id])
   useEffect(() => {
     mounted.current = true
@@ -113,7 +116,15 @@ export function CodexBrowserSignIn({ account, scope }: {
         {signInUrl ? <>
           {code && <>
             <p>Open the Codex sign-in page and enter this code.</p>
-            <code className="w-fit select-all rounded-md bg-muted px-3 py-2 font-semibold">{code}</code>
+            <Snippet code={code} className="max-w-52">
+              <SnippetInput aria-label="Codex device code" />
+              <SnippetAddon align="inline-end">
+                <SnippetCopyButton type="button" title="Copy device code" aria-label="Copy device code"
+                  onCopy={() => setCopyStatus('Device code copied.')}
+                  onError={() => setCopyStatus('Clipboard unavailable. Select the code to copy it.')} />
+              </SnippetAddon>
+            </Snippet>
+            {copyStatus && <p role="status">{copyStatus}</p>}
           </>}
           <Button asChild className="w-fit" size="sm">
             <a href={signInUrl} rel="noreferrer" target="_blank">Open Codex sign-in</a>

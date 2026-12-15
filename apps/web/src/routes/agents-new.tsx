@@ -1,10 +1,8 @@
-import { IconArrowLeft } from '@tabler/icons-react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 
 import { AgentBuilderForm } from '@/components/agents/AgentBuilderForm'
 import { AppShell } from '@/components/layout/AppShell'
-import { PageFrame, PageHeader } from '@/components/layout/PageLayout'
-import { Button } from '@/components/ui/button'
+import { PageFrame } from '@/components/layout/PageLayout'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { APP_ROUTES, projectAgentDetailRoute, projectAgentsRoute } from '@/lib/app-routes'
 import { isLocalPdoRuntime } from '@/lib/pdo-api'
@@ -40,22 +38,6 @@ export default function AgentCreatePage() {
     <AppShell stageVariant="workbench-columns">
       <ScrollArea className="min-h-0 flex-1">
         <PageFrame pageId="agents-new">
-          <PageHeader
-            title="New agent"
-            description="Creates an isolated agent home in this project's .pdo repository."
-            actions={(
-              <Button
-                className="h-8 gap-1.5 rounded-[5px]"
-                onClick={backToRoster}
-                size="sm"
-                variant="ghost"
-              >
-                <IconArrowLeft className="size-3.5" />
-                Back to agents
-              </Button>
-            )}
-          />
-
           <AgentBuilderForm
             enablePresetSetup={typeof window !== 'undefined' && isLocalPdoRuntime(window.location.href)}
             formIdPrefix="agent-create-page"

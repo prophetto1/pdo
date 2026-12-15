@@ -2,13 +2,27 @@ import { PdoApiError, pdoJson } from '@/lib/pdo-api'
 import {
   executionOptionsSearch, loadExecutionOptionPages,
   type ExecutionOptionsPage, type ExecutionOptionsRequest, type ExecutionScope,
-  type PilotPresetId,
 } from './agent-execution-option-state'
 
 export type { ExecutionBinding, ExecutionOption, ExecutionOptionsPage, ExecutionOptionsRequest, ExecutionScope } from './agent-execution-option-state'
 
+export type SetupMarketplaceMetadata = {
+  label: string
+  description: string
+  vendor: string
+  homepage: string
+  tags: string[]
+  featured: boolean
+  order: number
+  icon: string
+  binary: string | null
+  dependencies: string[]
+  platforms: string[]
+  support: string[]
+}
+
 export type SetupPreset = {
-  id: PilotPresetId | 'claude' | 'gemini' | 'deepseek' | 'grok' | 'hermes' | 'opencode' | 'openclaw'
+  id: string
   title: string
   subtitle: string
   group: 'vendor' | 'choose_provider'
@@ -19,6 +33,7 @@ export type SetupPreset = {
   runtime_label: string
   state: 'support_pending' | 'install_required' | 'connect_account' | 'choose_model' | 'detected'
   reason_code: string | null
+  marketplace?: SetupMarketplaceMetadata | null
 }
 
 export type SetupPresets = {
@@ -26,7 +41,11 @@ export type SetupPresets = {
   enabled: boolean
   revision: string
   can_manage_connections: boolean
-  host: { kind: 'local_windows'; enrollment: 'connected' | 'unbound' | 'stale' | 'unknown' }
+  host: {
+    kind: 'local_windows'
+    enrollment: 'connected' | 'unbound' | 'waiting' | 'offline' | 'stale' | 'unknown'
+    attachment?: 'attached' | 'required' | 'unknown'
+  }
   items: SetupPreset[]
 }
 

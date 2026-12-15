@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -114,7 +115,17 @@ class SetupPresetTests(unittest.TestCase):
         self.assertEqual(response.headers["cache-control"], "private, no-store")
         self.assertEqual(response.headers["vary"], "Cookie")
         body = response.json()
-        self.assertEqual(len(body["items"]), 9)
+        cards = {item["id"]: item for item in body["items"]}
+        self.assertGreater(len(cards), 9)
+        self.assertIn("hermes", cards)
+        self.assertNotIn("cursor", cards)
+        self.assertEqual(cards["claude"]["marketplace"]["label"], "Claude Code CLI")
+        self.assertEqual(cards["codex"]["marketplace"]["icon"], "codex")
+        self.assertIn("terminal", cards["codex"]["marketplace"]["description"])
+        self.assertEqual(cards["grok"]["marketplace"]["label"], "Grok Build CLI")
+        self.assertIsNone(cards["grok"]["marketplace"]["binary"])
+        self.assertNotEqual(cards["grok"]["marketplace"]["icon"], "cursor")
+        self.assertEqual(body["host"]["attachment"], "attached")
         choices = [item["id"] for item in body["items"] if item["state"] != "support_pending"]
         self.assertEqual(choices, ["codex", "glm"])
         self.assertEqual(self.resolver.calls, [])
@@ -133,6 +144,38 @@ class SetupPresetTests(unittest.TestCase):
         with TestClient(self.client.app, client=("203.0.113.1", 50000)) as remote:
             remote.cookies.set("pdo_session", "synthetic-session")
             self.assertEqual(remote.get(f"{BASE}/setup-presets").status_code, 403)
+
+    def test_unattached_project_can_browse_but_cannot_connect_or_create(self):
+        payload = self.create_body("codex")
+        self.client.app.state.repository_catalog_store.list_project_repository_paths = lambda _: {}
+        response = self.client.get(f"{BASE}/setup-presets")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["host"]["attachment"], "required")
+        cards = {item["id"]: item for item in response.json()["items"]}
+        self.assertEqual(cards["codex"]["reason_code"], "project_attachment_required")
+        self.assertEqual(cards["codex"]["state"], "support_pending")
+        self.assertEqual(self.client.get(f"{BASE}/setup-presets/codex/account").status_code, 409)
+        self.assertEqual(self.client.post(f"{BASE}/setup-presets/codex/sign-in", json={"method": "browser"}).status_code, 409)
+        self.assertEqual(self.client.post(BASE, json=payload).status_code, 409)
+        self.codex_setup.start.assert_not_awaited()
+        self.create.assert_not_called()
+
+    def test_scoped_daemon_contact_reports_observation_without_claiming_readiness(self):
+        now = datetime.now(UTC)
+        connected = now - timedelta(minutes=4)
+        rows = [SimpleNamespace(
+            status="active", last_connected_at=connected, last_seen_at=connected, last_disconnected_at=None,
+        )]
+        list_bindings = Mock(return_value=rows)
+        self.client.app.state.local_runtime_binding_store = SimpleNamespace(list_bindings=list_bindings)
+        self.assertEqual(self.client.get(f"{BASE}/setup-presets").json()["host"]["enrollment"], "stale")
+        list_bindings.assert_called_once_with(organization_id="org-internal", project_id="project-internal")
+        rows[0].last_disconnected_at = now
+        self.assertEqual(self.client.get(f"{BASE}/setup-presets").json()["host"]["enrollment"], "offline")
+        rows[0].last_disconnected_at = None
+        rows[0].last_seen_at = now
+        self.assertEqual(self.client.get(f"{BASE}/setup-presets").json()["host"]["enrollment"], "connected")
+        self.codex_setup.status.assert_not_awaited()
 
     def test_exact_scope_excludes_pending_flash_and_legacy_glm(self):
         response = self.options(setup_preset_id="glm", connection_id=GLM_CONNECTION)

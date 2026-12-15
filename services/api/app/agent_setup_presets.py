@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from app.agent_execution_options import Binding, NATIVE_BINDING, revision
+from app.openagents_add_agent_catalog import MarketplaceMetadata, list_marketplace_entries
 from app.provider_connections import ProviderConnection
 
 PresetId = Literal["codex", "claude", "gemini", "deepseek", "grok", "glm", "hermes", "opencode", "openclaw"]
@@ -18,7 +19,7 @@ GLM_PILOT_VARIANT = "low"
 
 
 class SetupPresetItem(BaseModel):
-    id: PresetId
+    id: str
     title: str
     subtitle: str
     group: Literal["vendor", "choose_provider"]
@@ -30,13 +31,15 @@ class SetupPresetItem(BaseModel):
     state: PresetState = "support_pending"
     reason_code: Literal[
         "qualification_pending", "runtime_unavailable", "cli_missing", "account_checked_at_launch",
-        "connection_required",
+        "connection_required", "project_attachment_required",
     ] | None = "qualification_pending"
+    marketplace: MarketplaceMetadata | None = None
 
 
 class SetupPresetHost(BaseModel):
     kind: Literal["local_windows"] = "local_windows"
-    enrollment: Literal["connected", "unbound", "stale", "unknown"] = "unknown"
+    enrollment: Literal["connected", "unbound", "waiting", "offline", "stale", "unknown"] = "unknown"
+    attachment: Literal["attached", "required", "unknown"] = "unknown"
 
 
 class SetupPresetsResponse(BaseModel):
@@ -117,14 +120,50 @@ def allows_new_binding(
     return purpose == "rebind" and "glm" in enabled and matches_preset("glm", binding, connection)
 
 
+# Gemini maps to the approved Antigravity runtime. Grok has its own product card.
+_DONOR_ALIASES = {"antigravity": "gemini"}
+
+
+def _marketplace_presets() -> tuple[SetupPresetItem, ...]:
+    donor = list_marketplace_entries()
+    visible = {
+        _DONOR_ALIASES.get(name, name): metadata
+        for name, metadata in donor if name not in {"gemini", "cursor"}
+    }
+    visible["glm"] = MarketplaceMetadata(
+        label="GLM", description="Z.AI Standard model access using a verified organization API key.",
+        vendor="Z.AI", homepage="https://z.ai/", tags=("model API", "coding", "z.ai"), order=10,
+    )
+    visible["grok"] = MarketplaceMetadata(
+        label="Grok Build CLI", vendor="xAI",
+        description="Grok's unified coding CLI. The PDO integration is pending.",
+        homepage="https://x.ai/build",
+        tags=("coding", "cli"), featured=True, order=4,
+    )
+    mapped = [
+        preset.model_copy(update={"marketplace": visible.pop(preset.id, None)}) for preset in _PRESETS
+    ]
+    mapped.extend(
+        SetupPresetItem(
+            id=name, title=info.label, subtitle=info.vendor, group="choose_provider",
+            runtime_label=info.dependencies[0] if info.dependencies else "Built-in",
+            marketplace=info,
+        )
+        for name, info in visible.items()
+    )
+    return tuple(mapped)
+
+
 def build_setup_presets(
     configured: frozenset[str], active: frozenset[str], *, can_manage: bool,
     codex_installed: bool, glm_has_connection: bool, host: SetupPresetHost,
 ) -> SetupPresetsResponse:
     items = []
-    for preset in _PRESETS if configured else ():
+    for preset in _marketplace_presets() if configured else ():
         item = preset
-        if preset.id == "codex" and preset.id in active:
+        if host.attachment == "required" and preset.id in active:
+            item = preset.model_copy(update={"reason_code": "project_attachment_required"})
+        elif preset.id == "codex" and preset.id in active:
             item = preset.model_copy(update={
                 "provider_ids": ("openai",), "auth_modes": ("native_account",),
                 "state": "detected" if codex_installed else "install_required",

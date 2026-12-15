@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { AgentExecutionSetup } from '@/components/agents/add-agent/AgentExecutionSetup'
+import type { SetupName } from '@/components/agents/add-agent/AgentSetupNameFields'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
@@ -43,7 +44,6 @@ function ScopedAgentBuilderForm({ formIdPrefix, onCancel, onCreated, onPendingCh
   const [state, setState] = useState<ProjectAgentDraft>(defaultProjectAgentDraft)
   const [presetId, setPresetId] = useState<PilotPresetId | null>(null)
   const [defining, setDefining] = useState(false)
-  const [handleEdited, setHandleEdited] = useState(false)
   const [instructionError, setInstructionError] = useState(false)
   const [reconciling, setReconciling] = useState(false)
   const [recoveryMessage, setRecoveryMessage] = useState('')
@@ -110,9 +110,9 @@ function ScopedAgentBuilderForm({ formIdPrefix, onCancel, onCreated, onPendingCh
     const row = rows.find(item => item.option_id === id)
     if (row?.selectable) setState(current => selectExecutionOption(current, row))
   }
-  function continueSetup(nextPreset: PilotPresetId, option: ExecutionOption) {
-    if (codexAccountRequired) create.reset()
-    setState(current => selectExecutionOption(current, option))
+  function continueSetup(nextPreset: PilotPresetId, option: ExecutionOption, name: SetupName) {
+    if (create.isError && !unknown) create.reset()
+    setState(current => selectExecutionOption({ ...current, ...name }, option))
     setPresetId(nextPreset)
     setDefining(true)
   }
@@ -173,18 +173,14 @@ function ScopedAgentBuilderForm({ formIdPrefix, onCancel, onCreated, onPendingCh
   const formBody = <div className={cn('grid min-w-0', isDialog ? 'gap-3' : 'gap-4')}>
     {usePilot && <h2 className="text-base font-semibold" ref={definitionHeading} tabIndex={-1}>Define the agent</h2>}
     <FieldGroup className="!gap-3 grid min-w-0 grid-cols-1 sm:grid-cols-2">
-      <Field className="gap-1.5 sm:col-span-2">
-        <FieldLabel htmlFor={fieldId('label')}>{usePilot ? 'Display name' : 'Name'}</FieldLabel>
+      {usePilot ? <div className="min-w-0 rounded-md border border-border px-3 py-2 text-sm sm:col-span-2" aria-label="Agent name">
+        <p className="break-words font-medium">{state.label}</p>
+        <p className="break-all font-mono text-xs text-muted-foreground">{state.name}</p>
+      </div> : <Field className="gap-1.5 sm:col-span-2">
+        <FieldLabel htmlFor={fieldId('label')}>Name</FieldLabel>
         <Input autoComplete="off" autoFocus={isDialog} className="h-10 w-full" id={fieldId('label')} maxLength={200}
-          onChange={event => { const label = event.currentTarget.value; setState(current => ({ ...current, label, name: handleEdited ? current.name : generatedProjectAgentName(label) })) }}
+          onChange={event => { const label = event.currentTarget.value; setState(current => ({ ...current, label, name: generatedProjectAgentName(label) })) }}
           placeholder="Researcher" value={state.label} />
-      </Field>
-      {usePilot && <Field className="gap-1.5">
-        <FieldLabel htmlFor={fieldId('handle')}>Handle</FieldLabel>
-        <Input autoComplete="off" id={fieldId('handle')} maxLength={63} value={state.name}
-          aria-invalid={Boolean(state.name) && !nameValid}
-          onChange={event => { const name = event.target.value; setHandleEdited(true); setState(current => ({ ...current, name })) }} />
-        {state.name && !nameValid && <FieldDescription>Start with a lowercase letter. Use lowercase letters, numbers, hyphens, and underscores.</FieldDescription>}
       </Field>}
       <Field className="min-w-0 gap-1.5 sm:col-span-2">
         <FieldLabel htmlFor={fieldId('execution')}>Execution option</FieldLabel>
@@ -255,14 +251,14 @@ function ScopedAgentBuilderForm({ formIdPrefix, onCancel, onCreated, onPendingCh
     </DialogFooter>
   </form>
   return usePilot && presets.data ? <>
-    <div hidden={defining}>
+    <div hidden={defining} className={defining ? 'hidden' : undefined}>
       {codexAccountRequired && <Alert variant="destructive" className="mb-4">
         <AlertTitle>Check your Codex sign-in</AlertTitle>
         <AlertDescription>Your agent details have been kept.</AlertDescription>
       </Alert>}
-      <AgentExecutionSetup catalog={presets.data} scope={scope} onCancel={onCancel}
-        onContinue={continueSetup} onRecheck={() => { void presets.refetch() }} />
+      <AgentExecutionSetup catalog={presets.data} scope={scope} active={!defining} checking={presets.isFetching}
+        onCancel={onCancel} onContinue={continueSetup} onRecheck={() => { void presets.refetch() }} />
     </div>
     {defining && form}
-  </> : form
+  </> : <>{!isDialog && <h1 className="text-xl font-semibold">New agent</h1>}{form}</>
 }

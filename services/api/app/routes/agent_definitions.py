@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 import os
 import stat
-from datetime import datetime
+from datetime import UTC, datetime
 from hashlib import sha256
 from time import perf_counter
 from typing import Annotated, Any, Literal
@@ -55,6 +55,7 @@ from app.auth.tenancy import (
 from app.codex_account_setup import (
     AccountScope, CodexAccountSetup, CodexAccountView, CodexSignInBusy, CodexSignInRequest, probe_codex_account,
 )
+from app.local_runtime_gateway.frames import STALE_AFTER_SECONDS
 from app.observability import get_tracer
 from app.pdo_repository import (
     PdoRepositoryError,
@@ -794,6 +795,44 @@ def _require_released_binding(
         raise ExecutionOptionsError("agent_setup.pairing_unavailable")
 
 
+def _setup_host(request: Request, ctx: ProjectContext, *, configured: bool) -> SetupPresetHost:
+    if not configured:
+        return SetupPresetHost()
+    attachment: Literal["attached", "required"] = "attached"
+    try:
+        _require_setup_project(request, ctx)
+    except HTTPException as error:
+        if error.status_code != 409 or not isinstance(error.detail, dict) or error.detail.get("code") != (
+            "pdo_repository_not_attached"
+        ):
+            raise
+        attachment = "required"
+    store = getattr(request.app.state, "local_runtime_binding_store", None)
+    if store is None:
+        return SetupPresetHost(attachment=attachment)
+
+    bindings = store.list_bindings(organization_id=ctx.organization_id, project_id=ctx.project_id)
+    now = datetime.now(UTC)
+    states = set()
+    for binding in bindings:
+        if binding.status != "active":
+            continue
+        connected = binding.last_connected_at
+        disconnected = binding.last_disconnected_at
+        if connected is None:
+            states.add("waiting")
+        elif disconnected is not None and disconnected >= connected:
+            states.add("offline")
+        else:
+            contact = max(connected, binding.last_seen_at or connected)
+            age = (now - contact).total_seconds()
+            states.add("connected" if 0 <= age < STALE_AFTER_SECONDS else "stale")
+    for state in ("connected", "waiting", "stale", "offline"):
+        if state in states:
+            return SetupPresetHost(attachment=attachment, enrollment=state)
+    return SetupPresetHost(attachment=attachment, enrollment="unbound")
+
+
 @router.get("/setup-presets", response_model=SetupPresetsResponse)
 def get_setup_presets(
     request: Request, response: Response,
@@ -811,17 +850,10 @@ def get_setup_presets(
         ) as span:
             try:
                 configured, active = _setup_release(request)
-                if configured:
-                    _require_setup_project(request, ctx)
+                host = _setup_host(request, ctx, configured=bool(configured))
                 owners = _option_owners(request, catalog_display=True)
-                host = SetupPresetHost()
-                store = getattr(request.app.state, "local_runtime_binding_store", None)
-                if configured and store is not None and not store.list_bindings(
-                    organization_id=ctx.organization_id, project_id=ctx.project_id,
-                ):
-                    host = SetupPresetHost(enrollment="unbound")
                 glm_has_connection = False
-                if "glm" in active:
+                if host.attachment == "attached" and "glm" in active:
                     owners.require_provider()
                     glm_has_connection = any(
                         row.organization_id == ctx.organization_id and is_glm_standard_connection(row)
@@ -830,7 +862,7 @@ def get_setup_presets(
                     )
                 result = build_setup_presets(
                     configured, active, can_manage=ctx.organization_membership_role == "owner",
-                    codex_installed="codex" in active and owners.installed("codex"),
+                    codex_installed=host.attachment == "attached" and "codex" in active and owners.installed("codex"),
                     glm_has_connection=glm_has_connection, host=host,
                 )
                 outcome = "ok" if result.enabled else "disabled"

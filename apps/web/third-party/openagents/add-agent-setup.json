@@ -95,6 +95,681 @@
       "adaptation": "Adapted exact device URL/code recognition, one-attempt ownership and account verification after exit. Native browser login uses the structured Codex app-server.",
       "license": "MIT",
       "license_basis": "packages/agent-connector/package.json"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/index.tsx",
+      "target": "apps/web/src/components/agents/add-agent/AgentPresetGallery.tsx",
+      "blob": "f70ac89566509a3cce60f87f2c60a23e384bb019",
+      "source_sha256_lf": "3cea60cafd67dd9a04d4c55096c8a267e4b504235b3657ff895ad1b9b33fd44f",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Market composition"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/use-marketplace.ts",
+      "target": "apps/web/src/components/agents/add-agent/AgentPresetGallery.tsx",
+      "blob": "a7bd7575782a6fae917370caf913f276e41085b6",
+      "source_sha256_lf": "d8a4d2f43f069f95f01448457179a85e2d10a920d140e3a777e7519339979c93",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Search, filters and projection scoped to PDO"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/entry-meta.ts",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/entry-meta.ts",
+      "blob": "864b2869bb4685079850253758aaa03394bb9f0c",
+      "source_sha256_lf": "5981bd158061c9ff02a242e3520be7ea7509c44f04384b7b48db7b674b54be40",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Metadata and matching helpers"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/categories.ts",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/entry-meta.ts",
+      "blob": "2c7e17b13eae113c2a64c73850fbc2491cc900b1",
+      "source_sha256_lf": "40cd392032bd21efdbd234481956a0b8c8ea8ec49605d4737fd41cbbf3c1d3a0",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Tag categories"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/components/marketplace-hero.tsx",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/marketplace-hero.tsx",
+      "blob": "a5cb13e7305576083a91006b7eb929a644be31a1",
+      "source_sha256_lf": "2634b1ade4054aee374b57e6ff631c1318ad2a187fc3cfe2718813097f412718",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Carousel and differentiated supported actions"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/use-hero-carousel.ts",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/use-hero-carousel.ts",
+      "blob": "7b9394c1475f42595d3fe986b2435d4064657d2d",
+      "source_sha256_lf": "c7a648c115401a05771e4664a3211197f1f75b83e9ec38d64713f441552df2d5",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Carousel state and reduced-motion handling"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/components/marketplace-grid.tsx",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/marketplace-grid.tsx",
+      "blob": "f8424c5c39656cba2cfea75c9df070cf0c4935eb",
+      "source_sha256_lf": "f51b3b1f54267fe96b9d24b4e4a77bcf9db4958b0c3fadf00c9f479517edf31a",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Card hierarchy, titles and action placement"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/components/agent-status-badge.tsx",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/marketplace-grid.tsx",
+      "blob": "b7b1c752df65014629cd40f53a3942406b9a174f",
+      "source_sha256_lf": "cf8565ea9bae2400a94959d7385178db62b489908c3fd44ac37309d852d36510",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Actual PDO install and setup state"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/components/agent-action-button.tsx",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/marketplace-grid.tsx",
+      "blob": "63f1056b1d817eeca7d556c922f8f807143d4d39",
+      "source_sha256_lf": "8022cfbeaadc2eb9eec7de6b6ef59dfb834a1d714baa8f1033a9fd7819d84d5a",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Installed Manage, install guide and Add"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/components/marketplace-table.tsx",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/marketplace-table.tsx",
+      "blob": "2d72d12e30ccb7aa8a5d82801b13bf64111db5f4",
+      "source_sha256_lf": "7ec9698c3de25af70c28ed70a80c1955ac40c26daeefc6e2d0ac165c9e251ece",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "List renderer"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/components/marketplace-toolbar.tsx",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/marketplace-toolbar.tsx",
+      "blob": "fa33485640e23cefe50a38bfb7efe3e8b45e78e2",
+      "source_sha256_lf": "ab3dd6bf119d1c24f1cc7d034b4ef1a8b3ce63dcf76020f6c99c88f37cd96fb4",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Search, sort and grid/list toggle"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/components/marketplace-categories.tsx",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/marketplace-toolbar.tsx",
+      "blob": "2684d4d550cadf0a713f549bf93d644d0e5ae9a0",
+      "source_sha256_lf": "a7f52e7a65f12c555d35781d49e7bd91c2ca3687c4b12b66a109d59cbba7d32d",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Tag filter controls"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/detail/detail-header.tsx",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/marketplace-detail.tsx",
+      "blob": "82785612c17eaf870843df76348fbbdff0dc71c1",
+      "source_sha256_lf": "2ef2002aaf434571775d95f24abde81a8a919996f87c6e270442673e9b77f709",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Reference details"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/detail/detail-overview.tsx",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/marketplace-detail.tsx",
+      "blob": "60905172a3a1f20a94ccdf54eef3e49ab8ebedd3",
+      "source_sha256_lf": "59efd2a59af9c4206542569c35be7b6780096a357d099cd135ccd4418567918d",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Overview and source links"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/detail/detail-requirements.tsx",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/marketplace-detail.tsx",
+      "blob": "a0f577c7eda851897d11c1067ef289a4e1a63d5a",
+      "source_sha256_lf": "5afea56523a92389a668c6ca1615c78c06edc84f6550f20e4114c3cad8822aa1",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Runtime requirements from pinned data"
+    },
+    {
+      "source": "packages/launcher/src/renderer/components/AgentIcon.tsx",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/agent-icon.tsx",
+      "blob": "51f2b7a188f897936453136855946905913c9b49",
+      "source_sha256_lf": "421775df7428ab8981313eaa87422be5cd1ce9399be1fdaa00c766288c60ff2a",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Bundled icon shape and mono mask"
+    },
+    {
+      "source": "workspace/frontend/components/agents/agent-setup-wizard.tsx",
+      "target": "apps/web/src/components/agents/add-agent/AgentExecutionSetup.tsx",
+      "blob": "c7c6683e8ba1b2995efc3a70cdf7464ca19d1ab0",
+      "source_sha256_lf": "60b31fd905d31fcd9124aebe27d29a84e468524b212527edfad2f426edc11c43",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Name then Connect before the single PDO create"
+    },
+    {
+      "source": "workspace/frontend/components/agents/agent-setup-name-fields.tsx",
+      "target": "apps/web/src/components/agents/add-agent/AgentSetupNameFields.tsx",
+      "blob": "a25bd7e4c13ac4687cb7d34ec3f64377e40e0b7a",
+      "source_sha256_lf": "8495aa02d606d19be139a896733d38970d93579c7af839bfa3ca030ac148d394",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Name field and availability with a PDO handle"
+    },
+    {
+      "source": "workspace/frontend/components/agents/use-agent-submit.ts",
+      "target": "apps/web/src/components/agents/AgentBuilderForm.tsx",
+      "blob": "26337b3e50dad7de77cb90e04fe8c4efc9b2e6aa",
+      "source_sha256_lf": "9720ad191db7112d851a0905a2da9798ef72f442879ba9b1861388118c80f699",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Carry draft context into scoped PDO create"
+    },
+    {
+      "source": "workspace/backend/app/services/agent_registry.py",
+      "target": "services/api/app/openagents_add_agent_catalog.py",
+      "blob": "96f3d68a6e908821294e255f6b932e8695b16081",
+      "source_sha256_lf": "63fa5700f73a8f21941227f00839019fadfba993172ce1d75c6df89b1e54e2bb",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Pinned registry summary/detail, filtering and sorting"
+    },
+    {
+      "source": "workspace/backend/app/routers/network.py",
+      "target": "services/api/app/routes/agent_definitions.py",
+      "blob": "b4bf8d722caddc86b3c7264fa2e848eae64e8024",
+      "source_sha256_lf": "6ec463be236f69311ab9cf88f2208fe20e22617269cf22e5f26c2aec79eff3b9",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Catalog read projection with project writer scope"
+    },
+    {
+      "source": "workspace/backend/app/routers/nodes.py",
+      "target": "services/api/app/routes/agent_definitions.py",
+      "blob": "7aea6aff6b4df4bf035467a8375ede9b1156e1f9",
+      "source_sha256_lf": "5f1e788a6a88e1facf5aef2c8f00fa74c9008f939cc855567eab915c8489f746",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Scoped attempt, name and readiness mapping to the PDO handlers"
+    },
+    {
+      "source": "registry/aider.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "50a4d262c99e4e29cffb37561a9b882c476e59c4",
+      "source_sha256_lf": "847c4baf79ba9686585bf0ca3c4e206b051c1e885770bf53abdd8427b704cc32",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/amp.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "54fafc9361965808819bb9c4f1a67cdc0a5f6931",
+      "source_sha256_lf": "17898b61e7c14bf76055af4fb80e16490926ce77463072677090a36697eb59f7",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/antigravity.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "a5f9d23c728ed1a3e12a8ced39ce2f837169e04d",
+      "source_sha256_lf": "cfc850a7aaed94987dada4a1f520c1820afd032874a4af6636717773ba799458",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/claude.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "e9db56247305cda83ea510fc2dd73fdd7f050c3e",
+      "source_sha256_lf": "85c9166d54e3223e3951b53ed444132c8efc620dfe1aab8f5b9951abc1bef226",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/cline.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "907652d92c0b6a350429422f96e1e92c0bfb0bc1",
+      "source_sha256_lf": "531c5f01da9fe1ab6a7689d0b3d7203b13c36ef1f1c74a3e95531a7251137c3e",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/codearts.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "d62de3fc38ebddf38930b41a91fdd8caf5e130ce",
+      "source_sha256_lf": "e8231ae40bdb8f83f744e0d3a6b32a14c8eb1598e7980cd56861d14a54bffcbf",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/codebuddy.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "b52a02c8a410941809f12918332a9fc7b01a3238",
+      "source_sha256_lf": "50927a22f85d90860086a81df39c0677a6ce90131afdc8a14e7dcb923406bd77",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/codex.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "81e18a2d4f95b87644665da251fcc4cb36acb840",
+      "source_sha256_lf": "aa0ac49cd5b2cb4ab2a6d778e2b9154c2e4d17e8fea106785d717790b42eaa98",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/commandcode.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "88c144bf8c25e3a36eb549539b61af4da9ca73a2",
+      "source_sha256_lf": "84cc5dfaddc47285707ae48da53bf264a1d960c6f53564ad990eeaf3f6099526",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/copilot.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "c2c3b70c1528259c31063db13aebeafe18a719f9",
+      "source_sha256_lf": "76025f91a6d98305804b39ef4f6c3681d001077875a56dff16f6e70a1a849dcd",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/cursor.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "16e1a01fd148f480e2f9e1a707298539212aa9ab",
+      "source_sha256_lf": "11c01b41134c9f8f799a003c674bc5afd33933c1cc7b5541676c516aaef3dc76",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/deepseek.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "446e9e7d7749a0a16c5c238bb376a7d594ee48f1",
+      "source_sha256_lf": "0c0ad89ca55e98ae033d0907228b470c5d6fbfcb911860cc8d2356c4bf4662c2",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/gemini.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "4840e46819c916d7628714cb3b39cdcfca285150",
+      "source_sha256_lf": "8bb00a08385c10821e28822096ec153dd68f8db8268eb73fb1ad06a9237e33af",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/goose.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "91270cc0bf090f904bc52be72d805a852ac2de9a",
+      "source_sha256_lf": "d41edc87a933f8d1a658b101925ad9e2d59a88a1ee6ac844630886f8339bfb68",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/hermes.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "818bf7f99b57147f84a435d9aa19da6225524e95",
+      "source_sha256_lf": "83558a91826dc7bf13b57920200d45baa4e48e1591398c0c582cd031176a57bc",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/kimi.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "ab207229b306105df4ccf2c9d31d0b95d3470f57",
+      "source_sha256_lf": "6a423749d47003d12d29c8adc1095e675dbdf6ffd4ccca236c563c97b88723e1",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/kiro.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "343afbe6de0a13f3f012697d9edeaac53b58142c",
+      "source_sha256_lf": "b1c6442cbb69c0042f6e871dae31b2d06407ba58b851907b5eb9255d89f37c4b",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/mimo-code.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "a202ecf6f2231544f1dbc832b3e8e07a91bd34cc",
+      "source_sha256_lf": "83773b3655dd500b077db6ff941106f8074845b02775d36109eeb257c71f8a99",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/nanoclaw.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "34bccecd328e208d886f9393f5470d71ccd75f8f",
+      "source_sha256_lf": "bf830b918099473049c7084b3d6e1c6f97e0a68b7273c93944b9c487e7ccc862",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/openclaw.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "912729d7df7ed41d1b53a82340429de236229d19",
+      "source_sha256_lf": "4543148858ffed5c42797872356c2e8192551283085f28b29e86394e0161deaa",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/opencode.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "ad257ac3234ba472683f39113b1d4f4930b19ca7",
+      "source_sha256_lf": "cd13b82bbc2d82702d8636c27b29e2582ba9ddf571871b2f7cdecc982e9a6743",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/openworker.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "f7e62bf74f7dbf3cf49aea15ebfe8fc8acff7dd3",
+      "source_sha256_lf": "0a2769319bb469dd65c00e634916ddeee06f0cdd435fb23ae45a06f94b8af30d",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/pi.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "b4678d9744562f083435f8b6d8daae4fdae0c6d4",
+      "source_sha256_lf": "1d5dcaf403c5c972c173323c90a7faecf6ce07731190892ad00811e250907d89",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/qoder-cn.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "260fc0b2d724af494c9ee06a7ea6ecda9053c04e",
+      "source_sha256_lf": "be1d7aa8045d3098f6d922ca975c04cb500ff185324974d74f5c2a01862e78af",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/qoder.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "0c2b362229451aca0fb5ec1bd16de3633e54ff53",
+      "source_sha256_lf": "66f9028b25a1a6a5f784b752c1cf5de4f30d7eb9d21b62076801918f1b64bcbc",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/qwen-code.json",
+      "target": "services/api/app/openagents_add_agent_catalog.json",
+      "blob": "510813680acfcf9d194f1f95bc0a0ad8ad7bf38c",
+      "source_sha256_lf": "91fbed5fefe2b451c326d252c73c08da5db099625dc56a5388cab95d26b8830f",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Approved public descriptive fields only"
+    },
+    {
+      "source": "registry/icons/aider.svg",
+      "target": "apps/web/public/openagents-add-agent/aider.svg",
+      "blob": "536f3789a7f0f08c2e277b35c80f833982bc198a",
+      "source_sha256_lf": "27ad0cc4bd9b12f667f30647413c38e270eeb0518e60a3ea2577e700cf22b08e",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/amp.svg",
+      "target": "apps/web/public/openagents-add-agent/amp.svg",
+      "blob": "085e40dfbabde89ba8ae570e4426417c04eb1d4d",
+      "source_sha256_lf": "aad7b78acf4330826c064bfcc2a496e39bd5b28a6a2cf028e20762170b6aa3a4",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/antigravity.svg",
+      "target": "apps/web/public/openagents-add-agent/antigravity.svg",
+      "blob": "7be5907b047eee7a96ccce6e421a19cd2a7cc3a9",
+      "source_sha256_lf": "a0da289a640ef12caa4a6cb8b7bc5474cee7c4c671e398b9a9acccc3597cbe50",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/claude.svg",
+      "target": "apps/web/public/openagents-add-agent/claude.svg",
+      "blob": "0f2e116b656239eccce9f26b62874a397c373c31",
+      "source_sha256_lf": "c3b278495d20a2e89645f89b9149f2c085faeeed348d7f49e8b7620026aa8b98",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/cline.svg",
+      "target": "apps/web/public/openagents-add-agent/cline.svg",
+      "blob": "8157d52681652c482efbe8752e4ea193630cf163",
+      "source_sha256_lf": "ee39fb47c5b9b004dfd4a2bea97232f016715c8d974a58b4c0925f91ea47794d",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/codearts.svg",
+      "target": "apps/web/public/openagents-add-agent/codearts.svg",
+      "blob": "e38bfbc1fc2efe6ad358bd4508ef507bd126eaf4",
+      "source_sha256_lf": "b297368c5578e71a0539d6455214f58227b269a72c2f48abb2d28db75ff88a84",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/codebuddy.svg",
+      "target": "apps/web/public/openagents-add-agent/codebuddy.svg",
+      "blob": "7d569223716170a912e63b596d2ddfeffb76429f",
+      "source_sha256_lf": "dd8aa855627024a5217836cdaebecb8adf220e84cb6b50fec2dbac115abb326c",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/codex.svg",
+      "target": "apps/web/public/openagents-add-agent/codex.svg",
+      "blob": "a840e537e49aa0533547fbc13074b506853874ee",
+      "source_sha256_lf": "266e7a65f57e0a0fdd31b74b7cc587a279306d3772408907bccdebd4db4bbf20",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/commandcode.svg",
+      "target": "apps/web/public/openagents-add-agent/commandcode.svg",
+      "blob": "1d5b24a23b77c7fe6a97697101e553296c5f456a",
+      "source_sha256_lf": "1a0b4e28302a8b06ce0bd0db8f2bd8a37c2a7f4c52e383406601d08e90be1860",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/copilot.svg",
+      "target": "apps/web/public/openagents-add-agent/copilot.svg",
+      "blob": "100895ccd52b743ec175c870c83d9bacdb7b51bb",
+      "source_sha256_lf": "3343bf8a006147270b63f316c2f62fef4f52f98c02352e4f8cfb574b2d80d988",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/cursor.svg",
+      "target": "apps/web/public/openagents-add-agent/cursor.svg",
+      "blob": "6cf0a06d47f247dda703d4cda2855ae11273df35",
+      "source_sha256_lf": "2f4f0894b48b778fc5c8ea91fa14effd52de32f49f3741ead55f1262a44c1290",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/deepseek.svg",
+      "target": "apps/web/public/openagents-add-agent/deepseek.svg",
+      "blob": "8b1cc05976ea8f77e902eb79b204ec673bb4116b",
+      "source_sha256_lf": "740279edfd20608deb5b503a87895da2c23b3b611cd9e7f66b47e7c0d184e0ad",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/default.svg",
+      "target": "apps/web/public/openagents-add-agent/default.svg",
+      "blob": "d7182e54d8d1f3a0cf8ef891d78b5d5066763876",
+      "source_sha256_lf": "f472d9c74d1c3fc8e3ae274644898a5ba880bb346922dd1c2689a1f4e50331d7",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/gemini.svg",
+      "target": "apps/web/public/openagents-add-agent/gemini.svg",
+      "blob": "ccd490d982c1ebdd5becf31cfd23ab472ad725cb",
+      "source_sha256_lf": "e34d3eb6c6f061b419d9cd5d12c85c24494d15782b1b09b9a05f3a79cf109c74",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/goose.svg",
+      "target": "apps/web/public/openagents-add-agent/goose.svg",
+      "blob": "3600dd20d938c20731b1f6020d1f96595dc15ae2",
+      "source_sha256_lf": "3742f9cd787f8264d80bfe42b0c5041510e850de8b7f458502ac6d1d886c8e9c",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/hermes.svg",
+      "target": "apps/web/public/openagents-add-agent/hermes.svg",
+      "blob": "d321f08ce0c52f4a663960565038bbc2a54a48d2",
+      "source_sha256_lf": "15496aafa743342abc62066813591931e391f44dabfabfb341212898494772ff",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/kimi.svg",
+      "target": "apps/web/public/openagents-add-agent/kimi.svg",
+      "blob": "76d4811d80aadc0e85ead3004c9143c44ba17337",
+      "source_sha256_lf": "773005766e64f0c50e7b25d00e48d2e9c56671a54e147ebda5f3df89a1156f00",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/kiro.svg",
+      "target": "apps/web/public/openagents-add-agent/kiro.svg",
+      "blob": "a37df42e7a39474277d6d4dc330c95486abbdf11",
+      "source_sha256_lf": "b44f274e882d5227c962fddce4c1951d9fbe82d7b27aebcade9b804a0bef8adb",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/mimo-code.svg",
+      "target": "apps/web/public/openagents-add-agent/mimo-code.svg",
+      "blob": "995c54944aa85a7a4dc373a8230ea0433a682472",
+      "source_sha256_lf": "3103877ddb4e745f5286db1a58fc18364bcbb998db95385949dfff3387ec6fb5",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/nanoclaw.svg",
+      "target": "apps/web/public/openagents-add-agent/nanoclaw.svg",
+      "blob": "6032ae3216b0cd7ad3c06b224603287c99836ce9",
+      "source_sha256_lf": "1a15aae227bf3a181eb4e35db57474d1c0b0c5671256a2373ec3e052c6f93124",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/openclaw.svg",
+      "target": "apps/web/public/openagents-add-agent/openclaw.svg",
+      "blob": "a58ee98ceda69aa686d06f0437c71f184ab13c67",
+      "source_sha256_lf": "482537e4deb1183eca25e03656c2c7623a7192981a72085a9abbf4ccca409677",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/opencode.svg",
+      "target": "apps/web/public/openagents-add-agent/opencode.svg",
+      "blob": "9ab41b86e82568326a974230b08b06358bd76c16",
+      "source_sha256_lf": "42d1b81aa07ac0ad9f1b6099052922e9df42c0beb615c381fe1c84d68ec16232",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/openworker.svg",
+      "target": "apps/web/public/openagents-add-agent/openworker.svg",
+      "blob": "d5b463bb3a0fb42d8930e98c40a8aa8b8f63627e",
+      "source_sha256_lf": "639ea4e516ba8f08b2a8bf5a032f311ef04b0396048096db4466bf32c80e93b3",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/pi.svg",
+      "target": "apps/web/public/openagents-add-agent/pi.svg",
+      "blob": "46b9c4062a0831b36807829e76a9d5f9f485bcda",
+      "source_sha256_lf": "374b675745da55c7f75b409f50946b126c901048ff2a0bc540103f913148fe75",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/qoder-cn.svg",
+      "target": "apps/web/public/openagents-add-agent/qoder-cn.svg",
+      "blob": "061f36ad7275df30ac472b39b491f743e836d5f3",
+      "source_sha256_lf": "9fc9e1ff7335315d6d7dca810b77450bc49e98b32e81cf7cea06eb9693c1f1c7",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/qoder.svg",
+      "target": "apps/web/public/openagents-add-agent/qoder.svg",
+      "blob": "061f36ad7275df30ac472b39b491f743e836d5f3",
+      "source_sha256_lf": "9fc9e1ff7335315d6d7dca810b77450bc49e98b32e81cf7cea06eb9693c1f1c7",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
+    },
+    {
+      "source": "registry/icons/qwen-code.svg",
+      "target": "apps/web/public/openagents-add-agent/qwen-code.svg",
+      "blob": "0e7f9c0a28c3f47f31f228f4f224988ddf750460",
+      "source_sha256_lf": "ae5dc6a5ff8fced8789a53c8d70e7607e52a14694331f04738f9e4502b60f84a",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Unmodified pinned SVG"
     }
   ]
 }
