@@ -1,13 +1,13 @@
 import { Plus, X } from 'lucide-react'
 import { createContext, useContext, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
-import { Link, matchPath, Outlet, useLocation, useNavigate, useNavigation, useNavigationType } from 'react-router'
+import { createPath, Link, matchPath, Outlet, parsePath, useLocation, useNavigate, useNavigation, useNavigationType } from 'react-router'
 
 import { useAuth } from '@/components/auth/AuthProvider'
 import { navigationRailItems } from '@/components/layout/PdoNavigationRail'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { ORGANIZATION_PROJECT_ROUTE_PATTERNS as PROJECT, projectPageRoutes } from '@/lib/app-routes'
-import { projectNavigationDestinations } from '@/lib/project-context-navigation'
+import { PROJECT_THREADS_PARAM, projectNavigationDestinations } from '@/lib/project-context-navigation'
 import { pdoTaskerOrigin } from '@/lib/tasker-client'
 
 type Page = keyof typeof projectPageRoutes
@@ -130,16 +130,25 @@ function isInAppClick(event: MouseEvent<HTMLAnchorElement>) {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 }
 
-function tabDestination(tabs: OpenTabs, page: Page, href: string, focus = false) {
-  const to = tabs.pages.find((tab) => tab.page === page)?.href ?? href
+function tabDestination(tabs: OpenTabs, to: string, focus = false) {
   const change: TabChange = { from: tabs.locationKey, href: to, focus }
   return { to, state: { pdoWorkspaceTabChange: change } }
 }
 
+function threadsSidebarDestination(savedHref: string, fallback: string) {
+  const { pathname, search, hash } = parsePath(savedHref)
+  if (!pathname || !matches(PROJECT.session, pathname)) return fallback
+  const query = new URLSearchParams(search)
+  query.set(PROJECT_THREADS_PARAM, '1')
+  return createPath({ pathname, search: query.toString(), hash })
+}
+
 export function workspaceSidebarTabLink(tabs: VisibleTabs | null, page: Page, href: string) {
   if (!tabs) return { to: href }
+  const savedHref = tabs.pages.find((tab) => tab.page === page)?.href
+  const to = page === 'threads' && savedHref ? threadsSidebarDestination(savedHref, href) : savedHref ?? href
   return {
-    ...tabDestination(tabs, page, href),
+    ...tabDestination(tabs, to),
     onClick: (event: MouseEvent<HTMLAnchorElement>) => {
       if (isInAppClick(event) && !tabs.canNavigate()) event.preventDefault()
     },
@@ -173,7 +182,8 @@ export function PdoWorkspaceRouteTabs({ tabs, projectName, ownsPageTitle }: {
 
   function openPage(page: Page) {
     if (page === tabs.active || !canNavigate()) return
-    const { to, state } = tabDestination(tabs, page, projectPageRoutes[page](tabs.project), true)
+    const existing = tabs.pages.find((tab) => tab.page === page)
+    const { to, state } = tabDestination(tabs, existing?.href ?? projectPageRoutes[page](tabs.project), true)
     void navigate(to, { state })
   }
 
