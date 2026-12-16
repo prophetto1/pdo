@@ -27,6 +27,7 @@ import app.stores.jobs_db  # noqa: E402, F401
 import app.stores.home_start_db  # noqa: E402, F401
 import app.stores.routing_decisions_db  # noqa: E402, F401
 import app.stores.identity_db  # noqa: E402, F401
+import app.stores.harness_catalog_db  # noqa: E402, F401
 import app.stores.image_dock_db  # noqa: E402, F401
 import app.stores.knowledge_bases_db  # noqa: E402, F401
 import app.stores.library_db  # noqa: E402, F401

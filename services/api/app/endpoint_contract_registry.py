@@ -1168,6 +1168,28 @@ _c(
     "terminal session manager",
 )
 
+# Hosted configuration is separate from local execution and from account grants.
+_c(
+    "GET", "/api/o/{organization_public_id}/harness-catalog",
+    "user-session", "settings", "organization", "canonical", "organization_harness_offers",
+    tenant="organization_public_id", res="HarnessCatalog",
+)
+_c(
+    "PUT", "/api/o/{organization_public_id}/harness-catalog/{harness_id}/{provider_key}",
+    "user-session", "settings", "organization", "canonical", "organization_harness_offers",
+    tenant="organization_public_id", req="CatalogChange", res="CatalogItem",
+)
+_c(
+    "GET", "/api/o/{organization_public_id}/projects/{project_public_id}/harness-catalog",
+    "user-session", "settings", "project", "canonical", "project_harness_selections",
+    tenant="organization_public_id", project="project_public_id", res="HarnessCatalog",
+)
+_c(
+    "PUT", "/api/o/{organization_public_id}/projects/{project_public_id}/harness-catalog/{harness_id}/{provider_key}",
+    "user-session", "settings", "project", "canonical", "project_harness_selections",
+    tenant="organization_public_id", project="project_public_id", req="ProjectCatalogChange", res="CatalogItem",
+)
+
 # --- project-bound agent definitions, memory, and invocation ---
 _c(
     "GET",

@@ -1,0 +1,50 @@
+{
+  "upstream": "https://github.com/openagents-org/openagents",
+  "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE.Apache-2.0",
+  "files": [
+    {
+      "source": "workspace/frontend/public/icons/agents/openai.svg",
+      "target": "apps/web/public/openagents-add-agent/openai.svg",
+      "source_sha256_lf": "e859733e08e817b7015d525071a9f931069f1fb9d26fab3e205f7b50dec12020",
+      "adaptation": "Unmodified vendor mark for provider identification"
+    },
+    {
+      "source": "workspace/frontend/public/icons/agents/anthropic.svg",
+      "target": "apps/web/public/openagents-add-agent/anthropic.svg",
+      "source_sha256_lf": "7c2ee9952e483a6f3a6529ba81ccaf24ab2643ee9e6f812080f902c35c7a3546",
+      "adaptation": "Unmodified vendor mark for provider identification"
+    },
+    {
+      "source": "workspace/frontend/public/icons/agents/google.svg",
+      "target": "apps/web/public/openagents-add-agent/google.svg",
+      "source_sha256_lf": "db6de76d9c52acc5eac245001f15fdd18012c534fe723fee472183f048709dc8",
+      "adaptation": "Unmodified vendor mark for provider identification"
+    },
+    {
+      "source": "workspace/frontend/public/icons/agents/xai.svg",
+      "target": "apps/web/public/openagents-add-agent/xai.svg",
+      "source_sha256_lf": "78a37c5cc772ce606db86063f2a94ecc7798ac463ad1ded8067c27c3c4bbc350",
+      "adaptation": "Unmodified vendor mark for provider identification"
+    },
+    {
+      "source": "packages/launcher/src/renderer/pages/install/components/marketplace-grid.tsx",
+      "target": "apps/web/src/components/agents/add-agent/marketplace/harness-catalog.tsx",
+      "blob": "f8424c5c39656cba2cfea75c9df070cf0c4935eb",
+      "source_sha256_lf": "f51b3b1f54267fe96b9d24b4e4a77bcf9db4958b0c3fadf00c9f479517edf31a",
+      "license": "MIT",
+      "license_basis": "packages/launcher/package.json",
+      "adaptation": "Hosted sharing and project selection actions in the launcher card layout"
+    },
+    {
+      "source": "workspace/backend/app/services/agent_registry.py",
+      "target": "services/api/app/harness_catalog.py",
+      "blob": "96f3d68a6e908821294e255f6b932e8695b16081",
+      "source_sha256_lf": "63fa5700f73a8f21941227f00839019fadfba993172ce1d75c6df89b1e54e2bb",
+      "license": "Apache-2.0",
+      "license_basis": "LICENSE",
+      "adaptation": "Consume the existing public registry projection and map AC profile keys"
+    }
+  ]
+}

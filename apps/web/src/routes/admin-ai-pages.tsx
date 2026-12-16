@@ -38,10 +38,8 @@ export function AdminAiCatalogPage() {
 
 export function AdminAiHarnessesPage() {
   const { organizationPublicId, project, retryProject } = useAdminAiScope()
-  const links = useAiConfigurationLinks()
   return (
     <HarnessSettings
-      links={links}
       organizationPublicId={organizationPublicId}
       project={project}
       retryProject={retryProject}

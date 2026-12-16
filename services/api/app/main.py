@@ -55,6 +55,7 @@ from app.stores.factory import (
     create_hat_store,
     create_agent_queue_store,
     create_agent_definition_store,
+    create_harness_catalog_store,
     create_runtime_state_store,
     create_runtime_invocation_store,
     create_service_role_assignment_store,
@@ -137,6 +138,7 @@ from app.routes.terminal import TerminalApiState, create_terminal_router
 from app.events import JsonlEventStream, RUNTIME_EVENT_SCHEMA_VERSION
 from app.routes.agent_runtime import create_agent_runtime_router
 from app.routes.agent_definitions import router as agent_definitions_router
+from app.routes.harness_catalog import router as harness_catalog_router
 from app.routes.project_customizations import router as project_customizations_router
 from app.routes.project_workspace import project_router as project_workspace_project_router
 from app.routes.project_workspace import router as project_workspace_router
@@ -278,6 +280,7 @@ app.mount("/runtime/file-inspection", _native_file_transport)
 app.include_router(launcher_control_router)
 app.include_router(create_agent_runtime_router())
 app.include_router(agent_definitions_router)
+app.include_router(harness_catalog_router)
 app.include_router(project_customizations_router)
 app.include_router(project_workspace_router)
 app.include_router(project_workspace_project_router)
@@ -1429,6 +1432,7 @@ def configure(cfg: dict, session_token: str = ""):
     app.state.agent_queue_store = agent_queue_store
     app.state.file_tool_relation_store = agent_queue_store
     app.state.agent_definition_store = create_agent_definition_store(cfg)
+    app.state.harness_catalog_store = create_harness_catalog_store(cfg)
     app.state.data_dir = cfg.get("server", {}).get("data_dir", "./data")
     configured_api_port = int(cfg.get("server", {}).get("port") or DEFAULT_API_PORT)
     if not 1 <= configured_api_port <= 65535:

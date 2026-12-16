@@ -24,7 +24,8 @@ import { PageFrame, PageHeader } from '@/components/layout/PageLayout'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { useVoiceProfiles } from '@/hooks/use-organization-voice'
 import { useServiceRoles } from '@/hooks/use-service-roles'
-import { settingsReadState, settingsStateLabel, useAiSettingsCapabilities, type AiSettingsProject } from '@/hooks/use-ai-settings-project'
+import { settingsReadState, settingsStateLabel, type AiSettingsProject } from '@/hooks/use-ai-settings-project'
+import { useHarnessCatalog } from '@/lib/harness-catalog-api'
 import { errorMessage } from '@/lib/pdo-api'
 
 function metricValue(state: AiSettingsProject['state'], value: number) {
@@ -53,7 +54,8 @@ export function OrganizationSettingsOverview({
   })
   const roles = useServiceRoles(organizationPublicId)
   const voices = useVoiceProfiles(organizationPublicId)
-  const { query: harnesses, state: harnessState } = useAiSettingsCapabilities(organizationPublicId, project)
+  const harnesses = useHarnessCatalog(organizationPublicId, project.state === 'ready' ? project.publicId : undefined)
+  const harnessState = settingsReadState(harnesses)
   const connectionsState = settingsReadState(connections)
   const rolesState = settingsReadState(roles)
   const voicesState = settingsReadState(voices)
@@ -62,13 +64,13 @@ export function OrganizationSettingsOverview({
   const connectionRows = connections.data ?? []
   const roleRows = roles.data?.items ?? []
   const voiceRows = voices.data?.items ?? []
-  const harnessRows = harnesses.data?.harnesses ?? []
+  const harnessRows = harnesses.data?.items ?? []
   const readyRoleCount = roleRows.filter((role) => role.resolution.eligible).length
   const connectedCount = connectionRows.filter((connection) => (
     connection.enabled && connection.status === 'connected'
   )).length
   const verifiedVoiceCount = voiceRows.filter((profile) => profile.verified).length
-  const availableHarnessCount = harnessRows.filter((harness) => harness.available).length
+  const availableHarnessCount = harnessRows.filter((harness) => harness.enabled).length
   const failures = [
     providers.error,
     connections.error,
@@ -92,11 +94,11 @@ export function OrganizationSettingsOverview({
     },
     {
       id: 'harnesses',
-      label: 'Harnesses',
+      label: 'Provider and harness choices',
       value: metricValue(harnessState, harnessRows.length),
       meta: harnessState === 'ready' && project.state === 'ready'
-        ? `${availableHarnessCount} available in ${project.name}`
-        : 'Project runtime availability',
+        ? `${availableHarnessCount} selected in ${project.name}`
+        : `${availableHarnessCount} shared with projects`,
     },
     {
       id: 'service-roles',
@@ -121,11 +123,11 @@ export function OrganizationSettingsOverview({
       scope: 'Catalog and policy',
     },
     {
-      description: 'Execution architectures reported by PDO’s current capability contract, with availability kept explicit.',
+      description: 'Share providers and harnesses with projects and choose which ones each project uses.',
       href: links.harnesses,
       icon: Boxes,
       label: 'Harness',
-      scope: 'Execution architecture',
+      scope: 'Organization and project',
     },
     {
       description: 'Fixed PDO responsibilities and their exact enabled, verified provider-target assignments.',

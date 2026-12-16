@@ -1,4 +1,4 @@
-import { Navigate, Outlet, useLocation } from 'react-router'
+import { Navigate, Outlet, useLocation, useMatch } from 'react-router'
 
 import { AdminAiAccessState } from '@/components/admin-ai/AdminAiAccessState'
 import { AdminAiSettingsLayout } from '@/components/admin-ai/AdminAiSettingsLayout'
@@ -12,8 +12,10 @@ import { canonicalOrganizationPublicId } from '@/lib/route-segments'
 import { AdminAiContext, type AdminAiScope } from '@/routes/admin-ai-context'
 
 export default function AdminAiRootPage() {
-  const access = usePlatformOperatorAccess()
-  const { account, isAccountLoading } = useAuth()
+  // Only the exact catalog route is independent of machine permissions.
+  const hostedCatalog = Boolean(useMatch({ path: ADMIN_AI_ROUTES.harnesses, end: true }))
+  const access = usePlatformOperatorAccess(!hostedCatalog)
+  const { account, isAccountLoading, isSessionChecking, isAuthenticated } = useAuth()
   const { pathname, search } = useLocation()
   const organization = account?.organization
   const organizationPublicId = organization?.public_id?.trim()
@@ -27,11 +29,14 @@ export default function AdminAiRootPage() {
   )
   const returnOrigin = origin?.kind === 'projects' || project.state === 'ready' ? origin : null
 
-  if (access.isPending || access.isFetching || isAccountLoading) {
+  if (hostedCatalog && (isAccountLoading || isSessionChecking)) {
+    return <p role="status">Loading workspace…</p>
+  }
+  if (!hostedCatalog && (access.isPending || access.isFetching || isAccountLoading)) {
     return <AdminAiAccessState kind="checking" />
   }
 
-  if (access.isError) {
+  if (!hostedCatalog && access.isError) {
     return (
       <AdminAiAccessState
         kind="error"
@@ -47,15 +52,15 @@ export default function AdminAiRootPage() {
     access.data,
     account?.user.email,
   )
-  if (
+  if (!hostedCatalog && (
     !verifiedAccess
     || verifiedAccess.allowed !== true
     || verifiedAccess.scope !== 'local-runtime'
-  ) {
+  )) {
     return <AdminAiAccessState kind="denied" origin={returnOrigin} />
   }
 
-  if (!organization || !organizationPublicId) {
+  if (!isAuthenticated || !organization || !organizationPublicId) {
     return <Navigate replace to={APP_ROUTES.organizationUnavailable} />
   }
   if (origin && isAdminAiIndex(pathname)) {

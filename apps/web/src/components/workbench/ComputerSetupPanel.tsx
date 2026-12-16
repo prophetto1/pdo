@@ -38,15 +38,17 @@ export function ComputerSetupPanel({
   section: AdminAiSection
   onReturn: () => void
 }) {
-  const { account, isAccountLoading, isSessionChecking } = useAuth()
-  const access = usePlatformOperatorAccess()
+  const { account, isAccountLoading, isSessionChecking, isAuthenticated } = useAuth()
+  const hostedCatalog = section.id === 'harnesses'
+  const access = usePlatformOperatorAccess(!hostedCatalog)
   const { pathname, search } = useLocation()
   const { project, retryProject } = useAiSettingsProject(organizationPublicId, projectPublicId)
   const verified = platformOperatorAccessForPrincipal(access.data, account?.user.email)
   const sameOrganization = canonicalOrganizationPublicId(account?.organization?.public_id ?? '') === canonicalOrganizationPublicId(organizationPublicId)
-  const checking = isAccountLoading || isSessionChecking || access.isPending || access.isFetching
-  const state = checking ? 'checking' : access.isError ? 'error'
-    : verified?.allowed && verified.scope === 'local-runtime' && sameOrganization ? 'allowed' : 'denied'
+  const checking = isAccountLoading || isSessionChecking || (!hostedCatalog && (access.isPending || access.isFetching))
+  const allowed = isAuthenticated && sameOrganization &&
+    (hostedCatalog || (verified?.allowed && verified.scope === 'local-runtime'))
+  const state = checking ? 'checking' : !hostedCatalog && access.isError ? 'error' : allowed ? 'allowed' : 'denied'
   const hrefFor = (href: string) => threadAiSettingsHref(pathname, search, href)
   const organizationName = account?.organization?.name || 'Workspace'
   const Page = sections[section.id]
@@ -71,7 +73,7 @@ export function ComputerSetupPanel({
             <button type="button" className="mt-2 underline" onClick={() => void access.refetch()}>Retry access check</button>
           </div>
         )}
-        {state === 'denied' && <p className="p-6 text-sm text-muted-foreground">Workspace settings require the local runtime.</p>}
+        {state === 'denied' && <p className="p-6 text-sm text-muted-foreground">You don’t have access to this settings page.</p>}
         {state === 'allowed' && (
           <AdminAiContext.Provider value={{
             organizationName,

@@ -11,13 +11,13 @@ import {
 import { getPlatformOperatorAccess } from '@/lib/platform-operator-api'
 import { QUERY_KEYS, QUERY_POLICY } from '@/lib/query-policy'
 
-export function usePlatformOperatorAccess() {
+export function usePlatformOperatorAccess(enabled = true) {
   const { account, isAuthenticated, isSessionChecking } = useAuth()
   const principalEmail = normalizePrincipalEmail(account?.user.email)
 
   return useQuery({
     queryKey: QUERY_KEYS.platformOperator.access(principalEmail),
-    enabled: isAuthenticated && !isSessionChecking && Boolean(principalEmail),
+    enabled: enabled && isAuthenticated && !isSessionChecking && Boolean(principalEmail),
     queryFn: async () => {
       try {
         const result = await getPlatformOperatorAccess()
