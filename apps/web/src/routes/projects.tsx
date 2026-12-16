@@ -1,18 +1,12 @@
 'use client'
 
-/*
- * PDO Projects â€” lifecycle-aware Project Registry (Direction A: path-column operational table).
- * Not a launcher-card dashboard. No standalone Create Agent.
- */
-
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { More2Line } from '@mingcute/react'
+import { ArrowUpRight, Trash2 } from 'lucide-react'
 
-import { projectNeedsFolderSelection, projectOpenAction, useOpenProject } from '@/hooks/use-open-project'
+import { projectNeedsFolderSelection } from '@/hooks/use-open-project'
 import { authorizedRegistryReturn } from '@/lib/auth-redirects'
-import { isLocalPdoRuntime } from '@/lib/pdo-api'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageFrame, PageHeader, PageSection } from '@/components/layout/PageLayout'
 import { Sheet } from '@/components/layout/Sheet'
@@ -29,12 +23,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -42,6 +30,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { IconTooltip } from '@/components/ui/icon-tooltip'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -54,7 +43,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { typographyStyle } from '@/lib/design-system'
-import { organizationProjectsRoute, projectLibraryRoute } from '@/lib/app-routes'
+import { organizationProjectsRoute, projectProjectFilesRoute } from '@/lib/app-routes'
 import { notify } from '@/lib/notify'
 import {
   deleteProject as deleteProjectRequest,
@@ -65,9 +54,9 @@ import {
 import { QUERY_KEYS, QUERY_POLICY } from '@/lib/query-policy'
 
 function formatProjectDate(value: string | undefined) {
-  if (!value) return 'â€”'
+  if (!value) return '—'
   const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return 'â€”'
+  if (Number.isNaN(date.getTime())) return '—'
   return new Intl.DateTimeFormat(undefined, {
     day: '2-digit',
     month: 'short',
@@ -76,26 +65,21 @@ function formatProjectDate(value: string | undefined) {
 }
 
 function formatCount(value: number | undefined | null) {
-  if (value === undefined || value === null) return 'â€”'
+  if (value === undefined || value === null) return '—'
   return new Intl.NumberFormat(undefined).format(value)
 }
 
-/** Prefer truthful agent_count when API provides it; otherwise show em dash (not a fake count). */
 function projectAgentCount(project: Project) {
-  if (typeof project.pdo?.agent_count === 'number') return project.pdo.agent_count
   if (typeof project.agent_count === 'number') return project.agent_count
-  return null
+  return project.pdo?.status === 'ready' ? project.pdo.agent_count : null
 }
 
-function projectPdoLabel(project: Project) {
-  if (project.pdo?.status === 'ready') return '.pdo ready'
-  if (project.pdo?.status === 'invalid') return '.pdo needs attention'
-  if (project.pdo?.status === 'uninitialized') return '.pdo will initialize on open'
-  if (project.pdo?.status === 'unavailable') {
-    const hosted = typeof window !== 'undefined' && !isLocalPdoRuntime(window.location.href)
-    return hosted ? 'Local folder unavailable online' : 'Attached folder unavailable'
+function projectLocation(project: Project) {
+  if (project.working_location === 'cloud') {
+    const folderStatus = project.pdo?.status
+    return folderStatus && folderStatus !== 'unattached' ? 'Both' : 'Cloud'
   }
-  return 'Local folder not attached'
+  return project.working_location === 'computer' ? 'Local' : 'Unassigned'
 }
 
 function projectLocalPath(project: Project) {
@@ -137,7 +121,6 @@ export default function ProjectsPage({
   const [projectToAttach, setProjectToAttach] = useState<Project | null>(null)
   const [projectToRename, setProjectToRename] = useState<Project | null>(null)
   const [projectToRemove, setProjectToRemove] = useState<Project | null>(null)
-  const { openProject, isOpeningProject, openingProjectId } = useOpenProject(organizationId, setProjectToAttach)
 
   const projectsQuery = useQuery({
     queryKey: QUERY_KEYS.organization.projects(organizationId),
@@ -302,16 +285,15 @@ export default function ProjectsPage({
               aria-busy={isLoading || undefined}
               treatment="divided"
             >
-              <Table className="min-w-[56rem] table-fixed">
+              <Table className="table-fixed">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[22%] pl-5">Project</TableHead>
-                    <TableHead className="hidden w-[32%] sm:table-cell">Local path</TableHead>
-                    <TableHead className="w-[12%]">Agents</TableHead>
-                    <TableHead className="w-[16%]">Last modified</TableHead>
-                    <TableHead className="w-[12%] text-right">Open</TableHead>
-                    <TableHead className="w-[6%] pr-5 text-right">
-                      <span className="sr-only">More</span>
+                    <TableHead className="pl-3 sm:pl-5">Project</TableHead>
+                    <TableHead className="w-24 md:w-[19%]">Location</TableHead>
+                    <TableHead className="hidden w-[12%] md:table-cell">Agents</TableHead>
+                    <TableHead className="hidden w-[18%] md:table-cell">Last modified</TableHead>
+                    <TableHead className="w-28">
+                      <span className="sr-only">Actions</span>
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -319,30 +301,30 @@ export default function ProjectsPage({
                   {isLoading ? (
                     Array.from({ length: 4 }).map((_, index) => (
                       <TableRow key={`skeleton-${index}`}>
-                        <TableCell className="pl-5">
-                          <Skeleton className="h-4 w-28" />
-                          <Skeleton className="mt-2 h-3 w-40 sm:hidden" />
-                        </TableCell>
-                        <TableCell className="hidden sm:table-cell">
-                          <Skeleton className="h-4 w-full max-w-xs" />
+                        <TableCell className="pl-3 sm:pl-5">
+                          <Skeleton className="h-4 w-full max-w-28" />
+                          <Skeleton className="mt-2 h-3 w-full max-w-40 md:hidden" />
                         </TableCell>
                         <TableCell>
+                          <Skeleton className="h-5 w-full max-w-16" />
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">
                           <Skeleton className="h-4 w-8" />
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden md:table-cell">
                           <Skeleton className="h-4 w-20" />
                         </TableCell>
-                        <TableCell>
-                          <Skeleton className="ml-auto h-8 w-14" />
-                        </TableCell>
-                        <TableCell className="pr-5">
-                          <Skeleton className="ml-auto h-8 w-8" />
+                        <TableCell className="pr-3 sm:pr-4">
+                          <div className="flex justify-end gap-2">
+                            <Skeleton className="size-10 sm:size-8" />
+                            <Skeleton className="size-10 sm:size-8" />
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))
                   ) : !isError && projects.length === 0 ? (
                     <TableRow>
-                      <TableCell className="p-0" colSpan={6}>
+                      <TableCell className="p-0" colSpan={5}>
                         <Empty className="border-0 py-12">
                           <EmptyHeader>
                             <EmptyTitle>No projects yet</EmptyTitle>
@@ -366,82 +348,69 @@ export default function ProjectsPage({
                     </TableRow>
                   ) : !isError ? (
                     projects.map((project) => {
-                      const path = projectLocalPath(project)
-                      const isOpening = openingProjectId === project.project_id
-                      const label = isOpening ? 'Opening...' : projectOpenAction(project)
-                      const pathFallback =
-                        project.pdo?.status === 'unavailable'
-                          ? 'Unavailable on this host'
-                          : 'Not attached'
+                      const location = projectLocation(project)
+                      const agentCount = projectAgentCount(project)
+                      const modified = formatProjectDate(project.updated_at || project.created_at)
+                      const destination = projectProjectFilesRoute({
+                        organizationPublicId: organizationId!,
+                        projectPublicId: project.project_id,
+                      })
                       return (
                         <TableRow key={project.project_id}>
-                          <TableCell className="whitespace-normal pl-5 align-top">
-                            <div className="truncate font-medium text-foreground">
-                              {project.name}
-                            </div>
-                            <div
-                              className={
-                                project.pdo?.status === 'ready'
-                                  ? 'mt-1 text-xs text-emerald-700 dark:text-emerald-300'
-                                  : project.pdo?.status === 'invalid'
-                                      || project.pdo?.status === 'unavailable'
-                                    ? 'mt-1 text-xs text-destructive'
-                                    : project.pdo?.status === 'uninitialized'
-                                      ? 'mt-1 text-xs text-amber-700 dark:text-amber-300'
-                                      : 'mt-1 text-xs text-muted-foreground'
-                              }
-                            >
-                              {projectPdoLabel(project)}
-                            </div>
-                            <div
-                              className="mt-1 truncate font-mono text-xs text-muted-foreground sm:hidden"
-                              title={path ?? undefined}
-                            >
-                              {path ?? pathFallback}
+                          <TableCell className="pl-3 sm:pl-5">
+                            <IconTooltip label={`${project.name} · Double-click to rename`}>
+                              <button
+                                aria-label={`Rename ${project.name}`}
+                                className="block max-w-full cursor-pointer truncate rounded-sm text-left font-medium text-foreground select-none hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+                                onClick={(event) => {
+                                  const pointer = event.nativeEvent
+                                  if (event.detail === 0 || ('pointerType' in pointer && pointer.pointerType === 'touch')) {
+                                    setProjectToRename(project)
+                                  }
+                                }}
+                                onDoubleClick={() => setProjectToRename(project)}
+                                type="button"
+                              >
+                                {project.name}
+                              </button>
+                            </IconTooltip>
+                            <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-muted-foreground md:hidden">
+                              <span>{agentCount === null ? '— agents' : `${formatCount(agentCount)} ${agentCount === 1 ? 'agent' : 'agents'}`}</span>
+                              <span aria-label={`Last modified ${modified}`}>{modified}</span>
                             </div>
                           </TableCell>
-                          <TableCell className="hidden whitespace-normal align-top sm:table-cell">
-                            <span
-                              className="block truncate font-mono text-xs text-muted-foreground"
-                              title={path ?? undefined}
-                            >
-                              {path ?? pathFallback}
+                          <TableCell>
+                            <span className="inline-flex rounded-md border border-border bg-muted/30 px-2 py-0.5 text-xs text-foreground">
+                              {location}
                             </span>
                           </TableCell>
-                          <TableCell className="align-top tabular-nums text-muted-foreground">
-                            {formatCount(projectAgentCount(project))}
+                          <TableCell className="hidden tabular-nums text-muted-foreground md:table-cell">
+                            {formatCount(agentCount)}
                           </TableCell>
-                          <TableCell className="align-top tabular-nums text-muted-foreground">
-                            {formatProjectDate(project.updated_at || project.created_at)}
+                          <TableCell className="hidden tabular-nums text-muted-foreground md:table-cell">
+                            {modified}
                           </TableCell>
-                          <TableCell className="align-top text-right">
-                            <Button
-                              className="active:scale-95"
-                              disabled={
-                                isOpeningProject
-                              }
-                              size="sm"
-                              type="button"
-                              variant="outline"
-                              onClick={() => void openProject(project)}
-                            >
-                              {label}
-                            </Button>
-                          </TableCell>
-                          <TableCell className="pl-2 pr-5 align-top">
-                            <div className="flex justify-end">
-                              <ProjectActionsMenu
-                                onRemove={() => setProjectToRemove(project)}
-                                onRename={() => setProjectToRename(project)}
-                                onOpen={() => void openProject(project)}
-                                onLibrary={() => navigate(projectLibraryRoute({ organizationPublicId: organizationId!, projectPublicId: project.project_id }))}
-                                openLabel={label}
-                                isOpening={isOpening}
-                                isDisabled={
-                                  isOpeningProject
-                                }
-                                project={project}
-                              />
+                          <TableCell className="pr-3 sm:pr-4">
+                            <div className="flex justify-end gap-2">
+                              <IconTooltip label="Open project">
+                                <Button asChild className="max-sm:size-10 pointer-coarse:size-10" size="icon-sm" variant="outline">
+                                  <Link aria-label={`Open project ${project.name}`} to={destination}>
+                                    <ArrowUpRight aria-hidden="true" className="size-4" />
+                                  </Link>
+                                </Button>
+                              </IconTooltip>
+                              <IconTooltip label="Remove project">
+                                <Button
+                                  aria-label={`Remove project ${project.name}`}
+                                  className="text-muted-foreground hover:text-destructive max-sm:size-10 pointer-coarse:size-10"
+                                  onClick={() => setProjectToRemove(project)}
+                                  size="icon-sm"
+                                  type="button"
+                                  variant="outline"
+                                >
+                                  <Trash2 aria-hidden="true" className="size-4" />
+                                </Button>
+                              </IconTooltip>
                             </div>
                           </TableCell>
                         </TableRow>
@@ -501,56 +470,6 @@ export default function ProjectsPage({
         project={projectToRemove}
       />
     </ProjectsShell>
-  )
-}
-
-function ProjectActionsMenu({
-  onRemove,
-  onRename,
-  onOpen,
-  onLibrary,
-  openLabel,
-  isOpening,
-  isDisabled,
-  project,
-}: {
-  onRemove: () => void
-  onRename: () => void
-  onOpen: () => void
-  onLibrary: () => void
-  openLabel: string
-  isOpening: boolean
-  isDisabled: boolean
-  project: Project
-}) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          aria-label={`More actions for ${project.name}`}
-          className="active:scale-95"
-          size="icon-sm"
-          type="button"
-          variant="ghost"
-        >
-          <More2Line aria-hidden="true" className="size-4 text-foreground" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuItem disabled={isDisabled || isOpening} onSelect={onOpen}>
-          {isOpening ? 'Opening...' : openLabel}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={onLibrary}>Files</DropdownMenuItem>
-        <DropdownMenuItem onSelect={onRename}>Rename</DropdownMenuItem>
-        <DropdownMenuItem
-          disabled={isDisabled || isOpening}
-          onSelect={onRemove}
-          variant="destructive"
-        >
-          Remove from registry
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
   )
 }
 
@@ -619,7 +538,7 @@ function RenameProjectDialog({
               Cancel
             </Button>
             <Button className="active:scale-95" disabled={isSubmitting} type="submit">
-              {isSubmitting ? 'Renamingâ€¦' : 'Rename'}
+              {isSubmitting ? 'Renaming…' : 'Rename'}
             </Button>
           </DialogFooter>
         </form>
@@ -676,7 +595,7 @@ function RemoveProjectDialog({
             type="button"
             variant="destructive"
           >
-            {isSubmitting ? 'Removingâ€¦' : 'Remove from registry'}
+            {isSubmitting ? 'Removing…' : 'Remove from registry'}
           </Button>
         </DialogFooter>
       </DialogContent>

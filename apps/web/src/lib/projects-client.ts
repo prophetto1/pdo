@@ -89,6 +89,7 @@ export type Project = {
   is_default: boolean
   /** Absolute host working folder when attached; absent until project-bound path ships. */
   local_path?: string | null
+  working_location?: 'cloud' | 'computer' | 'unassigned' | null
   membership_role: 'owner' | 'editor' | 'viewer' | null
   name: string
   project_id: string
