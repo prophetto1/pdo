@@ -12,6 +12,7 @@ import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react
 
 import { AuthProvider, useAuth } from '@/components/auth/AuthProvider'
 import { AppShellRailStateProvider } from '@/components/layout/AppShellRailStateProvider'
+import { PdoWorkspaceTabsOutlet } from '@/components/layout/PdoWorkspaceRouteTabs'
 import { AppThemeProvider } from '@/components/theme/AppThemeProvider'
 import { RequireAuth } from '@/components/auth/RequireAuth'
 import {
@@ -482,22 +483,31 @@ const router = createBrowserRouter([
       { path: LEGACY_WORKSPACE_ROUTE_PATTERNS.chat, element: <LegacyChatSessionRedirect /> },
       { path: LEGACY_WORKSPACE_ROUTE_PATTERNS.chatShort, element: <LegacyChatSessionRedirect /> },
       { path: LEGACY_WORKSPACE_ROUTE_PATTERNS.session, element: <LegacyChatSessionRedirect /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.legacyChat, element: <ProjectSessionChatRedirect /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.session, element: <ProjectSessionChatRedirect /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.agents, element: <AgentsRosterPage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.agentsNew, element: <AgentCreatePage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.agentDetail, element: <AgentDetailPage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.projectRoot, element: <ProjectRootRedirect />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.library, element: <LibraryPage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.projectFiles, element: <ProjectFilesPage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.skills, element: <ProjectSkillsPage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.routines, element: <ProjectRoutinesPage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.issues, element: <ProjectIssuesPage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.tasks, element: <ProjectTasksPage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.task, element: <ProjectTasksPage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.knowledge, element: <ProjectKnowledgePage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.libraryNew, element: <LibraryPage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.libraryFileStores, element: <CanonicalProjectRouteRedirect routeFor={projectLibraryRoute} /> },
+      {
+        element: <PdoWorkspaceTabsOutlet />,
+        children: [
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.projectRoot, element: <ProjectRootRedirect />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.agents, element: <AgentsRosterPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.agentsNew, element: <AgentCreatePage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.agentDetail, element: <AgentDetailPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.library, element: <LibraryPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.libraryNew, element: <LibraryPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.libraryFileStores, element: <CanonicalProjectRouteRedirect routeFor={projectLibraryRoute} /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.projectFiles, element: <ProjectFilesPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.skills, element: <ProjectSkillsPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.routines, element: <ProjectRoutinesPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.issues, element: <ProjectIssuesPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.tasks, element: <ProjectTasksPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.task, element: <ProjectTasksPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.knowledge, element: <ProjectKnowledgePage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.repositories, element: <ProjectRepositoriesPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.recent, element: <RecentConversationsPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.legacyChat, element: <ProjectSessionChatRedirect /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.session, element: <ProjectSessionChatRedirect /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.sessionChat, element: <WorkbenchPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.sessionActivity, element: <WorkbenchPage />, errorElement: <WorkbenchRouteError /> },
+        ],
+      },
       { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.projects, element: <ProjectsPage />, errorElement: <WorkbenchRouteError /> },
       { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.projectsNew, element: <ProjectsPage initialCreateOpen />, errorElement: <WorkbenchRouteError /> },
       {
@@ -555,14 +565,10 @@ const router = createBrowserRouter([
         path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.settingsVoiceLibrary,
         element: <LegacyOrganizationSettingsRedirect to={ADMIN_AI_ROUTES.voiceLibrary} />,
       },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.recent, element: <RecentConversationsPage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.repositories, element: <ProjectRepositoriesPage />, errorElement: <WorkbenchRouteError /> },
       { path: APP_ROUTES.workbenchHelper, element: <WorkbenchPage />, errorElement: <WorkbenchRouteError /> },
       // Legacy bare chat URL — carries no workspace/session, so it matched no route and 404'd.
       // Redirect to home (start surface), mirroring LegacyChatSessionRedirect's no-session behavior.
       { path: '/workbench/chat', element: <Navigate replace to={APP_ROUTES.home} /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.sessionChat, element: <WorkbenchPage />, errorElement: <WorkbenchRouteError /> },
-      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.sessionActivity, element: <WorkbenchPage />, errorElement: <WorkbenchRouteError /> },
       { path: '/workbench/board-rules-visual', element: <BoardRulesVisualPage /> },
     ],
   },

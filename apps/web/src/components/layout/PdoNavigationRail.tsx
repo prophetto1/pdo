@@ -10,7 +10,7 @@ import { APP_ROUTES } from '@/lib/app-routes'
 import { cn } from '@/lib/cn'
 import { useShellUiStore } from '@/stores/shell-ui-store'
 
-const destinations = {
+export const navigationRailItems = {
   projects: { label: 'Projects', icon: Folder },
   threads: { label: 'Threads', icon: MessagesSquare },
   routines: { label: 'Routines', icon: Clock },
@@ -29,12 +29,12 @@ export function railRowClass(expanded: boolean, active = false) {
 }
 
 export function PdoRailLink({ item, to, active = false, expanded }: {
-  item: keyof typeof destinations
+  item: keyof typeof navigationRailItems
   to: string
   active?: boolean
   expanded: boolean
 }) {
-  const { label, icon: Icon } = destinations[item]
+  const { label, icon: Icon } = navigationRailItems[item]
   const link = (
     <Link to={to} aria-label={label} title={label} aria-current={active ? 'page' : undefined}
       className={railRowClass(expanded, active)}>

@@ -417,6 +417,17 @@
       ],
       "reason": "Existing server-validated authentication boundary and loading state."
     },
+    "project-tabs-outlet": {
+      "source": "src/components/layout/PdoWorkspaceRouteTabs.tsx",
+      "shell": "workspace",
+      "components": [
+        "PdoWorkspaceTabsOutlet"
+      ],
+      "inventory": [
+        "W01"
+      ],
+      "reason": "Project route outlet shares tab state across pages and leaves each child in charge of its page frame."
+    },
     "redirects": {
       "source": "src/main.tsx",
       "shell": "redirect",

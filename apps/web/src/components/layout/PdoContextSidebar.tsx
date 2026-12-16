@@ -8,7 +8,7 @@ import { useAuth } from '@/components/auth/AuthProvider'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { PdoNavigationRail, PdoRailLink, railRowClass } from './PdoNavigationRail'
 import { LocalRuntimeModule } from '@/components/local-runtime/LocalRuntimeModule'
-import { organizationHomeRoute, organizationProjectsRoute, projectAgentsRoute, projectIssuesRoute, projectKnowledgeRoute, projectLibraryRoute, projectProjectFilesRoute, projectRecentRoute, projectRoutinesRoute, projectSkillsRoute, projectTasksRoute } from '@/lib/app-routes'
+import { organizationHomeRoute, organizationProjectsRoute, projectLibraryRoute, projectPageRoutes } from '@/lib/app-routes'
 import type { LibraryScope } from '@/lib/library-route-state'
 import { projectNavigationDestinations, projectThreadReturn, withProjectThreads, withThreadReturn, type ProjectPage } from '@/lib/project-context-navigation'
 import { listProjects } from '@/lib/projects-client'
@@ -49,12 +49,11 @@ export function PdoContextSidebar({ scope, page, threadHref }: {
   const returnThread = threadHref
     ? projectThreadReturn(scope, threadHref, search, projectReturnRouteFromAccount(account))
     : null
-  const agents = projectAgentsRoute(scope)
-  const destinations = {
-    threads: projectRecentRoute(scope), library: projectLibraryRoute(scope),
-    projectFiles: projectProjectFilesRoute(scope), routines: projectRoutinesRoute(scope),
-    agents, skills: projectSkillsRoute(scope), issues: projectIssuesRoute(scope), knowledge: projectKnowledgeRoute(scope),
-    tasks: projectTasksRoute(scope),
+  const agents = projectPageRoutes.agents(scope)
+  const destination = (item: keyof typeof projectPageRoutes) => {
+    if (item === 'threads' && thread) return withProjectThreads(thread)
+    const href = projectPageRoutes[item](scope)
+    return item === 'library' || item === 'projectFiles' ? href : withThreadReturn(href, returnThread)
   }
   return (
     <PdoNavigationRail context="project" homeHref={organizationHomeRoute(scope)}>
@@ -87,15 +86,7 @@ export function PdoContextSidebar({ scope, page, threadHref }: {
         </DropdownMenu>
         <nav aria-label="Project navigation" className="mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
           {projectNavigationDestinations(Boolean(pdoTaskerOrigin)).map((item) => (
-            <PdoRailLink key={item} item={item} expanded={expanded}
-              to={item === 'threads' && thread
-                ? withProjectThreads(thread)
-                : item === 'library'
-                  ? destinations.library
-                  : item === 'projectFiles'
-                    ? destinations.projectFiles
-                    : withThreadReturn(destinations[item], returnThread)}
-              active={page === item} />
+            <PdoRailLink key={item} item={item} expanded={expanded} to={destination(item)} active={page === item} />
           ))}
           {account?.user.id && <LocalRuntimeModule
             key={JSON.stringify([account.user.id, scope.organizationPublicId, scope.projectPublicId])}

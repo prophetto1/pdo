@@ -277,6 +277,125 @@ select {
   min-height: var(--shell-header-height);
 }
 
+.pdo-primary-header:has(> .pdo-workspace-tab-strip) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px;
+}
+
+.pdo-primary-header:has(> .pdo-workspace-tab-strip) .pdo-primary-actions {
+  grid-column: 2;
+}
+
+.pdo-workspace-tab-strip,
+.pdo-workspace-tab-list {
+  display: flex;
+  min-inline-size: 0;
+  block-size: 100%;
+  align-items: center;
+  gap: 4px;
+}
+
+.pdo-workspace-tab-strip {
+  position: relative;
+}
+
+.pdo-workspace-tab-list {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+
+.pdo-workspace-tab {
+  display: flex;
+  flex: 0 0 162px;
+  min-inline-size: 0;
+  block-size: 100%;
+  align-items: center;
+  border-radius: var(--radius-control);
+  color: var(--muted-foreground);
+}
+
+.pdo-workspace-tab:hover,
+.pdo-workspace-tab:focus-within {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.pdo-workspace-tab[data-active] {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+}
+
+.pdo-workspace-tab-link {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: 100%;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 10px 4px;
+  border-radius: var(--radius-control);
+  font: 500 12px/1.5 var(--font-ui);
+  text-decoration: none;
+}
+
+.pdo-workspace-tab-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.pdo-workspace-tab-link > svg {
+  flex: 0 0 14px;
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.pdo-workspace-tab-link > :is(h1, span) {
+  min-inline-size: 0;
+  overflow: hidden;
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdo-workspace-tab[data-active] .pdo-workspace-tab-link {
+  font-weight: 600;
+}
+
+.pdo-workspace-tab-strip .pdo-workspace-tab-close {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-inline-end: 3px;
+  color: var(--muted-foreground);
+}
+
+.pdo-workspace-tab-close > svg {
+  width: 12px;
+  height: 12px;
+}
+
+.pdo-workspace-tab-strip .pdo-workspace-tab-add {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  color: var(--muted-foreground);
+}
+
+.pdo-workspace-tab-notice:not(:empty) {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 0;
+  max-inline-size: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  font-size: 12px;
+}
+
 @media (max-width: 767px) {
   .pdo-primary-header {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -285,6 +404,20 @@ select {
 
   .pdo-primary-actions {
     grid-column: 2;
+  }
+
+  .pdo-workspace-tab {
+    flex-basis: clamp(104px, 31vw, 162px);
+  }
+
+  .pdo-primary-header:has(> .pdo-workspace-tab-strip) button[data-placement='header'] {
+    justify-content: center;
+    gap: 4px;
+    padding-inline: 6px;
+  }
+
+  .pdo-primary-header:has(> .pdo-workspace-tab-strip) button[data-placement='header'] > span:not([aria-hidden='true']) {
+    display: none;
   }
 }
 

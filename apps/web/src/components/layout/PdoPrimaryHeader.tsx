@@ -3,6 +3,7 @@ import { matchPath, useLocation, useParams } from 'react-router'
 
 import { LocalRuntimeHeaderSlot } from '@/components/local-runtime/LocalRuntimeHeaderSlot'
 import { useProjectNavigationContext } from '@/components/layout/PdoContextSidebar'
+import { PdoWorkspaceRouteTabs, usePdoWorkspaceTabs } from '@/components/layout/PdoWorkspaceRouteTabs'
 import { SignedInRailAccountFooter } from '@/components/workbench/RailAccountFooter'
 import { APP_ROUTES, ORGANIZATION_PROJECT_ROUTE_PATTERNS as PROJECT } from '@/lib/app-routes'
 
@@ -15,6 +16,7 @@ const titles: ReadonlyArray<TitleEntry> = [
   [APP_ROUTES.library, 'File Explorer'],
   [PROJECT.routines, 'Routines', true],
   [PROJECT.issues, 'Issues', true],
+  [PROJECT.tasks, 'Tasks'],
   [PROJECT.knowledge, 'Knowledge', true],
   [PROJECT.skills, 'Skills', true],
   [PROJECT.agents, 'Agents'],
@@ -44,10 +46,11 @@ export function PdoPrimaryHeader() {
   const title = matched?.[1] ?? 'Workspace'
   const ownsPageTitle = matched?.[2] === true
   const { label } = useProjectNavigationContext(scope)
+  const tabs = usePdoWorkspaceTabs()
 
   return (
     <header className="pdo-primary-header min-w-0 shrink-0" data-pdo-content-header>
-      <div className="pdo-primary-tab">
+      {tabs ? <PdoWorkspaceRouteTabs tabs={tabs} projectName={label} ownsPageTitle={ownsPageTitle} /> : <div className="pdo-primary-tab">
         {ownsPageTitle ? (
           <h1 className="flex min-w-0 items-baseline gap-1.5">
             <span className="max-w-[45%] truncate text-muted-foreground">{label}</span>
@@ -57,7 +60,7 @@ export function PdoPrimaryHeader() {
         ) : (
           <span className="min-w-0 truncate">{title}</span>
         )}
-      </div>
+      </div>}
       <div className="pdo-primary-actions flex items-center justify-end gap-2">
         <LocalRuntimeHeaderSlot />
         <SignedInRailAccountFooter expanded={false} placement="topbar" />

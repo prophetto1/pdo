@@ -211,6 +211,18 @@ export function projectRecentRoute(scope: ProjectRouteScope) {
   return `${projectBaseRoute(scope)}/recent`
 }
 
+export const projectPageRoutes = {
+  library: projectLibraryRoute,
+  projectFiles: projectProjectFilesRoute,
+  threads: projectRecentRoute,
+  routines: projectRoutinesRoute,
+  issues: projectIssuesRoute,
+  tasks: projectTasksRoute,
+  knowledge: projectKnowledgeRoute,
+  agents: projectAgentsRoute,
+  skills: projectSkillsRoute,
+}
+
 export function projectRepositoriesRoute(scope: ProjectRouteScope) {
   return `${projectBaseRoute(scope)}/repositories`
 }
