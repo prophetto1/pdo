@@ -13,6 +13,7 @@ export type HarnessChoice = {
   enabled: boolean
   version: number
   offer_version: number
+  setup?: { id: string; model_id: string | null } | null
 }
 
 export type HarnessCatalog = {
@@ -51,4 +52,22 @@ export function setHarnessChoice(organization: string, project: string | undefin
       ...(project ? { offer_version: item.offer_version } : {}),
     }),
   })
+}
+
+export type RuntimeSetupSave = {
+  operation_id: string
+  expected_offer_version: number
+  configuration: { model_id: string | null }
+}
+
+export type ProjectRuntimeSetupSave = Omit<RuntimeSetupSave, 'configuration'> & {
+  expected_selection_version: number
+  configuration: RuntimeSetupSave['configuration'] | null
+}
+
+export function saveRuntimeSetup(organization: string, project: string | undefined, item: HarnessChoice,
+  body: RuntimeSetupSave | ProjectRuntimeSetupSave) {
+  const path = [catalogPath(organization, project), encodeURIComponent(item.harness_id),
+    encodeURIComponent(item.provider_key), 'setup']
+  return pdoJson<HarnessChoice>(path.join('/'), { method: 'PUT', body: JSON.stringify(body) })
 }

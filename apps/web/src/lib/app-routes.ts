@@ -15,6 +15,7 @@ export const ORGANIZATION_PROJECT_ROUTE_PATTERNS = {
   libraryFileStores: '/o/:organizationPublicId/p/:projectPublicId/library/file-stores',
   libraryNew: '/o/:organizationPublicId/p/:projectPublicId/library/new',
   projectFiles: '/o/:organizationPublicId/p/:projectPublicId/project-files',
+  projectSettings: '/o/:organizationPublicId/p/:projectPublicId/settings',
   skills: '/o/:organizationPublicId/p/:projectPublicId/skills',
   routines: '/o/:organizationPublicId/p/:projectPublicId/routines',
   issues: '/o/:organizationPublicId/p/:projectPublicId/issues',
@@ -211,7 +212,12 @@ export function projectRecentRoute(scope: ProjectRouteScope) {
   return `${projectBaseRoute(scope)}/recent`
 }
 
+export function projectSettingsRoute(scope: ProjectRouteScope) {
+  return `${projectBaseRoute(scope)}/settings`
+}
+
 export const projectPageRoutes = {
+  settings: projectSettingsRoute,
   library: projectLibraryRoute,
   projectFiles: projectProjectFilesRoute,
   threads: projectRecentRoute,

@@ -51,7 +51,7 @@ export function PdoContextSidebar({ scope, page, threadHref }: {
   const returnThread = threadHref
     ? projectThreadReturn(scope, threadHref, search, projectReturnRouteFromAccount(account))
     : null
-  const agents = projectPageRoutes.agents(scope)
+  const settings = workspaceSidebarTabLink(tabs, 'settings', withThreadReturn(projectPageRoutes.settings(scope), returnThread))
   const destination = (item: keyof typeof projectPageRoutes) => {
     if (item === 'threads' && thread) return withProjectThreads(thread)
     const href = projectPageRoutes[item](scope)
@@ -70,7 +70,7 @@ export function PdoContextSidebar({ scope, page, threadHref }: {
           <DropdownMenuContent side="right" align="start" sideOffset={8} className="max-h-[70dvh] overflow-y-auto">
             <DropdownMenuGroup>
               <DropdownMenuLabel>{label}</DropdownMenuLabel>
-              <DropdownMenuItem asChild><Link to={withThreadReturn(`${agents}?customizations=overview`, returnThread)}>Project settings</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link {...settings}>Project settings</Link></DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>

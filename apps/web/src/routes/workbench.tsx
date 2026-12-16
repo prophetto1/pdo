@@ -10,12 +10,12 @@
  * pages) with model complete + personal memory — not CLI launcher identity.
  */
 
-import { type ComponentType, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { type ComponentType, type CSSProperties, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Navigate, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Editor } from '@monaco-editor/react'
 import { IconMessageCircle, IconMessages } from '@tabler/icons-react'
-import type { PanelImperativeHandle } from 'react-resizable-panels'
+import { PanelRight, Reply } from 'lucide-react'
 
 import {
   Attachment,
@@ -38,6 +38,7 @@ import {
   Message,
   MessageContent,
   MessageResponse,
+  type MessageResponseProps,
 } from '@/components/ai-elements/message'
 import {
   Reasoning,
@@ -106,7 +107,6 @@ import {
   type ComposerPlanReservation,
   uploadComposerFiles,
 } from '@/lib/chat-attachments'
-import { applyStickyMentions } from '@/components/workbench/RoomPeopleSidebar'
 
 import { DockWorkspace } from '@/components/workbench/DockWorkspace'
 import { SessionDockSurface } from '@/components/workbench/SessionDockSurface'
@@ -169,15 +169,14 @@ import { AdjacentWorkPane } from '@/components/workbench/AdjacentWorkPane'
 import { ToolResultCard } from '@/components/workbench/ToolResultCard'
 import { ProjectWorkspaceImportQueue } from '@/lib/project-workspace-import-queue'
 
-import { PdoContextSidebar, useProjectNavigationContext } from '@/components/layout/PdoContextSidebar'
-import { PdoContextHeader } from '@/components/layout/PdoContextHeader'
+import { PdoContextSidebar } from '@/components/layout/PdoContextSidebar'
+import { ThreadToolsMenu } from '@/components/layout/PdoContextHeader'
 import { ComputerSetupPanel } from '@/components/workbench/ComputerSetupPanel'
 import { threadAiSettingsSection } from '@/lib/admin-ai-routes'
 import { getWorkbenchView, createWorkbenchViewActions, subscribeWorkbenchScope } from '@/stores/workbench-view-store'
-import { workbenchViewKey, type WorkbenchScope, type WorkDestination, type WorkbenchView } from '@/lib/workbench-view-state'
+import { workbenchViewKey, type ThreadCanvas, type WorkbenchScope, type WorkDestination, type WorkbenchView } from '@/lib/workbench-view-state'
 import { isOneShotCommand, ordinarySubmitAvailable, submissionStatusLabel } from '@/lib/chat-submission-state'
 import { getSubmissionForRevision } from '@/stores/chat-submission-store'
-import { useShellUiStore } from '@/stores/shell-ui-store'
 import { AppShell } from '@/components/layout/AppShell'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { SessionScopeProvider, useSessionScope } from '@/contexts/session-scope'
@@ -187,6 +186,8 @@ import { RoomAgentAvatarStrip } from '@/components/workbench/RoomAgentAvatarStri
 import { LiveVoiceController } from '@/components/workbench/voice/LiveVoiceController'
 import { SessionChatTitle } from '@/components/workbench/SessionChatTitle'
 import { ChatHistoryPanel } from '@/components/workbench/ChatHistoryPanel'
+import { THREAD_WORK_DOCK_ID, ThreadWorkCanvas, ThreadWorkDock, ThreadWorkDockDivider, workDockMarkdown } from '@/components/workbench/ThreadWorkDock'
+import { ThreadWorkFiles } from '@/components/workbench/ThreadWorkFiles'
 import { PROJECT_THREADS_PARAM } from '@/lib/project-context-navigation'
 import { getConversation } from '@/lib/home-start-api'
 import {
@@ -199,6 +200,7 @@ import {
 import {
   APP_ROUTES,
   organizationProjectsRoute,
+  projectProjectFilesRoute,
   projectRecentRoute,
   projectSessionChatRoute,
   projectSessionActivityRoute,
@@ -224,17 +226,19 @@ import {
   type DockTabId,
 } from '@/lib/session-activity-route'
 import { Sheet } from '@/components/layout/Sheet'
+import { Sheet as Drawer, SheetContent as DrawerContent, SheetTitle as DrawerTitle } from '@/components/ui/sheet'
 import { type PdoRoomMessage, usePdoRoom } from '@/hooks/use-pdo-room'
 import { QUERY_KEYS, type ProjectWorkspaceWatchCursor } from '@/lib/query-policy'
 import {
 } from '@/lib/agent-customizations-route'
 import {
 } from '@/lib/project-agents-route'
-import { bumpChatDraftRevision, getDraftSnapshot, useChatDraft, type ChatDraftScope } from '@/stores/chat-draft-store'
-import { WORKBENCH_SHELL_LAYOUT } from '@/lib/workbench-shell-layout'
+import { bumpChatDraftRevision, getChatReplyTarget, getDraftSnapshot, useChatDraft, type ChatDraftScope } from '@/stores/chat-draft-store'
+import { THREAD_DOCK_MAX_PERCENT, threadDockGeometry, threadDockLink } from '@/lib/thread-work-dock'
 import { useCreateChatSession } from '@/hooks/use-create-chat-session'
 import {
   createProjectSessionChat,
+  firstOpenProjectSessionChat,
   listProjectSessionChats,
   projectSessionChatsQueryKey,
   reorderProjectSessionChats,
@@ -242,7 +246,7 @@ import {
   type ProjectSessionChats,
   updateProjectSessionChat,
 } from '@/lib/session-chats-api'
-import { setUserActiveContext } from '@/lib/user-api'
+import { setUserActiveContext, type UserAccount } from '@/lib/user-api'
 
 
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -254,7 +258,6 @@ import { getVoiceStatus, transcribeVoiceSample } from '@/lib/voice-api'
 import { notify } from '@/lib/notify'
 import { Button } from '@/components/ui/button'
 import {
-  ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from '@/components/ui/resizable'
@@ -536,7 +539,7 @@ type PdoRoomConnection = ReturnType<typeof usePdoRoom>
 type CapturedComposerAttempt = {
   scope: WorkbenchScope; draftScope: ChatDraftScope; snapshot: ReturnType<typeof getDraftSnapshot>
   connection: PdoRoomConnection | null; lifetime: ReturnType<PdoRoomConnection['captureLegacyAction']>
-  action: 'ordinary' | 'command' | 'attachment'; planChatHash: string | null; targets: string[]
+  action: 'ordinary' | 'command' | 'attachment'; planChatHash: string | null; replyTo: number | null
 }
 
 function SessionChatRoomConnection({
@@ -2022,7 +2025,12 @@ function toWorkbenchMessage(message: PdoRoomMessage): WorkbenchMessage {
   }
 }
 
-function WorkbenchChatMessage({ index, message }: { index: number; message: WorkbenchMessage }) {
+function WorkbenchChatMessage({ index, message, linkRendering, onReply }: {
+  index: number
+  message: WorkbenchMessage
+  linkRendering: Pick<MessageResponseProps, 'components' | 'rehypePlugins'>
+  onReply?: () => void
+}) {
   const kind = message.raw?.type
   if (kind === 'join' || kind === 'leave' || kind === 'approval_card') {
     return (
@@ -2033,6 +2041,12 @@ function WorkbenchChatMessage({ index, message }: { index: number; message: Work
   }
 
   const hasAttachments = Boolean(message.attachmentData && message.attachmentData.length > 0)
+  const replyAction = onReply && (
+    <Button aria-label={`Reply to ${message.sender || 'this message'}`} title="Reply" className="ml-auto size-6"
+      size="icon-sm" type="button" variant="ghost" onClick={onReply}>
+      <Reply aria-hidden="true" className="size-3.5" />
+    </Button>
+  )
 
   // Plans use Vercel AI Elements Plan — not hand-rolled cards.
   if (message.isPlan) {
@@ -2047,6 +2061,7 @@ function WorkbenchChatMessage({ index, message }: { index: number; message: Work
                   <p className="text-xs text-muted-foreground">from {message.sender}</p>
                 ) : null}
               </div>
+              {replyAction}
               <PlanTrigger />
             </PlanHeader>
             <PlanContent className="space-y-3">
@@ -2055,7 +2070,7 @@ function WorkbenchChatMessage({ index, message }: { index: number; message: Work
               ) : null}
               {message.text.trim() ? (
                 <div style={typographyStyle('ui.body')}>
-                  <MessageResponse className="[&_li]:leading-[1.45] [&_p]:leading-[1.45]">
+                  <MessageResponse {...linkRendering} className="[&_li]:leading-[1.45] [&_p]:leading-[1.45]">
                     {message.text}
                   </MessageResponse>
                 </div>
@@ -2086,6 +2101,7 @@ function WorkbenchChatMessage({ index, message }: { index: number; message: Work
         {message.sender && <div className="pdo-thread-byline">
           <span>{message.sender}</span>
           {message.raw?.time && <time>{message.raw.time}</time>}
+          {replyAction}
         </div>}
         {message.reasoning && (
           <Reasoning className="mb-2.5" defaultOpen={false} duration={14}>
@@ -2094,7 +2110,7 @@ function WorkbenchChatMessage({ index, message }: { index: number; message: Work
           </Reasoning>
         )}
         {message.text.trim() ? (
-          <MessageResponse className="[&_li]:leading-[1.45] [&_p]:leading-[1.45]">
+          <MessageResponse {...linkRendering} className="[&_li]:leading-[1.45] [&_p]:leading-[1.45]">
             {message.text}
           </MessageResponse>
         ) : null}
@@ -2203,7 +2219,6 @@ function WorkbenchShell({
 }) {
   const scope = useSessionScope()
   const { account } = useAuth()
-  const { label: projectName } = useProjectNavigationContext(scope)
   const createSession = useCreateChatSession()
   const queryClient = useQueryClient()
   const location = useLocation()
@@ -2220,17 +2235,15 @@ function WorkbenchShell({
   const requestedChat = requestedChatHash
     ? sessionChatsQuery.data?.items.find((chat) => chat.chatHash === requestedChatHash)
     : undefined
-  const firstOpenChat = sessionChatsQuery.data?.items
-    .filter((chat) => !chat.archivedAt && chat.isOpen)
-    .sort((left, right) => left.position - right.position)[0]
+  const firstOpenChat = firstOpenProjectSessionChat(sessionChatsQuery.data?.items)
   const activeChat = requestedChat?.isOpen && !requestedChat.archivedAt
     ? requestedChat
     : firstOpenChat
   const activeChatHash = activeChat?.chatHash ?? ''
-  const chatTabs = useMemo(
-    () => openChatTabs(sessionChatsQuery.data?.items),
-    [sessionChatsQuery.data?.items],
-  )
+  const roomTitle = conversationTitle.data?.title?.trim()
+  const chatTabs = useMemo(() => openChatTabs(sessionChatsQuery.data?.items).map((tab) =>
+    tab.isMain && tab.title === 'Main' && roomTitle ? { ...tab, title: roomTitle } : tab),
+  [roomTitle, sessionChatsQuery.data?.items])
   const managedChatTransitionRef = useRef<string | null>(null)
   const chatTransitionLockRef = useRef(false)
   const routeContextSyncGenerationRef = useRef(0)
@@ -2299,12 +2312,11 @@ function WorkbenchShell({
   }, [])
   const workbenchGridRef = useRef<HTMLDivElement | null>(null)
   const resultReader = useRef<AbortController | null>(null)
-  const chatPanelRef = useRef<PanelImperativeHandle | null>(null)
-  const rightDockRef = useRef<PanelImperativeHandle | null>(null)
+  const workDockToggle = useRef<HTMLButtonElement>(null)
   const expandDockButtonRef = useRef<HTMLButtonElement | null>(null)
   const wasDockFullscreenRef = useRef(false)
   const isMobile = useIsMobile()
-  const [mobileThreadsOpen, setMobileThreadsOpen] = useState(false)
+  const [threadsDrawerOpen, setThreadsDrawerOpen] = useState(false)
   const [desktopThreadsOpen, setDesktopThreadsOpen] = useState<boolean | null>(null)
   const threadToggle = useRef<HTMLButtonElement>(null)
   const [focusThreadSearch, setFocusThreadSearch] = useState(false)
@@ -2318,7 +2330,6 @@ function WorkbenchShell({
     observer.observe(shell)
     return () => observer.disconnect()
   }, [])
-  const [workbenchGridWidth, setWorkbenchGridWidth] = useState(0)
   const viewScope = useMemo(() => ({
     userId: account?.user.id ?? '', organizationPublicId: scope.organizationPublicId,
     projectPublicId: scope.projectPublicId, sessionHash: scope.sessionHash, chatHash: activeChatHash,
@@ -2329,12 +2340,21 @@ function WorkbenchShell({
   useEffect(() => subscribeWorkbenchScope(viewScope, ({ view }) => setViewSnapshot({ key: viewKey, view })), [viewScope, viewKey])
   const view = viewSnapshot.key === viewKey ? viewSnapshot.view : getWorkbenchView(viewScope)
   const updateView = useCallback((patch: Partial<WorkbenchView>) => viewActions.update(patch), [viewActions])
-  const railExpanded = useShellUiStore((state) => state.railExpanded)
-  const setRailExpanded = useShellUiStore((state) => state.setRailExpanded)
+  const currentCanvasIds = view.canvases.map((canvas) => canvas.id).join(',')
+  const linkScope = useMemo(() => ({
+    origin: window.location.origin,
+    filesPath: projectProjectFilesRoute(scope),
+    browserPath: projectSessionActivityRoute({ ...scope, activity: 'browser' }),
+    chatPath: activeChatHash ? projectSessionChatRoute({ ...scope, chatHash: activeChatHash }) : '',
+    chatHash: activeChatHash,
+    canvasIds: currentCanvasIds ? currentCanvasIds.split(',') : [],
+  }), [scope, activeChatHash, currentCanvasIds])
+  const linkRendering = useMemo(() => workDockMarkdown(linkScope), [linkScope])
   const hasWork = view.destination !== 'none'
-  const pairMinimum = WORKBENCH_SHELL_LAYOUT.messageColumnMinPx + WORKBENCH_SHELL_LAYOUT.dockMinPx + WORKBENCH_SHELL_LAYOUT.splitHandlePx
-  const focusedLayout = workbenchGridWidth > 0 && workbenchGridWidth < pairMinimum
-  const pairedLayout = hasWork && !focusedLayout
+  const isDockFullscreen = routeDockFeature !== null
+  const dockGeometry = threadDockGeometry(threadWorkspaceWidth, view.dockPercent)
+  const dockIsDrawer = isMobile || (threadWorkspaceWidth > 0 && !dockGeometry.paired)
+  const threadsUseDrawer = isMobile || (hasWork && !dockIsDrawer && dockGeometry.threadListWidth === 0)
   // The URL owns setup, so Back, reload and the return button all select the same surface.
   const settingsSection = routeDockFeature ? null : threadAiSettingsSection(searchParams.get('setup'))
   const presentedMode = settingsSection ? 'computer' : 'workspace'
@@ -2343,10 +2363,10 @@ function WorkbenchShell({
     if (viewKey && !routeDockFeature) updateView({ mode: presentedMode })
   }, [viewKey, routeDockFeature, presentedMode, updateView])
   const threadsRequested = searchParams.get(PROJECT_THREADS_PARAM) === '1'
-  const threadsVisible = !workspaceHidden && !routeDockFeature && (threadsRequested || (isMobile ? mobileThreadsOpen
-    : desktopThreadsOpen ?? (!hasWork || threadWorkspaceWidth >= pairMinimum + 250)))
-  const threadListOnly = isMobile && threadsVisible
-  useEffect(() => { setMobileThreadsOpen(false); setFocusThreadSearch(false) }, [scope.projectPublicId, scope.sessionHash, presentedMode, view.destination])
+  const threadsVisible = !workspaceHidden && !isDockFullscreen && (threadsUseDrawer
+    ? threadsDrawerOpen || (threadsRequested && !hasWork)
+    : threadsRequested || (desktopThreadsOpen ?? true))
+  useEffect(() => { setThreadsDrawerOpen(false); setFocusThreadSearch(false) }, [scope.projectPublicId, scope.sessionHash, presentedMode, view.destination])
   const clearThreadRequest = () => {
     if (!threadsRequested) return
     const next = new URLSearchParams(searchParams)
@@ -2354,7 +2374,7 @@ function WorkbenchShell({
     setSearchParams(next, { replace: true })
   }
   const closeThreads = () => {
-    if (isMobile) setMobileThreadsOpen(false)
+    if (threadsUseDrawer) setThreadsDrawerOpen(false)
     else setDesktopThreadsOpen(false)
     clearThreadRequest()
     setFocusThreadSearch(false)
@@ -2362,14 +2382,14 @@ function WorkbenchShell({
   }
   const selectThread = (current: boolean) => {
     setFocusThreadSearch(false)
-    if (isMobile) {
-      setMobileThreadsOpen(false)
+    if (threadsUseDrawer) {
+      setThreadsDrawerOpen(false)
       if (current) clearThreadRequest()
     }
     requestAnimationFrame(() => threadToggle.current?.focus())
   }
-  const conversationHidden = workspaceHidden || (hasWork && focusedLayout && view.focus === 'work') || routeDockFeature !== null
-  const workHidden = workspaceHidden || !hasWork || (focusedLayout && view.focus === 'conversation')
+  const conversationHidden = workspaceHidden || isDockFullscreen
+  const workHidden = workspaceHidden || !hasWork
   function returnToThread() {
     const next = new URLSearchParams(searchParams)
     next.delete('setup')
@@ -2383,20 +2403,6 @@ function WorkbenchShell({
     resultReader.current?.abort()
     updateView({ destination, focus: destination === 'none' ? 'conversation' : 'work' })
   }, [updateView])
-  useEffect(() => {
-    if (hasWork && railExpanded && workbenchGridWidth > 0 && workbenchGridWidth < pairMinimum) setRailExpanded(false)
-  }, [hasWork, railExpanded, workbenchGridWidth, pairMinimum, setRailExpanded])
-  useEffect(() => {
-    // Resize the existing mounted pair; never key/remount the conversation on layout changes.
-    if (!hasWork || (focusedLayout && view.focus === 'conversation')) {
-      rightDockRef.current?.collapse(); chatPanelRef.current?.resize('100%')
-    } else if (focusedLayout) {
-      chatPanelRef.current?.collapse(); rightDockRef.current?.resize('100%')
-    } else {
-      chatPanelRef.current?.resize(`${getWorkbenchView(viewScope).conversationPercent}%`)
-    }
-  }, [hasWork, focusedLayout, view.focus, viewScope, workbenchGridWidth])
-  const isDockFullscreen = routeDockFeature !== null
   const activeDockFeature = dockSlugForTab(activeDockTab)
   const activeDockScope = useMemo(
     () => createSessionFeatureScope(scope, activeDockFeature),
@@ -2446,16 +2452,17 @@ function WorkbenchShell({
   ])
   useEffect(() => {
     const generation = ++routeContextSyncGenerationRef.current
+    const currentAccount = queryClient.getQueryData<UserAccount>(QUERY_KEYS.user.account)
     if (
       !activeChatHash
       || requestedChatHash !== activeChatHash
       || chatTransitionPending
       || managedChatTransitionRef.current !== null
       || (
-        account?.organization?.public_id === scope.organizationPublicId
-        && account.project?.project_id === scope.projectPublicId
-        && account.chat_session?.session_hash === scope.sessionHash
-        && account.chat_session?.chat_hash === activeChatHash
+        currentAccount?.organization?.public_id === scope.organizationPublicId
+        && currentAccount.project?.project_id === scope.projectPublicId
+        && currentAccount.chat_session?.session_hash === scope.sessionHash
+        && currentAccount.chat_session?.chat_hash === activeChatHash
       )
     ) return
 
@@ -2840,6 +2847,51 @@ function WorkbenchShell({
       setSearchParams(next, { replace: true })
     }
     selectDestination(destination)
+  }
+  function closeWorkDock() {
+    openThreadTool('none')
+    requestAnimationFrame(() => workDockToggle.current?.focus())
+  }
+  function toggleWorkDock() {
+    if (hasWork) closeWorkDock()
+    else selectDestination(view.lastWorkDestination)
+  }
+  function selectWorkTab(tab: string) {
+    const canvas = view.canvases.find((item) => item.id === tab)
+    if (canvas) {
+      updateView({ destination: 'canvas', activeCanvasId: canvas.id, focus: 'work' })
+    } else if (tab === 'projectFiles' || tab === 'browser' || tab === 'activity') {
+      openThreadTool(tab)
+    }
+  }
+  function addWorkCanvas() {
+    const canvas: ThreadCanvas = {
+      id: crypto.randomUUID(), number: Math.max(0, ...view.canvases.map((item) => item.number)) + 1,
+      notes: '', x: 0, y: 0,
+    }
+    updateView({ destination: 'canvas', focus: 'work', canvases: [...view.canvases, canvas], activeCanvasId: canvas.id })
+  }
+  function changeWorkCanvas(id: string, patch: Partial<Pick<ThreadCanvas, 'notes' | 'x' | 'y'>>) {
+    const current = getWorkbenchView(viewScope)
+    updateView({ canvases: current.canvases.map((canvas) => canvas.id === id ? { ...canvas, ...patch } : canvas) })
+  }
+  function closeWorkCanvas(id: string) {
+    const canvasIndex = view.canvases.findIndex((canvas) => canvas.id === id)
+    const remaining = view.canvases.filter((canvas) => canvas.id !== id)
+    const next = remaining[Math.min(canvasIndex, remaining.length - 1)]
+    updateView({ canvases: remaining, activeCanvasId: next?.id ?? null, destination: next ? 'canvas' : 'projectFiles' })
+  }
+  function openLinkedWork(event: ReactMouseEvent) {
+    if (!viewKey || event.defaultPrevented || event.button !== 0 || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null
+    if (!link || link.hasAttribute('download')) return
+    const target = threadDockLink(link.href, linkScope)
+    if (!target) return
+    event.preventDefault()
+    event.stopPropagation()
+    if (target.kind === 'canvas') selectWorkTab(target.canvasId)
+    else if (target.kind === 'file') updateView({ destination: 'projectFiles', projectFileId: target.assetId, focus: 'work' })
+    else openThreadTool('browser')
   }
   const [workspaceFilesTarget, setWorkspaceFilesTarget] = useState('')
   const workspaceDocumentsRef = useRef<ProjectWorkspaceDocumentController | null>(null)
@@ -3254,7 +3306,7 @@ function WorkbenchShell({
   const threadPreview = activeChat?.isMain && activeRoomConnection?.inspectionOwnerKey === viewKey
     ? roomMessages.filter(message => message.sender !== 'system' && message.text.trim()
       && ['chat', 'message', 'plan'].includes(message.type ?? 'chat')).at(-1) : undefined
-  const { draft: composerText, setDraft: setComposerText } = useChatDraft(draftScope)
+  const { draft: composerText, setDraft: setComposerText, replyTarget, setReplyTarget } = useChatDraft(draftScope)
   const [composerError, setComposerError] = useState<string | null>(null)
   const [oneShotNotice, setOneShotNotice] = useState<string | null>(null)
   const composerOwnerRef = useRef(viewKey)
@@ -3264,9 +3316,6 @@ function WorkbenchShell({
   const composerAttemptsRef = useRef(new WeakMap<Event, CapturedComposerAttempt>())
   const planReservationsRef = useRef(new Map<string, { reservation: ComposerPlanReservation; draftScope: ChatDraftScope; revision: number }>())
   const composerTextareaRef = useRef<HTMLTextAreaElement | null>(null)
-  /** Sticky To: agent names — auto-@ on every send until unpinned. */
-  // Current navigation only clears these targets; it is not a user draft edit.
-  const [stickyTargets, setStickyTargets] = useState<string[]>([])
   useEffect(() => {
     setComposerError(null)
     setOneShotNotice(null)
@@ -3309,9 +3358,6 @@ function WorkbenchShell({
   const voiceInputDisabled = voiceStatusQuery.isLoading || !isSttAvailable
   const [useWebSearch, setUseWebSearch] = useState(false)
   useEffect(() => {
-    setStickyTargets([])
-  }, [activeChatHash, scope.organizationPublicId, scope.projectPublicId, scope.sessionHash])
-  useEffect(() => {
     setPlanChatHash(null)
   }, [activeChatHash, scope.organizationPublicId, scope.projectPublicId, scope.sessionHash])
   useEffect(() => {
@@ -3348,22 +3394,6 @@ function WorkbenchShell({
     void ensureFontFacePackagesLoaded([COMPOSER_INPUT_FONT_FACE_ID])
   }, [])
 
-  useEffect(() => {
-    const element = workbenchGridRef.current
-    if (!element) {
-      return
-    }
-
-    const updateWidth = () => {
-      setWorkbenchGridWidth(element.clientWidth)
-    }
-    updateWidth()
-
-    const observer = new ResizeObserver(updateWidth)
-    observer.observe(element)
-
-    return () => observer.disconnect()
-  }, [])
 
   const openDockTab = useCallback((tab: DockTabId) => {
     selectDestination(tab === 'imageViewer' ? 'image' : tab)
@@ -3638,9 +3668,9 @@ function WorkbenchShell({
       connection: activeRoomConnection ?? null,
       lifetime: activeRoomConnection?.captureLegacyAction(viewScope) ?? null,
       action: actionValue === 'attachment' ? 'attachment' : actionValue === 'command' ? 'command' : 'ordinary',
-      planChatHash, targets: [...stickyTargets],
+      planChatHash, replyTo: getChatReplyTarget(draftScope)?.messageId ?? null,
     })
-  }, [viewScope, draftScope, activeRoomConnection, planChatHash, stickyTargets])
+  }, [viewScope, draftScope, activeRoomConnection, planChatHash])
 
   const handleComposerSubmit = useCallback(async (message: PromptInputMessage, event: FormEvent<HTMLFormElement>) => {
     // PromptInput converts blobs asynchronously before calling this callback.
@@ -3657,7 +3687,7 @@ function WorkbenchShell({
     setOneShotNotice(null)
     const attachmentText = attempt.action === 'attachment' && message.files.length
       ? `Sent ${message.files.length} attachment${message.files.length === 1 ? '' : 's'}` : ''
-    const text = applyStickyMentions(message.text.trim() || attachmentText, attempt.targets)
+    const text = message.text.trim() || attachmentText
     let reservation: ComposerPlanReservation | null = null
     try {
       const existing = getSubmissionForRevision(attempt.scope, attempt.snapshot.revision)
@@ -3670,7 +3700,9 @@ function WorkbenchShell({
       if (attempt.action === 'ordinary') {
         if (message.files.length) throw new Error('Choose Send files once to send these attachments.')
         if (isOneShotCommand(text)) throw new Error('Choose Run command once for this action.')
-        const result = attempt.connection!.submitOrdinaryMessage({ text, msgType, attachments: [], draftRevision: attempt.snapshot.revision })
+        const result = attempt.connection!.submitOrdinaryMessage({
+          text, msgType, replyTo: attempt.replyTo, attachments: [], draftRevision: attempt.snapshot.revision,
+        })
         if (!('submissionId' in result)) throw new Error(result.code === 'message.draft_revision_conflict'
           ? 'This draft already has a different pending send. Edit it before sending again.'
           : 'Sending is unavailable in this chat. Your draft is kept.')
@@ -3678,6 +3710,7 @@ function WorkbenchShell({
           { reservation, draftScope: attempt.draftScope, revision: attempt.snapshot.revision })
         return
       }
+      if (attempt.replyTo !== null) throw new Error('Clear the reply target before sending files or running a command.')
       const envelope = (attachments: Awaited<ReturnType<typeof uploadComposerFiles>>) => createComposerRoomMessageEnvelope({
         activeChatHash: attempt.scope.chatHash, attachments, planChatHash: attempt.planChatHash, text,
       }).input
@@ -3807,6 +3840,66 @@ function WorkbenchShell({
     </div>
   )
   const threadHref = activeChatHash ? projectSessionChatRoute({ ...scope, chatHash: activeChatHash }) : location.pathname
+  const visibleCanvas = view.destination === 'canvas' ? view.canvases.find((canvas) => canvas.id === view.activeCanvasId) : undefined
+  const standardDockTabs: Array<{ id: string; label: string }> = [
+    { id: 'projectFiles', label: 'Files' }, { id: 'browser', label: 'Browser' }, { id: 'activity', label: 'Activity' },
+  ]
+  const extraDockLabels: Partial<Record<WorkDestination, string>> = {
+    files: 'Working folder', agents: 'Members', image: 'Images',
+    tasker: 'Tasker', notes: 'Notes', terminal: 'Terminal', reactFlow: 'Flow', jsonEditor: 'JSON',
+  }
+  const dockTabs = [...standardDockTabs, ...view.canvases.map((canvas) => ({ id: canvas.id, label: `Canvas ${canvas.number}` }))]
+  const extraDockLabel = extraDockLabels[view.destination]
+  if (extraDockLabel) dockTabs.push({ id: view.destination, label: extraDockLabel })
+  const threadList = (
+    <ChatHistoryPanel key={`${scope.organizationPublicId}/${scope.projectPublicId}`}
+      organizationPublicId={scope.organizationPublicId} projectPublicId={scope.projectPublicId} sessionHash={scope.sessionHash}
+      projectName={account?.project?.project_id === scope.projectPublicId ? account.project.name : undefined}
+      currentTitle={conversationTitle.data?.title}
+      currentPreview={threadPreview ? `${threadPreview.sender}: ${threadPreview.text}` : undefined}
+      focusOnOpen={focusThreadSearch || threadsRequested} onClose={closeThreads} onSelect={selectThread} returnThread={threadHref} />
+  )
+  const layoutButton = viewKey && !workspaceHidden && !isDockFullscreen ? (
+    <Button ref={workDockToggle}
+      aria-label={hasWork ? 'Hide Work Dock' : 'Open Work Dock'}
+      aria-expanded={hasWork}
+      aria-controls={hasWork ? THREAD_WORK_DOCK_ID : undefined}
+      title={hasWork ? 'Hide Work Dock' : 'Open Work Dock'}
+      aria-pressed={hasWork} type="button" variant="ghost" size="icon-sm" onClick={toggleWorkDock}>
+      <PanelRight aria-hidden="true" />
+    </Button>
+  ) : null
+  function renderDock(children: ReactNode) {
+    if (isDockFullscreen) return (
+      <aside aria-label="Session work" className="fixed inset-0 z-[100] bg-background">
+        {children}
+      </aside>
+    )
+    return (
+      <ThreadWorkDock
+        activeTab={visibleCanvas?.id ?? view.destination}
+        activeCanvas={visibleCanvas}
+        tabs={dockTabs}
+        drawer={dockIsDrawer}
+        width={dockGeometry.width}
+        canWiden={view.dockRestorePercent !== null || dockGeometry.maxPercent > dockGeometry.percent + 0.5}
+        widened={view.dockRestorePercent !== null}
+        buttonRef={workDockToggle}
+        onSelect={selectWorkTab}
+        onAddCanvas={addWorkCanvas}
+        onCloseCanvas={closeWorkCanvas}
+        onClose={closeWorkDock}
+        onFullscreen={view.destination === 'browser' || view.destination === 'image' ? expandDock : undefined}
+        onOpenWindow={view.destination === 'browser' || view.destination === 'image' ? openDockWindow : undefined}
+        dockOptionsRef={expandDockButtonRef}
+        onWiden={() => view.dockRestorePercent === null
+          ? updateView({ dockRestorePercent: view.dockPercent, dockPercent: THREAD_DOCK_MAX_PERCENT })
+          : updateView({ dockPercent: view.dockRestorePercent, dockRestorePercent: null })}
+      >
+        {children}
+      </ThreadWorkDock>
+    )
+  }
 
   return (
     <TooltipProvider delayDuration={150}>
@@ -3824,27 +3917,30 @@ function WorkbenchShell({
           scope={scope}
         />
       ))}
-      <AppShell hideRail={isDockFullscreen} stageVariant="workbench-columns" rail={
+      <AppShell compactThreadsRail={!isDockFullscreen && !workspaceHidden} headerAction={layoutButton}
+        hideRail={isDockFullscreen} stageVariant="workbench-columns" rail={
         <PdoContextSidebar scope={scope} page="threads" threadHref={threadHref} />
       }>
-        {!settingsSection && <PdoContextHeader mode={presentedMode} projectName={projectName} title={conversationTitle.data?.title || 'Thread'} hasWork={hasWork} focused={focusedLayout} focus={view.focus}
-          onReturn={returnToThread} onTool={openThreadTool} onFocus={(focus) => updateView({ focus })}
-          onReset={() => { updateView({ conversationPercent: 60 }); chatPanelRef.current?.resize('60%') }} />}
         {settingsSection && <ComputerSetupPanel key={viewKey} organizationPublicId={scope.organizationPublicId}
           projectPublicId={scope.projectPublicId} section={settingsSection} onReturn={returnToThread} />}
-        {/* OpenAgents retained-view adaptation: preserve ordinary scoped state, never hidden secrets/live previews. */}
-        <div ref={threadWorkspace} hidden={workspaceHidden} inert={workspaceHidden || undefined} aria-hidden={workspaceHidden || undefined} className="pdo-thread-workspace monaco-workbench agent-sessions-workbench jwc-workbench-shell min-h-0 min-w-0 flex-1" style={{ display: workspaceHidden ? 'none' : 'flex' }} data-testid="workspace-view">
-          {threadsVisible && <ChatHistoryPanel key={`${scope.organizationPublicId}/${scope.projectPublicId}`}
-            organizationPublicId={scope.organizationPublicId} projectPublicId={scope.projectPublicId} sessionHash={scope.sessionHash}
-            projectName={account?.project?.project_id === scope.projectPublicId ? account.project.name : undefined}
-            currentTitle={conversationTitle.data?.title}
-            currentPreview={threadPreview ? `${threadPreview.sender}: ${threadPreview.text}` : undefined}
-            focusOnOpen={focusThreadSearch || threadsRequested} onClose={closeThreads} onSelect={selectThread} returnThread={threadHref} />}
-          <div className="pdo-workbench-grid flex h-full min-h-0 min-w-0 flex-1" ref={workbenchGridRef} inert={threadListOnly || undefined} aria-hidden={threadListOnly || undefined} data-thread-list-only={threadListOnly || undefined}>
-            <ResizablePanelGroup className="pdo-workbench-panels h-full min-h-0 min-w-0" direction="horizontal" onLayoutChanged={(layout) => {
-              if (pairedLayout && !workspaceHidden && layout.chat > 0 && layout.dock > 0) updateView({ conversationPercent: layout.chat })
-            }}>
-              <ResizablePanel aria-hidden={conversationHidden || undefined} inert={conversationHidden || undefined} className="pdo-workbench-chat min-w-0 bg-background" id="chat" order={1} collapsible collapsedSize={0} defaultSize="100%" minSize={pairedLayout ? '480px' : 0} panelRef={chatPanelRef} style={{ overflow: 'hidden' }}>
+        <div ref={threadWorkspace} hidden={workspaceHidden} inert={workspaceHidden || undefined}
+          aria-hidden={workspaceHidden || undefined} className="pdo-thread-workspace monaco-workbench agent-sessions-workbench jwc-workbench-shell min-h-0 min-w-0 flex-1"
+          style={{
+            display: workspaceHidden ? 'none' : 'flex',
+            '--pdo-threads-list-width': hasWork && !dockIsDrawer && dockGeometry.threadListWidth ? `${dockGeometry.threadListWidth}px` : undefined,
+          } as CSSProperties}
+          data-testid="workspace-view">
+          {threadsVisible && (threadsUseDrawer ? (
+            <Drawer open onOpenChange={(open) => { if (!open) closeThreads() }}>
+              <DrawerContent side="left" className="pdo-thread-list-drawer gap-0" finalFocus={threadToggle} showCloseButton={false}>
+                <DrawerTitle className="sr-only">Threads</DrawerTitle>
+                {threadList}
+              </DrawerContent>
+            </Drawer>
+          ) : threadList)}
+          <div className="pdo-workbench-grid pdo-workbench-panels flex h-full min-h-0 min-w-0 flex-1" ref={workbenchGridRef}>
+              <div aria-hidden={conversationHidden || undefined} inert={conversationHidden || undefined}
+                className="pdo-workbench-chat flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background" id="chat">
                   <Sheet className="h-full">
                     <div
                       className="flex h-full min-h-0 min-w-0 flex-1 flex-col gap-0 overflow-hidden"
@@ -3878,7 +3974,7 @@ function WorkbenchShell({
                               ref={threadToggle} type="button" onClick={() => {
                                 if (threadsVisible) { closeThreads(); return }
                                 setFocusThreadSearch(true)
-                                if (isMobile) setMobileThreadsOpen(true)
+                                if (threadsUseDrawer) setThreadsDrawerOpen(true)
                                 else setDesktopThreadsOpen(true)
                               }}><IconMessages aria-hidden="true" className="size-4" /></button>
                             {activeChat && !activeChat.isMain && conversationTitle.data?.title && <h2>{conversationTitle.data.title}</h2>}
@@ -3901,10 +3997,30 @@ function WorkbenchShell({
                           ) : undefined}
                           trailing={(
                             <>
+                              {canManageAgentsInChat(activeChat, requestedChatHash, chatTransitionPending) && (
+                                <>
+                                  <RoomAgentAvatarStrip
+                                    chatHash={activeChatHash}
+                                    organizationPublicId={scope.organizationPublicId}
+                                    projectPublicId={scope.projectPublicId}
+                                    sessionHash={scope.sessionHash}
+                                    visibleLimit={1}
+                                  />
+                                  <AgentJoinMenu
+                                    chatHash={activeChatHash}
+                                    compact
+                                    onInsertMention={insertComposerText}
+                                    organizationPublicId={scope.organizationPublicId}
+                                    projectPublicId={scope.projectPublicId}
+                                    sessionHash={scope.sessionHash}
+                                  />
+                                </>
+                              )}
                               <span className="inline-flex shrink-0 items-center gap-1 px-1 text-xs text-muted-foreground" data-testid="chat-connection-status" role="status" title={roomLive ? 'Connected' : connectionState === 'connecting' ? 'Connecting' : 'Disconnected'}>
                                 <span aria-hidden="true" className={cn('size-1.5 rounded-full', roomLive ? 'bg-emerald-500' : connectionState === 'connecting' ? 'bg-amber-400' : 'bg-muted-foreground')} />
                                 <span className="sr-only">{roomLive ? 'Connected' : connectionState === 'connecting' ? 'Connecting' : 'Disconnected'}</span>
                               </span>
+                              <ThreadToolsMenu compact onTool={openThreadTool} />
                               <DropdownMenu>
                                 <IconTooltip label="Conversation menu">
                                   <DropdownMenuTrigger asChild>
@@ -4061,16 +4177,27 @@ function WorkbenchShell({
                               data-testid="chat-empty-surface"
                             />
                           ) : (
-                            chatMessages.map((m, i) => (
-                              <div key={m.id ?? `${m.role}-${i}`} data-message-uid={m.raw?.uid} data-message-sequence={m.raw?.id} data-message-sender={m.sender}>
-                                <WorkbenchChatMessage index={i} message={m} />
+                            chatMessages.map((m, i) => {
+                              const messageId = m.raw?.id
+                              const canReply = m.raw?.type === 'message' && m.raw.sender !== 'system'
+                                && typeof messageId === 'number' && Number.isInteger(messageId)
+                                && messageId >= 0 && messageId <= 2147483647
+                                && canManageAgentsInChat(activeChat, requestedChatHash, chatTransitionPending)
+                              return (
+                              <div key={m.id ?? `${m.role}-${i}`} data-message-uid={m.raw?.uid} data-message-sequence={m.raw?.id} data-message-sender={m.sender}
+                                onClickCapture={openLinkedWork}>
+                                <WorkbenchChatMessage index={i} message={m} linkRendering={linkRendering} onReply={canReply ? () => {
+                                  setReplyTarget({ messageId, sender: m.sender || 'message' })
+                                  composerTextareaRef.current?.focus()
+                                } : undefined} />
                               {m.raw && resultEntries.filter(entry => matchesResultSource(entry.event, m.raw!, viewScope))
                                 .map(entry => <div key={workbenchResultKey(entry.event)} className="mx-auto w-full max-w-[var(--shell-composer-max)]"
                                   data-testid="transcript-inspection" data-source-sequence={m.raw?.id}>
                                   <ToolResultCard entry={entry} agentLabel={labelFor(entry.event.agentPublicId)} onSelect={() => selectToolResult(entry.event)} />
                                 </div>)}
                               </div>
-                            ))
+                              )
+                            })
                           )}
                         </ConversationContent>
                         <ConversationScrollButton className="bottom-4" />
@@ -4191,6 +4318,17 @@ function WorkbenchShell({
                               />
                             </div>
                           ) : null}
+                          {replyTarget && (
+                            <div aria-label="Reply target" role="group"
+                              className="flex min-w-0 items-center gap-1.5 rounded-md border border-border px-2 py-0.5 text-xs">
+                              <Reply aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+                              <span className="flex-1 truncate">Replying to {replyTarget.sender}</span>
+                              <Button aria-label="Clear reply target" size="icon-sm" type="button" variant="ghost"
+                                onClick={() => setReplyTarget(null)}>
+                                <PhosphorXIcon aria-hidden="true" size={14} />
+                              </Button>
+                            </div>
+                          )}
                           <PromptInput
                             className="pdo-thread-composer w-full min-w-0"
                             globalDrop
@@ -4299,10 +4437,26 @@ function WorkbenchShell({
                       </div>
                     </div>
                   </Sheet>
-                </ResizablePanel>
+              </div>
 
-              {pairedLayout && !isDockFullscreen && <ResizableHandle aria-label="Resize conversation and work" className="w-[5px] shrink-0" style={{ flexBasis: 5, width: 5 }} />}
-              <ResizablePanel aria-hidden={workHidden && !isDockFullscreen || undefined} inert={workHidden && !isDockFullscreen || undefined} className="pdo-workbench-dock min-w-0 border-l border-border bg-background" id="dock" order={2} collapsible collapsedSize={0} defaultSize={0} minSize={pairedLayout ? '360px' : 0} panelRef={rightDockRef} style={isDockFullscreen ? { position: 'fixed', inset: 0, height: '100dvh', width: '100vw', zIndex: 100 } : { overflow: 'hidden' }}>
+              {hasWork && !workspaceHidden && !dockIsDrawer && !isDockFullscreen && (
+                <ThreadWorkDockDivider workspace={threadWorkspace} geometry={dockGeometry}
+                  onResize={(dockPercent) => updateView({ dockPercent, dockRestorePercent: null })} onClose={closeWorkDock} />
+              )}
+              {!workspaceHidden && (hasWork || isDockFullscreen) && renderDock(
+                <>
+                {view.destination === 'projectFiles' && (
+                  <ThreadWorkFiles
+                    organizationPublicId={scope.organizationPublicId}
+                    projectPublicId={scope.projectPublicId}
+                    assetId={view.projectFileId}
+                    onSelect={(projectFileId) => updateView({ projectFileId })}
+                  />
+                )}
+                {visibleCanvas && (
+                  <ThreadWorkCanvas key={visibleCanvas.id} canvas={visibleCanvas}
+                    onChange={(patch) => changeWorkCanvas(visibleCanvas.id, patch)} />
+                )}
                 <div hidden={workHidden || view.destination !== 'files'} inert={workHidden || view.destination !== 'files' || undefined} style={{ display: !workHidden && view.destination === 'files' ? 'flex' : 'none' }} className="h-full min-h-0 flex-col" data-testid="retained-files-view">
                   {selectedResult?.event.resource && !selectedResult.conflict && boundFile && fileMatchesReference(selectedResult.event.resource, boundFile) &&
                     <p className="truncate border-b border-border px-3 py-1 text-xs text-muted-foreground" data-testid="result-file-header">
@@ -4356,13 +4510,6 @@ function WorkbenchShell({
                     <h2 className="mb-4 text-sm font-medium">Room members</h2>
                     {canManageAgentsInChat(activeChat, requestedChatHash, chatTransitionPending) ? (
                       <div className="flex min-w-0 items-center gap-1" key={viewKey}>
-                        <AgentJoinMenu
-                          chatHash={activeChatHash}
-                          onInsertMention={insertComposerText}
-                          organizationPublicId={scope.organizationPublicId}
-                          projectPublicId={scope.projectPublicId}
-                          sessionHash={scope.sessionHash}
-                        />
                         <RoomAgentAvatarStrip
                           chatHash={activeChatHash}
                           organizationPublicId={scope.organizationPublicId}
@@ -4385,9 +4532,13 @@ function WorkbenchShell({
                   {openResultNotice && <p role="alert" className="text-sm">{openResultNotice}</p>}
                   {inspection?.capability?.snapshot_supported && <Button type="button" variant="ghost" size="sm" onClick={() => activeRoomConnection?.checkFileInspections()}>Refresh result history</Button>}
                 </AdjacentWorkPane>}
-                {!workspaceHidden && (isDockFullscreen || view.destination === 'image' || view.destination === 'browser') && <SessionDockSurface activeTab={activeDockTab} expandButtonRef={expandDockButtonRef} onCloseFullscreen={closeDockFullscreen} onExpand={expandDock} onOpenWindow={openDockWindow} onTabChange={openDockTab} presentation={isDockFullscreen ? 'fullscreen' : 'embedded'} scope={activeDockScope} />}
-              </ResizablePanel>
-            </ResizablePanelGroup>
+                {(isDockFullscreen || ['image', 'browser', 'tasker', 'notes', 'terminal', 'reactFlow', 'jsonEditor'].includes(view.destination)) && (
+                  <SessionDockSurface activeTab={activeDockTab} expandButtonRef={expandDockButtonRef} onCloseFullscreen={closeDockFullscreen}
+                    onExpand={expandDock} onOpenWindow={openDockWindow} onTabChange={openDockTab}
+                    presentation={isDockFullscreen ? 'fullscreen' : 'embedded'} scope={activeDockScope} />
+                )}
+                </>,
+              )}
           </div>
         </div>
       </AppShell>
@@ -4600,6 +4751,7 @@ export default function WorkbenchPage() {
   return (
     <SessionScopeProvider scope={scope}>
       <ProjectInitializationGate
+        chatHash={routeChatHash}
         organizationPublicId={scope.organizationPublicId}
         projectPublicId={scope.projectPublicId}
         sessionHash={scope.sessionHash}

@@ -22,6 +22,7 @@ from app.object_storage import (
     ObjectStorageConfigError,
     PRESIGN_EXPIRES_SECONDS,
     create_object_storage,
+    project_namespace_prefix,
     safe_object_filename,
 )
 from app.stores.library_db import SqlAlchemyLibraryStore
@@ -206,11 +207,9 @@ def reserve_library_upload(
     storage = _object_storage(request)
     reservation_id = uuid.uuid4()
     object_key = storage.build_key(
-        "library",
-        ctx.organization_id,
-        "projects",
-        ctx.project_id,
-        reservation_id.hex,
+        project_namespace_prefix(ctx.organization_id, ctx.project_public_id),
+        "files",
+        str(reservation_id),
         safe_object_filename(payload.filename),
     )
     expires_at = _now() + timedelta(seconds=PRESIGN_EXPIRES_SECONDS)

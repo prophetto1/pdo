@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { threadDockGeometry, threadDockLink } from './thread-work-dock.ts'
+import { initialWorkbenchView, patchWorkbenchView } from './workbench-view-state.ts'
+
+test('the desktop dock uses the framed workspace and the list yields to chat', () => {
+  const standard = threadDockGeometry(1356, 50)
+  assert.equal(standard.width, 678)
+  assert.equal(standard.threadListWidth, 308)
+  const wide = threadDockGeometry(1356, 70)
+  assert.equal(Math.round(wide.width), 949)
+  assert.equal(wide.threadListWidth, 0)
+  assert.equal(threadDockGeometry(1196, 50).width, 598)
+  assert.equal(threadDockGeometry(580, 50).paired, false)
+})
+
+test('hide keeps the last work selection and independent session drafts', () => {
+  const fresh = initialWorkbenchView()
+  assert.equal(fresh.destination, 'none')
+  assert.equal(fresh.lastWorkDestination, 'projectFiles')
+  const opened = patchWorkbenchView(fresh, {
+    destination: 'canvas', dockPercent: 63, activeCanvasId: 'first',
+    canvases: [{ id: 'first', number: 1, notes: 'A draft', x: 15, y: 8 }],
+  })
+  const hidden = patchWorkbenchView(opened, { destination: 'none' })
+  assert.equal(hidden.lastWorkDestination, 'canvas')
+  assert.equal(hidden.dockPercent, 63)
+  assert.equal(hidden.activeCanvasId, 'first')
+  assert.deepEqual(hidden.canvases, opened.canvases)
+  assert.notEqual(hidden.canvases[0], opened.canvases[0])
+  assert.deepEqual(fresh.canvases, [])
+  assert.equal(patchWorkbenchView(hidden, { dockPercent: 85 }).dockPercent, 70)
+})
+
+test('only explicit work links in the current scope open the dock', () => {
+  const context = {
+    origin: 'https://pdo.test',
+    filesPath: '/o/org/p/this/project-files',
+    browserPath: '/o/org/p/this/session/room/browser',
+    chatPath: '/o/org/p/this/session/room/chat/current',
+    chatHash: 'current',
+    canvasIds: ['mine'],
+  }
+  assert.deepEqual(threadDockLink(context.filesPath + '?asset=report', context), { kind: 'file', assetId: 'report' })
+  assert.deepEqual(threadDockLink(context.browserPath + '?chat=current', context), { kind: 'browser' })
+  assert.deepEqual(threadDockLink(context.chatPath + '?canvas=mine', context), { kind: 'canvas', canvasId: 'mine' })
+  assert.equal(threadDockLink(context.chatPath + '?canvas=other', context), null)
+  assert.equal(threadDockLink(context.browserPath + '?chat=other', context), null)
+  assert.equal(threadDockLink('https://other.test' + context.filesPath + '?asset=report', context), null)
+  assert.equal(threadDockLink('/o/org/p/other/project-files?asset=report', context), null)
+  assert.equal(threadDockLink('javascript:alert(0)', context), null)
+})

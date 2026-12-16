@@ -19,6 +19,14 @@ class CatalogDenied(Exception):
     """Membership changed while the request was in flight."""
 
 
+class CatalogInvalidModel(Exception):
+    """The model is unavailable in the selected provider's catalog."""
+
+
+class CatalogStorageUnavailable(Exception):
+    """Cloud setup content could not be saved and verified."""
+
+
 class CatalogChange(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -29,6 +37,29 @@ class CatalogChange(BaseModel):
 
 class ProjectCatalogChange(CatalogChange):
     offer_version: StrictInt = Field(gt=0, le=2147483647)
+
+
+class RuntimeSetupDraft(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    model_id: str | None = Field(max_length=512)
+
+
+class RuntimeSetupSave(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    operation_id: UUID
+    expected_offer_version: StrictInt = Field(ge=0, le=2147483646)
+    configuration: RuntimeSetupDraft
+
+
+class ProjectRuntimeSetupSave(RuntimeSetupSave):
+    expected_selection_version: StrictInt = Field(ge=0, le=2147483646)
+    configuration: RuntimeSetupDraft | None
+
+
+class RuntimeSetup(RuntimeSetupDraft):
+    id: UUID
 
 
 class HarnessOption(BaseModel, frozen=True):
@@ -44,6 +75,7 @@ class CatalogItem(HarnessOption):
     enabled: bool
     version: int
     offer_version: int
+    setup: RuntimeSetup | None = None
 
 
 class HarnessCatalog(BaseModel):

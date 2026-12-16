@@ -3,7 +3,9 @@ from __future__ import annotations
 import importlib
 import sys
 import tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
@@ -200,6 +202,10 @@ def test_reserve_complete_and_list_library_upload_with_project_scope():
         object_key = reservation["upload"]["url"].removeprefix(
             "https://object-storage.test/"
         )
+        assert object_key == (
+            f"orgs/{organization['id']}/projects/{project['project_public_id']}"
+            f"/files/{reservation['reservation_id']}/brief.pdf"
+        )
         storage.mark_uploaded(object_key, byte_size=512)
         complete_response = client.post(
             (
@@ -214,6 +220,7 @@ def test_reserve_complete_and_list_library_upload_with_project_scope():
         )
         assert complete_response.status_code == 200, complete_response.text
         asset = complete_response.json()["asset"]
+        assert asset["id"] == reservation["reservation_id"]
         assert asset["filename"] == "brief.pdf"
         assert asset["byte_size"] == 512
         assert asset["project_id"] == project["project_public_id"]
@@ -231,6 +238,43 @@ def test_reserve_complete_and_list_library_upload_with_project_scope():
         assert app_module.app.state.knowledge_base_store.list_knowledge_bases(
             organization_id=organization["id"]
         ) == []
+    finally:
+        client.close()
+        tmp.cleanup()
+
+
+def test_pending_legacy_reservation_completes_at_its_saved_key():
+    storage = LibraryRouteTestStorage()
+    client, tmp, app_module = _make_client(object_storage=storage)
+    try:
+        organization, user, project = _active_scope(app_module)
+        reservation_id = uuid4()
+        object_key = (
+            f"library/{organization['id']}/projects/{project['id']}/{reservation_id.hex}/brief.pdf"
+        )
+        app_module.app.state.library_store.create_upload_reservation(
+            reservation_id=reservation_id,
+            organization_id=organization["id"],
+            created_by_user_id=user["id"],
+            filename="brief.pdf",
+            mime_type="application/pdf",
+            expected_bytes=128,
+            bucket=storage.bucket,
+            object_key=object_key,
+            expires_at=datetime.now(timezone.utc) + timedelta(minutes=5),
+            project_id=project["id"],
+        )
+        storage.mark_uploaded(object_key, byte_size=128)
+        path = _library_path(organization, project, f"uploads/{reservation_id}/complete")
+        completed = client.post(path, json={}, headers=_headers())
+        assert completed.status_code == 200, completed.text
+        assert client.post(path, json={}, headers=_headers()).json() == completed.json()
+        asset_id = completed.json()["asset"]["id"]
+        download = client.post(
+            _library_path(organization, project, f"assets/{asset_id}/download-url"), headers=_headers(),
+        )
+        assert download.status_code == 200, download.text
+        assert download.json()["download_url"] == storage.download_url(object_key, "brief.pdf")
     finally:
         client.close()
         tmp.cleanup()

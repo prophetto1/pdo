@@ -23,6 +23,11 @@ export type ProjectSessionChats = {
   openChatHashes: string[] | null
 }
 
+export function firstOpenProjectSessionChat(chats: readonly ProjectSessionChat[] | undefined) {
+  return chats?.filter((chat) => !chat.archivedAt && chat.isOpen)
+    .sort((left, right) => left.position - right.position)[0]
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }

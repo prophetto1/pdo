@@ -23,6 +23,7 @@ import {
 type RoomAgentAvatarStripProps = {
   chatHash: string
   className?: string
+  visibleLimit?: number
   organizationPublicId: string
   projectPublicId: string
   sessionHash: string
@@ -98,6 +99,7 @@ export function RoomAgentAvatarStrip({
   organizationPublicId,
   projectPublicId,
   sessionHash,
+  visibleLimit = MAX_VISIBLE,
 }: RoomAgentAvatarStripProps) {
   const scope = { organizationPublicId, projectPublicId, sessionHash }
   const scoped = Boolean(organizationPublicId && projectPublicId && sessionHash && chatHash)
@@ -140,7 +142,7 @@ export function RoomAgentAvatarStrip({
     )
   }
 
-  const visible = agents.slice(0, MAX_VISIBLE)
+  const visible = agents.slice(0, visibleLimit)
   const overflow = agents.length - visible.length
 
   return (

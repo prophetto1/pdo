@@ -16,13 +16,14 @@ from app.object_storage import R2ObjectStorage
 from app.routes.agent_builds import router
 from app.routes.projects import router as project_router
 from app.routes.skills import router as skills_router
+from app.stores import agent_builds_db
 from app.stores.agent_builds_db import AgentBuildStore
 from app.stores.agent_definitions_db import (
     AgentDefinition, AgentDefinitionRevision, SqlAlchemyAgentDefinitionStore,
 )
 from app.stores.identity_db import ProjectMembership
 from app.stores.skills_db import SqlAlchemySkillStore
-from tests.test_harness_catalog import CODEX, change, member, setup_catalog, signed_in
+from tests.test_harness_catalog import CODEX, change, member, runtime_setup, setup_catalog, signed_in
 
 
 class ConditionalBucket:
@@ -96,6 +97,23 @@ def create(x):
     return path, saved.json()
 
 
+def test_changed_organization_setup_requires_new_project_confirmation(x):
+    x.app.state.provider_catalog_service = SimpleNamespace(get_llm_model=lambda *_: SimpleNamespace(status="active"))
+    org_setup = x.organization + CODEX + "/setup"
+    project_setup = x.first + CODEX + "/setup"
+    assert x.client.put(org_setup, json=runtime_setup(offer=1)).is_success
+    assert x.client.put(project_setup, json=runtime_setup(offer=2, selection=1, reuse=True)).is_success
+    assert x.client.put(org_setup, json=runtime_setup(offer=2, model="revised-model")).is_success
+    choice = x.client.get(x.first).json()["items"][0]
+    assert choice["enabled"] is False
+    attempted = x.client.post(x.builds, json=payload(selection_version=2, offer_version=3))
+    assert attempted.status_code == 409 and attempted.json()["detail"]["code"] == "agent_build.setup_changed"
+    assert not any(key.endswith("/agent.json") for key in x.bucket.objects)
+    chosen = x.client.put(project_setup, json=runtime_setup(offer=3, selection=2, reuse=True))
+    assert chosen.status_code == 200 and chosen.json()["enabled"]
+    assert x.client.post(x.builds, json=payload(selection_version=3, offer_version=3)).status_code == 201
+
+
 def test_create_reopen_edit_same_identity_exact_bytes_and_safe_deletion(x, postgres_db):
     path, first = create(x)
     second_browser = signed_in(x.app, x.owner)
@@ -112,7 +130,7 @@ def test_create_reopen_edit_same_identity_exact_bytes_and_safe_deletion(x, postg
     assert second_browser.put(path, json=sent).json() == second.json()
     assert x.client.get(path).json() == current
     assert len(x.client.get(x.builds).json()["items"]) == 1
-    prefix = f"pdo/test/orgs/{x.org['id']}/projects/{x.project['public_id']}/.pdo"
+    prefix = f"pdo/test/orgs/{x.org['id']}/projects/{x.project['public_id']}"
     assert json.loads(x.bucket.objects[prefix + "/project.json"])["project_public_id"] == x.project["public_id"]
     with postgres_db.connect() as db:
         rows = db.execute(select(AgentDefinition)).mappings().all()
@@ -132,6 +150,32 @@ def test_create_reopen_edit_same_identity_exact_bytes_and_safe_deletion(x, postg
     guarded = x.client.delete(x.path)
     assert guarded.status_code == 409 and guarded.json()["detail"]["code"] == "project_not_empty"
     assert x.client.get(path).json() == current
+
+
+def test_legacy_revision_reopens_and_next_edit_writes_flat_key(x, monkeypatch):
+    revision_key = agent_builds_db._key
+
+    def legacy_writer(storage, ctx, agent_id, revision_id, *, legacy=False):
+        return revision_key(storage, ctx, agent_id, revision_id, legacy=True)
+
+    with monkeypatch.context() as old_writer:
+        old_writer.setattr(agent_builds_db, "_key", legacy_writer)
+        path, original = create(x)
+
+    prefix = f"pdo/test/orgs/{x.org['id']}/projects/{x.project['public_id']}"
+    legacy_key = f"{prefix}/.pdo/agents/{original['agent_id']}/revisions/{original['revision_id']}/agent.json"
+    legacy_bytes = x.bucket.objects[legacy_key]
+    reopened = x.client.get(path)
+    assert reopened.status_code == 200, reopened.text
+    assert reopened.json() == original
+
+    saved = x.client.put(path, json=payload(expected_revision=original["revision_id"], instructions="Recheck."))
+    assert saved.status_code == 200, saved.text
+    receipt = saved.json()
+    assert receipt["agent_id"] == original["agent_id"]
+    key = f"{prefix}/agents/{receipt['agent_id']}/revisions/{receipt['revision_id']}/agent.json"
+    assert x.client.get(path).json() == json.loads(x.bucket.objects[key])
+    assert x.bucket.objects[legacy_key] == legacy_bytes
 
 
 def test_authorization_csrf_cross_project_and_private_inputs(x):

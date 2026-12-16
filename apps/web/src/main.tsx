@@ -59,6 +59,7 @@ import {
   AdminAiVoiceLibraryPage,
 } from './routes/admin-ai-pages'
 import { LegacyOrganizationSettingsRedirect } from './routes/legacy-organization-settings-redirect'
+import { OrganizationSettingsPage, ProjectSettingsPage } from './routes/scoped-settings'
 import HqControlTowerDesignPage from './routes/hq-control-tower-design'
 import {
   APP_ROUTES,
@@ -496,6 +497,7 @@ const router = createBrowserRouter([
           { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.projectFiles, element: <ProjectFilesPage />, errorElement: <WorkbenchRouteError /> },
           { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.skills, element: <ProjectSkillsPage />, errorElement: <WorkbenchRouteError /> },
           { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.routines, element: <ProjectRoutinesPage />, errorElement: <WorkbenchRouteError /> },
+          { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.projectSettings, element: <ProjectSettingsPage />, errorElement: <WorkbenchRouteError /> },
           { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.issues, element: <ProjectIssuesPage />, errorElement: <WorkbenchRouteError /> },
           { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.tasks, element: <ProjectTasksPage />, errorElement: <WorkbenchRouteError /> },
           { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.task, element: <ProjectTasksPage />, errorElement: <WorkbenchRouteError /> },
@@ -531,7 +533,7 @@ const router = createBrowserRouter([
       },
       {
         path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.settings,
-        element: <LegacyOrganizationSettingsRedirect to={ADMIN_AI_ROUTES.overview} />,
+        element: <OrganizationSettingsPage />,
       },
       {
         path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.settingsOverview,

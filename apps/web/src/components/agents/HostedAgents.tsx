@@ -99,8 +99,9 @@ export function HostedAgentForm({ scope, original, onCancel, onSaved }: {
   const { account } = useAuth()
   const roster = useAgentRoster(scope)
   const catalog = useHarnessCatalog(scope.organizationPublicId, scope.projectPublicId)
+  const organization = useHarnessCatalog(scope.organizationPublicId)
   const navigate = useNavigate()
-  if (roster.isError || catalog.isError) return <Retry retry={() => {
+  if ((!roster.data && roster.isError) || (!catalog.data && catalog.isError)) return <Retry retry={() => {
     void roster.refetch()
     void catalog.refetch()
   }} />
@@ -109,9 +110,12 @@ export function HostedAgentForm({ scope, original, onCancel, onSaved }: {
     <p role="alert">Only project owners and editors can change agents.</p>
     <Button onClick={onCancel} variant="outline">Back</Button>
   </div>
+  if (!organization.data && !organization.isError) return <p role="status">Loading organization setups…</p>
+  if (organization.isError && !catalog.data.items.length) return <Retry retry={() => void organization.refetch()} />
   return <HostedAgentBuilder
     key={[account?.user.id, scope.organizationPublicId, scope.projectPublicId, original?.agent_id].join('/')}
-    scope={scope} original={original} choices={catalog.data.items.filter(row => row.enabled)}
+    scope={scope} original={original} choices={catalog.data.items}
+    organizationChoices={organization.data?.can_manage ? organization.data.items : []}
     roster={roster.data.items} onCancel={onCancel} onSaved={agentId => {
       if (onSaved) onSaved()
       else navigate(projectAgentDetailRoute({ ...scope, agentPublicId: agentId }), { replace: true })

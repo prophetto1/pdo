@@ -396,7 +396,7 @@ class SqlAlchemyLibraryStore:
                 select(OrganizationLibraryUploadReservation).where(
                     OrganizationLibraryUploadReservation.organization_id == _to_uuid(organization_id),
                     OrganizationLibraryUploadReservation.id == _to_uuid(reservation_id),
-                )
+                ).with_for_update()
             )
             if reservation is None:
                 return None
@@ -431,6 +431,7 @@ class SqlAlchemyLibraryStore:
                 )
 
             asset = OrganizationLibraryAsset(
+                id=reservation.id,
                 organization_id=reservation.organization_id,
                 created_by_user_id=reservation.created_by_user_id,
                 filename=reservation.filename,
@@ -471,7 +472,7 @@ class SqlAlchemyLibraryStore:
                 select(OrganizationLibraryUploadReservation).where(
                     OrganizationLibraryUploadReservation.organization_id == _to_uuid(organization_id),
                     OrganizationLibraryUploadReservation.id == _to_uuid(reservation_id),
-                )
+                ).with_for_update()
             )
             if reservation is None:
                 return None

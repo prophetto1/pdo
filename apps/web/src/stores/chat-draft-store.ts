@@ -11,12 +11,15 @@ export type ChatDraftScope = {
 }
 
 export type ChatDraftUpdate = string | ((current: string) => string)
+export type ChatReplyTarget = { messageId: number; sender: string }
 
 type ChatDraftState = {
   drafts: Record<string, string>
+  replies: Record<string, ChatReplyTarget>
   revisions: Record<string, number>
   sequence: number
   setDraftByKey: (key: string, update: ChatDraftUpdate) => void
+  setReplyByKey: (key: string, target: ChatReplyTarget | null) => void
   clearDraftByKey: (key: string) => void
   reset: () => void
 }
@@ -37,6 +40,7 @@ function chatDraftKey(scope: ChatDraftScope): string | null {
 
 const useChatDraftStore = create<ChatDraftState>((set) => ({
   drafts: {},
+  replies: {},
   revisions: {},
   sequence: 0,
   setDraftByKey: (key, update) => {
@@ -54,15 +58,26 @@ const useChatDraftStore = create<ChatDraftState>((set) => ({
       return { drafts, revisions: { ...state.revisions, [key]: revision }, sequence: revision }
     })
   },
+  setReplyByKey: (key, target) => {
+    set((state) => {
+      const replies = { ...state.replies }
+      if (target) replies[key] = { ...target }
+      else delete replies[key]
+      const revision = state.sequence + 1
+      return { replies, revisions: { ...state.revisions, [key]: revision }, sequence: revision }
+    })
+  },
   clearDraftByKey: (key) => {
     set((state) => {
       const drafts = { ...state.drafts }
+      const replies = { ...state.replies }
       delete drafts[key]
+      delete replies[key]
       const revision = state.sequence + 1
-      return { drafts, revisions: { ...state.revisions, [key]: revision }, sequence: revision }
+      return { drafts, replies, revisions: { ...state.revisions, [key]: revision }, sequence: revision }
     })
   },
-  reset: () => set((state) => ({ drafts: {}, revisions: {}, sequence: state.sequence + 1 })),
+  reset: () => set((state) => ({ drafts: {}, replies: {}, revisions: {}, sequence: state.sequence + 1 })),
 }))
 
 export function useChatDraft(scope: ChatDraftScope) {
@@ -71,16 +86,27 @@ export function useChatDraft(scope: ChatDraftScope) {
     key ? state.drafts[key] ?? '' : ''
   ))
   const draftRevision = useChatDraftStore((state) => key ? state.revisions[key] ?? 0 : 0)
+  const replyTarget = useChatDraftStore((state) => key ? state.replies[key] ?? null : null)
   const setDraftByKey = useChatDraftStore((state) => state.setDraftByKey)
   const clearDraftByKey = useChatDraftStore((state) => state.clearDraftByKey)
+  const setReplyByKey = useChatDraftStore((state) => state.setReplyByKey)
   const setDraft = useCallback((update: ChatDraftUpdate) => {
     if (key) setDraftByKey(key, update)
   }, [key, setDraftByKey])
   const clearDraft = useCallback(() => {
     if (key) clearDraftByKey(key)
   }, [clearDraftByKey, key])
+  const setReplyTarget = useCallback((target: ChatReplyTarget | null) => {
+    if (key) setReplyByKey(key, target)
+  }, [key, setReplyByKey])
 
-  return { clearDraft, draft, draftRevision, setDraft }
+  return { clearDraft, draft, draftRevision, replyTarget, setDraft, setReplyTarget }
+}
+
+export function getChatReplyTarget(scope: ChatDraftScope): ChatReplyTarget | null {
+  const key = chatDraftKey(scope)
+  const target = key ? useChatDraftStore.getState().replies[key] : undefined
+  return target ? { ...target } : null
 }
 
 export function getChatDraft(scope: ChatDraftScope) {

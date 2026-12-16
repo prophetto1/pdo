@@ -20,7 +20,7 @@ from app.agent_builds import (
 from app.auth.tenancy import PROJECT_WRITE_ROLES, ProjectContext
 from app.database import create_database_engine
 from app.harness_catalog import CatalogDenied, find_option
-from app.object_storage import R2ObjectStorage, ensure_project_identity
+from app.object_storage import R2ObjectStorage, ensure_project_identity, project_namespace_prefix
 from app.stores.agent_definitions_db import AgentDefinition as Agent, AgentDefinitionRevision as Revision
 from app.stores.harness_catalog_db import (
     OrganizationHarnessOffer, ProjectHarnessSelection, authorize_catalog_write,
@@ -46,9 +46,11 @@ def _summary(row: Agent) -> AgentBuildSummary:
     )
 
 
-def _key(storage: R2ObjectStorage, ctx: ProjectContext, agent_id: str, revision_id: UUID) -> str:
-    return storage.build_key("orgs", ctx.organization_id, "projects", ctx.project_public_id,
-                             ".pdo", "agents", agent_id, "revisions", str(revision_id), "agent.json")
+def _key(storage: R2ObjectStorage, ctx: ProjectContext, agent_id: str, revision_id: UUID,
+         *, legacy: bool = False) -> str:
+    root = project_namespace_prefix(ctx.organization_id, ctx.project_public_id)
+    directory = (".pdo", "agents") if legacy else ("agents",)
+    return storage.build_key(root, *directory, agent_id, "revisions", str(revision_id), "agent.json")
 
 
 def _read_access(session: Session, ctx: ProjectContext) -> None:
@@ -82,7 +84,8 @@ def _eligible(session: Session, ctx: ProjectContext, change: CreateAgentBuild) -
     selected = session.get(ProjectHarnessSelection, {**pair, "project_id": UUID(ctx.project_id)},
                            with_for_update={"read": True})
     if (not offer or not offer.enabled or offer.version != change.offer_version or not selected
-            or not selected.enabled or selected.version != change.selection_version):
+            or not selected.enabled or selected.version != change.selection_version
+            or selected.setup_id != offer.setup_id):
         raise BuildError("setup_changed")
 
 
@@ -138,7 +141,10 @@ class AgentBuildStore:
                 raise BuildError("invalid_build")
         try:
             storage = get_storage()
-            if revision.object_key != _key(storage, ctx, agent_id, expected.revision_id):
+            if revision.object_key not in {
+                _key(storage, ctx, agent_id, expected.revision_id),
+                _key(storage, ctx, agent_id, expected.revision_id, legacy=True),
+            }:
                 raise BuildError("invalid_build")
             content = storage.read_object(revision.object_key)
         except BuildError:

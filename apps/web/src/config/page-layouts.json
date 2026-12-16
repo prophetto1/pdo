@@ -166,6 +166,22 @@
       "status": "ready",
       "routeSource": "src/routes/admin-ai-pages.tsx"
     },
+    "organization-settings": {
+      "source": "src/routes/scoped-settings.tsx",
+      "recipe": "settings",
+      "shell": "product",
+      "components": ["OrganizationSettingsPage"],
+      "inventory": ["P01"],
+      "status": "ready"
+    },
+    "project-settings": {
+      "source": "src/routes/scoped-settings.tsx",
+      "recipe": "settings",
+      "shell": "product",
+      "components": ["ProjectSettingsPage"],
+      "inventory": ["P01"],
+      "status": "ready"
+    },
     "personal-account": {
       "source": "src/routes/account.tsx",
       "recipe": "settings",

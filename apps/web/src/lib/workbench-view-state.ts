@@ -1,8 +1,10 @@
 /**
  * Adapted from OpenAgents use-thread-view-state.ts at 4d8890c382ae0951ee29090ace8d292232099a3c.
  * Apache-2.0; provenance and changes: ../../third-party/openagents/README.md.
- * PDO uses complete room ownership and ephemeral state; no browser handles or storage.
+ * PDO uses complete room ownership and ephemeral state; browser handles stay with the visible pane.
  */
+import { THREAD_DOCK_DEFAULT_PERCENT, THREAD_DOCK_MAX_PERCENT, THREAD_DOCK_MIN_PERCENT } from './thread-work-dock.ts'
+
 export type WorkbenchScope = Readonly<{
   userId: string
   organizationPublicId: string
@@ -14,6 +16,9 @@ export type WorkbenchScope = Readonly<{
 export type WorkbenchMode = 'workspace' | 'computer'
 export type WorkDestination = 'none' | 'files' | 'agents' | 'activity'
   | 'browser' | 'image' | 'tasker' | 'notes' | 'terminal' | 'reactFlow' | 'jsonEditor'
+  | 'projectFiles' | 'canvas'
+
+export type ThreadCanvas = { id: string; number: number; notes: string; x: number; y: number }
 
 export type WorkbenchView = {
   mode: WorkbenchMode
@@ -25,6 +30,12 @@ export type WorkbenchView = {
   followRunId: string | null
   pendingResultKeys: string[]
   messageScrollAnchor: string | null
+  lastWorkDestination: Exclude<WorkDestination, 'none'>
+  dockPercent: number
+  dockRestorePercent: number | null
+  projectFileId: string | null
+  canvases: ThreadCanvas[]
+  activeCanvasId: string | null
 }
 
 export type AgentCreationDraft = {
@@ -65,15 +76,19 @@ export function initialWorkbenchView(): WorkbenchView {
     mode: 'workspace', destination: 'none', conversationPercent: 60, focus: 'conversation',
     selectedResultKey: null, pinnedResultKey: null, followRunId: null,
     pendingResultKeys: [], messageScrollAnchor: null,
+    lastWorkDestination: 'projectFiles', dockPercent: THREAD_DOCK_DEFAULT_PERCENT, dockRestorePercent: null,
+    projectFileId: null, canvases: [], activeCanvasId: null,
   }
 }
 
 /** Copy only owned metadata; caller objects and unexpected fields never enter the cache. */
 export function patchWorkbenchView(current: WorkbenchView, patch: Partial<WorkbenchView>): WorkbenchView {
   const width = patch.conversationPercent
+  const dockPercent = patch.dockPercent
+  const destination = patch.destination ?? current.destination
   return {
     mode: patch.mode ?? current.mode,
-    destination: patch.destination ?? current.destination,
+    destination,
     conversationPercent: typeof width === 'number' && Number.isFinite(width)
       ? Math.max(25, Math.min(75, width)) : current.conversationPercent,
     focus: patch.focus ?? current.focus,
@@ -82,5 +97,13 @@ export function patchWorkbenchView(current: WorkbenchView, patch: Partial<Workbe
     followRunId: patch.followRunId === undefined ? current.followRunId : patch.followRunId,
     pendingResultKeys: [...(patch.pendingResultKeys ?? current.pendingResultKeys)],
     messageScrollAnchor: patch.messageScrollAnchor === undefined ? current.messageScrollAnchor : patch.messageScrollAnchor,
+    lastWorkDestination: destination === 'none' ? patch.lastWorkDestination ?? current.lastWorkDestination : destination,
+    dockPercent: typeof dockPercent === 'number' && Number.isFinite(dockPercent)
+      ? Math.min(THREAD_DOCK_MAX_PERCENT, Math.max(THREAD_DOCK_MIN_PERCENT, dockPercent))
+      : current.dockPercent,
+    dockRestorePercent: patch.dockRestorePercent === undefined ? current.dockRestorePercent : patch.dockRestorePercent,
+    projectFileId: patch.projectFileId === undefined ? current.projectFileId : patch.projectFileId,
+    canvases: (patch.canvases ?? current.canvases).map((canvas) => ({ ...canvas })),
+    activeCanvasId: patch.activeCanvasId === undefined ? current.activeCanvasId : patch.activeCanvasId,
   }
 }

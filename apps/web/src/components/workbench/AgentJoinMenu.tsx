@@ -88,6 +88,7 @@ export function canManageAgentsInChat(
 export function AgentJoinMenu({
   chatHash,
   className,
+  compact = false,
   onInsertMention,
   sessionHash,
   organizationPublicId,
@@ -95,6 +96,7 @@ export function AgentJoinMenu({
 }: {
   chatHash: string
   className?: string
+  compact?: boolean
   onInsertMention?: (text: string) => void
   sessionHash?: string
   organizationPublicId?: string
@@ -216,24 +218,33 @@ export function AgentJoinMenu({
     }
   }
 
+  const working = actors.flatMap((actor) => {
+    const runtime = activeRuntime(actor, runtimeSessions)
+    return runtime?.status === 'online' && liveInstances(actor, live).some((instance) => instance.busy)
+      ? [{ runtime, actor }]
+      : []
+  })
+  const workingAgent = compact && working.length === 1 ? working[0] : undefined
+
   return (
+    <>
     <DropdownMenu onOpenChange={setOpen} open={open}>
       <IconTooltip label="Agents — call, address, or stop">
         <DropdownMenuTrigger asChild>
           <Button
             aria-label={`Agents, ${summary}, ${liveCount} live. Open to call, address, or stop an agent.`}
             className={cn(
-              'h-8 gap-1.5 px-2.5 text-xs font-medium',
+              compact ? 'size-7 shrink-0' : 'h-8 gap-1.5 px-2.5 text-xs font-medium',
               liveCount > 0
                 ? 'border border-emerald-500/40 bg-emerald-500/10 text-foreground hover:bg-emerald-500/15'
                 : undefined,
               className,
             )}
-            size="sm"
+            size={compact ? 'icon-sm' : 'sm'}
             variant={liveCount > 0 ? 'outline' : 'ghost'}
           >
             <MaterialSymbol name="psychology" size="sm" />
-            Agents
+            {!compact && <>Agents
             <span
               className={cn(
                 'rounded-full px-1.5 py-0.5 font-medium',
@@ -244,7 +255,7 @@ export function AgentJoinMenu({
               style={typographyStyle('ui.micro')}
             >
               {summary}
-            </span>
+            </span></>}
           </Button>
         </DropdownMenuTrigger>
       </IconTooltip>
@@ -387,6 +398,22 @@ export function AgentJoinMenu({
         ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
+    {workingAgent && (
+      <Button
+        aria-label={`Stop ${workingAgent.actor.label}`}
+        className="h-7 shrink-0 gap-1 px-2 text-xs"
+        disabled={stopMutation.isPending}
+        onClick={() => stopMutation.mutate(workingAgent.runtime.runtime_session_id)}
+        size="sm"
+        type="button"
+        variant="outline"
+      >
+        <span aria-hidden="true" className="size-2.5 rounded-full border border-current border-r-transparent motion-safe:animate-spin" />
+        Stop <span className="pdo-thread-stop-label max-w-16 truncate">{workingAgent.actor.label}</span>
+      </Button>
+    )}
+    {compact && statusLine && <span role="status" className="sr-only">{statusLine}</span>}
+    </>
   )
 }
 

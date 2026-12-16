@@ -120,7 +120,7 @@ def test_owner_creates_cloud_project_with_r2_namespace():
     ]
     assert store.created[0]["working_location"] == "cloud"
     assert storage.objects["orgs/org-1/projects/project-1/.pdo-namespace.json"]
-    assert json.loads(storage.objects["orgs/org-1/projects/project-1/.pdo/project.json"]) == {
+    assert json.loads(storage.objects["orgs/org-1/projects/project-1/project.json"]) == {
         "organization_public_id": "org-public-1", "project_public_id": "project-1", "schema_version": 1,
     }
 

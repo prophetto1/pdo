@@ -10,7 +10,8 @@ import { APP_ROUTES, ORGANIZATION_PROJECT_ROUTE_PATTERNS as PROJECT } from '@/li
 type TitleEntry = readonly [pattern: string, title: string, ownsPageTitle?: boolean]
 
 const titles: ReadonlyArray<TitleEntry> = [
-  [PROJECT.settings, 'Settings'],
+  [PROJECT.settings, 'Organization settings'],
+  [PROJECT.projectSettings, 'Project settings'],
   [PROJECT.projectFiles, 'Project Files', true],
   [PROJECT.library, 'File Explorer', true],
   [APP_ROUTES.library, 'File Explorer'],

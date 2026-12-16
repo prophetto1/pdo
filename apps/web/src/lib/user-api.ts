@@ -22,6 +22,14 @@ function assertActiveContextSession(expectedCsrfToken: string) {
   }
 }
 
+export type OrganizationMembership = AuthOrganization & {
+  role: 'owner' | 'admin' | 'member'
+}
+
+export function listUserOrganizations(signal?: AbortSignal) {
+  return pdoJson<{ organizations: OrganizationMembership[] }>('/api/user/organizations', { signal })
+}
+
 export function fetchUserAccount() {
   return pdoJson<UserAccount>('/api/user/account')
 }

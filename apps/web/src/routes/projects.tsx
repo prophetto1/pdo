@@ -10,6 +10,7 @@ import { authorizedRegistryReturn } from '@/lib/auth-redirects'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageFrame, PageHeader, PageSection } from '@/components/layout/PageLayout'
 import { Sheet } from '@/components/layout/Sheet'
+import { CreateProjectDialog } from '@/components/projects/CreateProjectDialog'
 import { ProjectCreationDialogFlow } from '@/components/projects/ProjectCreationDialogFlow'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -46,9 +47,12 @@ import { typographyStyle } from '@/lib/design-system'
 import { organizationProjectsRoute, projectProjectFilesRoute } from '@/lib/app-routes'
 import { notify } from '@/lib/notify'
 import {
+  createCloudProject,
   deleteProject as deleteProjectRequest,
   listProjects,
+  projectLocationLabel,
   renameProject as renameProjectRequest,
+  type CloudProjectCreateInput,
   type Project,
 } from '@/lib/projects-client'
 import { QUERY_KEYS, QUERY_POLICY } from '@/lib/query-policy'
@@ -72,14 +76,6 @@ function formatCount(value: number | undefined | null) {
 function projectAgentCount(project: Project) {
   if (typeof project.agent_count === 'number') return project.agent_count
   return project.pdo?.status === 'ready' ? project.pdo.agent_count : null
-}
-
-function projectLocation(project: Project) {
-  if (project.working_location === 'cloud') {
-    const folderStatus = project.pdo?.status
-    return folderStatus && folderStatus !== 'unattached' ? 'Both' : 'Cloud'
-  }
-  return project.working_location === 'computer' ? 'Local' : 'Unassigned'
 }
 
 function projectLocalPath(project: Project) {
@@ -117,7 +113,8 @@ export default function ProjectsPage({
     ? organizationProjectsRoute({ organizationPublicId: organizationId })
     : null
 
-  const [projectCreationOpen, setProjectCreationOpen] = useState(initialCreateOpen)
+  const [creationMode, setCreationMode] = useState<'cloud' | 'folder' | null>(initialCreateOpen ? 'cloud' : null)
+  const projectCreationOpen = creationMode !== null
   const [projectToAttach, setProjectToAttach] = useState<Project | null>(null)
   const [projectToRename, setProjectToRename] = useState<Project | null>(null)
   const [projectToRemove, setProjectToRemove] = useState<Project | null>(null)
@@ -157,7 +154,7 @@ export default function ProjectsPage({
 
   useEffect(() => {
     if (!organizationId || searchParams.get('new') !== 'project') return
-    setProjectCreationOpen(true)
+    setCreationMode('cloud')
     const next = new URLSearchParams(searchParams)
     next.delete('new')
     setSearchParams(next, { replace: true })
@@ -206,13 +203,25 @@ export default function ProjectsPage({
     },
   })
 
+  const cloudCreation = useMutation({
+    mutationFn: (input: CloudProjectCreateInput) => createCloudProject(organizationId!, input),
+    onSuccess: ({ project_id }) => {
+      if (!organizationId) return
+      setCreationMode(null)
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.organization.projects(organizationId) })
+      void navigate(projectProjectFilesRoute({ organizationPublicId: organizationId, projectPublicId: project_id }), {
+        replace: initialCreateOpen,
+      })
+    },
+  })
+
   function startNewProject() {
     if (!organizationId || projectCreationOpen) return
-    setProjectCreationOpen(true)
+    setCreationMode('cloud')
   }
 
   function setCreationOpen(nextOpen: boolean) {
-    setProjectCreationOpen(nextOpen)
+    setCreationMode(nextOpen ? 'folder' : null)
     if (!nextOpen && initialCreateOpen && projectsRoute) {
       navigate(projectsRoute, { replace: true })
     }
@@ -348,7 +357,7 @@ export default function ProjectsPage({
                     </TableRow>
                   ) : !isError ? (
                     projects.map((project) => {
-                      const location = projectLocation(project)
+                      const location = projectLocationLabel(project)
                       const agentCount = projectAgentCount(project)
                       const modified = formatProjectDate(project.updated_at || project.created_at)
                       const destination = projectProjectFilesRoute({
@@ -425,11 +434,20 @@ export default function ProjectsPage({
       </Sheet>
 
       {organizationId ? (
-        <ProjectCreationDialogFlow
-          onOpenChange={setCreationOpen}
-          open={projectCreationOpen}
-          organizationPublicId={organizationId}
-        />
+        <>
+          <CreateProjectDialog
+            isSubmitting={cloudCreation.isPending}
+            onCreate={async (input) => { await cloudCreation.mutateAsync(input) }}
+            onOpenChange={(open) => { if (!open) setCreationOpen(false) }}
+            onUseWorkingFolder={() => setCreationMode('folder')}
+            open={creationMode === 'cloud'}
+          />
+          <ProjectCreationDialogFlow
+            onOpenChange={setCreationOpen}
+            open={creationMode === 'folder'}
+            organizationPublicId={organizationId}
+          />
+        </>
       ) : null}
 
       {projectToAttach ? (

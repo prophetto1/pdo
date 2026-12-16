@@ -38,7 +38,7 @@ function projectTab(pathname: string) {
   const params = matches(PROJECT.projectRoot, pathname)?.params
   if (!params?.organizationPublicId || !params.projectPublicId) return null
   const project = { organizationPublicId: params.organizationPublicId, projectPublicId: params.projectPublicId }
-  const page = destinations.find((item) => item === 'threads'
+  const page: Page | undefined = matches(PROJECT.projectSettings, pathname) ? 'settings' : destinations.find((item) => item === 'threads'
     ? matches(PROJECT.recent, pathname) || matches(PROJECT.session, pathname)
     : matches(PROJECT[item], pathname))
   return page ? { project, page } : null

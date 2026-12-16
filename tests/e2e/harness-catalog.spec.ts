@@ -15,10 +15,16 @@ async function install(page: Page, opts: { shared?: boolean; readOnly?: boolean;
   const probes: string[] = []
   const selected = new Set<string>()
   let shared = opts.shared ?? false
+  let setup: { id: string; model_id: string | null } | null = null
   let conflict = opts.conflict
   await page.route('**/api/**', async route => {
     const req = route.request()
     const { pathname: path } = new URL(req.url())
+    if (path === '/api/organizations/' + organization + '/provider-catalog/llm-models') {
+      return route.fulfill({ json: { items: [
+        { model_id: 'proof-model', display_name: 'Proof model', status: 'active' },
+      ] } })
+    }
     if (/local-runtime\/access|platform-operator\/access|agent-definitions\/(capabilities|setup-presets|execution-options)/.test(path)) {
       probes.push(path)
       return route.fulfill({ status: 403, json: { detail: 'No local access' } })
@@ -28,20 +34,28 @@ async function install(page: Page, opts: { shared?: boolean; readOnly?: boolean;
     const item = () => ({
       ...codex, enabled: project ? selected.has(project) : shared,
       version: Number(project ? selected.has(project) : shared), offer_version: Number(shared),
+      setup,
     })
     if (req.method() === 'GET') return route.fulfill({ json: {
       items: project && !shared ? [] : [item()], can_manage: !opts.readOnly, scope: project ? 'project' : 'organization',
     } })
     expect(req.method()).toBe('PUT')
-    expect(path).toMatch(/\/harness-catalog\/codex\/openai$/)
+    expect(path).toMatch(/\/harness-catalog\/codex\/openai(?:\/setup)?$/)
     const body = req.postDataJSON()
     expect(body.operation_id).toMatch(/^[0-9a-f-]{36}$/)
-    expect(body.expected_version).toBe(item().version)
     writes.push(path)
     if (conflict) {
       conflict = false
       return route.fulfill({ status: 409, json: { detail: { code: 'harness_catalog.conflict', message: 'Refresh' } } })
     }
+    if (path.endsWith('/setup')) {
+      expect(project).toBeUndefined()
+      expect(body.expected_offer_version).toBe(item().version)
+      shared = true
+      setup = { id: 'fixture-setup', model_id: body.configuration.model_id }
+      return route.fulfill({ json: item() })
+    }
+    expect(body.expected_version).toBe(item().version)
     if (project) {
       expect(body.offer_version).toBe(1)
       if (body.enabled) selected.add(project)
@@ -57,6 +71,13 @@ test('Runtimes shares a setup without a local operator, then one project opts in
   await page.goto(catalog)
   await expect(page.getByRole('heading', { name: 'Providers & harnesses' })).toBeVisible()
   await page.getByRole('button', { name: /^Share with projects/ }).click()
+  await page.getByRole('combobox', { name: 'Model' }).click()
+  await page.getByRole('option', { name: 'Proof model' }).click()
+  expect(f.writes).toEqual([])
+  if (process.env.PDO_RUNTIME_SETUP_IMAGES) await page.screenshot({
+    path: process.env.PDO_RUNTIME_SETUP_IMAGES + '/organization-runtime-before-save.png',
+  })
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByText('1 setup shared with projects')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('button', { name: /^Stop sharing/ })).toBeVisible()
@@ -69,7 +90,7 @@ test('Runtimes shares a setup without a local operator, then one project opts in
   await expect(page.getByText('0 setups in this project')).toBeVisible()
   await page.goto(catalog + '?' + new URLSearchParams({ from: '/o/' + organization + '/p/project_a/agents' }))
   await expect(page.getByRole('button', { name: /^Remove from project/ })).toBeVisible()
-  expect(f.writes).toEqual([root + '/harness-catalog/codex/openai', root + '/projects/project_a/harness-catalog/codex/openai'])
+  expect(f.writes).toEqual([root + '/harness-catalog/codex/openai/setup', root + '/projects/project_a/harness-catalog/codex/openai'])
   expect(f.probes).toEqual([])
   await page.getByRole('link', { name: 'Service Roles' }).click()
   await expect(page.getByRole('heading', { name: 'Admin access required' })).toBeVisible()
@@ -106,7 +127,9 @@ test('conflicting edits do not show false success or retry silently', async ({ p
   const f = await install(page, { conflict: true })
   await page.goto(catalog)
   await page.getByRole('button', { name: /^Share with projects/ }).click()
-  await expect(page.getByText(/The catalog changed/)).toBeVisible()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('Refresh')
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(page.getByText('0 setups shared with projects')).toBeVisible()
   expect(f.writes).toHaveLength(1)
 })

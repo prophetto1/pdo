@@ -2,8 +2,9 @@
    Upstream files, revision and Apache-2.0 notice: apps/web/third-party/openagents. */
 .pdo-thread-workspace { position: relative; flex-direction: row; overflow: hidden; }
 .pdo-thread-list {
+  container-type: inline-size;
   display: flex;
-  flex: 0 0 clamp(250px, calc(100% - 850px), 386px);
+  flex: 0 0 var(--pdo-threads-list-width, clamp(250px, calc(100% - 850px), 386px));
   flex-direction: column;
   min-height: 0;
   min-width: 0;
@@ -24,6 +25,48 @@
   min-height: var(--shell-chrome-header, 36px);
   padding: 0 .5rem 0 .875rem;
   border-bottom: 1px solid var(--border);
+}
+.pdo-thread-workspace .pdo-thread-list-header {
+  height: var(--shell-chrome-header, 36px);
+  flex-shrink: 0;
+}
+.pdo-thread-dock-header {
+  display: flex;
+  align-items: center;
+  height: var(--shell-chrome-header, 36px);
+  min-width: 0;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--muted) 35%, transparent);
+}
+.pdo-thread-dock-content [data-dock-presentation='embedded'] [data-agents-dock-workspace] > header[data-workbench-column-chrome-row] {
+  display: none;
+}
+.pdo-thread-dock-divider {
+  width: 5px;
+  flex: 0 0 5px;
+  cursor: ew-resize;
+  touch-action: none;
+  outline: none;
+}
+.pdo-thread-dock-divider:hover,
+.pdo-thread-dock-divider:focus-visible {
+  background: var(--ring);
+}
+.pdo-thread-workspace .pdo-workbench-chat {
+  container-type: inline-size;
+}
+@container (max-width: 410px) {
+  .pdo-thread-stop-label { display: none; }
+}
+@container (max-width: 270px) {
+  .pdo-thread-new-label { display: none; }
+  .pdo-thread-new-button { width: 1.75rem; padding-inline: 0; }
+}
+.pdo-thread-list-drawer .pdo-thread-list {
+  width: 100%;
+  flex: 1 1 100%;
+  border: 0;
 }
 .pdo-thread-list-header h2, .pdo-thread-heading h2 {
   overflow: hidden;
@@ -126,7 +169,6 @@
 }
 .pdo-thread-composer [data-align=inline-start] { grid-area: tools; justify-self: start; }
 .pdo-thread-composer [data-align=inline-end] { grid-area: send; justify-self: end; }
-.pdo-workbench-grid[data-thread-list-only] { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
 @media (max-width: 767px) {
   .pdo-thread-list { flex: 1 1 100%; border-right: 0; }
   .pdo-thread-row { padding-inline: .5rem; }

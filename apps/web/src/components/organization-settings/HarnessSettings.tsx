@@ -1,17 +1,21 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Building2, Folder, Search } from 'lucide-react'
 
 import { HarnessGrid } from '@/components/agents/add-agent/marketplace/harness-catalog'
+import { RuntimeModelField } from '@/components/agents/add-agent/RuntimeModelField'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { AiConfigurationPageHeader } from '@/components/organization-settings/AiConfigurationPageHeader'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { AiSettingsProject } from '@/hooks/use-ai-settings-project'
-import { harnessCatalogKey, setHarnessChoice, useHarnessCatalog, type HarnessChoice } from '@/lib/harness-catalog-api'
+import {
+  harnessCatalogKey, saveRuntimeSetup, setHarnessChoice, useHarnessCatalog, type HarnessChoice, type RuntimeSetupSave,
+} from '@/lib/harness-catalog-api'
 import { PdoApiError } from '@/lib/pdo-api'
 import { listProjects } from '@/lib/projects-client'
 import { QUERY_KEYS } from '@/lib/query-policy'
@@ -49,11 +53,10 @@ function CatalogScope({ organization, current, currentName }: {
 }) {
   const { account } = useAuth()
   const [project, setProject] = useState(current)
-  const [browse, setBrowse] = useState(false)
   const projects = useQuery({
     queryKey: [...QUERY_KEYS.organization.projects(organization), 'harness-membership', account?.user.id],
     queryFn: () => listProjects(organization),
-    enabled: browse && !current && Boolean(account?.user.id),
+    enabled: !current && Boolean(account?.user.id),
     retry: false,
   })
   const choices = current ? [{ project_id: current, name: currentName }]
@@ -70,7 +73,7 @@ function CatalogScope({ organization, current, currentName }: {
         {current ? <Button type="button" size="sm" variant={project ? 'secondary' : 'ghost'}
           className="max-w-52" aria-pressed={Boolean(project)} onClick={() => setProject(current)}>
           <Folder aria-hidden="true" /><span className="truncate">{currentName}</span>
-        </Button> : <Select value={project ?? null} onValueChange={setProject} onOpenChange={open => { if (open) setBrowse(true) }}>
+        </Button> : <Select value={project ?? null} onValueChange={setProject}>
           <SelectTrigger size="sm" aria-label="Choose a project" className="max-w-52">
             <Folder aria-hidden="true" /><SelectValue placeholder="Choose a project">{name}</SelectValue>
           </SelectTrigger>
@@ -82,7 +85,7 @@ function CatalogScope({ organization, current, currentName }: {
           </SelectContent>
         </Select>}
       </div>} />
-    {browse && projects.isError && <Button variant="ghost" onClick={() => void projects.refetch()}>Reload project list</Button>}
+    {!current && projects.isError && <Button variant="ghost" onClick={() => void projects.refetch()}>Reload project list</Button>}
     <Choices key={project ?? 'organization'} organization={organization} project={project} />
   </>
 }
@@ -90,6 +93,7 @@ function CatalogScope({ organization, current, currentName }: {
 function Choices({ organization, project }: { organization: string; project?: string }) {
   const { account } = useAuth()
   const [search, setSearch] = useState('')
+  const [configure, setConfigure] = useState<HarnessChoice>()
   const queryClient = useQueryClient()
   const catalog = useHarnessCatalog(organization, project)
   const update = useMutation({
@@ -111,6 +115,8 @@ function Choices({ organization, project }: { organization: string; project?: st
     [item.title, item.harness_id, item.provider_label, item.description].some(value => value.toLowerCase().includes(query)),
   ) : items
   const count = items.filter(row => row.enabled).length
+  const setupChoice = configure && items.find(item =>
+    item.harness_id === configure.harness_id && item.provider_key === configure.provider_key)
   return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="mx-auto grid w-full min-w-0 max-w-[1168px] gap-4 p-4 sm:px-6 sm:py-5">
@@ -136,14 +142,67 @@ function Choices({ organization, project }: { organization: string; project?: st
         </Alert>}
         {rows.length > 0 ? <HarnessGrid rows={rows} project={Boolean(project)}
           canManage={canManage} saving={update.isPending ? update.variables.item : undefined}
-          onChange={item => update.mutate({ item, operation: crypto.randomUUID() })} />
+          onConfigure={project ? undefined : setConfigure}
+          onChange={item => {
+            if (!project && !item.enabled) setConfigure(item)
+            else update.mutate({ item, operation: crypto.randomUUID() })
+          }} />
           : <div role="status" className="rounded-xl border border-dashed px-4 py-12 text-center text-sm">
             {items.length ? <>
               <p>No matching providers or harnesses.</p>
               <Button variant="link" onClick={() => setSearch('')}>Clear search</Button>
             </> : <p>No setups are shared yet. Open Organization to see the available harnesses.</p>}
           </div>}
+        {setupChoice && canManage && <OrganizationSetupDialog organization={organization}
+          choice={setupChoice} onClose={() => setConfigure(undefined)}
+          refresh={() => queryClient.invalidateQueries({ queryKey: harnessCatalogKey(organization, account?.user.id) })} />}
       </div>
     </ScrollArea>
   )
+}
+
+function OrganizationSetupDialog({ organization, choice, onClose, refresh }: {
+  organization: string
+  choice: HarnessChoice
+  onClose: () => void
+  refresh: () => Promise<unknown>
+}) {
+  const [model, setModel] = useState(choice.setup?.model_id ?? null)
+  const attempt = useRef<RuntimeSetupSave>(undefined)
+  const update = useMutation({
+    retry: false,
+    mutationFn: (body: RuntimeSetupSave) => saveRuntimeSetup(organization, undefined, choice, body),
+    onSuccess: async () => { await refresh(); onClose() },
+    onError: async error => {
+      if (error instanceof PdoApiError && error.status < 500 && error.status !== 408) attempt.current = undefined
+      if (error instanceof PdoApiError && error.status === 409) await refresh()
+    },
+  })
+  return <Dialog open onOpenChange={open => { if (!open && !update.isPending) onClose() }}>
+    <DialogContent showCloseButton={!update.isPending}>
+      <DialogHeader>
+        <DialogTitle>{choice.title} setup</DialogTitle>
+        <DialogDescription>{choice.provider_label} · Available to projects in this organization after you save.</DialogDescription>
+      </DialogHeader>
+      <fieldset disabled={update.isPending}>
+        <RuntimeModelField organization={organization} provider={choice.provider_key} value={model} onChange={value => {
+          attempt.current = undefined
+          update.reset()
+          setModel(value)
+        }} />
+      </fieldset>
+      {update.isError && <p role="alert" className="text-sm text-destructive">
+        {update.error instanceof PdoApiError ? update.error.message : 'Could not confirm this setup. Please retry.'}
+      </p>}
+      <DialogFooter>
+        <Button variant="outline" disabled={update.isPending} onClick={onClose}>Cancel</Button>
+        <Button disabled={update.isPending} onClick={() => {
+          attempt.current ??= {
+            operation_id: crypto.randomUUID(), expected_offer_version: choice.version, configuration: { model_id: model },
+          }
+          update.mutate(attempt.current)
+        }}>{update.isPending ? 'Saving…' : 'Save'}</Button>
+      </DialogFooter>
+    </DialogContent>
+  </Dialog>
 }

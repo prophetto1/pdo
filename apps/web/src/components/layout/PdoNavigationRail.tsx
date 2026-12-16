@@ -1,4 +1,4 @@
-import { BookOpen, Building2, ChevronDown, CircleDot, Clock, Files, Folder, FolderOpen, ListChecks, NotebookText, MessagesSquare, Users } from 'lucide-react'
+import { BookOpen, Building2, ChevronDown, CircleDot, Clock, Files, Folder, FolderOpen, ListChecks, NotebookText, MessagesSquare, Settings, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, type LinkProps } from 'react-router'
 
@@ -6,7 +6,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { ADMIN_AI_ROUTES, aiSettingsHref, aiSettingsOrigin, currentAdminAiSection, readAiSettingsOrigin, threadAiSettingsHref } from '@/lib/admin-ai-routes'
-import { APP_ROUTES } from '@/lib/app-routes'
+import { APP_ROUTES, organizationSettingsRoute } from '@/lib/app-routes'
+import { currentOrganizationProjectScopeFromPath } from '@/lib/workspace-path'
 import { cn } from '@/lib/cn'
 import { useShellUiStore } from '@/stores/shell-ui-store'
 
@@ -21,6 +22,7 @@ export const navigationRailItems = {
   library: { label: 'File Explorer', icon: Files },
   projectFiles: { label: 'Project Files', icon: FolderOpen },
   skills: { label: 'Skills', icon: BookOpen },
+  settings: { label: 'Project settings', icon: Settings },
 }
 
 export function railRowClass(expanded: boolean, active = false) {
@@ -65,6 +67,8 @@ export function PdoNavigationRail({ context, homeHref, children }: {
   const location = useLocation()
   const { account } = useAuth()
   const workspace = account?.organization?.name || 'Workspace'
+  const organizationPublicId = currentOrganizationProjectScopeFromPath(location.pathname)?.organizationPublicId
+    ?? account?.organization?.public_id
   const origin = aiSettingsOrigin(location.pathname, location.search)
   const settingsOrigin = currentAdminAiSection(location.pathname) ? readAiSettingsOrigin(location.search) : origin
   const setupHref = (section: string) => origin?.kind === 'chat'
@@ -125,6 +129,9 @@ export function PdoNavigationRail({ context, homeHref, children }: {
             </DropdownMenuTrigger>
             <DropdownMenuContent side="right" align="start" sideOffset={8}>
               <DropdownMenuItem asChild><Link to={homeHref}>Workspace overview</Link></DropdownMenuItem>
+              {organizationPublicId ? <DropdownMenuItem asChild>
+                <Link to={organizationSettingsRoute({ organizationPublicId })}>Organization settings</Link>
+              </DropdownMenuItem> : null}
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild><Link to={setupHref(ADMIN_AI_ROUTES.overview)}>AI configuration</Link></DropdownMenuItem>
               <DropdownMenuItem asChild><Link to={setupHref(ADMIN_AI_ROUTES.catalog)}>Models &amp; connections</Link></DropdownMenuItem>

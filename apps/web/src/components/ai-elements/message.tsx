@@ -341,7 +341,9 @@ export const MessageResponse = memo(
   ),
   (prevProps, nextProps) =>
     prevProps.children === nextProps.children &&
-    nextProps.isAnimating === prevProps.isAnimating
+    nextProps.isAnimating === prevProps.isAnimating &&
+    prevProps.components === nextProps.components &&
+    prevProps.rehypePlugins === nextProps.rehypePlugins
 );
 
 MessageResponse.displayName = "MessageResponse";

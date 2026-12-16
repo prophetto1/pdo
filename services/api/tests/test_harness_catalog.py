@@ -1,6 +1,7 @@
 """Exercise the hosted routes with PDO sessions and migrated PostgreSQL, without any AC runtime."""
 
 from concurrent.futures import ThreadPoolExecutor
+import json
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
@@ -11,6 +12,7 @@ from sqlalchemy import insert, update
 from sqlalchemy.exc import IntegrityError
 
 from app.routes.harness_catalog import router
+from app.provider_catalog import CatalogTargetNotFoundError
 from app.stores.harness_catalog_db import HarnessCatalogStore, ProjectHarnessSelection
 from app.stores.identity_db import OrganizationMembership, Project, SqlAlchemyIdentityStore
 
@@ -64,6 +66,110 @@ def change(version=0, enabled=True, **extra):
 
 
 CODEX = "/codex/openai"
+
+
+def runtime_setup(offer=0, selection=None, model=None, *, reuse=False):
+    body = dict(operation_id=str(uuid4()), expected_offer_version=offer,
+                configuration=None if reuse else {"model_id": model})
+    if selection is not None:
+        body["expected_selection_version"] = selection
+    return body
+
+
+class SetupStorage:
+    def __init__(self, app):
+        self.objects = {}
+        self.unavailable = False
+        self.writes = 0
+        app.state.object_storage = self
+        app.state.provider_catalog_service = self
+
+    def build_key(self, *parts):
+        return "/".join(parts)
+
+    def put_object_if_absent(self, key, content):
+        if self.unavailable:
+            raise OSError("fixture storage unavailable")
+        self.writes += 1
+        return self.objects.setdefault(key, content) is content
+
+    def read_object_bounded(self, key, limit):
+        found = self.objects.get(key)
+        if found is not None and len(found) > limit:
+            raise OverflowError
+        return found
+
+    def get_llm_model(self, provider, model):
+        if provider == "openai" and model == "proof-model":
+            return SimpleNamespace(status="active")
+        raise CatalogTargetNotFoundError("fixture model unavailable")
+
+
+def test_runtime_setup_organization_save_and_project_reuse(setup):
+    storage = SetupStorage(setup.app)
+    path = setup.organization + CODEX + "/setup"
+    assert setup.client.get(setup.organization).is_success
+    assert setup.client.get(setup.first).is_success
+    assert not storage.objects
+    body = runtime_setup(model="proof-model")
+    response = setup.client.put(path, json=body)
+    assert response.status_code == 200
+    org_choice = response.json()
+    reference = org_choice["setup"]["id"]
+    key = f"orgs/{setup.org['id']}/runtimes/{reference}/setup.json"
+    assert list(storage.objects) == [key]
+    assert json.loads(storage.objects[key]) == {
+        "schema_version": 1, "organization_id": setup.org["id"], "setup_id": reference,
+        "harness_id": "codex", "provider_key": "openai", "model_id": "proof-model",
+    }
+    assert setup.client.put(path, json=body).json() == org_choice
+    assert setup.client.get(setup.first).json()["items"][0]["enabled"] is False
+    editor = member(setup, "member", "editor")
+    selection_path = setup.first + CODEX + "/setup"
+    body = runtime_setup(offer=1, selection=0, reuse=True)
+    selected = editor.put(selection_path, json=body)
+    assert selected.status_code == 200
+    assert selected.json()["setup"] == org_choice["setup"]
+    assert editor.put(selection_path, json=body).json() == selected.json()
+    assert editor.put(selection_path, json={**body, "expected_selection_version": 1}).status_code == 409
+    assert storage.writes == 1
+
+
+def test_runtime_setup_project_first_denial_and_storage_retry(setup):
+    storage = SetupStorage(setup.app)
+    path = setup.first + CODEX + "/setup"
+    editor = member(setup, "member", "editor")
+    viewer = member(setup, "member", "viewer")
+    body = runtime_setup(selection=0)
+    assert editor.put(path, json=body).status_code == 403
+    assert viewer.put(path, json=body).status_code == 403
+    assert TestClient(setup.app).put(path, json=body).status_code == 401
+    assert editor.put(setup.second + CODEX + "/setup", json=body).status_code == 404
+    assert setup.client.put(path, json=body, headers={"X-CSRF-Token": ""}).status_code == 403
+    assert setup.client.put(path, json={**body, "configuration": {"model_id": None, "api_key": "fixture"}}).status_code == 422
+    assert setup.client.put(path, json=runtime_setup(selection=0, model="unknown-model")).status_code == 422
+    assert not storage.objects
+    storage.unavailable = True
+    assert setup.client.put(path, json=body).status_code == 503
+    assert not setup.client.get(setup.first).json()["items"]
+    assert not storage.objects
+    storage.unavailable = False
+    selected = setup.client.put(path, json=body)
+    assert selected.status_code == 200
+    assert selected.json()["enabled"] and selected.json()["version"] == selected.json()["offer_version"] == 1
+    assert setup.client.put(path, json=body).json() == selected.json()
+    assert storage.writes == 1
+    assert not setup.client.get(setup.second).json()["items"][0]["enabled"]
+
+
+def test_runtime_setup_editor_can_reuse_legacy_offer(setup):
+    storage = SetupStorage(setup.app)
+    assert setup.client.put(setup.organization + CODEX, json=change()).is_success
+    editor = member(setup, "member", "editor")
+    selected = editor.put(setup.first + CODEX + "/setup", json=runtime_setup(offer=1, selection=0, reuse=True))
+    assert selected.status_code == 200
+    assert selected.json()["enabled"] and selected.json()["setup"] is None
+    assert storage.writes == 0
 
 
 def test_no_device_no_project_or_implicit_opt_in(setup):
@@ -163,16 +269,23 @@ def test_archived_project_and_missing_csrf_block_writes(setup, postgres_db):
     assert setup.client.put(setup.first + CODEX, json=payload).status_code == 404
 
 
-def test_contract_excludes_credentials_and_host_commands(setup):
-    schemas = setup.app.openapi()["components"]["schemas"]
+def test_contract_excludes_credentials_and_host_commands():
+    app = FastAPI()
+    app.include_router(router)
+    schemas = app.openapi()["components"]["schemas"]
     assert set(schemas["CatalogChange"]["properties"]) == {"enabled", "expected_version", "operation_id"}
     assert set(schemas["ProjectCatalogChange"]["properties"]) == {
         "enabled", "expected_version", "operation_id", "offer_version",
     }
     assert set(schemas["CatalogItem"]["properties"]) == {
         "harness_id", "title", "description", "icon", "provider_key", "provider_label",
-        "enabled", "version", "offer_version",
+        "enabled", "version", "offer_version", "setup",
     }
+    fields = {"operation_id", "expected_offer_version", "configuration"}
+    assert set(schemas["RuntimeSetupSave"]["properties"]) == fields
+    assert set(schemas["ProjectRuntimeSetupSave"]["properties"]) == fields | {"expected_selection_version"}
+    assert set(schemas["RuntimeSetupDraft"]["properties"]) == {"model_id"}
+    assert set(schemas["RuntimeSetup"]["properties"]) == {"id", "model_id"}
 
 
 def test_unknown_profiles_bad_payloads_and_other_tenant_rejected(setup, postgres_db):

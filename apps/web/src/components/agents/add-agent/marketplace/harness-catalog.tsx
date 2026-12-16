@@ -15,6 +15,7 @@ type Actions = {
   canManage: boolean
   saving: HarnessChoice | undefined
   onChange: (choice: HarnessChoice) => void
+  onConfigure?: (choice: HarnessChoice) => void
 }
 
 export function HarnessGrid({ rows, ...actions }: Actions & { rows: HarnessChoice[] }) {
@@ -33,7 +34,7 @@ export function HarnessGrid({ rows, ...actions }: Actions & { rows: HarnessChoic
   )
 }
 
-function HarnessCard({ choices, project, canManage, saving, onChange, choose }: Actions & { choices: HarnessChoice[] }) {
+function HarnessCard({ choices, project, canManage, saving, onChange, onConfigure, choose }: Actions & { choices: HarnessChoice[] }) {
   const [provider, setProvider] = useState<string>()
   const item = choices.find(row => row.provider_key === provider) ?? choices.find(row => row.enabled) ?? choices[0]!
   const busy = saving?.harness_id === item.harness_id && saving.provider_key === item.provider_key
@@ -67,12 +68,17 @@ function HarnessCard({ choices, project, canManage, saving, onChange, choose }: 
         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
           {item.enabled && <Check aria-hidden="true" className="size-3.5" />}{state}
         </span>
-        {canManage && <Button size="sm" type="button" variant={choose ? 'outline' : item.enabled ? 'ghost' : 'outline'}
-          aria-label={action + ' · ' + item.title + ' · ' + item.provider_label}
-          disabled={Boolean(saving)} onClick={() => { setProvider(item.provider_key); onChange(item) }}>
-          {!item.enabled && !busy && <Plus aria-hidden="true" />}
-          {busy ? 'Saving…' : action}
-        </Button>}
+        {canManage && <div className="flex flex-wrap gap-1">
+          {item.enabled && onConfigure && <Button size="sm" type="button" variant="outline"
+            aria-label={'Configure · ' + item.title + ' · ' + item.provider_label}
+            disabled={Boolean(saving)} onClick={() => onConfigure(item)}>Configure</Button>}
+          <Button size="sm" type="button" variant={choose ? 'outline' : item.enabled ? 'ghost' : 'outline'}
+            aria-label={action + ' · ' + item.title + ' · ' + item.provider_label}
+            disabled={Boolean(saving)} onClick={() => { setProvider(item.provider_key); onChange(item) }}>
+            {!item.enabled && !busy && <Plus aria-hidden="true" />}
+            {busy ? 'Saving…' : action}
+          </Button>
+        </div>}
       </CardFooter>
     </Card>
   )

@@ -1,6 +1,6 @@
-import { type ReactNode, useEffect } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate, useNavigationType } from 'react-router'
 
 import {
   AlertDialog,
@@ -20,23 +20,29 @@ import {
   ensureProjectInitialized,
   listProjects,
   openProjectRoom,
-  requireAttachedProjectRoom,
 } from '@/lib/projects-client'
+import { activateProjectSession, isActiveProjectChat } from '@/lib/project-session-access'
 import { QUERY_KEYS, QUERY_POLICY } from '@/lib/query-policy'
-import { setUserActiveContext } from '@/lib/user-api'
+import { type UserAccount } from '@/lib/user-api'
+
+const threadSelectionFreshnessMs = 5_000
 
 export function ProjectInitializationGate({
   children,
+  chatHash,
   organizationPublicId,
   projectPublicId,
   sessionHash,
 }: {
   children: ReactNode
+  chatHash: string | null
   organizationPublicId: string
   projectPublicId: string
   sessionHash: string
 }) {
   const navigate = useNavigate()
+  const { state } = useLocation()
+  const navigationType = useNavigationType()
   const queryClient = useQueryClient()
   const projectsRoute = organizationProjectsRoute({ organizationPublicId })
   const operatorAccess = usePlatformOperatorAccess()
@@ -104,29 +110,38 @@ export function ProjectInitializationGate({
     || missingProjectError
     || operatorRequiredError
     || projectStateError
+  const activeContextKey = QUERY_KEYS.projectActiveContext(organizationPublicId, projectPublicId, sessionHash)
+  const prepared = queryClient.getQueryState<UserAccount>(activeContextKey)
+  const currentUserId = queryClient.getQueryData<UserAccount>(QUERY_KEYS.user.account)?.user.id
+  // The click has already opened this chat on the server. Publish its account
+  // context after the route commits so the old chat cannot restore its context.
+  const preparedAccount = isReady && chatHash && navigationType === 'PUSH' && prepared?.status === 'success'
+    && prepared.data?.user.id === currentUserId
+    && prepared.dataUpdatedAt === state?.pdoThreadAdmissionAt
+    && Date.now() - prepared.dataUpdatedAt < threadSelectionFreshnessMs
+    && isActiveProjectChat(prepared.data, { organizationPublicId, projectPublicId, sessionHash, chatHash })
+    ? prepared.data : undefined
+  useLayoutEffect(() => {
+    if (preparedAccount && queryClient.getQueryData<UserAccount>(QUERY_KEYS.user.account)?.user.id === preparedAccount.user.id) {
+      queryClient.setQueryData(QUERY_KEYS.user.account, preparedAccount)
+    }
+  }, [preparedAccount, queryClient])
+
   const activeContext = useQuery({
-    queryKey: QUERY_KEYS.projectActiveContext(
-      organizationPublicId,
-      projectPublicId,
-      sessionHash,
-    ),
-    queryFn: async () => {
-      await requireAttachedProjectRoom(
+    queryKey: activeContextKey,
+    queryFn: async ({ signal }) => {
+      const activeAccount = await activateProjectSession({
         organizationPublicId,
         projectPublicId,
         sessionHash,
-      )
-      const account = await setUserActiveContext({
-        organizationPublicId,
-        projectPublicId,
-        sessionHash,
+        signal,
       })
-      queryClient.setQueryData(QUERY_KEYS.user.account, account)
-      return account
+      queryClient.setQueryData(QUERY_KEYS.user.account, activeAccount)
+      return activeAccount
     },
     enabled: isReady,
     retry: false,
-    staleTime: 0,
+    staleTime: preparedAccount ? threadSelectionFreshnessMs : 0,
     refetchOnWindowFocus: false,
   })
   const activeContextNotFound =

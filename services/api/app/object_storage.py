@@ -83,13 +83,17 @@ def project_namespace_prefix(organization_id: str, project_public_id: str) -> st
 def ensure_project_identity(storage: Any, organization_id: str, organization_public_id: str,
                             project_public_id: str) -> None:
     """Create the stable project descriptor, including for pre-existing projects."""
-    key = storage.build_key("orgs", organization_id, "projects", project_public_id, ".pdo", "project.json")
+    root = project_namespace_prefix(organization_id, project_public_id)
+    key = storage.build_key(root, "project.json")
     content = json.dumps({
         "schema_version": 1, "organization_public_id": organization_public_id,
         "project_public_id": project_public_id,
     }, sort_keys=True, separators=(",", ":")).encode("utf-8")
     present = storage.read_object(key)
     if present is None:
+        legacy = storage.read_object(storage.build_key(root, ".pdo", "project.json"))
+        if legacy is not None and legacy != content:
+            raise ObjectStorageConfigError("Cloud project identity could not be verified")
         storage.put_object_if_absent(key, content)
         present = storage.read_object(key)
     if present != content:

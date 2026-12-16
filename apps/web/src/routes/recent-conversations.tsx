@@ -31,6 +31,7 @@ export default function RecentConversationsPage() {
 
   return (
     <AppShell
+      compactThreadsRail
       stageVariant="workbench-columns"
       rail={<PdoContextSidebar scope={scope} page="threads" />}
     >

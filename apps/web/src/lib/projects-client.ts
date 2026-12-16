@@ -99,6 +99,16 @@ export type Project = {
   updated_at: string
 }
 
+export function projectLocationLabel(project: Project) {
+  if (project.working_location === 'cloud') {
+    const folderStatus = project.pdo?.status
+    return folderStatus && folderStatus !== 'unattached' ? 'Both' : 'Cloud'
+  }
+  return project.working_location === 'computer' ? 'Local' : 'Unassigned'
+}
+
+export type CloudProjectCreateInput = Pick<ProjectCreateInput, 'name' | 'description' | 'goals'>
+
 export type ProjectRoomResponse = Project & {
   initial_room: {
     session_hash?: string
@@ -153,6 +163,13 @@ export async function requireAttachedProjectRoom(
 
 export function listProjects(organizationPublicId: string) {
   return pdoJson<ProjectList>(organizationProjectsApiPath(organizationPublicId))
+}
+
+export function createCloudProject(organizationPublicId: string, payload: CloudProjectCreateInput) {
+  return pdoJson<Pick<Project, 'project_id'>>(organizationProjectsApiPath(organizationPublicId, '/cloud'), {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
 }
 
 export function createProject(
