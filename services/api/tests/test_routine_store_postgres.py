@@ -5,9 +5,14 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.auth.tenancy import ProjectContext, resolve_project_context
+from app.routes.routines import router as routines_router
 from app.routine_completion import complete_routine_reply
 from app.routine_runner import RoutineRunner
 from app.runtime.agents import AgentTrigger
@@ -116,6 +121,7 @@ def _seed(postgres_db):
         session.add(agent)
         session.commit()
         return {
+            "user_id": user["id"],
             "organization_id": str(organization_id),
             "project_id": str(project_id),
             "chat_session_id": str(chat_id),
@@ -442,6 +448,211 @@ def test_replayed_manual_run_does_not_redispatch(postgres_db):
     with Session(postgres_db) as session:
         row = session.get(ProjectRoutineRun, uuid.UUID(first["id"]))
         assert row is not None and abs(row.dispatched_at - (now + 10)) < 1
+
+
+def _routine_http(seed, routine_store, runner):
+    app = FastAPI()
+    app.include_router(routines_router)
+    app.state.routine_store = routine_store
+    app.state.routine_runner = runner
+    context = ProjectContext(
+        user_id=seed["user_id"],
+        organization_id=seed["organization_id"],
+        organization_public_id="test-org",
+        organization_membership_id=str(uuid.uuid4()),
+        organization_membership_role="owner",
+        project_id=seed["project_id"],
+        project_public_id="test-project",
+        project_membership_id=str(uuid.uuid4()),
+        project_membership_role="owner",
+    )
+    app.dependency_overrides[resolve_project_context] = lambda: context
+    return TestClient(app)
+
+
+def test_run_now_keeps_receipt_when_cancel_wins_dispatch_race(postgres_db, monkeypatch):
+    seed = _seed(postgres_db)
+    store, routine, repo, runtime, queue = _create_routine(
+        postgres_db, seed, now=datetime.now(UTC).timestamp()
+    )
+    runner = RoutineRunner(
+        routine_store=store,
+        agent_definition_store=SqlAlchemyAgentDefinitionStore(postgres_db),
+        repository_store=repo,
+        runtime_store=runtime,
+        trigger=AgentTrigger(None, queue_store=queue),
+        runtime_wait_seconds=3600,
+        reply_timeout_seconds=3600,
+    )
+    dispatch_started = threading.Event()
+    resume_dispatch = threading.Event()
+    dispatch_calls = []
+    dispatch_run = runner.dispatch_run
+
+    def pause_dispatch(*, routine, run):
+        dispatch_calls.append(run["id"])
+        dispatch_started.set()
+        assert resume_dispatch.wait(timeout=30)
+        return dispatch_run(routine=routine, run=run)
+
+    monkeypatch.setattr(runner, "dispatch_run", pause_dispatch)
+    path = f"/api/o/test-org/projects/test-project/routines/{routine['id']}"
+    headers = {"Idempotency-Key": "cancel-race-key"}
+    with _routine_http(seed, store, runner) as client, ThreadPoolExecutor(max_workers=1) as executor:
+        original = executor.submit(client.post, path + "/run", headers=headers)
+        try:
+            assert dispatch_started.wait(timeout=30)
+            concurrent_replay = client.post(path + "/run", headers=headers)
+            assert concurrent_replay.status_code == 202
+            assert concurrent_replay.json()["status"] == "queued"
+            assert client.delete(path).status_code == 204
+        finally:
+            resume_dispatch.set()
+        original_response = original.result(timeout=30)
+        replay = client.post(path + "/run", headers=headers)
+        fresh = client.post(path + "/run", headers={"Idempotency-Key": "new-after-cancel"})
+        resume = client.patch(path, json={"status": "active"})
+        history = client.get(path + "/runs")
+
+    assert replay.status_code == 202
+    assert original_response.status_code == 202
+    receipt = replay.json()
+    assert receipt["id"] == concurrent_replay.json()["id"]
+    assert receipt["status"] == "cancelled"
+    assert receipt["error_code"] == "routine.cancelled"
+    assert original_response.json() == receipt
+    assert dispatch_calls == [receipt["id"]]
+    assert fresh.status_code == resume.status_code == 409
+    assert fresh.json()["detail"]["code"] == "routine.cancelled"
+    assert history.status_code == 200
+    assert history.json()["items"] == [receipt]
+    with Session(postgres_db) as session:
+        assert session.get(AgentRuntimeQueueItem, uuid.UUID(receipt["id"])) is None
+
+
+def test_run_now_replay_and_history_use_room_saved_on_the_run(postgres_db, monkeypatch):
+    seed = _seed(postgres_db)
+    store, routine, repo, runtime, queue = _create_routine(
+        postgres_db, seed, now=datetime.now(UTC).timestamp()
+    )
+    runner = RoutineRunner(
+        routine_store=store,
+        agent_definition_store=SqlAlchemyAgentDefinitionStore(postgres_db),
+        repository_store=repo,
+        runtime_store=runtime,
+        trigger=AgentTrigger(None, queue_store=queue),
+        runtime_wait_seconds=3600,
+        reply_timeout_seconds=3600,
+    )
+    dispatch_calls = []
+
+    def record_dispatch(*, routine, run):
+        dispatch_calls.append(run["id"])
+        return run
+
+    monkeypatch.setattr(runner, "dispatch_run", record_dispatch)
+    scope = {key: seed[key] for key in ("organization_id", "project_id")}
+    room_b = SqlAlchemyIdentityStore(postgres_db).create_chat_session(
+        **scope, title="Rebound room", created_by_user_id=seed["user_id"], mode="scratch"
+    )
+    path = f"/api/o/test-org/projects/test-project/routines/{routine['id']}"
+    headers = {"Idempotency-Key": "room-a-key"}
+    with _routine_http(seed, store, runner) as client:
+        initial = client.post(path + "/run", headers=headers)
+        assert initial.status_code == 202
+        assert store.update(**scope, routine_id=routine["id"], fields={"target_chat_session_id": room_b["id"]})
+        replay = client.post(path + "/run", headers=headers)
+        new = client.post(path + "/run", headers={"Idempotency-Key": "room-b-key"})
+        detail = client.get(path).json()
+        history = client.get(path + "/runs").json()["items"]
+
+    assert replay.status_code == new.status_code == 202
+    first_run, new_run = initial.json(), new.json()
+    assert first_run["target_room"]["title"] == "Routine room"
+    assert replay.json() == first_run
+    assert new_run["target_room"]["session_hash"] == room_b["session_hash"]
+    assert detail["target_room"] == new_run["target_room"]
+    assert detail["recent_runs"] == history == [new_run, first_run]
+    assert dispatch_calls == [first_run["id"], new_run["id"]]
+
+
+@pytest.mark.parametrize("multi_agent", (False, True), ids=("single-agent", "claimed-flow"))
+def test_cancel_fences_queue_admission_after_dispatch_checks(postgres_db, monkeypatch, multi_agent):
+    if multi_agent:
+        from tests.test_routine_handoff_postgres import _create_flow_routine, _seed_flow
+
+        seed = _seed_flow(postgres_db)
+        seed["user_id"] = SqlAlchemyIdentityStore(postgres_db).get_project(
+            organization_id=seed["organization_id"], project_id=seed["project_id"]
+        )["created_by_user_id"]
+        store, agent, routine, _ = _create_flow_routine(postgres_db, seed)
+        _, _, repo, runtime, queue = _stores(postgres_db)
+    else:
+        seed = _seed(postgres_db)
+        store, routine, repo, runtime, queue = _create_routine(
+            postgres_db, seed, now=datetime.now(UTC).timestamp()
+        )
+        agent = SqlAlchemyAgentDefinitionStore(postgres_db)
+    trigger = AgentTrigger(None, queue_store=queue)
+    runner = RoutineRunner(
+        routine_store=store,
+        agent_definition_store=agent,
+        repository_store=repo,
+        runtime_store=runtime,
+        trigger=trigger,
+        runtime_wait_seconds=3600,
+        reply_timeout_seconds=3600,
+    )
+    enqueue_started = threading.Event()
+    resume_enqueue = threading.Event()
+    captured = {}
+    trigger_sync = trigger.trigger_sync
+
+    def pause_enqueue(agent_name, **kwargs):
+        captured.update(agent_name=agent_name, **kwargs)
+        enqueue_started.set()
+        assert resume_enqueue.wait(timeout=30)
+        return trigger_sync(agent_name, **kwargs)
+
+    monkeypatch.setattr(trigger, "trigger_sync", pause_enqueue)
+    path = f"/api/o/test-org/projects/test-project/routines/{routine['id']}"
+    headers = {"Idempotency-Key": "cancel-after-dispatch-checks"}
+    scope = {key: seed[key] for key in ("organization_id", "project_id")}
+    with _routine_http(seed, store, runner) as client, ThreadPoolExecutor(max_workers=1) as executor:
+        original = executor.submit(client.post, path + "/run", headers=headers)
+        try:
+            assert enqueue_started.wait(timeout=30)
+            run = client.get(path + "/runs").json()["items"][0]
+            assert run["status"] == ("running" if multi_agent else "queued")
+            with Session(postgres_db) as session:
+                assert session.get(AgentRuntimeQueueItem, uuid.UUID(captured["delivery_id"])) is None
+            assert client.delete(path).status_code == 204
+        finally:
+            resume_enqueue.set()
+        original_response = original.result(timeout=30)
+        replay_response = client.post(path + "/run", headers=headers)
+        history = client.get(path + "/runs").json()["items"]
+
+    assert original_response.status_code == replay_response.status_code == 202
+    assert len(history) == 1 and history[0]["status"] == "cancelled"
+    assert original_response.json() == replay_response.json() == history[0]
+    delivery_id = uuid.UUID(captured["delivery_id"])
+    with Session(postgres_db) as session:
+        assert session.get(AgentRuntimeQueueItem, delivery_id) is None
+        # Existing data can contain a pending queue row appended by the old race.
+        session.add(AgentRuntimeQueueItem(
+            id=delivery_id, organization_id=uuid.UUID(scope["organization_id"]),
+            chat_session_id=uuid.UUID(seed["chat_session_id"]), agent_name=captured["agent_name"],
+            payload={}, channel=captured["channel"], status="pending",
+        ))
+        session.commit()
+    assert queue.get_delivery_for_runtime(
+        str(delivery_id),
+        {**scope, "chat_session_id": seed["chat_session_id"], "actor_id": captured["agent_name"]},
+    ) is None
+    if multi_agent:
+        stages = store.get_flow_run_stages(**scope, run_id=run["id"])
+        assert [stage["status"] for stage in stages] == ["cancelled", "cancelled"]
 
 
 def test_edit_does_not_rewrite_queued_run_prompt(postgres_db):

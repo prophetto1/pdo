@@ -14,10 +14,11 @@ from app.local_runtime_bindings import FOUNDATION_CAPABILITIES, LocalRuntimeBind
 from app.routes.routines import router as routines_router
 from app.routes.runtime_protocol import router as runtime_protocol_router
 from app.stores.local_runtime_bindings_db import SqlAlchemyLocalRuntimeBindingStore
-from app.stores.routines_db import SqlAlchemyRoutineStore
+from app.stores.routines_db import ProjectRoutineArtifact, ProjectRoutineRunStage, SqlAlchemyRoutineStore
 from app.stores.runtime_protocol_db import (
     ProjectRoutineAction,
     ProjectRoutineMessageReceipt,
+    ProjectRoutineStageAttempt,
     SqlAlchemyRuntimeProtocolStore,
 )
 from tests.test_runtime_protocol_postgres import _seed_scope
@@ -481,7 +482,19 @@ def test_runtime_protocol_cancelled_run_and_unpublished_agent_cannot_keep_writin
     from app.stores.agent_definitions_db import AgentDefinition
 
     seed = _seed_scope(postgres_db)
-    client, store, _app = _client(postgres_db)
+    client, store, app = _client(postgres_db)
+    context = ProjectContext(
+        user_id=seed["user_id"],
+        organization_id=seed["organization_id"],
+        organization_public_id=seed["organization_public_id"],
+        organization_membership_id=str(uuid.uuid4()),
+        organization_membership_role="owner",
+        project_id=seed["project_id"],
+        project_public_id=seed["project_public_id"],
+        project_membership_id=str(uuid.uuid4()),
+        project_membership_role="editor",
+    )
+    app.dependency_overrides[resolve_project_context] = lambda: context
     _service, grant = _grant(postgres_db, seed)
     enrolled = _enroll_via_api(client, grant, key="enroll-eligibility").json()
     creds = _register_via_api(
@@ -500,12 +513,44 @@ def test_runtime_protocol_cancelled_run_and_unpublished_agent_cannot_keep_writin
     claimed = _claim(client, creds["runtime_registration_id"], token, key="claim-eligibility")
     assert claimed.status_code == 200
     envelope = claimed.json()
+    attempt_url = f"/api/runtime/v1/stage-attempts/{envelope['attempt_id']}"
+    fence = {"fence": envelope["fence"]}
+    before_cancel = client.post(
+        f"{attempt_url}/heartbeat",
+        headers={"Authorization": f"Bearer {token}", "Idempotency-Key": "heartbeat-active"},
+        json=fence,
+    )
+    assert before_cancel.status_code == 200
+    routine_url = (
+        f"/api/o/{seed['organization_public_id']}/projects/{seed['project_public_id']}"
+        f"/routines/{seed['routine_id']}"
+    )
+    assert client.delete(routine_url).status_code == 204
+    heartbeat = client.post(
+        f"{attempt_url}/heartbeat",
+        headers={"Authorization": f"Bearer {token}", "Idempotency-Key": "heartbeat-cancelled"},
+        json=fence,
+    )
+    assert heartbeat.status_code == 409
+    assert heartbeat.json()["error"]["code"] == "run_terminal"
+    completion = client.post(
+        f"{attempt_url}/complete",
+        headers={"Authorization": f"Bearer {token}", "Idempotency-Key": "complete-cancelled"},
+        json={**fence, "content": "Late output from cancelled agent"},
+    )
+    assert completion.status_code == 409
+    assert completion.json()["error"]["code"] == "run_terminal"
     with Session(postgres_db) as session:
-        session.execute(
-            text("UPDATE project_routine_runs SET status='cancelled' WHERE id=:id"),
-            {"id": uuid.UUID(seed["run_id"])},
-        )
-        session.commit()
+        attempt = session.get(ProjectRoutineStageAttempt, uuid.UUID(envelope["attempt_id"]))
+        assert attempt is not None and attempt.status == "cancelled"
+        assert attempt.fence == envelope["fence"]
+        stages = session.scalars(
+            select(ProjectRoutineRunStage).where(ProjectRoutineRunStage.run_id == uuid.UUID(seed["run_id"]))
+        ).all()
+        assert len(stages) == 2 and all(stage.status == "cancelled" for stage in stages)
+        assert session.scalar(
+            select(ProjectRoutineArtifact.id).where(ProjectRoutineArtifact.run_id == uuid.UUID(seed["run_id"]))
+        ) is None
     cancelled_action = client.post(
         f"/api/runtime/v1/stage-attempts/{envelope['attempt_id']}/actions",
         headers={"Authorization": f"Bearer {token}", "Idempotency-Key": "action-cancelled-run"},

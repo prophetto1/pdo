@@ -135,8 +135,12 @@ function formatSchedule(routine: ProjectRoutine) {
 }
 
 function runLabel(run: ProjectRoutineRun) {
-  if (run.status === 'queued' && run.waiting_reason === 'agent_runtime_offline') return 'Waiting for runtime'
+  if ((run.status === 'queued' || run.status === 'waiting') && run.waiting_reason === 'agent_runtime_offline') {
+    return 'Waiting for runtime'
+  }
   if (run.status === 'queued') return 'Queued'
+  if (run.status === 'running') return 'Running'
+  if (run.status === 'waiting') return 'Waiting'
   if (run.status === 'completed') return 'Completed'
   if (run.status === 'cancelled') return 'Cancelled'
   return 'Failed'
@@ -264,10 +268,11 @@ function RoutinesSurface({ scope, canEdit }: { scope: RoutineScope; canEdit: boo
   const run = useMutation({
     mutationFn: (routine: ProjectRoutine) => runRoutine(scope, routine.id),
     onSuccess: async (result: ProjectRoutineRun) => {
+      const status = result.status === 'queued' ? 'queued' : runLabel(result).toLowerCase()
       setNotice(
         result.status === 'failed'
           ? `Routine run failed: ${result.error || result.error_code || 'unknown error'}`
-          : 'Routine run queued.',
+          : `Routine run ${status}.`,
       )
       await invalidate()
     },
@@ -282,7 +287,8 @@ function RoutinesSurface({ scope, canEdit }: { scope: RoutineScope; canEdit: boo
   const cancel = useMutation({
     mutationFn: (routine: ProjectRoutine) => cancelRoutine(scope, routine.id),
     onSuccess: async (_result, routine) => {
-      setSelectedId(null)
+      if (statusFilter !== 'all') setStatusFilter('all')
+      setSelectedId(routine.id)
       setNotice(`Routine “${routine.name}” cancelled.`)
       await invalidate()
     },
@@ -368,7 +374,7 @@ function RoutinesSurface({ scope, canEdit }: { scope: RoutineScope; canEdit: boo
                 <Button size="sm" variant="outline" onClick={() => run.mutate(detail ?? selected)} disabled={busy}>Run now</Button>
                 <Button size="sm" variant="outline" onClick={() => toggle.mutate(detail ?? selected)} disabled={busy}>{((detail ?? selected).status === 'active') ? 'Pause' : 'Resume'}</Button>
                 <Button size="sm" variant="outline" onClick={() => openEdit(detail ?? selected)} disabled={busy}>Edit</Button>
-                <Button size="sm" variant="ghost" onClick={() => { if (window.confirm('Cancel this routine?')) cancel.mutate(detail ?? selected) }} disabled={busy}><Trash2 aria-hidden /> Cancel</Button>
+                <Button size="sm" variant="ghost" onClick={() => { if (window.confirm('Cancel this routine and stop its unfinished runs?')) cancel.mutate(detail ?? selected) }} disabled={busy}><Trash2 aria-hidden /> Cancel</Button>
               </div>}
             </header>
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
@@ -391,6 +397,11 @@ function RoutinesSurface({ scope, canEdit }: { scope: RoutineScope; canEdit: boo
                 <div key={entry.id} className="flex flex-wrap items-center gap-2 px-4 py-3 text-sm">
                   <Badge variant={entry.status === 'completed' ? 'default' : entry.status === 'failed' ? 'destructive' : 'secondary'}>{runLabel(entry)}</Badge>
                   <span className="text-muted-foreground">{entry.trigger}</span>
+                  {entry.target_room && (
+                    <Link className="text-muted-foreground hover:underline" to={entry.target_room.url}>
+                      {entry.target_room.title || 'Open run room'}
+                    </Link>
+                  )}
                   <span className="ml-auto text-xs text-muted-foreground">{formatWhen(entry.created_at)}</span>
                   {entry.error && <span className="w-full text-xs text-destructive">{entry.error}</span>}
                 </div>

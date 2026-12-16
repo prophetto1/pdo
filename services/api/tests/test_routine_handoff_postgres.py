@@ -130,6 +130,7 @@ def _seed_flow(postgres_db):
             agents[prefix] = agent
         session.commit()
         return {
+            "user_id": user["id"],
             "organization_id": str(organization_id),
             "project_id": str(project_id),
             "chat_session_id": str(chat_id),
@@ -285,6 +286,89 @@ def _queue_count(postgres_db, delivery_id: str) -> int:
             )
             or 0
         )
+
+
+def test_cancel_active_flow_preserves_completed_output_and_refuses_late_reply(postgres_db):
+    from tests.test_routine_store_postgres import _routine_http
+
+    seed = _seed_flow(postgres_db)
+    store, agents, routine, _team = _create_flow_routine(postgres_db, seed)
+    _store, _agents, repositories, runtimes, queue = _stores(postgres_db)
+    runner = _runner(postgres_db, store, agents, repositories, runtimes, queue)
+    client = _routine_http(seed, store, runner)
+    url = f"/api/o/test-org/projects/test-project/routines/{routine['id']}"
+    operation = {"Idempotency-Key": "cancel-active-flow"}
+    started = client.post(f"{url}/run", headers=operation)
+    assert started.status_code == 202
+    run_id = started.json()["id"]
+    scope = {"organization_id": seed["organization_id"], "project_id": seed["project_id"]}
+    first, _second = store.get_flow_run_stages(**scope, run_id=run_id)
+    result = "Research findings already accepted"
+    _add_reply(postgres_db, seed, 1, result, seed["hermes_public_id"], delivery_id=first["delivery_id"])
+    now = datetime.now(UTC).timestamp()
+    assert complete_routine_reply(
+        routine_store=store,
+        queue_store=queue,
+        runtime=_runtime(seed, seed["hermes_public_id"]),
+        delivery_id=first["delivery_id"],
+        reply_sequence=1,
+        now=now,
+    ) is not None
+    runner.recover(limit=10)
+    first, second = store.get_flow_run_stages(**scope, run_id=run_id)
+    delivery_id = second["delivery_id"]
+    assert first["status"] == "completed" and delivery_id
+    assert queue.mark_delivered_exact(
+        delivery_id,
+        agent_name=seed["codex_public_id"],
+        organization_id=seed["organization_id"],
+        chat_session_id=seed["chat_session_id"],
+    )
+    active = store.mark_run_delivered(**scope, delivery_id=delivery_id, now=now)
+    assert active is not None and active["status"] == "running"
+
+    with Session(postgres_db) as writer:
+        assert writer.get(ProjectRoutineRun, uuid.UUID(run_id), with_for_update=True) is not None
+        busy = client.delete(url)
+        assert busy.status_code == 409 and busy.json()["detail"]["code"] == "routine.cancel_busy"
+        assert store.get(**scope, routine_id=routine["id"])["status"] == "active"
+        assert store.get_run(**scope, routine_id=routine["id"], run_id=run_id)["status"] == "running"
+
+    assert client.delete(url).status_code == 204
+    assert client.delete(url).status_code == 204
+    receipt = client.post(f"{url}/run", headers=operation)
+    assert receipt.status_code == 202
+    assert receipt.json()["id"] == run_id
+    assert receipt.json()["status"] == "cancelled"
+    assert store.mark_run_delivered(**scope, delivery_id=delivery_id, now=now + 1) is None
+
+    _add_reply(postgres_db, seed, 2, "Late draft", seed["codex_public_id"], delivery_id=delivery_id)
+    assert complete_routine_reply(
+        routine_store=store,
+        queue_store=queue,
+        runtime=_runtime(seed, seed["codex_public_id"]),
+        delivery_id=delivery_id,
+        reply_sequence=2,
+        now=now + 1,
+    ) is None
+    runner.recover(limit=10)
+    stages = store.get_flow_run_stages(**scope, run_id=run_id)
+    assert [stage["status"] for stage in stages] == ["completed", "cancelled"]
+    assert stages[0]["result_artifact_id"] == first["result_artifact_id"]
+    assert stages[1]["result_artifact_id"] is None
+    artifacts = store.list_input_artifacts(**scope, run_id=run_id, before_phase_order=2)
+    assert [artifact["content"] for artifact in artifacts] == [result]
+    assert store.verify_run_events(**scope, run_id=run_id)
+    with Session(postgres_db) as session:
+        delivery = session.get(AgentRuntimeQueueItem, uuid.UUID(delivery_id))
+        assert delivery is not None and delivery.status == "cancelled"
+        events = session.scalars(select(ProjectRoutineRunEvent).where(
+            ProjectRoutineRunEvent.run_id == uuid.UUID(run_id),
+            ProjectRoutineRunEvent.event_type == "run.cancelled",
+        )).all()
+        assert len(events) == 1
+        assert (events[0].actor_kind, events[0].actor_id) == ("human", seed["user_id"])
+        assert events[0].payload["previous_status"] == "running"
 
 
 def test_sequential_handoff_survives_restart_before_enqueue_and_after_enqueue_before_ack(postgres_db):

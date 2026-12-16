@@ -6,6 +6,8 @@ import uuid
 from pathlib import Path
 from typing import ClassVar
 
+import pytest
+
 from pdo_local_runtime.api_client import RestRuntimeApi, RuntimeApiError
 from pdo_local_runtime.config import RestBindingConfig, RuntimePaths
 from pdo_local_runtime.credentials import KeyringBindingCredentialStore
@@ -318,7 +320,8 @@ def test_host_loop_recovers_lost_completion_with_same_key_after_restart(tmp_path
     assert not staged.exists()
 
 
-def test_host_loop_cancels_long_turn_on_stale_lease_without_completion(tmp_path: Path) -> None:
+@pytest.mark.parametrize("lease_error", ["stale_attempt", "run_terminal"])
+def test_host_loop_cancels_long_turn_on_stale_lease_without_completion(tmp_path: Path, lease_error: str) -> None:
     paths, state, store, binding, target = _setup_loop_fixture(tmp_path)
     counts = {"claims": 0, "stale": False, "complete": 0}
     cancelled = {"flag": False}
@@ -333,7 +336,9 @@ def test_host_loop_cancels_long_turn_on_stale_lease_without_completion(tmp_path:
             return 200, json.dumps({"attempt_id": "att-stale", "attempt_number": 1, "fence": 1, "status": "leased", "run_id": "run-s", "run_stage_id": "stage-s", "stage_key": "research", "agent_public_id": "alpha", "context": {}, "lease_expires_at": 9999999999.0}).encode()
         if url.endswith("/heartbeat"):
             if counts["stale"]:
-                return 409, b'{"error":{"code":"stale_attempt","message":"Attempt lease is stale","retryable":false}}'
+                return 409, json.dumps({
+                    "error": {"code": lease_error, "message": "Attempt is no longer active", "retryable": False}
+                }).encode()
             return 200, json.dumps({"status": "ok", "lease_expires_at": 9999999999.0}).encode()
         if url.endswith("/complete"):
             counts["complete"] += 1

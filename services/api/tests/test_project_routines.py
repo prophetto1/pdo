@@ -9,6 +9,37 @@ from fastapi.testclient import TestClient
 
 from app.auth.tenancy import ProjectContext, resolve_project_context
 from app.routes.routines import router
+from app.security import create_security_middleware
+
+
+def test_run_now_browser_preflight_allows_the_idempotency_header():
+    origin = "https://pdo-web.example.test"
+    app = FastAPI()
+    app.include_router(router)
+    app.add_middleware(create_security_middleware(
+        get_config=lambda: {"security": {"allowed_origins": [origin]}},
+        get_session_token=lambda: "",
+        resolve_authenticated_agent=lambda _request: None,
+    ))
+    client = TestClient(app, base_url="https://pdo-api.example.test")
+    path = "/api/o/org_public/projects/project_public/routines/00000000-0000-0000-0000-000000000101/run"
+    preflight_headers = {
+        "Origin": origin,
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "idempotency-key,x-csrf-token",
+    }
+    response = client.options(path, headers=preflight_headers)
+    assert response.status_code == 204
+    assert response.headers["access-control-allow-origin"] == origin
+    assert response.headers["access-control-allow-credentials"] == "true"
+    allowed = {header.strip().lower() for header in response.headers["access-control-allow-headers"].split(",")}
+    assert {"idempotency-key", "x-csrf-token"} <= allowed
+
+    rejected = client.options(path, headers={**preflight_headers, "Origin": "https://unlisted.example.test"})
+    assert rejected.status_code == 403
+    assert "access-control-allow-origin" not in rejected.headers
+    unauthenticated = client.post(path, headers={"Origin": origin, "Idempotency-Key": "test-run"})
+    assert unauthenticated.status_code == 401
 
 
 def test_background_workers_are_owned_by_application_lifespan() -> None:

@@ -2,7 +2,7 @@
 import { pdoJson } from '@/lib/pdo-api'
 
 export type RoutineStatus = 'active' | 'paused' | 'cancelled'
-export type RoutineRunStatus = 'queued' | 'completed' | 'failed' | 'cancelled'
+export type RoutineRunStatus = 'queued' | 'running' | 'waiting' | 'completed' | 'failed' | 'cancelled'
 
 export type RoutineScope = {
   organizationPublicId: string

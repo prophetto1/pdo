@@ -186,7 +186,7 @@ def _cors_preflight(origin: str) -> Response:
         "GET,POST,PUT,PATCH,DELETE,OPTIONS"
     )
     response.headers["Access-Control-Allow-Headers"] = (
-        "authorization,content-type,x-agent-token,"
+        "authorization,content-type,idempotency-key,x-agent-token,"
         "x-agent-remote-token,x-csrf-token,prefer"
     )
     response.headers["Access-Control-Max-Age"] = "600"

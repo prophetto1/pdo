@@ -21,7 +21,12 @@ from app.schemas.routines import (
 )
 from app.stores.agent_definitions_db import SqlAlchemyAgentDefinitionStore
 from app.stores.repository_catalog_db import SqlAlchemyRepositoryCatalogStore
-from app.stores.routines_db import DEFAULT_ROUTINE_STATUSES, ROUTINE_STATUSES, SqlAlchemyRoutineStore
+from app.stores.routines_db import (
+    DEFAULT_ROUTINE_STATUSES,
+    ROUTINE_STATUSES,
+    RoutineCancellationBusy,
+    SqlAlchemyRoutineStore,
+)
 from app.stores.runtime_protocol_db import RuntimeProtocolError, SqlAlchemyRuntimeProtocolStore
 
 
@@ -139,13 +144,13 @@ def _schedule(value: Any) -> dict[str, Any]:
         ) from exc
 
 
-def _room_payload(ctx: ProjectContext, routine: dict[str, Any]) -> dict[str, Any] | None:
-    session_hash = routine.get("target_session_hash")
+def _room_payload(ctx: ProjectContext, record: dict[str, Any]) -> dict[str, Any] | None:
+    session_hash = record.get("target_session_hash")
     if not session_hash:
         return None
     return {
         "session_hash": session_hash,
-        "title": routine.get("target_room_title"),
+        "title": record.get("target_room_title"),
         "url": organization_project_session_url(
             session_hash,
             ctx.organization_public_id,
@@ -187,18 +192,7 @@ def _public_routine(ctx: ProjectContext, routine: dict[str, Any]) -> dict[str, A
     }
 
 
-def _public_run(ctx: ProjectContext, run: dict[str, Any], routine: dict[str, Any] | None = None) -> dict[str, Any]:
-    target_room = None
-    if run.get("target_session_hash"):
-        target_room = _room_payload(
-            ctx,
-            {
-                "target_session_hash": run.get("target_session_hash"),
-                "target_room_title": run.get("target_room_title"),
-            },
-        )
-    elif routine is not None:
-        target_room = _room_payload(ctx, routine)
+def _public_run(ctx: ProjectContext, run: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": run["id"],
         "status": run["status"],
@@ -212,7 +206,7 @@ def _public_run(ctx: ProjectContext, run: dict[str, Any], routine: dict[str, Any
         "delivered_at": run["delivered_at"],
         "completed_at": run["completed_at"],
         "expires_at": run["expires_at"],
-        "target_room": target_room,
+        "target_room": _room_payload(ctx, run),
         "delivery_id": run["delivery_id"],
     }
 
@@ -327,7 +321,7 @@ def get_routine(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Routine not found")
     result = _public_routine(ctx, routine)
     result["recent_runs"] = [
-        _public_run(ctx, run, routine)
+        _public_run(ctx, run)
         for run in _routine_store(request).list_runs(
             organization_id=ctx.organization_id,
             project_id=ctx.project_id,
@@ -465,11 +459,18 @@ def cancel_routine(
 ) -> Response:
     _require_editor(ctx)
     routine_id = _require_routine_id(routine_id)
-    cancelled = _routine_store(request).cancel(
-        organization_id=ctx.organization_id,
-        project_id=ctx.project_id,
-        routine_id=routine_id,
-    )
+    try:
+        cancelled = _routine_store(request).cancel(
+            organization_id=ctx.organization_id,
+            project_id=ctx.project_id,
+            routine_id=routine_id,
+            cancelled_by_user_id=ctx.user_id,
+        )
+    except RoutineCancellationBusy as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=_detail("routine.cancel_busy", "The routine is updating. Try cancelling again."),
+        ) from exc
     if not cancelled:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Routine not found")
     log.info(
@@ -495,11 +496,6 @@ def run_routine_now(
     routine = store.get(organization_id=ctx.organization_id, project_id=ctx.project_id, routine_id=routine_id)
     if routine is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Routine not found")
-    if routine["status"] == "cancelled":
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=_detail("routine.cancelled", "A cancelled routine cannot run."),
-        )
     raw_key = str(idempotency_key or "").strip()
     if len(raw_key) > 80:
         raise HTTPException(
@@ -518,16 +514,24 @@ def run_routine_now(
             status_code=status.HTTP_409_CONFLICT,
             detail=_detail("routine.cancelled", "A cancelled routine cannot run."),
         )
-    if run.get("replayed"):
-        return _public_run(ctx, run, routine)
-    with routine_span(
-        "routine.run.dispatch",
-        run_id=str(run["id"]),
+    if not run.get("replayed"):
+        with routine_span(
+            "routine.run.dispatch",
+            run_id=str(run["id"]),
+            routine_id=routine_id,
+            trigger=str(run.get("trigger") or "manual"),
+        ):
+            _runner(request).dispatch_run(routine=routine, run=run)
+    # Dispatch can race with cancellation. The receipt is the saved run and room.
+    saved_run = store.get_run(
+        organization_id=ctx.organization_id,
+        project_id=ctx.project_id,
         routine_id=routine_id,
-        trigger=str(run.get("trigger") or "manual"),
-    ):
-        dispatched = _runner(request).dispatch_run(routine=routine, run=run)
-    return _public_run(ctx, dispatched, routine)
+        run_id=run["id"],
+    )
+    if saved_run is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Routine run not found")
+    return _public_run(ctx, saved_run)
 
 
 @router.get("/{routine_id}/runs")
@@ -548,7 +552,7 @@ def list_routine_runs(
         routine_id=routine_id,
         limit=limit,
     )
-    return {"items": [_public_run(ctx, run, routine) for run in rows]}
+    return {"items": [_public_run(ctx, run) for run in rows]}
 
 
 def _runtime_protocol_store(request: Request) -> SqlAlchemyRuntimeProtocolStore:

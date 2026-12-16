@@ -35,11 +35,12 @@ from sqlalchemy import (
     func,
     or_,
     select,
+    text,
     update,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import Engine
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Mapped, mapped_column, sessionmaker
 
 from app.database import create_database_engine, normalize_database_url
@@ -52,6 +53,7 @@ from app.stores.identity_db import ChatMessage, ChatSession, Project
 
 ROUTINE_STATUSES = ("active", "paused", "cancelled")
 RUN_STATUSES = ("queued", "running", "waiting", "completed", "failed", "cancelled")
+_UNFINISHED_RUN_STATUSES = ("queued", "running", "waiting")
 RUN_TRIGGERS = ("schedule", "manual")
 DEFAULT_ROUTINE_STATUSES = ("active", "paused")
 STAGE_STATUSES = (
@@ -66,6 +68,10 @@ STAGE_STATUSES = (
 )
 HANDOFF_STATES = ("pending", "claimed", "dispatched", "accepted", "expired", "failed")
 _FLOW_NOT_FOUND = object()
+
+
+class RoutineCancellationBusy(RuntimeError):
+    """The cancellation transaction could not obtain its locks in time."""
 
 
 def _now() -> float:
@@ -1045,49 +1051,119 @@ class SqlAlchemyRoutineStore:
         organization_id: str | uuid.UUID,
         project_id: str | uuid.UUID,
         routine_id: str | uuid.UUID,
+        cancelled_by_user_id: str | uuid.UUID | None = None,
         now: float | None = None,
     ) -> bool:
         timestamp = _now() if now is None else now
-        with self._lock, self._sessions() as session:
-            row = session.scalar(
-                select(ProjectRoutine)
-                .where(
-                    ProjectRoutine.organization_id == _uuid(organization_id),
-                    ProjectRoutine.project_id == _uuid(project_id),
-                    ProjectRoutine.id == _uuid(routine_id),
-                )
-                .with_for_update()
+        remaining_attempts = 3
+        while True:
+            try:
+                with self._lock, self._sessions.begin() as session:
+                    # Some delivery writers acquire stage or attempt locks first.
+                    # Retry the whole transaction after a lock conflict.
+                    session.execute(text("SET LOCAL lock_timeout = '750ms'"))
+                    row = session.scalar(
+                        select(ProjectRoutine)
+                        .where(
+                            ProjectRoutine.organization_id == _uuid(organization_id),
+                            ProjectRoutine.project_id == _uuid(project_id),
+                            ProjectRoutine.id == _uuid(routine_id),
+                        )
+                        .with_for_update()
+                    )
+                    if row is None:
+                        return False
+                    if row.status != "cancelled":
+                        row.status = "cancelled"
+                        row.next_run_at = None
+                        row.updated_at = timestamp
+                    self._cancel_unfinished_runs(
+                        session, row, cancelled_by_user_id=cancelled_by_user_id, now=timestamp,
+                    )
+                    return True
+            except OperationalError as exc:
+                if getattr(exc.orig, "pgcode", None) not in ("55P03", "40P01"):
+                    raise
+                remaining_attempts -= 1
+                if remaining_attempts == 0:
+                    raise RoutineCancellationBusy from exc
+
+    def _cancel_unfinished_runs(
+        self,
+        session,
+        routine: ProjectRoutine,
+        *,
+        cancelled_by_user_id: str | uuid.UUID | None,
+        now: float,
+    ) -> None:
+        from app.stores.runtime_protocol_db import ProjectRoutineStageAttempt
+
+        runs = session.scalars(
+            select(ProjectRoutineRun)
+            .where(
+                ProjectRoutineRun.organization_id == routine.organization_id,
+                ProjectRoutineRun.project_id == routine.project_id,
+                ProjectRoutineRun.routine_id == routine.id,
+                ProjectRoutineRun.status.in_(_UNFINISHED_RUN_STATUSES),
             )
-            if row is None:
-                return False
-            row.status = "cancelled"
-            row.next_run_at = None
-            row.updated_at = timestamp
-            run_ids = session.scalars(
-                select(ProjectRoutineRun.id).where(
-                    ProjectRoutineRun.organization_id == _uuid(organization_id),
-                    ProjectRoutineRun.project_id == _uuid(project_id),
-                    ProjectRoutineRun.routine_id == _uuid(routine_id),
-                    ProjectRoutineRun.status == "queued",
-                )
-            ).all()
-            session.execute(
-                update(ProjectRoutineRun)
-                .where(
-                    ProjectRoutineRun.organization_id == _uuid(organization_id),
-                    ProjectRoutineRun.project_id == _uuid(project_id),
-                    ProjectRoutineRun.routine_id == _uuid(routine_id),
-                    ProjectRoutineRun.status == "queued",
-                )
-                .values(
-                    status="cancelled",
-                    error_code="routine.cancelled",
-                    error="routine was cancelled",
-                )
+            .with_for_update()
+        ).all()
+        if not runs:
+            return
+        run_ids = [run.id for run in runs]
+        error_code, error = "routine.cancelled", "routine was cancelled"
+        session.execute(
+            update(ProjectRoutineRunStage)
+            .where(
+                ProjectRoutineRunStage.run_id.in_(run_ids),
+                ProjectRoutineRunStage.status.in_(("pending", "ready", "waiting", "running")),
             )
-            _cancel_queue_rows(session, run_ids)
-            session.commit()
-            return True
+            .values(
+                status="cancelled", error_code=error_code, error=error, waiting_reason="", updated_at=now,
+            )
+        )
+        session.execute(
+            update(ProjectRoutineHandoff)
+            .where(
+                ProjectRoutineHandoff.run_id.in_(run_ids),
+                ProjectRoutineHandoff.state.in_(("pending", "claimed", "dispatched")),
+            )
+            .values(state="expired", error_code=error_code, error=error, updated_at=now)
+        )
+        session.execute(
+            update(ProjectRoutineStageAttempt)
+            .where(
+                ProjectRoutineStageAttempt.run_id.in_(run_ids),
+                ProjectRoutineStageAttempt.status.in_(("eligible", "leased", "running")),
+            )
+            .values(
+                status="cancelled",
+                completed_at=now,
+                updated_at=now,
+                lease_expires_at=None,
+                required_input_deadline_at=None,
+            )
+        )
+        delivery_ids = session.scalars(
+            select(ProjectRoutineRunStage.delivery_id).where(ProjectRoutineRunStage.run_id.in_(run_ids))
+        ).all()
+        _cancel_queue_rows(session, [*run_ids, *delivery_ids])
+        for run in runs:
+            previous_status = run.status
+            run.status = "cancelled"
+            run.error_code = error_code
+            run.error = error
+            run.waiting_reason = ""
+            run.updated_at = now
+            self._append_run_event(
+                session,
+                run,
+                "run.cancelled",
+                payload={"previous_status": previous_status, "reason": error_code},
+                actor_kind="human" if cancelled_by_user_id is not None else "system",
+                actor_id=str(cancelled_by_user_id) if cancelled_by_user_id is not None else "system",
+                now=now,
+            )
 
     def claim_due(self, *, now: float, limit: int = 50) -> list[dict[str, Any]]:
         claimed: list[dict[str, Any]] = []
@@ -1252,15 +1328,15 @@ class SqlAlchemyRoutineStore:
         run_id: str | uuid.UUID,
     ) -> dict[str, Any] | None:
         with self._sessions() as session:
-            run = session.scalar(
-                select(ProjectRoutineRun).where(
+            row = session.execute(
+                self._runs_with_room().where(
                     ProjectRoutineRun.organization_id == _uuid(organization_id),
                     ProjectRoutineRun.project_id == _uuid(project_id),
                     ProjectRoutineRun.routine_id == _uuid(routine_id),
                     ProjectRoutineRun.id == _uuid(run_id),
                 )
-            )
-            return self._run_dict(run) if run is not None else None
+            ).one_or_none()
+            return self._run_with_room_dict(*row) if row is not None else None
 
     def mark_run_dispatched(
         self,
@@ -1323,7 +1399,7 @@ class SqlAlchemyRoutineStore:
                     )
                     .with_for_update()
                 )
-                if run is None:
+                if run is None or run.status == "cancelled":
                     return None
                 if stage.delivered_at is None:
                     stage.delivered_at = now
@@ -1571,15 +1647,7 @@ class SqlAlchemyRoutineStore:
     ) -> list[dict[str, Any]]:
         with self._sessions() as session:
             rows = session.execute(
-                select(
-                    ProjectRoutineRun,
-                    ChatSession.session_hash,
-                    ChatSession.title,
-                )
-                .join(
-                    ChatSession,
-                    ChatSession.id == ProjectRoutineRun.target_chat_session_id,
-                )
+                self._runs_with_room()
                 .where(
                     ProjectRoutineRun.organization_id == _uuid(organization_id),
                     ProjectRoutineRun.project_id == _uuid(project_id),
@@ -1588,13 +1656,27 @@ class SqlAlchemyRoutineStore:
                 .order_by(ProjectRoutineRun.created_at.desc())
                 .limit(max(1, min(limit, 100)))
             ).all()
-            payload = []
-            for run, session_hash, title in rows:
-                item = self._run_dict(run)
-                item["target_session_hash"] = session_hash
-                item["target_room_title"] = title
-                payload.append(item)
-            return payload
+            return [self._run_with_room_dict(*row) for row in rows]
+
+    @staticmethod
+    def _runs_with_room():
+        return select(ProjectRoutineRun, ChatSession.session_hash, ChatSession.title).join(
+            ChatSession,
+            and_(
+                ChatSession.id == ProjectRoutineRun.target_chat_session_id,
+                ChatSession.organization_id == ProjectRoutineRun.organization_id,
+                ChatSession.project_id == ProjectRoutineRun.project_id,
+            ),
+        )
+
+    def _run_with_room_dict(
+        self, run: ProjectRoutineRun, session_hash: str, title: str | None
+    ) -> dict[str, Any]:
+        return {
+            **self._run_dict(run),
+            "target_session_hash": session_hash,
+            "target_room_title": title,
+        }
 
 
     def set_last_error(
@@ -2565,7 +2647,7 @@ class SqlAlchemyRoutineStore:
                 )
                 .with_for_update()
             )
-            if run is None:
+            if run is None or run.status == "cancelled":
                 return None
             stage.dispatched_at = stage.dispatched_at or now
             stage.started_at = stage.started_at or now
@@ -3040,7 +3122,7 @@ class SqlAlchemyRoutineStore:
                 )
                 .with_for_update()
             )
-            if run is None:
+            if run is None or run.status == "cancelled":
                 return None
             snapshot = dict(stage.stage_snapshot or {})
             if stage.status in ("completed", "failed", "cancelled", "skipped"):
@@ -3333,7 +3415,7 @@ class SqlAlchemyRoutineStore:
                 )
                 .with_for_update()
             )
-            if run is None:
+            if run is None or run.status == "cancelled":
                 return None
             outcome = self.apply_fail_flow_stage_in_session(
                 session, stage=stage, run=run, code=code, message=message, now=now

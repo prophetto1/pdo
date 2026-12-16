@@ -218,6 +218,8 @@ class SqlAlchemyAgentQueueStore:
                 AgentRuntimeQueueItem.status.in_(["pending"] if pending_only else ["pending", "delivered"])))
             if row is None:
                 return None
+            if row.channel.startswith("routine:") and self._routine_delivery_was_cancelled(db, row):
+                return None
             marker = row.payload.get("pdo_submission_v1") if isinstance(row.payload, dict) else None
             if marker is not None:
                 if not isinstance(marker, dict):
@@ -284,9 +286,51 @@ class SqlAlchemyAgentQueueStore:
                 AgentRuntimeQueueItem.organization_id == _uuid(runtime["organization_id"]),
                 AgentRuntimeQueueItem.chat_session_id == _uuid(runtime["chat_session_id"]))
 
-    def enqueue(self, organization_id: str | uuid.UUID, chat_session_id: str | uuid.UUID, agent_name: str, payload: dict, channel: str = "general", delivery_id: str | uuid.UUID | None = None) -> dict:
+    @staticmethod
+    def _routine_delivery_was_cancelled(db: Session, row: AgentRuntimeQueueItem) -> bool:
+        from app.stores.routines_db import ProjectRoutineRun, ProjectRoutineRunStage
+
+        status_query = select(ProjectRoutineRun.status).where(
+            ProjectRoutineRun.organization_id == row.organization_id,
+            ProjectRoutineRun.target_chat_session_id == row.chat_session_id,
+        )
+        status = db.scalar(status_query.where(ProjectRoutineRun.id == row.id))
+        if status is not None:
+            return status == "cancelled"
+        flow_run_id = db.scalar(
+            select(ProjectRoutineRunStage.run_id).where(
+                ProjectRoutineRunStage.delivery_id == row.id,
+                ProjectRoutineRunStage.organization_id == row.organization_id,
+            )
+        )
+        if flow_run_id is None:
+            return False
+        return db.scalar(status_query.where(ProjectRoutineRun.id == flow_run_id)) == "cancelled"
+
+    @staticmethod
+    def _routine_enqueue_allowed(db: Session, channel: str, organization_id: str | uuid.UUID) -> bool:
+        namespace, _, identifier = (channel or "").partition(":")
+        if namespace != "routine":
+            return True
+        try:
+            routine_id = _uuid(identifier)
+        except ValueError:
+            return True
+        from app.stores.routines_db import ProjectRoutine
+
+        # Serialize enqueue with the Cancel transaction on this definition.
+        status = db.scalar(
+            select(ProjectRoutine.status)
+            .where(ProjectRoutine.id == routine_id, ProjectRoutine.organization_id == _uuid(organization_id))
+            .with_for_update()
+        )
+        return status is not None and status != "cancelled"
+
+    def enqueue(self, organization_id: str | uuid.UUID, chat_session_id: str | uuid.UUID, agent_name: str, payload: dict, channel: str = "general", delivery_id: str | uuid.UUID | None = None) -> dict | None:
         with self._lock, self._sessions() as session:
             if delivery_id is not None:
+                if not self._routine_enqueue_allowed(session, channel, organization_id):
+                    return None
                 item_id = _uuid(delivery_id)
                 existing = session.get(AgentRuntimeQueueItem, item_id)
                 if existing is not None:
