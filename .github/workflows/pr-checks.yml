@@ -31,6 +31,7 @@ jobs:
         run: pnpm --dir apps/web run test:layout-contract
       - name: Build PDO web
         env:
+          NODE_OPTIONS: '--max-old-space-size=4096'
           VITE_PDO_API_ORIGIN: ${{ github.ref_name == 'main' && 'https://pdo-leg10bench-api.fly.dev' || '' }}
           VITE_PDO_RELEASE_SHA: ${{ github.sha }}
         run: pnpm --dir apps/web run build
@@ -237,6 +238,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Compile PDO web
         env:
+          NODE_OPTIONS: '--max-old-space-size=4096'
           VITE_PDO_RELEASE_SHA: ${{ github.sha }}
         run: pnpm --dir apps/web build
       - name: Build public release information for this website
