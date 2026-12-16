@@ -1,6 +1,6 @@
 import { BookOpen, Building2, ChevronDown, CircleDot, Clock, Files, Folder, FolderOpen, ListChecks, NotebookText, MessagesSquare, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, type LinkProps } from 'react-router'
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -28,15 +28,17 @@ export function railRowClass(expanded: boolean, active = false) {
     active && 'font-medium', !expanded && 'justify-center')
 }
 
-export function PdoRailLink({ item, to, active = false, expanded }: {
+export function PdoRailLink({ item, to, state, onClick, active = false, expanded }: {
   item: keyof typeof navigationRailItems
   to: string
+  state?: unknown
+  onClick?: LinkProps['onClick']
   active?: boolean
   expanded: boolean
 }) {
   const { label, icon: Icon } = navigationRailItems[item]
   const link = (
-    <Link to={to} aria-label={label} title={label} aria-current={active ? 'page' : undefined}
+    <Link to={to} state={state} onClick={onClick} aria-label={label} title={label} aria-current={active ? 'page' : undefined}
       className={railRowClass(expanded, active)}>
       <Icon aria-hidden="true" className="size-4 shrink-0" />
       {expanded && <span className="truncate">{label}</span>}

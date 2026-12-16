@@ -1,5 +1,5 @@
 import { Plus, X } from 'lucide-react'
-import { createContext, useContext, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { Link, matchPath, Outlet, useLocation, useNavigate, useNavigation, useNavigationType } from 'react-router'
 
 import { useAuth } from '@/components/auth/AuthProvider'
@@ -13,7 +13,7 @@ import { pdoTaskerOrigin } from '@/lib/tasker-client'
 type Page = keyof typeof projectPageRoutes
 type Tab = { page: Page; href: string }
 type Scope = Parameters<typeof projectPageRoutes.library>[0]
-type TabChange = { from: string; href: string; close?: Page }
+type TabChange = { from: string; href: string; close?: Page; focus?: boolean }
 type OpenTabs = {
   scope: string
   locationKey: string
@@ -21,8 +21,15 @@ type OpenTabs = {
   pages: Tab[]
   focusActive: boolean
 }
-type VisibleTabs = OpenTabs & { project: Scope; closeInactive: (page: Page) => void }
+type VisibleTabs = OpenTabs & {
+  project: Scope
+  pending: boolean
+  editorBlocked: boolean
+  canNavigate: () => boolean
+  closeInactive: (page: Page) => void
+}
 
+const MAX_WORKSPACE_TABS = 5
 const WorkspaceTabsContext = createContext<VisibleTabs | null>(null)
 const destinations = projectNavigationDestinations(Boolean(pdoTaskerOrigin))
 const matches = (pattern: string, pathname: string) => matchPath({ path: pattern, end: false }, pathname)
@@ -51,10 +58,11 @@ function observePage(previous: OpenTabs | null, scope: string, key: string, tab:
     : previous.pages
   const existingIndex = remaining.findIndex((page) => page.page === tab.page)
   const previousIndex = remaining.findIndex((page) => page.page === previous.active)
-  const replacementIndex = !intent && previousIndex >= 0 ? previousIndex : remaining.length
+  const shouldReplace = previousIndex >= 0 && (!intent || remaining.length >= MAX_WORKSPACE_TABS)
+  const replacementIndex = shouldReplace ? previousIndex : remaining.length
   const pages = [...remaining]
   pages[existingIndex >= 0 ? existingIndex : replacementIndex] = tab
-  return { scope, locationKey: key, active: tab.page, pages, focusActive: Boolean(intent) }
+  return { scope, locationKey: key, active: tab.page, pages, focusActive: intent?.focus === true }
 }
 
 export function PdoWorkspaceTabsOutlet() {
@@ -70,7 +78,9 @@ export function PdoWorkspaceTabsOutlet() {
 function PdoWorkspaceTabsProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
   const navigationType = useNavigationType()
+  const pending = useNavigation().state !== 'idle'
   const [stored, setStored] = useState<OpenTabs | null>(null)
+  const [blockedLocationKey, setBlockedLocationKey] = useState<string | null>(null)
   const route = projectTab(location.pathname)
   const current = route ? observePage(
     stored,
@@ -84,14 +94,29 @@ function PdoWorkspaceTabsProvider({ children }: { children: ReactNode }) {
     if (current !== stored) setStored(current)
   }, [current, stored])
 
+  function canNavigate() {
+    if (pending) return false
+    const uploading = matchPath(PROJECT.projectFiles, location.pathname)
+      && new URLSearchParams(location.search).get('action') === 'upload'
+    if (matchPath(PROJECT.agentsNew, location.pathname) || uploading) {
+      setBlockedLocationKey(location.key)
+      return false
+    }
+    return true
+  }
+
   function closeInactive(page: Page) {
     setStored((tabs) => tabs?.locationKey === location.key && tabs.active !== page
       ? { ...tabs, pages: tabs.pages.filter((item) => item.page !== page) }
       : tabs)
   }
 
+  const visible = route && current ? {
+    ...current, project: route.project, pending, editorBlocked: blockedLocationKey === location.key,
+    canNavigate, closeInactive,
+  } : null
   return (
-    <WorkspaceTabsContext.Provider value={route && current ? { ...current, project: route.project, closeInactive } : null}>
+    <WorkspaceTabsContext.Provider value={visible}>
       {children}
     </WorkspaceTabsContext.Provider>
   )
@@ -101,15 +126,33 @@ export function usePdoWorkspaceTabs() {
   return useContext(WorkspaceTabsContext)
 }
 
+function isInAppClick(event: MouseEvent<HTMLAnchorElement>) {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+}
+
+function tabDestination(tabs: OpenTabs, page: Page, href: string, focus = false) {
+  const to = tabs.pages.find((tab) => tab.page === page)?.href ?? href
+  const change: TabChange = { from: tabs.locationKey, href: to, focus }
+  return { to, state: { pdoWorkspaceTabChange: change } }
+}
+
+export function workspaceSidebarTabLink(tabs: VisibleTabs | null, page: Page, href: string) {
+  if (!tabs) return { to: href }
+  return {
+    ...tabDestination(tabs, page, href),
+    onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+      if (isInAppClick(event) && !tabs.canNavigate()) event.preventDefault()
+    },
+  }
+}
+
 export function PdoWorkspaceRouteTabs({ tabs, projectName, ownsPageTitle }: {
   tabs: VisibleTabs
   projectName: string
   ownsPageTitle: boolean
 }) {
-  const { pathname, search } = useLocation()
   const navigate = useNavigate()
-  const pending = useNavigation().state !== 'idle'
-  const [notice, setNotice] = useState('')
+  const { canNavigate, pending } = tabs
   const list = useRef<HTMLDivElement>(null)
   const focusedCommit = useRef<string | null>(null)
 
@@ -128,23 +171,10 @@ export function PdoWorkspaceRouteTabs({ tabs, projectName, ownsPageTitle }: {
     return () => resize.disconnect()
   }, [tabs.locationKey, tabs.focusActive])
 
-  function canNavigate() {
-    if (pending) return false
-    const uploading = matchPath(PROJECT.projectFiles, pathname) && new URLSearchParams(search).get('action') === 'upload'
-    if (matchPath(PROJECT.agentsNew, pathname) || uploading) {
-      setNotice('Finish or close the editor before switching tabs.')
-      return false
-    }
-    setNotice('')
-    return true
-  }
-
   function openPage(page: Page) {
     if (page === tabs.active || !canNavigate()) return
-    const existing = tabs.pages.find((tab) => tab.page === page)
-    const href = existing?.href ?? projectPageRoutes[page](tabs.project)
-    const change: TabChange = { from: tabs.locationKey, href }
-    void navigate(href, { state: { pdoWorkspaceTabChange: change } })
+    const { to, state } = tabDestination(tabs, page, projectPageRoutes[page](tabs.project), true)
+    void navigate(to, { state })
   }
 
   function closePage(tab: Tab, index: number) {
@@ -156,7 +186,7 @@ export function PdoWorkspaceRouteTabs({ tabs, projectName, ownsPageTitle }: {
     }
     if (!canNavigate()) return
     const neighbor = tabs.pages[index - 1] ?? tabs.pages[index + 1]
-    const change: TabChange = { from: tabs.locationKey, href: neighbor.href, close: tab.page }
+    const change: TabChange = { from: tabs.locationKey, href: neighbor.href, close: tab.page, focus: true }
     void navigate(neighbor.href, { replace: true, state: { pdoWorkspaceTabChange: change } })
   }
 
@@ -190,8 +220,7 @@ export function PdoWorkspaceRouteTabs({ tabs, projectName, ownsPageTitle }: {
                 aria-current={active ? 'page' : undefined} aria-label={`${label} tab`} title={label}
                 onKeyDown={(event) => handleKeys(event, index)}
                 onClick={(event) => {
-                  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-                  if (active || !canNavigate()) event.preventDefault()
+                  if (isInAppClick(event) && (active || !canNavigate())) event.preventDefault()
                 }}>
                 <Icon aria-hidden="true" />
                 {active && ownsPageTitle
@@ -224,7 +253,7 @@ export function PdoWorkspaceRouteTabs({ tabs, projectName, ownsPageTitle }: {
           })}
         </DropdownMenuContent>
       </DropdownMenu>
-      <span className="pdo-workspace-tab-notice" role="status">{notice}</span>
+      <span className="pdo-workspace-tab-notice" role="status">{tabs.editorBlocked && 'Finish or close the editor before switching tabs.'}</span>
     </nav>
   )
 }

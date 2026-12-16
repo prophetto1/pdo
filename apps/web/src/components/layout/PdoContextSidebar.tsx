@@ -7,6 +7,7 @@ import { Link, useLocation } from 'react-router'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { PdoNavigationRail, PdoRailLink, railRowClass } from './PdoNavigationRail'
+import { usePdoWorkspaceTabs, workspaceSidebarTabLink } from './PdoWorkspaceRouteTabs'
 import { LocalRuntimeModule } from '@/components/local-runtime/LocalRuntimeModule'
 import { organizationHomeRoute, organizationProjectsRoute, projectLibraryRoute, projectPageRoutes } from '@/lib/app-routes'
 import type { LibraryScope } from '@/lib/library-route-state'
@@ -41,10 +42,11 @@ export function PdoContextSidebar({ scope, page, threadHref }: {
 }) {
   const { account, id, label, project, projects } = useProjectNavigationContext(scope)
   const { pathname, search } = useLocation()
+  const tabs = usePdoWorkspaceTabs()
   // The Threads destination may point at the account's selected conversation on a
   // project page, but peer destinations must not inherit that return context.
   const thread = threadHref || project?.pdo?.status === 'ready'
-    ? projectThreadReturn(scope, threadHref ?? location.pathname, search, projectReturnRouteFromAccount(account))
+    ? projectThreadReturn(scope, threadHref ?? pathname, search, projectReturnRouteFromAccount(account))
     : null
   const returnThread = threadHref
     ? projectThreadReturn(scope, threadHref, search, projectReturnRouteFromAccount(account))
@@ -86,7 +88,8 @@ export function PdoContextSidebar({ scope, page, threadHref }: {
         </DropdownMenu>
         <nav aria-label="Project navigation" className="mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
           {projectNavigationDestinations(Boolean(pdoTaskerOrigin)).map((item) => (
-            <PdoRailLink key={item} item={item} expanded={expanded} to={destination(item)} active={page === item} />
+            <PdoRailLink key={item} item={item} expanded={expanded}
+              {...workspaceSidebarTabLink(tabs, item, destination(item))} active={page === item} />
           ))}
           {account?.user.id && <LocalRuntimeModule
             key={JSON.stringify([account.user.id, scope.organizationPublicId, scope.projectPublicId])}
