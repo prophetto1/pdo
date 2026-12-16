@@ -283,12 +283,14 @@ class SqlAlchemySkillStore:
         ]
         needle = str(search or "").strip()
         if needle:
-            pattern = f"%{needle}%"
+            tag = func.json_array_elements_text(ProjectSkill.tags).column_valued("skill_tag")
+            matching_tag = select(1).where(tag.icontains(needle, autoescape=True)).exists()
             filters.append(
                 or_(
-                    ProjectSkill.name.ilike(pattern),
-                    ProjectSkill.summary.ilike(pattern),
-                    ProjectSkill.slug.ilike(pattern),
+                    ProjectSkill.name.icontains(needle, autoescape=True),
+                    ProjectSkill.summary.icontains(needle, autoescape=True),
+                    ProjectSkill.slug.icontains(needle, autoescape=True),
+                    matching_tag,
                 )
             )
         category_value = str(category or "").strip()

@@ -183,6 +183,61 @@ def test_skill_catalog_versions_search_and_install_state():
         tmp.cleanup()
 
 
+def test_skill_search_matches_individual_tags_within_project_and_category():
+    client, tmp, app_module = _make_client()
+    try:
+        organization, project, user = _active_scope(app_module)
+        headers = _headers()
+        route = _skills_path(organization, project)
+
+        def create(name: str, category: str, tags: list[str]) -> str:
+            response = client.post(
+                route,
+                headers=headers,
+                json={"name": name, "category": category, "tags": tags},
+            )
+            assert response.status_code == 201, response.text
+            return response.json()["id"]
+
+        matching = create("Review outline", "frontend", ["A11Y_review", "a11y_review checklist"])
+        other_category = create("Verification", "testing", ["a11y_review"])
+        create("Component contract", "frontend", ["a11yzreview"])
+        create("Brief retention", "frontend", [])
+        archived = create("Old guidance", "frontend", ["a11y_review"])
+        removed = client.delete(f"{route}/{archived}", headers=headers)
+        assert removed.status_code == 200, removed.text
+
+        sibling = app_module.app.state.identity_store.create_project(
+            organization_id=organization["id"],
+            created_by_user_id=user["id"],
+            name="Sibling project",
+        )
+        app_module.app.state.skill_store.create_skill(
+            organization_id=organization["id"],
+            project_id=sibling["id"],
+            created_by_user_id=user["id"],
+            name="Sibling guidance",
+            category="frontend",
+            tags=["a11y_review"],
+        )
+
+        listed = client.get(route, headers=headers, params={"search": "a11y_review"})
+        assert listed.status_code == 200, listed.text
+        assert sorted(item["id"] for item in listed.json()["items"]) == sorted(
+            [matching, other_category]
+        )
+
+        filtered = client.get(
+            route,
+            headers=headers,
+            params={"search": "A11Y_REVIEW", "category": "frontend", "limit": 1},
+        )
+        assert filtered.status_code == 200, filtered.text
+        assert [item["id"] for item in filtered.json()["items"]] == [matching]
+    finally:
+        tmp.cleanup()
+
+
 def test_skill_is_project_scoped_and_unknown_agent_is_rejected():
     client, tmp, app_module = _make_client()
     try:

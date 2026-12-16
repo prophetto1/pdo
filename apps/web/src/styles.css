@@ -210,6 +210,24 @@ select {
   height: 14px;
 }
 
+@media (min-width: 1024px) {
+  .pdo-app-shell[data-shell-frame] {
+    --pdo-toolbar-control-height: 1.875rem;
+    --pdo-form-control-height: 2.125rem;
+    --pdo-card-spacing: 1.375rem;
+    --card-pad: 0.875rem;
+  }
+
+  .pdo-navigation-rail[data-expanded='true'] {
+    --pdo-navigation-group-gap: 18px;
+  }
+
+  .pdo-navigation-rail[data-expanded='true'] .pdo-rail-row {
+    padding-block: 3px;
+    font-size: var(--ui-text-sm);
+  }
+}
+
 /* Pierre must follow PDO's selected app scheme instead of the browser preference. */
 .jwc-workbench-shell file-tree-container {
   color-scheme: inherit;
@@ -274,7 +292,7 @@ select {
 }
 
 .pdo-primary-actions [data-placement='header'] {
-  min-height: var(--shell-header-height);
+  min-height: var(--pdo-toolbar-control-height, var(--shell-header-height));
 }
 
 .pdo-primary-header:has(> .pdo-workspace-tab-strip) {
@@ -377,8 +395,8 @@ select {
 
 .pdo-workspace-tab-strip .pdo-workspace-tab-add {
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: var(--pdo-toolbar-control-height, 32px);
+  height: var(--pdo-toolbar-control-height, 32px);
   color: var(--muted-foreground);
 }
 
