@@ -52,12 +52,14 @@ GET /api/o/{organization_public_id}/knowledge-bases
 GET /api/o/{organization_public_id}/knowledge-bases/{knowledge_base_id}
 GET /api/o/{organization_public_id}/projects
 GET /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions
+GET /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/builds
 GET /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/capabilities
 GET /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/execution-options
 GET /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/runtime-binding-candidates
 GET /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/runtime-bindings
 GET /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/setup-presets
 GET /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/setup-presets/codex/account
+GET /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/{agent_public_id}/build
 GET /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/{agent_public_id}/profile
 GET /api/o/{organization_public_id}/projects/{project_public_id}/conversations/recent
 GET /api/o/{organization_public_id}/projects/{project_public_id}/conversations/{session_hash}
@@ -214,6 +216,7 @@ POST /api/o/{organization_public_id}/projects
 POST /api/o/{organization_public_id}/projects/cloud
 POST /api/o/{organization_public_id}/projects/folder-plan
 POST /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions
+POST /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/builds
 POST /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/setup-presets/codex/sign-in
 POST /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/{public_id}/publish
 POST /api/o/{organization_public_id}/projects/{project_public_id}/conversations/{session_hash}/workspace/directory
@@ -304,6 +307,7 @@ PUT /api/local-runtime/local-environment/response-capture
 PUT /api/local-runtime/visual-manifest
 PUT /api/local-runtime/voice/config
 PUT /api/o/{organization_public_id}/harness-catalog/{harness_id}/{provider_key}
+PUT /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/{agent_public_id}/build
 PUT /api/o/{organization_public_id}/projects/{project_public_id}/conversations/{session_hash}/workspace/file
 PUT /api/o/{organization_public_id}/projects/{project_public_id}/harness-catalog/{harness_id}/{provider_key}
 PUT /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/chats/order

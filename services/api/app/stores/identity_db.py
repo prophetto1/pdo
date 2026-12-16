@@ -74,6 +74,10 @@ DEFAULT_PROJECT_NAME = "Default project"
 DEFAULT_PROJECT_DESCRIPTION = "Default project group for normal organization sessions."
 
 
+class ProjectHasAgents(RuntimeError):
+    """The agent identity FK prevents removal of this project."""
+
+
 class DefaultProjectCreationRetired(RuntimeError):
     """Default project creation was retired; create an explicit project."""
 SINGLE_OWNER_SETUP_LOCK_KEY = 704361238123
@@ -1038,12 +1042,24 @@ class SqlAlchemyIdentityStore:
                     Project.organization_id == _to_uuid(organization_id),
                     Project.id == _to_uuid(project_id),
                     Project.status == "active",
-                )
+                ).with_for_update()
             )
             if project is None:
                 return False
+            from app.stores.agent_definitions_db import AgentDefinition
+
+            if session.scalar(select(AgentDefinition.id).filter_by(
+                organization_id=project.organization_id, project_id=project.id,
+            ).limit(1)):
+                raise ProjectHasAgents
             session.delete(project)
-            session.commit()
+            try:
+                session.commit()
+            except IntegrityError as exc:
+                constraint = getattr(getattr(exc.orig, "diag", None), "constraint_name", None)
+                if constraint == "fk_agent_definitions_organization_project":
+                    raise ProjectHasAgents from exc
+                raise
             return True
 
     def get_project(

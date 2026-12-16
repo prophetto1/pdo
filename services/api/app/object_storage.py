@@ -7,6 +7,7 @@ artifacts such as uploaded attachments and generated export archives.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 import mimetypes
 import os
 from pathlib import Path
@@ -79,6 +80,33 @@ def project_namespace_prefix(organization_id: str, project_public_id: str) -> st
     return f"orgs/{org}/projects/{project}/"
 
 
+def ensure_project_identity(storage: Any, organization_id: str, organization_public_id: str,
+                            project_public_id: str) -> None:
+    """Create the stable project descriptor, including for pre-existing projects."""
+    key = storage.build_key("orgs", organization_id, "projects", project_public_id, ".pdo", "project.json")
+    content = json.dumps({
+        "schema_version": 1, "organization_public_id": organization_public_id,
+        "project_public_id": project_public_id,
+    }, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    present = storage.read_object(key)
+    if present is None:
+        storage.put_object_if_absent(key, content)
+        present = storage.read_object(key)
+    if present != content:
+        raise ObjectStorageConfigError("Cloud project identity could not be verified")
+
+
+def object_storage_for_request(request: Any) -> "R2ObjectStorage":
+    from app.context import runtime_context
+
+    storage = getattr(request.app.state, "object_storage", None)
+    if storage is None:
+        storage = getattr(runtime_context, "object_storage", None)
+    if storage is not None:
+        return storage
+    return create_object_storage(runtime_context.config or {})
+
+
 def provision_project_namespace(
     organization_id: str,
     project_public_id: str,
@@ -98,7 +126,6 @@ def provision_project_namespace(
     namespace is not success. Re-writes are idempotent; every key must stay
     under the organization root.
     """
-    import json
     from datetime import datetime, timezone
 
     if storage is None:
@@ -365,6 +392,21 @@ class R2ObjectStorage:
                 return None
             raise
         return response["Body"].read()
+
+    def put_object_if_absent(self, object_key: str, content: bytes) -> bool:
+        """Conditional JSON create. Callers verify the winner before publishing a reference."""
+        from botocore.exceptions import ClientError
+
+        try:
+            self._client_or_create().put_object(
+                Bucket=self.bucket, Key=self._scoped_key(object_key), Body=content,
+                ContentType="application/json", IfNoneMatch="*",
+            )
+        except ClientError as exc:
+            if str(exc.response.get("Error", {}).get("Code")) in {"PreconditionFailed", "412"}:
+                return False
+            raise
+        return True
 
     def put_object_bytes(
         self,

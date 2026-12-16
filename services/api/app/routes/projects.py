@@ -16,7 +16,6 @@ from app.auth.tenancy import (
     resolve_organization_context,
     resolve_project_context,
 )
-from app.context import runtime_context
 from app.pdo_repository import (
     PdoRepositoryError,
     REPOSITORY_SCHEMA_VERSION,
@@ -25,7 +24,8 @@ from app.pdo_repository import (
 from app.auth.local_runtime import is_local_runtime_request
 from app.object_storage import (
     ObjectStorageConfigError,
-    create_object_storage,
+    ensure_project_identity,
+    object_storage_for_request,
     provision_project_namespace,
 )
 from app.project_lifecycle import (
@@ -33,6 +33,7 @@ from app.project_lifecycle import (
     ProjectLifecycleError,
     reconcile_project_repository_agents,
 )
+from app.stores.identity_db import ProjectHasAgents
 from app.stores.repository_catalog_db import RepositoryAttachmentCommitError
 
 
@@ -260,15 +261,6 @@ def _require_project_editor(request: Request, ctx: ProjectContext) -> None:
     require_project_write_role(request, ctx.project_membership_role)
 
 
-def _object_storage_for_request(request: Request):
-    storage = getattr(request.app.state, "object_storage", None)
-    if storage is None:
-        storage = getattr(runtime_context, "object_storage", None)
-    if storage is not None:
-        return storage
-    return create_object_storage(runtime_context.config or {})
-
-
 def _public_project(project: dict[str, Any]) -> dict[str, Any]:
     public_id = project["project_public_id"]
     return {
@@ -427,11 +419,13 @@ def create_cloud_project(
         working_location="cloud",
     )
     try:
+        storage = object_storage_for_request(request)
         keys = provision_project_namespace(
             ctx.organization_id,
             project["project_public_id"],
-            storage=_object_storage_for_request(request),
+            storage=storage,
         )
+        ensure_project_identity(storage, ctx.organization_id, ctx.organization_public_id, project["project_public_id"])
     except Exception as exc:
         identity_store.delete_project(
             organization_id=ctx.organization_id,
@@ -711,6 +705,12 @@ def delete_project(
             organization_id=ctx.organization_id,
             project_id=ctx.project_id,
         )
+    except ProjectHasAgents as exc:
+        raise HTTPException(status_code=409, detail={
+            "code": "project_not_empty",
+            "message": "A project with saved agents cannot be deleted.",
+            "chat_count": chat_count, "asset_count": asset_count,
+        }) from exc
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not deleted:

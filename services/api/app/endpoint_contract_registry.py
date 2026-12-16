@@ -1192,6 +1192,26 @@ _c(
 
 # --- project-bound agent definitions, memory, and invocation ---
 _c(
+    "GET", "/api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/builds",
+    "user-session", "agent-runtime", "project", "canonical", "agent_definition_revisions",
+    tenant="organization_public_id", project="project_public_id", res="AgentBuildList",
+)
+_c(
+    "POST", "/api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/builds",
+    "user-session", "agent-runtime", "project", "canonical", "agent_definition_revisions",
+    tenant="organization_public_id", project="project_public_id", req="CreateAgentBuild", res="AgentBuildReceipt",
+)
+_c(
+    "GET", "/api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/{agent_public_id}/build",
+    "user-session", "agent-runtime", "project", "canonical", "agent_definition_revisions",
+    tenant="organization_public_id", project="project_public_id", res="AgentBuild",
+)
+_c(
+    "PUT", "/api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/{agent_public_id}/build",
+    "user-session", "agent-runtime", "project", "canonical", "agent_definition_revisions",
+    tenant="organization_public_id", project="project_public_id", req="EditAgentBuild", res="AgentBuildReceipt",
+)
+_c(
     "GET",
     "/api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/{agent_public_id}/profile",
     "user-session",

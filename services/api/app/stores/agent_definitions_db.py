@@ -12,19 +12,25 @@ import secrets
 import threading
 import time
 import uuid
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
+    DateTime,
     Float,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     String,
     Text,
     UniqueConstraint,
     Uuid,
+    func,
     select,
+    text,
 )
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
@@ -72,9 +78,66 @@ def _now() -> float:
     return time.time()
 
 
+class AgentDefinitionRevision(Base):
+    __tablename__ = "agent_definition_revisions"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "agent_public_id"],
+            ["agent_definitions.organization_id", "agent_definitions.project_id", "agent_definitions.public_id"],
+        ),
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "agent_public_id", "previous_revision_id"],
+            ["agent_definition_revisions." + key for key in
+             ("organization_id", "project_id", "agent_public_id", "revision_id")],
+        ),
+        UniqueConstraint("organization_id", "project_id", "save_key_sha256"),
+        UniqueConstraint("organization_id", "project_id", "agent_public_id", "previous_revision_id"),
+        Index("uq_agent_definition_initial_revision", "organization_id", "project_id", "agent_public_id",
+              unique=True, postgresql_where=text("previous_revision_id IS NULL")),
+        CheckConstraint("previous_revision_id IS DISTINCT FROM revision_id"),
+        CheckConstraint("content_sha256 ~ '^[0-9a-f]{64}$' AND byte_count > 0"),
+        CheckConstraint("save_key_sha256 ~ '^[0-9a-f]{64}$' AND request_sha256 ~ '^[0-9a-f]{64}$'"),
+        CheckConstraint("schema_version > 0 AND length(object_key) BETWEEN 1 AND 1024"),
+    )
+
+    organization_id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True)
+    project_id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True)
+    agent_public_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    revision_id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True)
+    previous_revision_id: Mapped[uuid.UUID | None] = mapped_column(Uuid())
+    schema_version: Mapped[int] = mapped_column(Integer)
+    object_key: Mapped[str] = mapped_column(Text, unique=True)
+    content_sha256: Mapped[str] = mapped_column(String(64))
+    byte_count: Mapped[int] = mapped_column(BigInteger)
+    save_key_sha256: Mapped[str] = mapped_column(String(64))
+    request_sha256: Mapped[str] = mapped_column(String(64))
+    saved_by: Mapped[uuid.UUID] = mapped_column(Uuid(), ForeignKey("users.id"))
+    saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class AgentDefinition(Base):
     __tablename__ = "agent_definitions"
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "project_id", "public_id", "current_revision_id"],
+            ["agent_definition_revisions." + key for key in
+             ("organization_id", "project_id", "agent_public_id", "revision_id")],
+            name="fk_agent_current_revision", deferrable=True, initially="DEFERRED", use_alter=True,
+        ),
+        CheckConstraint(
+            """(definition_source = 'repository' AND current_revision_id IS NULL
+                     AND provider IS NOT NULL AND model IS NOT NULL AND connection_id IS NOT NULL
+                     AND connection_kind IS NOT NULL AND cli_base IS NOT NULL
+                     AND launch_profile_id IS NOT NULL AND transport IS NOT NULL)
+                    OR
+                    (definition_source = 'project_r2' AND current_revision_id IS NOT NULL
+                     AND personal_memory_backend = 'postgres' AND lifecycle_state = 'draft'
+                     AND instruction_path = '' AND personal_db_path = '' AND repository_agent_path = ''
+                     AND instruction_object_key = '' AND manifest_sha256 = ''
+                     AND cli_base IS NULL AND launch_profile_id IS NULL AND transport IS NULL
+                     AND connection_id IS NULL AND connection_kind IS NULL AND model IS NULL)""",
+            name="ck_agent_definition_origin",
+        ),
         ForeignKeyConstraint(
             ["organization_id", "project_id"],
             ["projects.organization_id", "projects.id"],
@@ -104,6 +167,8 @@ class AgentDefinition(Base):
         ),
     )
 
+    definition_source: Mapped[str] = mapped_column(String(16), server_default="repository")
+    current_revision_id: Mapped[uuid.UUID | None] = mapped_column(Uuid())
     id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True, default=uuid.uuid4)
     organization_id: Mapped[uuid.UUID] = mapped_column(
         Uuid(), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
@@ -114,10 +179,10 @@ class AgentDefinition(Base):
     label: Mapped[str] = mapped_column(String(200), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     # Durable model identity (Postgres).
-    provider: Mapped[str] = mapped_column(String(128), nullable=False, default="openai")
-    connection_id: Mapped[str] = mapped_column(String(120), nullable=False, default="legacy")
-    connection_kind: Mapped[str] = mapped_column(String(32), nullable=False, default="legacy")
-    model: Mapped[str] = mapped_column(String(256), nullable=False, default="")
+    provider: Mapped[str | None] = mapped_column(String(128), nullable=True, default="openai")
+    connection_id: Mapped[str | None] = mapped_column(String(120), nullable=True, default="legacy")
+    connection_kind: Mapped[str | None] = mapped_column(String(32), nullable=True, default="legacy")
+    model: Mapped[str | None] = mapped_column(String(256), nullable=True, default="")
     provider_variant_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
     harness_id: Mapped[str] = mapped_column(String(120), nullable=False, default="legacy")
     voice_profile_public_id: Mapped[str | None] = mapped_column(String(160), nullable=True)
@@ -130,9 +195,9 @@ class AgentDefinition(Base):
     repository_agent_path: Mapped[str] = mapped_column(Text, nullable=False, default="")
     manifest_sha256: Mapped[str] = mapped_column(String(64), nullable=False, default="")
     # Optional CLI invoker mapping (existing launcher path).
-    cli_base: Mapped[str] = mapped_column(String(80), nullable=False)
-    launch_profile_id: Mapped[str] = mapped_column(String(120), nullable=False)
-    transport: Mapped[str] = mapped_column(String(32), nullable=False, default="console")
+    cli_base: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    launch_profile_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    transport: Mapped[str | None] = mapped_column(String(32), nullable=True, default="console")
     lifecycle_state: Mapped[str] = mapped_column(String(32), nullable=False, default="draft")
     created_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid(), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
@@ -408,6 +473,7 @@ class SqlAlchemyAgentDefinitionStore:
                 select(AgentDefinition).where(
                     AgentDefinition.organization_id == organization_uuid,
                     AgentDefinition.project_id == project_uuid,
+                    AgentDefinition.definition_source == "repository",
                     AgentDefinition.repository_agent_path != "",
                     AgentDefinition.manifest_sha256 != "",
                 )
@@ -433,6 +499,7 @@ class SqlAlchemyAgentDefinitionStore:
                     select(AgentDefinition).where(
                         AgentDefinition.organization_id == organization_uuid,
                         AgentDefinition.project_id == project_uuid,
+                        AgentDefinition.definition_source == "repository",
                         AgentDefinition.public_id == bundle.agent_id,
                     )
                 )
@@ -441,7 +508,7 @@ class SqlAlchemyAgentDefinitionStore:
                         select(AgentDefinition).where(
                             AgentDefinition.organization_id == organization_uuid,
                             AgentDefinition.project_id == project_uuid,
-                            AgentDefinition.name == bundle.name,
+                            (AgentDefinition.name == bundle.name) | (AgentDefinition.public_id == bundle.agent_id),
                         )
                     )
                     if name_conflict is not None:

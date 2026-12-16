@@ -3,6 +3,8 @@ import { IconPlus, IconSearch } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router'
 
+import { HostedRoster } from '@/components/agents/HostedAgents'
+import { hostedAgentPages } from '@/lib/agent-builds-api'
 import { AgentCustomizationsBrowser } from '@/components/workbench/AgentCustomizationsBrowser'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageFrame, PageHeader, PageSection } from '@/components/layout/PageLayout'
@@ -69,7 +71,7 @@ export default function AgentsRosterPage() {
   const definitions = useQuery({
     queryKey: QUERY_KEYS.agentDefinitions.list(organizationId, projectId),
     queryFn: () => listAgentDefinitions(organizationId!, projectId!),
-    enabled: Boolean(organizationId && projectId && !showSettings),
+    enabled: Boolean(organizationId && projectId && !showSettings && !hostedAgentPages()),
   })
 
   if (!organizationId || !projectId) {
@@ -95,7 +97,10 @@ export default function AgentsRosterPage() {
       <Sheet className="min-h-0 min-w-0 flex-1">
         <div className="min-h-0 flex-1 overflow-y-auto">
           <PageFrame pageId="agents">
-            {!showSettings ? <>
+            {!showSettings && hostedAgentPages() ? (
+              <HostedRoster scope={{ organizationPublicId: organizationId, projectPublicId: projectId }}
+                view={view} onViewChange={handleViewChange} query={query} setQuery={setQuery} />
+            ) : !showSettings ? <>
             <PageHeader
               title="Agents"
               description="Project agents with isolated identity, instructions, and memory under .pdo."

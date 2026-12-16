@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any, Literal
 
 import pytest
@@ -22,6 +23,12 @@ class FakeObjectStorage:
 
     def read_object(self, object_key: str) -> bytes | None:
         return self.objects.get(object_key)
+
+    def put_object_if_absent(self, object_key: str, content: bytes) -> bool:
+        if object_key in self.objects:
+            return False
+        self.objects[object_key] = content
+        return True
 
     def put_object_bytes(
         self,
@@ -113,6 +120,9 @@ def test_owner_creates_cloud_project_with_r2_namespace():
     ]
     assert store.created[0]["working_location"] == "cloud"
     assert storage.objects["orgs/org-1/projects/project-1/.pdo-namespace.json"]
+    assert json.loads(storage.objects["orgs/org-1/projects/project-1/.pdo/project.json"]) == {
+        "organization_public_id": "org-public-1", "project_public_id": "project-1", "schema_version": 1,
+    }
 
 
 def test_admin_can_create_cloud_project():

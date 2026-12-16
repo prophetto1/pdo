@@ -6,6 +6,8 @@ import { AppShell } from '@/components/layout/AppShell'
 import { PageFrame, PageHeader, PageSection } from '@/components/layout/PageLayout'
 import { Sheet } from '@/components/layout/Sheet'
 import { AgentRuntimeConfiguration } from '@/components/agents/AgentRuntimeConfiguration'
+import { HostedAgentProfile } from '@/components/agents/HostedAgents'
+import { hostedAgentPages } from '@/lib/agent-builds-api'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { KeyValueRow, MicroHeader, RailSectionBar } from '@/components/agents/agent-bits'
 import { Badge } from '@/components/ui/badge'
@@ -35,7 +37,7 @@ export default function AgentDetailPage() {
   const definitions = useQuery({
     queryKey: QUERY_KEYS.agentDefinitions.profile(organizationId, projectId, viewerId, publicId),
     queryFn: ({ signal }) => getAgentProfile(organizationId!, projectId!, publicId!, signal),
-    enabled: canLoad,
+    enabled: canLoad && !hostedAgentPages(),
     staleTime: 0,
     retry: false,
   })
@@ -60,6 +62,10 @@ export default function AgentDetailPage() {
       <Sheet className="min-h-0 min-w-0 flex-1">
         <ScrollArea className="min-h-0 flex-1" viewportClassName="min-h-0">
           <PageFrame pageId="agent-detail">
+            {hostedAgentPages() && publicId ? (
+              <HostedAgentProfile scope={{ organizationPublicId: organizationId, projectPublicId: projectId }}
+                agentId={publicId} key={[viewerId, organizationId, projectId, publicId].join('/')} />
+            ) : <>
             <PageHeader
               title={definition?.label || definition?.name || publicId || 'Agent'}
               actions={(
@@ -178,6 +184,7 @@ export default function AgentDetailPage() {
                 </PageSection>
               </>
             ) : null}
+            </>}
           </PageFrame>
         </ScrollArea>
       </Sheet>

@@ -10,6 +10,7 @@ import type { HarnessChoice } from '@/lib/harness-catalog-api'
 import { AgentIcon } from './agent-icon'
 
 type Actions = {
+  choose?: boolean
   project: boolean
   canManage: boolean
   saving: HarnessChoice | undefined
@@ -32,11 +33,11 @@ export function HarnessGrid({ rows, ...actions }: Actions & { rows: HarnessChoic
   )
 }
 
-function HarnessCard({ choices, project, canManage, saving, onChange }: Actions & { choices: HarnessChoice[] }) {
+function HarnessCard({ choices, project, canManage, saving, onChange, choose }: Actions & { choices: HarnessChoice[] }) {
   const [provider, setProvider] = useState<string>()
   const item = choices.find(row => row.provider_key === provider) ?? choices.find(row => row.enabled) ?? choices[0]!
   const busy = saving?.harness_id === item.harness_id && saving.provider_key === item.provider_key
-  const action = project ? (item.enabled ? 'Remove from project' : 'Add to project')
+  const action = choose ? 'Choose' : project ? (item.enabled ? 'Remove from project' : 'Add to project')
     : (item.enabled ? 'Stop sharing' : 'Share with projects')
   const state = project ? (item.enabled ? 'In this project' : 'Available') : (item.enabled ? 'Shared' : 'Not shared')
   return (
@@ -55,7 +56,7 @@ function HarnessCard({ choices, project, canManage, saving, onChange }: Actions 
               </SelectTrigger>
               <SelectContent>
                 {choices.map(row => <SelectItem key={row.provider_key} value={row.provider_key}>
-                  {row.provider_label}{row.enabled ? (project ? ' · In project' : ' · Shared') : ''}
+                  {row.provider_label}{!choose && row.enabled ? (project ? ' · In project' : ' · Shared') : ''}
                 </SelectItem>)}
               </SelectContent>
             </Select>}
@@ -66,7 +67,7 @@ function HarnessCard({ choices, project, canManage, saving, onChange }: Actions 
         <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
           {item.enabled && <Check aria-hidden="true" className="size-3.5" />}{state}
         </span>
-        {canManage && <Button size="sm" type="button" variant={item.enabled ? 'ghost' : 'outline'}
+        {canManage && <Button size="sm" type="button" variant={choose ? 'outline' : item.enabled ? 'ghost' : 'outline'}
           aria-label={action + ' · ' + item.title + ' · ' + item.provider_label}
           disabled={Boolean(saving)} onClick={() => { setProvider(item.provider_key); onChange(item) }}>
           {!item.enabled && !busy && <Plus aria-hidden="true" />}

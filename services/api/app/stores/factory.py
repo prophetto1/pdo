@@ -7,6 +7,7 @@ from typing import Any
 
 from app.database import database_settings
 from app.stores.agent_definitions_db import SqlAlchemyAgentDefinitionStore
+from app.stores.agent_builds_db import AgentBuildStore
 from app.stores.harness_catalog_db import HarnessCatalogStore
 from app.stores.agent_queue import SqlAlchemyAgentQueueStore
 from app.stores.hats import SqlAlchemyHatStore
@@ -99,6 +100,10 @@ def create_hat_store(config: dict[str, Any], file_path: str) -> SqlAlchemyHatSto
 def create_agent_queue_store(config: dict[str, Any], file_path: str, *, engine=None) -> SqlAlchemyAgentQueueStore:
     del file_path
     return SqlAlchemyAgentQueueStore(engine if engine is not None else _postgres_url(config))
+
+
+def create_agent_build_store(config: dict[str, Any]) -> AgentBuildStore:
+    return AgentBuildStore(_postgres_url(config))
 
 
 def create_harness_catalog_store(config: dict[str, Any]) -> HarnessCatalogStore:

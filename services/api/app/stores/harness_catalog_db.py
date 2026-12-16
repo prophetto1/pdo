@@ -77,7 +77,7 @@ def _can_write(ctx: Context) -> bool:
     return ctx.membership_role in _ORG_WRITERS
 
 
-def _authorize_write(session: Session, ctx: Context) -> None:
+def authorize_catalog_write(session: Session, ctx: Context) -> None:
     # Recheck current memberships inside the transaction, including for retries.
     org = UUID(ctx.organization_id)
     actor = UUID(ctx.user_id)
@@ -152,7 +152,7 @@ class HarnessCatalogStore:
             raise CatalogDenied
         key = dict(organization_id=org, harness_id=option.harness_id, provider_key=option.provider_key)
         with self._sessions.begin() as session:
-            _authorize_write(session, ctx)
+            authorize_catalog_write(session, ctx)
             # Lock the existing parent even on the first insert. The same offer lock
             # orders project opt-ins against a concurrent organization withdrawal.
             org_query = select(Organization.id).where(Organization.id == org, Organization.status == "active")
