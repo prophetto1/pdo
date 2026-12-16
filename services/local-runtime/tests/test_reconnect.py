@@ -181,19 +181,24 @@ async def test_stale_stream_timeout_uses_sixty_seconds_and_reconnects(
     timeouts: list[float] = []
     injected_timeout = False
 
-    async def stream_wait_for(awaitable, *, timeout: float):
-        nonlocal injected_timeout
-        timeouts.append(timeout)
-        if not injected_timeout:
-            injected_timeout = True
-            close = getattr(awaitable, "close", None)
-            if close is not None:
-                close()
-            raise TimeoutError
-        return await asyncio.wait_for(awaitable, timeout=5.0)
-
     async with FakeGateway() as gateway:
         gateway.omit_server_hello_attempts = 1
+
+        async def stream_wait_for(awaitable, *, timeout: float):
+            nonlocal injected_timeout
+            timeouts.append(timeout)
+            if not injected_timeout:
+                injected_timeout = True
+                # Let the server receive the first hello before cancelling its stream.
+                try:
+                    await gateway.wait_for_connections(1)
+                finally:
+                    close = getattr(awaitable, "close", None)
+                    if close is not None:
+                        close()
+                raise TimeoutError
+            return await asyncio.wait_for(awaitable, timeout=5.0)
+
         binding = _binding(gateway.target)
         state = RuntimeState(tmp_path / "state.sqlite3")
         state.add_binding(binding)
@@ -206,12 +211,13 @@ async def test_stale_stream_timeout_uses_sixty_seconds_and_reconnects(
             stream_wait_for=stream_wait_for,
         )
         task = asyncio.create_task(client.run_until_stopped())
-        await gateway.wait_for_connections(2)
-        await client.wait_until_ready(timeout=5.0)
-
-        assert timeouts[0] == 60.0
-        assert client.connection_attempts >= 2
-        await _stop(client, task)
+        try:
+            await gateway.wait_for_connections(2)
+            await client.wait_until_ready(timeout=5.0)
+            assert timeouts[0] == 60.0
+            assert client.connection_attempts >= 2
+        finally:
+            await _stop(client, task)
 
 
 @pytest.mark.asyncio
