@@ -14,10 +14,17 @@ type PageFrameProps = Omit<ComponentPropsWithoutRef<'main'>, 'style'> & {
 export function PageFrame({ pageId, as: Tag = 'main', className, ...props }: PageFrameProps) {
   const page = layouts.pages[pageId]
   const recipe = layouts.recipes[page.recipe as keyof typeof layouts.recipes]
+  const dockFrame = pageId === 'project-files' && [
+    'has-[[data-project-files-dock]]:content-stretch!',
+    'has-[[data-project-files-dock]]:max-w-none!',
+    'has-[[data-project-files-dock]]:gap-0!',
+    'has-[[data-project-files-dock]]:overflow-hidden',
+    'has-[[data-project-files-dock]]:p-0!',
+  ]
   return (
     <Tag
       {...props}
-      className={cn('pdo-page-frame', className)}
+      className={cn('pdo-page-frame', dockFrame, className)}
       data-page-frame={pageId}
       data-layout-recipe={page.recipe}
       style={{ '--page-frame-max': `var(${recipe.maxWidthToken})` } as CSSProperties}

@@ -1,0 +1,340 @@
+{
+  "schema_version": "pdo.openagents-source-adaptation.v1",
+  "recorded_at_utc": "2026-12-16T12:05:00Z",
+  "upstream_repository": "https://github.com/openagents-org/openagents",
+  "commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "identifier": "Apache-2.0",
+    "retained_as": "apps/web/third-party/openagents/LICENSE.Apache-2.0"
+  },
+  "scope": "P1 local read-only Project Files viewer extraction (no schema change)",
+  "entries": [
+    {
+      "id": "P1-FILES-FE-01",
+      "source": {
+        "path": "workspace/frontend/components/files/file-types.ts",
+        "sha256": "bcd38e4c80232d3e8499dc32215d4d0f57285850eea661d23c2451b719c367d8"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/file-types.ts"
+      ],
+      "modifications": [
+        "PDO literal type labels and inline accent colours",
+        "removed web-project and live-preview special types",
+        "kept extension-first kind classification and filter metadata"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "P1-FILES-FE-02",
+      "source": {
+        "path": "workspace/frontend/components/files/file-tiles.tsx",
+        "sha256": "8e9b5ecb46411773978e523568326125b56325d6f6fbca17692785ad8fce8e63"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/file-icons.tsx"
+      ],
+      "modifications": [
+        "kept getFileIcon and getFileIconLarge helpers only",
+        "removed thumbnails, authenticated image fetches, folders and web-project tiles"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "P1-FILES-FE-03",
+      "source": {
+        "path": "workspace/frontend/components/files/file-paths.ts",
+        "sha256": "ee674afccd39fe1796696838491f990c6f8aef0fa1653a939adbfc0840a333b9"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/file-paths.ts"
+      ],
+      "modifications": [
+        "kept basename and dirname; dropped folder derivation helpers"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "P1-FILES-FE-04",
+      "source": {
+        "path": "workspace/frontend/components/files/preview-load.ts",
+        "sha256": "3505ac30e5a07ce05f5683ea988e8576cb293e5dbceee9f67c37b3a6ab171da1"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/preview-load.ts"
+      ],
+      "modifications": [
+        "text/blob strategies through PDO project-authorized content GET",
+        "removed url/html/sha256 edit helpers",
+        "added narrow raster allowlist; SVG remains download-only",
+        "added binary preview byte cap"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "P1-FILES-FE-05",
+      "source": {
+        "path": "workspace/frontend/components/files/preview-stages.tsx",
+        "sha256": "43687600c5407c022ea649ebc762bb8192acccd3c41123917993d22b72db5b96"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/preview-stages.tsx"
+      ],
+      "modifications": [
+        "kept TextStage and UnsupportedStage",
+        "removed MarkdownEditStage (read-only P1)",
+        "added MAX_RENDERED_TEXT_LINES cap and truncation notice"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "P1-FILES-FE-06",
+      "source": {
+        "path": "workspace/frontend/components/files/docx-stage.tsx",
+        "sha256": "70690e2786646b1eb705d009b6219cfec0b5dd5d3ce225fda1f40f5c5fd79ae8"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/docx-stage.tsx"
+      ],
+      "modifications": [
+        "kept docxDocument sanitizer and sandboxed CSP srcdoc iframe",
+        "fetch via PDO library content API with AbortController and byte-size check",
+        "PDO literals and primitives"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "P1-FILES-FE-07",
+      "source": {
+        "path": "workspace/frontend/components/files/sheet-stage.tsx",
+        "sha256": "805d5b2d1f58b7899ad9480337e52bb0202055b35fe86244183ce08036072546"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/sheet-stage.tsx"
+      ],
+      "modifications": [
+        "kept delimiterFor, parseDelimited, SheetStage and SheetTable",
+        "PDO literal copy",
+        "added MAX_SHEET_COLUMNS cap and cell tooltip length cap"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "P1-FILES-FE-08",
+      "source": {
+        "path": "workspace/frontend/components/files/image-stage.tsx",
+        "sha256": "8ee8ac663c6707db30b0cb59891663c5e3f7a87993136a55eb8c1cc6914eb9c5"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/image-stage.tsx"
+      ],
+      "modifications": [
+        "kept zoom/rotate/flip/fit canvas and footer",
+        "removed sibling navigation, tooltip wrapper and donor i18n"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "P1-FILES-FE-09",
+      "source": {
+        "path": "workspace/frontend/components/files/image-fit.ts",
+        "sha256": "319b4d8dcf8ef95c4347930b3eb748e48c57102646bf0c09d5883506657e27c7"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/image-fit.ts"
+      ],
+      "modifications": [
+        "same fit math; donor i18n keys replaced with MODE_LABELS"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "P1-FILES-FE-10",
+      "source": {
+        "path": "workspace/frontend/components/files/viewer-chrome.tsx",
+        "sha256": "56693fc168c26dd57e4939fccbe8099ea1b037043a16f8502adeb658cafe1b98"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/viewer-chrome.tsx"
+      ],
+      "modifications": [
+        "kept ViewerFooter and ViewerToolbar; dropped metadata panel"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "P1-FILES-FE-11",
+      "source": {
+        "path": "workspace/frontend/components/files/use-preview-content.ts",
+        "sha256": "c410af2c5c238ca861bc57bd1000097972dea91b4b8595dad3beb73f3b2f20bf"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/use-preview-content.ts"
+      ],
+      "modifications": [
+        "read-only fetch through PDO library content API with AbortController",
+        "object URL revoke on replace/unmount",
+        "byte-size match check against asset metadata",
+        "removed markdown draft/save/edit and toast flows"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "P1-FILES-FE-12",
+      "source": {
+        "path": "workspace/frontend/components/files/file-preview-body.tsx",
+        "sha256": "de064cc542af7e91e7db71e65c7df0625b87f00e9d20a81c946dd630d19c9d7c"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/file-preview-body.tsx"
+      ],
+      "modifications": [
+        "P1 core formats only: markdown, docx, pdf blob, text/code, csv/tsv, raster image",
+        "unsupported and oversize paths fall back to UnsupportedStage with Download",
+        "removed project/live/web/media/xlsx and sibling navigation"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "P1-FILES-FE-13",
+      "source": {
+        "path": "workspace/frontend/components/files/file-preview-actions.tsx",
+        "sha256": "2bff3ae9ba93d2729ab79372d35dfc33e7f14359932b695215c4841dfa18f5e2"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/file-preview-actions.tsx"
+      ],
+      "modifications": [
+        "metadata and Download only; removed share, edit, delete, info and new-tab actions"
+      ],
+      "license": "Apache-2.0"
+    },
+    {
+      "id": "P1-FILES-FE-14",
+      "source": {
+        "path": "workspace/frontend/components/files/file-preview.tsx",
+        "sha256": "c04167c928af64441fb077f2a9d44ee1e48a0fb1c2b7fdbbf289f674e59edd37"
+      },
+      "disposition": "adapt",
+      "target_paths": [
+        "apps/web/src/components/library/project-files/file-preview.tsx"
+      ],
+      "modifications": [
+        "reusable FilePreview renderer with optional header for dock tabs",
+        "in-place Project Files mount via DockWorkspace + Tabs on desktop and Back header on small screens",
+        "removed folder trail, delete, edit, share and donor DetailHeader"
+      ],
+      "license": "Apache-2.0"
+    }
+  ],
+  "markdown_renderer": {
+    "reference": {
+      "path": "workspace/frontend/components/chat/markdown-content.tsx",
+      "disposition": "behavior-reference-only"
+    },
+    "pdo_target": "apps/web/src/components/library/project-files/markdown-content.tsx",
+    "renderer": "streamdown (PDO installed) static mode with plugins cjk/code/math/mermaid, skipHtml, safe img component",
+    "parity_check": "P1 browser fixture project-files-viewer"
+  },
+  "scripts": {
+    "targets": [
+      "scripts/dev/run-project-pages-fixture.ps1"
+    ],
+    "change": "authorized project-files-viewer spec entry and evidence prefix; no donor script copied"
+  },
+  "copied_fixtures": [
+    {
+      "source": {
+        "path": "workspace/frontend/components/files/fixtures/preview.docx",
+        "sha256": "a656586def38afc6a90d09d40edb02b19f8faa4d6453d9d28ddf69f2eaaa1e65"
+      },
+      "target_paths": [
+        "tests/e2e/fixtures/project-files/table.docx"
+      ],
+      "license": "Apache-2.0"
+    }
+  ],
+  "backend_adaptation": {
+    "source": {
+      "path": "workspace/backend/app/routers/files.py",
+      "sha256": "bcdd79d0607a2c4cf778ef7acac17f00037fc5497de0522922d103325162f077"
+    },
+    "target_paths": [
+      "services/api/app/routes/library.py",
+      "services/api/app/object_storage.py"
+    ],
+    "disposition": "adapt-logic-only",
+    "modifications": [
+      "project-authorized content GET via PDO resolve_project_context",
+      "PDO library_db.get_asset + project boundary; non-enumerating 404",
+      "bounded R2ObjectStorage.read_object_bounded with body-byte cap",
+      "safe MIME allowlist, attachment disposition except raster inline, nosniff, private no-store"
+    ],
+    "excluded": [
+      "donor auth and access metadata",
+      "donor FileRecord schema and file store",
+      "donor events, sharing, visibility, trash and upload routes",
+      "donor HTML/live-preview rendering"
+    ],
+    "license": "Apache-2.0"
+  },
+  "visual_criteria_donors": [
+    {
+      "source": {
+        "path": "workspace/frontend/components/files/file-grid-items.tsx",
+        "sha256": "714a282ba0b596f7cfb357a05f6d1117110a2c01931a6a95d1105e764dc19fdc",
+        "symbols": [
+          "FileListHeading",
+          "FileListRow"
+        ]
+      },
+      "disposition": "adapt",
+      "license": "Apache-2.0",
+      "target_paths": ["apps/web/src/components/library/ProjectLibraryContent.tsx"],
+      "note": "ProjectFilesDockList adapts the donor heading, row, width-dependent columns, file icon and actions for PDO assets. Filenames use the compact PDO role and one line."
+    },
+    {
+      "source": {
+        "path": "workspace/frontend/components/files/file-grid-filters.tsx",
+        "sha256": "52cc39df74728709406cfc30aef7a6e0c84e80669288a277c900841ed62707b9",
+        "symbols": [
+          "FileGridFilters",
+          "FileFilterCategory"
+        ]
+      },
+      "disposition": "adapt",
+      "license": "Apache-2.0",
+      "target_paths": ["apps/web/src/components/library/ProjectLibraryContent.tsx"],
+      "note": "The dock toolbar adapts the donor input group and clear action. Search has a separate row above PDO's existing filters."
+    },
+    {
+      "source": {
+        "path": "workspace/frontend/components/files/file-list.tsx",
+        "sha256": "f700103a4998c4c16ea2a87ec8b17eb175e551f2502d9db0cc14d995eed06c17",
+        "symbols": [
+          "FileList",
+          "PanelSection"
+        ]
+      },
+      "disposition": "adapt",
+      "license": "Apache-2.0",
+      "target_paths": ["apps/web/src/components/library/ProjectLibraryContent.tsx"],
+      "note": "The Files pane adopts the aligned header and scrollable content structure using PDO's shared DockWorkspace and chrome sizing."
+    }
+  ]
+}

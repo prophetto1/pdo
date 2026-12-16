@@ -6,8 +6,10 @@ import uuid
 from datetime import UTC, datetime, timedelta
 import logging
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from app.auth.tenancy import (
@@ -29,6 +31,28 @@ from app.stores.library_db import MAX_LIBRARY_UPLOAD_BYTES
 log = logging.getLogger(__name__)
 router = APIRouter(tags=["library"])
 MAX_LIBRARY_UPLOAD_BATCH_FILES = 10
+MAX_LIBRARY_CONTENT_BYTES = MAX_LIBRARY_UPLOAD_BYTES
+
+# Narrow response MIME allowlist. The reservation's stored mime_type is a
+# client-provided hint, so unknown values are served as octet-stream and only
+# these raster types are ever inline; HTML/SVG and other active content stay
+# attachments.
+LIBRARY_RASTER_CONTENT_TYPES = frozenset({
+    "image/png",
+    "image/jpeg",
+    "image/gif",
+    "image/webp",
+    "image/bmp",
+    "image/x-icon",
+})
+LIBRARY_SAFE_CONTENT_TYPES = LIBRARY_RASTER_CONTENT_TYPES | frozenset({
+    "application/pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "text/plain",
+    "text/markdown",
+    "text/csv",
+    "text/tab-separated-values",
+})
 
 
 class LibraryUploadReservationRequest(BaseModel):
@@ -100,6 +124,21 @@ def _public_library_record(record: dict[str, Any], ctx: ProjectContext) -> dict[
 
 def _belongs_to_project(record: dict[str, Any], ctx: ProjectContext) -> bool:
     return str(record.get("project_id") or "") == ctx.project_id
+
+
+def _library_asset_content_type(record: dict[str, Any]) -> str:
+    mime = str(record.get("mime_type") or "").split(";")[0].strip().lower()
+    return mime if mime in LIBRARY_SAFE_CONTENT_TYPES else "application/octet-stream"
+
+
+def _library_asset_content_disposition(filename: str, content_type: str) -> str:
+    disposition = "inline" if content_type in LIBRARY_RASTER_CONTENT_TYPES else "attachment"
+    name = str(filename or "file").rsplit("/", 1)[-1] or "file"
+    ascii_fallback = "".join(
+        ch if 32 <= ord(ch) < 127 and ch not in {'"', "\\"} else "_"
+        for ch in name
+    ) or "file"
+    return f"{disposition}; filename=\"{ascii_fallback}\"; filename*=UTF-8''{quote(name, safe='')}"
 
 
 def _require_project_editor(request: Request, ctx: ProjectContext) -> None:
@@ -299,6 +338,87 @@ def cancel_library_upload(
         storage_kind=str(getattr(storage, "mode", "r2") or "r2"),
     )
     return {"reservation_id": reservation["reservation_id"], "status": reservation["status"]}
+
+
+@router.get(
+    "/api/o/{organization_public_id}/projects/{project_public_id}"
+    "/library/assets/{asset_id}/content"
+)
+def get_library_asset_content(
+    asset_id: str,
+    request: Request,
+    ctx: ProjectContext = Depends(resolve_project_context),
+) -> Response:
+    """Stream-ready, bounded read of one ready project asset's bytes.
+
+    Authorization resolves the project context before any storage access. The
+    recorded and observed sizes are both capped before reading, and the storage
+    seam's bounded read enforces the cap on the actual object body so a
+    concurrent growth cannot force an unbounded buffer.
+    """
+    try:
+        asset = _library_store(request).get_asset(
+            organization_id=ctx.organization_id,
+            asset_id=asset_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail="library asset not found") from exc
+    if asset is None or not _belongs_to_project(asset, ctx):
+        raise HTTPException(status_code=404, detail="library asset not found")
+
+    expected_bytes = int(asset.get("byte_size") or 0)
+    if expected_bytes <= 0 or expected_bytes > MAX_LIBRARY_CONTENT_BYTES:
+        raise HTTPException(status_code=413, detail="library asset content is too large to read")
+
+    storage = _object_storage(request)
+    object_key = asset["object_key"]
+    stat = storage.head_object(object_key)
+    if stat is None:
+        raise HTTPException(status_code=404, detail="library asset content not found")
+    if stat.byte_size != expected_bytes:
+        raise HTTPException(
+            status_code=409,
+            detail="library asset size does not match stored metadata",
+        )
+    if stat.byte_size > MAX_LIBRARY_CONTENT_BYTES:
+        raise HTTPException(status_code=413, detail="library asset content is too large to read")
+
+    try:
+        data = storage.read_object_bounded(object_key, MAX_LIBRARY_CONTENT_BYTES)
+    except OverflowError as exc:
+        raise HTTPException(
+            status_code=413,
+            detail="library asset content is too large to read",
+        ) from exc
+    if data is None:
+        raise HTTPException(status_code=404, detail="library asset content not found")
+    if len(data) != expected_bytes:
+        raise HTTPException(
+            status_code=409,
+            detail="library asset size does not match stored metadata",
+        )
+
+    content_type = _library_asset_content_type(asset)
+    filename = str(asset.get("filename") or "file")
+    _log_library_upload_event(
+        "library.asset.content.read",
+        result="ok",
+        status=asset["status"],
+        source_type=asset["source_type"],
+        has_project_id=asset["project_id"] is not None,
+        actual_bytes=len(data),
+        storage_kind=str(getattr(storage, "mode", "r2") or "r2"),
+    )
+    return Response(
+        content=data,
+        media_type=content_type,
+        headers={
+            "Content-Disposition": _library_asset_content_disposition(filename, content_type),
+            "Content-Length": str(len(data)),
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
+    )
 
 
 @router.post(

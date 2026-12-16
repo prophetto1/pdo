@@ -1,5 +1,5 @@
 param(
-  [ValidateSet("full", "cloud-authority", "cloud-authority-boundary", "project-authorization", "auth-fixtures", "endpoint-contracts", "database-contract", "room-status", "room-attachment", "active-context", "default-project-removal", "host-folder-picker", "vertical-slice", "backend-trust", "project-workspace", "repository-inspector", "image-dock", "session-chats", "director-namespace", "provider-connections", "provider-foundation", "provider-regressions", "provider-packaging", "provider-process", "provider-subscription-security", "provider-runtime", "provider-system", "voice-system", "local-runtime-store", "local-runtime-api", "local-runtime-gateway", "local-runtime-system", "windows-dev-db-gate")]
+  [ValidateSet("full", "cloud-authority", "cloud-authority-boundary", "project-authorization", "auth-fixtures", "endpoint-contracts", "project-files", "database-contract", "room-status", "room-attachment", "active-context", "default-project-removal", "host-folder-picker", "vertical-slice", "backend-trust", "project-workspace", "repository-inspector", "image-dock", "session-chats", "director-namespace", "provider-connections", "provider-foundation", "provider-regressions", "provider-packaging", "provider-process", "provider-subscription-security", "provider-runtime", "provider-system", "voice-system", "local-runtime-store", "local-runtime-api", "local-runtime-gateway", "local-runtime-system", "windows-dev-db-gate")]
   [string] $Profile = "full",
   [ValidateSet("direct", "windows-dev-pooler")]
   [string] $TestDatabaseLane = "direct",
@@ -561,6 +561,15 @@ $pytestArguments = @(switch ($Profile) {
   }
   "endpoint-contracts" {
     @("-q", "tests/test_endpoint_contract_registry.py", "tests/test_observability_contract.py")
+  }
+  "project-files" {
+    @(
+      "-q",
+      "tests/test_library_asset_content.py",
+      "tests/test_library_upload_routes.py",
+      "tests/test_library_project_scope.py",
+      "tests/test_library_knowledge_base_boundary.py"
+    )
   }
   "database-contract" {
     @("-q", "tests/test_supabase_test_database_script.py", "tests/test_postgres_support.py")

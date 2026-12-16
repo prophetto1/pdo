@@ -393,6 +393,51 @@ class R2ObjectStorage:
             raise
         return response["Body"].read()
 
+    def read_object_bounded(self, object_key: str, max_bytes: int) -> bytes | None:
+        """Read an object body while enforcing a hard cap on buffered bytes.
+
+        HEAD/recorded sizes can go stale if the object is replaced between the
+        metadata check and the read, so the cap is enforced on the actual
+        response stream. Raises OverflowError when the body exceeds max_bytes.
+        """
+        limit = int(max_bytes)
+        if limit < 0:
+            raise ValueError("max_bytes must not be negative")
+        try:
+            response = self._client_or_create().get_object(
+                Bucket=self.bucket, Key=self._scoped_key(object_key)
+            )
+        except Exception as exc:
+            response = getattr(exc, "response", {})
+            error = response.get("Error", {}) if isinstance(response, dict) else {}
+            code = str(error.get("Code", ""))
+            if exc.__class__.__name__ == "NoSuchKey" or code in {"404", "NoSuchKey", "NotFound"}:
+                return None
+            raise
+        body = response["Body"]
+        declared = response.get("ContentLength")
+        if declared is not None and int(declared) > limit:
+            close = getattr(body, "close", None)
+            if callable(close):
+                close()
+            raise OverflowError("object body exceeds byte limit")
+        chunks: list[bytes] = []
+        total = 0
+        try:
+            while True:
+                chunk = body.read(min(64 * 1024, limit - total + 1))
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > limit:
+                    raise OverflowError("object body exceeds byte limit")
+                chunks.append(chunk)
+        finally:
+            close = getattr(body, "close", None)
+            if callable(close):
+                close()
+        return b"".join(chunks)
+
     def put_object_if_absent(self, object_key: str, content: bytes) -> bool:
         """Conditional JSON create. Callers verify the winner before publishing a reference."""
         from botocore.exceptions import ClientError

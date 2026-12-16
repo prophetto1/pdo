@@ -386,6 +386,17 @@ _c(
 )
 _c(
     "GET",
+    "/api/o/{organization_public_id}/projects/{project_public_id}/library/assets/{asset_id}/content",
+    "user-session",
+    "library",
+    "project",
+    "canonical",
+    "project-bound organization_library_assets; read-only bounded content bytes",
+    tenant="organization_public_id",
+    project="project_public_id",
+)
+_c(
+    "GET",
     "/api/o/{organization_public_id}/projects/{project_public_id}/library/uploads/config",
     "user-session",
     "library",

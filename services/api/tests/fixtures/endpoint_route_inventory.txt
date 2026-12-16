@@ -81,6 +81,7 @@ GET /api/o/{organization_public_id}/projects/{project_public_id}/knowledge-bases
 GET /api/o/{organization_public_id}/projects/{project_public_id}/knowledge-bases/{knowledge_base_id}/entries
 GET /api/o/{organization_public_id}/projects/{project_public_id}/knowledge-bases/{knowledge_base_id}/entries/{entry_id}
 GET /api/o/{organization_public_id}/projects/{project_public_id}/library/assets
+GET /api/o/{organization_public_id}/projects/{project_public_id}/library/assets/{asset_id}/content
 GET /api/o/{organization_public_id}/projects/{project_public_id}/library/uploads/config
 GET /api/o/{organization_public_id}/projects/{project_public_id}/routines
 GET /api/o/{organization_public_id}/projects/{project_public_id}/routines/{routine_id}

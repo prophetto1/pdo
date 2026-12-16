@@ -1,4 +1,4 @@
-import { pdoJson } from '@/lib/pdo-api'
+import { pdoFetch, pdoJson } from '@/lib/pdo-api'
 
 export type LibraryAsset = {
   id: string
@@ -196,6 +196,25 @@ export function createLibraryAssetDownloadUrl(
     ),
     {
       method: 'POST',
+    },
+  )
+}
+
+export function fetchLibraryAssetContent(
+  organizationPublicId: string,
+  projectPublicId: string,
+  assetId: string,
+  signal?: AbortSignal,
+) {
+  return pdoFetch(
+    projectLibraryApiPath(
+      organizationPublicId,
+      projectPublicId,
+      `/assets/${encodeSegment(assetId)}/content`,
+    ),
+    {
+      method: 'GET',
+      signal,
     },
   )
 }

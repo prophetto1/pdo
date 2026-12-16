@@ -20,10 +20,19 @@ import {
   IconSearch,
   IconTable,
   IconUpload,
+  IconX,
 } from '@tabler/icons-react'
 
 import { PageSection } from '@/components/layout/PageLayout'
 import { LibraryFileUploader } from '@/components/library/LibraryFileUploader'
+import { FilePreview } from '@/components/library/project-files/file-preview'
+import { FilePreviewActions } from '@/components/library/project-files/file-preview-actions'
+import { basename } from '@/components/library/project-files/file-paths'
+import { getFileIcon } from '@/components/library/project-files/file-icons'
+import { DockWorkspace } from '@/components/workbench/DockWorkspace'
+import { IconTooltip } from '@/components/ui/icon-tooltip'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useBreakpoint } from '@/hooks/use-breakpoint'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -51,6 +60,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import {
   Select,
   SelectContent,
@@ -108,6 +118,25 @@ const SORT_OPTIONS: Array<{ label: string; value: SortMode }> = [
   { label: 'Name', value: 'name' },
   { label: 'Size', value: 'size' },
 ]
+
+/** Document tabs are keyed by the project-scoped asset ID. */
+function projectDocumentKey(projectPublicId: string, assetId: string) {
+  return `${projectPublicId}:${assetId}`
+}
+
+const dockTabListClassName = cn(
+  'h-7 w-fit min-w-0 flex-1 shrink-0 items-center justify-start gap-0.5 rounded-none bg-transparent p-0',
+  'max-w-full overflow-x-auto overflow-y-hidden text-muted-foreground shadow-none',
+)
+
+const dockTabTriggerClassName = cn(
+  'inline-flex h-auto min-h-0 flex-none shrink-0 grow-0 items-center justify-center gap-0',
+  'rounded-md border border-transparent bg-transparent p-[5px]',
+  'text-center text-[11px] font-medium leading-none whitespace-nowrap text-muted-foreground shadow-none after:hidden',
+  'hover:text-foreground',
+  'data-active:border-primary/30 data-active:bg-primary/12 data-active:text-foreground data-active:shadow-none',
+  'dark:data-active:border-primary/30 dark:data-active:bg-primary/12 dark:data-active:text-foreground',
+)
 
 const CODE_EXTENSIONS = new Set([
   'c',
@@ -277,7 +306,10 @@ export function ProjectLibraryContent({ scope, state, onStateChange }: ProjectLi
   const [sortMode, setSortMode] = useState<SortMode>('newest')
   const [typeFilter, setTypeFilter] = useState<AssetTypeFilter>('all')
   const [detailsAsset, setDetailsAsset] = useState<LibraryAsset | null>(null)
+  const [openDocuments, setOpenDocuments] = useState<LibraryAsset[]>([])
+  const [activeDocumentKey, setActiveDocumentKey] = useState<string | null>(null)
   const [uploaderOpen, setUploaderOpen] = useState(false)
+  const isDesktop = useBreakpoint('lg')
 
   useEffect(() => {
     if (!state.uploadRequested) return
@@ -356,6 +388,43 @@ export function ProjectLibraryContent({ scope, state, onStateChange }: ProjectLi
     setUploaderOpen(true)
   }
 
+  function openDocument(asset: LibraryAsset) {
+    const key = projectDocumentKey(projectId, asset.id)
+    setOpenDocuments((current) => {
+      if (current.some((candidate) => candidate.id === asset.id)) {
+        return current.map((candidate) => (candidate.id === asset.id ? asset : candidate))
+      }
+      return [...current, asset]
+    })
+    setActiveDocumentKey(key)
+  }
+
+  function closeDocument(assetId: string) {
+    const closingKey = projectDocumentKey(projectId, assetId)
+    const index = openDocuments.findIndex((asset) => asset.id === assetId)
+    if (index === -1) return
+    const remaining = openDocuments.filter((asset) => asset.id !== assetId)
+    setOpenDocuments(remaining)
+    if (activeDocumentKey === closingKey) {
+      const neighbor = remaining[Math.min(index, remaining.length - 1)] ?? null
+      setActiveDocumentKey(
+        neighbor ? projectDocumentKey(projectId, neighbor.id) : null,
+      )
+    }
+  }
+
+  const activeDocument =
+    activeDocumentKey === null
+      ? null
+      : openDocuments.find(
+          (asset) => projectDocumentKey(projectId, asset.id) === activeDocumentKey,
+        ) ?? null
+  const desktopActiveDocument =
+    activeDocument ?? (isDesktop ? openDocuments[0] ?? null : null)
+  const desktopActiveDocumentKey = desktopActiveDocument
+    ? projectDocumentKey(projectId, desktopActiveDocument.id)
+    : null
+
   function handleUploadComplete(asset: LibraryAsset) {
     notify.success(`Uploaded ${asset.filename}.`)
     void queryClient.invalidateQueries({
@@ -369,16 +438,59 @@ export function ProjectLibraryContent({ scope, state, onStateChange }: ProjectLi
     })
   }
 
-  return (
+  const documentDockOpen = isDesktop && openDocuments.length > 0
+  const filterWidth = documentDockOpen ? 'min-w-0 w-full text-xs' : 'w-full sm:w-[9.5rem]'
+  const browseFilters = (
     <>
-      <div className="sticky top-0 z-10 flex min-w-0 items-start gap-2 border-b border-border bg-background py-2 text-xs text-foreground"
-        data-testid="project-library-context" data-context-state={contextState}
-        data-organization-id={organizationId} data-project-id={projectId}>
-        <span className="min-w-0 flex-1 break-words" title={`${projectLabel} (${projectId})`}>
-          <span className="font-medium">{projectLabel}</span><span className="text-muted-foreground"> · Project Files</span>
-          {contextState !== 'ready' && <span className="block break-all text-muted-foreground">{projectId}</span>}
-        </span>
-      </div>
+      <Select
+        onValueChange={(value) =>
+          setRouteFilter({ category: value as LibraryCategory })
+        }
+        value={category}
+      >
+        <SelectTrigger aria-label="File source" className={filterWidth} size={documentDockOpen ? 'sm' : 'default'} style={documentDockOpen ? typographyStyle('ui.label') : undefined}>
+          <SelectValue>{CATEGORY_OPTIONS.find((option) => option.value === category)?.label}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {CATEGORY_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select
+        onValueChange={(value) => setTypeFilter(value as AssetTypeFilter)}
+        value={typeFilter}
+      >
+        <SelectTrigger aria-label="File type" className={filterWidth} size={documentDockOpen ? 'sm' : 'default'} style={documentDockOpen ? typographyStyle('ui.label') : undefined}>
+          <SelectValue>{TYPE_FILTERS.find((option) => option.value === typeFilter)?.label}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {TYPE_FILTERS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select onValueChange={(value) => setSortMode(value as SortMode)} value={sortMode}>
+        <SelectTrigger aria-label="Sort files" className={filterWidth} size={documentDockOpen ? 'sm' : 'default'} style={documentDockOpen ? typographyStyle('ui.label') : undefined}>
+          <SelectValue>{SORT_OPTIONS.find((option) => option.value === sortMode)?.label}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {SORT_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </>
+  )
+
+  const listPane = (
+    <>
             <div className="flex flex-col gap-2 border-b border-border py-3 sm:flex-row sm:items-center sm:justify-between" data-page-toolbar-heading="">
               <p className="text-sm text-muted-foreground">Uploaded files and chat artifacts bound to this project.</p>
               <Button
@@ -403,50 +515,7 @@ export function ProjectLibraryContent({ scope, state, onStateChange }: ProjectLi
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-                    <Select
-                      onValueChange={(value) =>
-                        setRouteFilter({ category: value as LibraryCategory })
-                      }
-                      value={category}
-                    >
-                      <SelectTrigger className="w-full sm:w-[9.5rem]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {CATEGORY_OPTIONS.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Select
-                      onValueChange={(value) => setTypeFilter(value as AssetTypeFilter)}
-                      value={typeFilter}
-                    >
-                      <SelectTrigger className="w-full sm:w-[9.5rem]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {TYPE_FILTERS.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <Select onValueChange={(value) => setSortMode(value as SortMode)} value={sortMode}>
-                      <SelectTrigger className="w-full sm:w-[8rem]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {SORT_OPTIONS.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    {browseFilters}
                     <ToggleGroup
                       aria-label="Files view"
                       className="justify-start"
@@ -484,6 +553,7 @@ export function ProjectLibraryContent({ scope, state, onStateChange }: ProjectLi
                 isLoading={assetsQuery.isLoading}
                 onDetails={setDetailsAsset}
                 onDownload={handleDownload}
+                onOpen={openDocument}
                 onQueueSettled={handleUploadQueueSettled}
                 onUploadComplete={handleUploadComplete}
                 projectById={projectById}
@@ -497,7 +567,182 @@ export function ProjectLibraryContent({ scope, state, onStateChange }: ProjectLi
                 organizationPublicId={organizationId}
               />
             </PageSection>
+    </>
+  )
 
+  return (
+    <>
+      <div className={documentDockOpen ? "sr-only" : "sticky top-0 z-10 flex min-w-0 items-start gap-2 border-b border-border bg-background py-2 text-xs text-foreground"}
+        data-testid="project-library-context" data-context-state={contextState}
+        data-organization-id={organizationId} data-project-id={projectId}>
+        <span className="min-w-0 flex-1 break-words" title={`${projectLabel} (${projectId})`}>
+          <span className="font-medium">{projectLabel}</span><span className="text-muted-foreground"> · Project Files</span>
+          {contextState !== 'ready' && <span className="block break-all text-muted-foreground">{projectId}</span>}
+        </span>
+      </div>
+      {documentDockOpen ? (
+        <div className="min-h-0" data-project-files-dock="" data-testid="project-files-dock-layout">
+          <Tabs
+            className="flex h-full min-h-0 flex-col gap-0"
+            onValueChange={(value) => {
+              if (openDocuments.some((asset) => projectDocumentKey(projectId, asset.id) === value)) {
+                setActiveDocumentKey(value)
+              }
+            }}
+            orientation="horizontal"
+            value={desktopActiveDocumentKey ?? ''}
+          >
+            <DockWorkspace
+              className="bg-[var(--surface-content-page)]"
+              main={
+                <div className="flex h-full min-h-0 flex-col">
+                  <header
+                    className="flex shrink-0 items-center gap-1 overflow-hidden border-b border-border bg-muted/30 px-2"
+                    data-testid="project-documents-header"
+                    data-workbench-column-chrome-row=""
+                    style={{ height: 'var(--shell-chrome-header, 36px)' }}
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-1">
+                      <TabsList
+                        aria-label="Open project documents"
+                        className={dockTabListClassName}
+                        data-testid="project-file-tabs"
+                        variant="default"
+                      >
+                        {openDocuments.map((doc) => {
+                          const docKey = projectDocumentKey(projectId, doc.id)
+                          return (
+                            <div className="flex shrink-0 items-center gap-0" key={docKey}>
+                              <TabsTrigger
+                                className={dockTabTriggerClassName}
+                                data-document-key={docKey}
+                                data-testid={`project-file-tab-${doc.id}`}
+                                style={{ ...typographyStyle('ui.caption'), fontWeight: 500 }}
+                                title={basename(doc.filename)}
+                                value={docKey}
+                              >
+                                <span className="max-w-[10rem] truncate">{basename(doc.filename)}</span>
+                              </TabsTrigger>
+                              <IconTooltip label={`Close ${basename(doc.filename)}`}>
+                                <Button
+                                  aria-label={`Close ${basename(doc.filename)}`}
+                                  className="size-5 shrink-0 text-muted-foreground active:scale-95"
+                                  data-testid={`project-file-tab-close-${doc.id}`}
+                                  onClick={() => closeDocument(doc.id)}
+                                  size="icon-xs"
+                                  type="button"
+                                  variant="ghost"
+                                >
+                                  <IconX className="size-3" />
+                                </Button>
+                              </IconTooltip>
+                            </div>
+                          )
+                        })}
+                      </TabsList>
+                      <div className="ml-auto flex shrink-0 items-center gap-1">
+                        {desktopActiveDocument ? (
+                          <FilePreviewActions
+                            asset={desktopActiveDocument}
+                            onDownload={() => handleDownload(desktopActiveDocument)}
+                          />
+                        ) : null}
+                      </div>
+                    </div>
+                  </header>
+                  {desktopActiveDocument && desktopActiveDocumentKey ? (
+                    <TabsContent
+                      className="flex min-h-0 flex-1 flex-col overflow-hidden"
+                      value={desktopActiveDocumentKey}
+                    >
+                      <FilePreview
+                        asset={desktopActiveDocument}
+                        key={desktopActiveDocumentKey}
+                        onDownload={handleDownload}
+                        scope={scope}
+                        showHeader={false}
+                      />
+                    </TabsContent>
+                  ) : null}
+                </div>
+              }
+              scrollSidebar={false}
+              showHeader={false}
+              showSidebarLabel={false}
+              sidebar={
+                <div
+                  className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden"
+                  data-testid="project-files-list-pane"
+                >
+                  <header
+                    className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-3"
+                    data-testid="project-files-dock-header"
+                    data-workbench-column-chrome-row=""
+                    style={{ height: 'var(--shell-chrome-header, 36px)' }}
+                  >
+                    <h2 className="truncate text-[13px] font-semibold leading-none">Project Files</h2>
+                    <Button onClick={openUploader} size="xs" type="button">
+                      <IconUpload /><span>Upload</span>
+                    </Button>
+                  </header>
+                  <div className="grid shrink-0 gap-2 border-b border-border px-3 py-2">
+                    <InputGroup className="h-7 w-full">
+                      <InputGroupAddon>
+                        <IconSearch aria-hidden="true" className="size-3.5" />
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        aria-label="Search files"
+                        className="h-full min-w-0 text-xs"
+                        onChange={(event) => setSearch(event.target.value)}
+                        placeholder="Search files…"
+                        role="searchbox"
+                        style={typographyStyle('ui.body-sm')}
+                        value={search}
+                      />
+                      {search ? (
+                        <InputGroupAddon align="inline-end">
+                          <InputGroupButton aria-label="Clear file search" onClick={() => setSearch('')} size="icon-xs">
+                            <IconX aria-hidden="true" />
+                          </InputGroupButton>
+                        </InputGroupAddon>
+                      ) : null}
+                    </InputGroup>
+                    <div className="grid min-w-0 grid-cols-3 gap-1.5">
+                      {browseFilters}
+                    </div>
+                  </div>
+                  <ProjectFilesDockList
+                    activeAssetId={desktopActiveDocument?.id}
+                    assets={filteredAssets}
+                    error={assetsQuery.isError}
+                    loading={assetsQuery.isLoading}
+                    onDetails={setDetailsAsset}
+                    onDownload={handleDownload}
+                    onOpen={openDocument}
+                  />
+                </div>
+              }
+              sidebarClassName="bg-muted/45"
+              sidebarLabel="Project Files"
+              sidebarMinSize="26%"
+              title="Documents"
+            />
+          </Tabs>
+        </div>
+      ) : activeDocument ? (
+        <PageSection data-testid="project-files-mobile-reader" treatment="divided">
+          <FilePreview
+            asset={activeDocument}
+            onBack={() => setActiveDocumentKey(null)}
+            onDownload={handleDownload}
+            scope={scope}
+          />
+        </PageSection>
+      ) : (
+        <div className="min-h-0 flex-1" data-testid="project-files-list-pane">
+          {listPane}
+        </div>
+      )}
 
         <AssetDetailsDialog
           asset={detailsAsset}
@@ -530,6 +775,7 @@ function AssetSurface({
   isLoading,
   onDetails,
   onDownload,
+  onOpen,
   onQueueSettled,
   onUploadComplete,
   projectById,
@@ -548,6 +794,7 @@ function AssetSurface({
   isLoading: boolean
   onDetails: (asset: LibraryAsset) => void
   onDownload: (asset: LibraryAsset) => void
+  onOpen: (asset: LibraryAsset) => void
   onQueueSettled: () => void
   onUploadComplete: (asset: LibraryAsset) => void
   projectById: Map<string, Project>
@@ -613,6 +860,7 @@ function AssetSurface({
         assets={assets}
         onDetails={onDetails}
         onDownload={onDownload}
+        onOpen={onOpen}
         projectById={projectById}
         projectsUnavailable={projectsUnavailable}
       />
@@ -627,6 +875,7 @@ function AssetSurface({
           key={asset.id}
           onDetails={onDetails}
           onDownload={onDownload}
+          onOpen={onOpen}
           projectName={getProjectName(asset, projectById, projectsUnavailable)}
         />
       ))}
@@ -638,11 +887,13 @@ function LibraryAssetCard({
   asset,
   onDetails,
   onDownload,
+  onOpen,
   projectName,
 }: {
   asset: LibraryAsset
   onDetails: (asset: LibraryAsset) => void
   onDownload: (asset: LibraryAsset) => void
+  onOpen: (asset: LibraryAsset) => void
   projectName: string
 }) {
   const AssetIcon = getAssetTypeIcon(asset)
@@ -653,12 +904,20 @@ function LibraryAssetCard({
           <AssetIcon className="size-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <CardTitle className="truncate text-sm">{asset.filename}</CardTitle>
+          <CardTitle className="truncate text-sm">
+            <button
+              type="button"
+              onClick={() => onOpen(asset)}
+              className="max-w-full truncate text-left hover:underline focus-visible:underline focus-visible:outline-none"
+            >
+              {asset.filename}
+            </button>
+          </CardTitle>
           <CardDescription className="mt-1 truncate">
             {projectName} / {formatSourceType(asset.source_type)}
           </CardDescription>
         </div>
-        <AssetActions asset={asset} onDetails={onDetails} onDownload={onDownload} />
+        <AssetActions asset={asset} onDetails={onDetails} onDownload={onDownload} onOpen={onOpen} />
       </CardHeader>
       <CardContent className="space-y-3 px-4 pb-4">
         <div className="flex flex-wrap gap-1">
@@ -680,16 +939,94 @@ function LibraryAssetCard({
   )
 }
 
+/*
+ * Adapted from OpenAgents Workspace file-grid-items.tsx (FileListHeading and
+ * FileListRow, 4d8890c382ae0951ee29090ace8d292232099a3c, Apache-2.0).
+ * Container-width columns, a constrained filename and per-file actions come
+ * from the donor. PDO uses shorter single-line rows inside its document dock.
+ */
+function ProjectFilesDockList({
+  activeAssetId,
+  assets,
+  error,
+  loading,
+  onDetails,
+  onDownload,
+  onOpen,
+}: {
+  activeAssetId?: string
+  assets: LibraryAsset[]
+  error: boolean
+  loading: boolean
+  onDetails: (asset: LibraryAsset) => void
+  onDownload: (asset: LibraryAsset) => void
+  onOpen: (asset: LibraryAsset) => void
+}) {
+  if (error || loading || assets.length === 0) {
+    const message = error ? 'Files failed to load.' : loading ? 'Loading files…' : 'No matching files.'
+    return <p className="px-3 py-4 text-xs text-muted-foreground" role="status">{message}</p>
+  }
+
+  return (
+    <div className="@container min-h-0 flex-1 overflow-y-auto [&>[data-slot=table-container]]:overflow-visible" data-testid="project-files-dock-scroll">
+      <Table className="table-fixed" data-testid="project-files-dock-list">
+        <TableHeader className="sticky top-0 z-10 bg-[var(--surface-content-page)]">
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="h-7 ps-3 text-[11px] text-muted-foreground">Name</TableHead>
+            <TableHead className="hidden h-7 w-15 text-right text-[11px] text-muted-foreground @sm:table-cell">Size</TableHead>
+            <TableHead className="h-7 w-9"><span className="sr-only">File actions</span></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {assets.map((asset) => {
+            const selected = asset.id === activeAssetId
+            const name = basename(asset.filename)
+            return (
+              <TableRow
+                className="h-8 border-border/55 data-[state=selected]:bg-primary/12"
+                data-state={selected ? 'selected' : undefined}
+                key={asset.id}
+              >
+                <TableCell className={cn('max-w-0 p-0', selected && 'shadow-[inset_2px_0_0_var(--primary)]')}>
+                  <button
+                    aria-current={selected || undefined}
+                    className="flex h-8 w-full min-w-0 items-center gap-2 px-3 text-start text-xs font-medium leading-none outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    onClick={() => onOpen(asset)}
+                    style={typographyStyle('ui.label')}
+                    title={asset.filename}
+                    type="button"
+                  >
+                    {getFileIcon(asset.mime_type, asset.filename, 'size-3.5')}
+                    <span className="truncate">{name}</span>
+                  </button>
+                </TableCell>
+                <TableCell className="hidden py-0 text-right text-[11px] text-muted-foreground tabular-nums @sm:table-cell">
+                  {formatBytes(asset.byte_size)}
+                </TableCell>
+                <TableCell className="py-0 pe-2 ps-0 text-right">
+                  <AssetActions asset={asset} onDetails={onDetails} onDownload={onDownload} onOpen={onOpen} />
+                </TableCell>
+              </TableRow>
+            )
+          })}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+
 function LibraryAssetTable({
   assets,
   onDetails,
   onDownload,
+  onOpen,
   projectById,
   projectsUnavailable,
 }: {
   assets: LibraryAsset[]
   onDetails: (asset: LibraryAsset) => void
   onDownload: (asset: LibraryAsset) => void
+  onOpen: (asset: LibraryAsset) => void
   projectById: Map<string, Project>
   projectsUnavailable: boolean
 }) {
@@ -718,7 +1055,15 @@ function LibraryAssetTable({
                       <AssetIcon className="size-4" />
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate font-medium">{asset.filename}</div>
+                      <div className="truncate font-medium">
+                        <button
+                          type="button"
+                          onClick={() => onOpen(asset)}
+                          className="max-w-full truncate text-left hover:underline focus-visible:underline focus-visible:outline-none"
+                        >
+                          {asset.filename}
+                        </button>
+                      </div>
                       <div className="truncate text-muted-foreground" style={typographyStyle('ui.caption')}>
                         {asset.mime_type}
                       </div>
@@ -734,7 +1079,7 @@ function LibraryAssetTable({
                 <TableCell className="tabular-nums">{formatDate(asset.created_at)}</TableCell>
                 <TableCell>
                   <div className="flex justify-end">
-                    <AssetActions asset={asset} onDetails={onDetails} onDownload={onDownload} />
+                    <AssetActions asset={asset} onDetails={onDetails} onDownload={onDownload} onOpen={onOpen} />
                   </div>
                 </TableCell>
               </TableRow>
@@ -750,10 +1095,12 @@ function AssetActions({
   asset,
   onDetails,
   onDownload,
+  onOpen,
 }: {
   asset: LibraryAsset
   onDetails: (asset: LibraryAsset) => void
   onDownload: (asset: LibraryAsset) => void
+  onOpen: (asset: LibraryAsset) => void
 }) {
   return (
     <DropdownMenu>
@@ -772,6 +1119,10 @@ function AssetActions({
         <DropdownMenuGroup>
           <DropdownMenuLabel>Actions</DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => onOpen(asset)}>
+            <IconFileDescription className="size-4" />
+            Open
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => onDetails(asset)}>
             <IconListDetails className="size-4" />
             Details
