@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import type { AgentBuild, AgentProfileDraft, AgentReceipt } from '../../apps/web/src/lib/agent-builds-api'
 import { installProjectPagesFixture, organization, projectPagesWebOrigin } from './support/project-pages-fixture'
 
 // Use the actual bundle under a non-loopback origin without contacting a hosted service.
@@ -7,15 +8,24 @@ const roster = host + '/o/' + organization + '/p/project_a/agents'
 const project = '/api/o/' + organization + '/projects/project_a/'
 const setup = { harness_id: 'codex', provider_key: 'openai', provider_label: 'OpenAI', title: 'Codex',
   icon: 'openai', description: 'OpenAI coding agent', enabled: true, version: 1, offer_version: 2 }
+const explicitA = { id: 'ba808dd0-335e-4fe7-adc5-ffc3b50d8e01', model_id: 'proof-model-alpha' }
+const explicitB = { id: 'ba808dd0-335e-4fe7-adc5-ffc3b50d8e02', model_id: 'proof-model-beta' }
 
 async function install(page: Page, flags: { empty?: boolean; viewer?: boolean; retry?: boolean;
-  organizationOwner?: boolean; retrySetup?: boolean } = {}) {
+  organizationOwner?: boolean; retrySetup?: boolean; configured?: 'explicit' | 'default'; paused?: boolean;
+  legacyAlternative?: boolean } = {}) {
   const fixture = await installProjectPagesFixture(page, { theme: 'night' })
   const writes: Record<string, unknown>[] = []
   const confirmations: Record<string, unknown>[] = []
   const local: string[] = []
-  let agent: Record<string, unknown> | undefined
-  let selection = flags.empty ? undefined : setup
+  const receipts = new Map<string, AgentReceipt>()
+  let agent: AgentBuild | undefined
+  type Choice = typeof setup & { setup: { id: string; model_id: string | null } | null }
+  let offer: Choice = { ...setup, setup: flags.configured === 'default' ? { ...explicitA, model_id: null }
+    : flags.configured ? explicitA : null }
+  let selection: Choice | undefined = flags.empty ? undefined : offer
+  let catalogOutage = false
+  let writesPaused = flags.paused
   await page.route(host + '/**', async route => {
     const request = route.request()
     const url = new URL(request.url())
@@ -40,15 +50,22 @@ async function install(page: Page, flags: { empty?: boolean; viewer?: boolean; r
       ] } })
     }
     if (path === '/api/o/' + organization + '/harness-catalog') {
-      const organizationRows = [{ ...setup, enabled: !flags.empty, version: Number(!flags.empty), offer_version: Number(!flags.empty) },
+      if (catalogOutage) return route.fulfill({ status: 503, json: {} })
+      const organizationRows = [{ ...offer, enabled: !flags.empty, version: flags.empty ? 0 : offer.offer_version,
+        offer_version: flags.empty ? 0 : offer.offer_version },
         ...['claude-code', 'gemini', 'hermes', 'opencode', 'copilot', 'cursor', 'grok-build', 'qwen'].map(id =>
           ({ ...setup, title: id, harness_id: id, enabled: false, version: 0, offer_version: 0 }))]
       return route.fulfill({ json: { scope: 'organization', items: organizationRows, can_manage: Boolean(flags.organizationOwner) } })
     }
-    if (path === project + 'harness-catalog') return route.fulfill({ json: {
-      scope: 'project', items: !selection || (flags.retry && writes.length === 1) ? [] : [selection],
-      can_manage: !flags.viewer,
-    } })
+    if (path === project + 'harness-catalog') {
+      if (catalogOutage) return route.fulfill({ status: 503, json: {} })
+      const items = !selection || (flags.retry && writes.length === 1) ? [] : [selection]
+      if (flags.legacyAlternative) items.push({ ...setup, harness_id: 'claude-code', title: 'Claude Code',
+        provider_key: 'anthropic', provider_label: 'Anthropic', setup: null })
+      return route.fulfill({ json: {
+        scope: 'project', items, can_manage: !flags.viewer,
+      } })
+    }
     if (path === project + 'harness-catalog/codex/openai/setup') {
       expect(request.method()).toBe('PUT')
       const body = request.postDataJSON()
@@ -56,10 +73,9 @@ async function install(page: Page, flags: { empty?: boolean; viewer?: boolean; r
       if (flags.retrySetup && confirmations.length === 1) return route.fulfill({
         status: 503, json: { detail: { code: 'harness_catalog.unavailable', message: 'Could not confirm this setup. Please retry.' } },
       })
-      selection = { ...setup, version: (selection?.version ?? 0) + 1, offer_version: flags.empty ? 1 : 2 }
-      return route.fulfill({ json: {
-        ...selection, setup: flags.empty ? { id: 'fake-setup-id', model_id: body.configuration?.model_id } : null,
-      } })
+      selection = { ...offer, version: (selection?.version ?? 0) + 1, offer_version: flags.empty ? 1 : offer.offer_version,
+        setup: flags.empty ? { id: explicitA.id, model_id: body.configuration?.model_id ?? null } : offer.setup }
+      return route.fulfill({ json: selection })
     }
     if (!path.startsWith(project + 'agent-definitions')) return route.fallback()
     const collection = path === project + 'agent-definitions/builds'
@@ -70,17 +86,48 @@ async function install(page: Page, flags: { empty?: boolean; viewer?: boolean; r
     if (request.method() === 'GET') return route.fulfill({
       json: collection ? { can_manage: !flags.viewer, items: agent ? [agent] : [] } : agent,
     })
-    writes.push(request.postDataJSON())
-    if (flags.retry && writes.length === 2) return route.fulfill({
-      status: 201, json: { agent_id: 'agent-test', revision_id: 'revision-1' },
-    })
-    const receipt = { agent_id: 'agent-test', revision_id: 'revision-' + writes.length }
-    agent = { ...request.postDataJSON(), ...receipt }
+    const body = request.postDataJSON()
+    writes.push(body)
+    const status = collection ? 201 : 200
+    const accepted = receipts.get(body.operation_id)
+    if (accepted) return route.fulfill({ status, json: accepted })
+    if (writesPaused) return route.fulfill({ status: 503,
+      json: { detail: { code: 'agent_build.setup_writes_paused', message: 'New setup writes are paused. Please retry.' } } })
+    const receipt = { agent_id: 'agent-test', revision_id: 'revision-' + (receipts.size + 1) }
+    const profile: AgentProfileDraft = {
+      name: body.name, label: body.label, description: body.description, role: body.role, instructions: body.instructions,
+    }
+    if (body.setup_action === 'preserve') {
+      expect(agent).toBeDefined()
+      expect(body.expected_revision).toBe(agent?.revision_id)
+      agent = { ...agent!, ...profile, ...receipt }
+    } else {
+      expect(selection).toBeDefined()
+      expect(body).toMatchObject({ selection_version: selection?.version, offer_version: selection?.offer_version })
+      const saved = selection!
+      const definition = { ...receipt, ...profile, harness_id: saved.harness_id, provider: saved.provider_key,
+        organization_public_id: organization, project_public_id: 'project_a', connection_id: null,
+        memory: { scope: 'private' as const }, resources: { skills: [], hooks: [], knowledge: [], plugins: [], connectors: [] } }
+      if (saved.setup) expect(body.expected_setup_id).toBe(saved.setup.id)
+      agent = saved.setup ? { ...definition, schema_version: 2,
+        runtime_setup: { setup_id: saved.setup.id, offer_version: saved.offer_version,
+          selection_version: saved.version, update_policy: 'pinned' },
+        model_preference: saved.setup.model_id ? { mode: 'explicit', model_id: saved.setup.model_id } : { mode: 'harness_default' },
+      } : { ...definition, schema_version: 1, model_preference: { mode: 'harness_default' } }
+    }
+    receipts.set(body.operation_id, receipt)
     if (flags.retry && writes.length === 1) return route.fulfill({ status: 503,
       json: { detail: { code: 'agent_build.unavailable', message: 'Please retry.' } } })
-    return route.fulfill({ status: collection ? 201 : 200, json: receipt })
+    return route.fulfill({ status, json: receipt })
   })
-  return { local, writes, fixture, confirmations }
+  return { local, writes, fixture, confirmations,
+    offerB() {
+      offer = { ...offer, setup: explicitB, offer_version: offer.offer_version + 1 }
+      if (selection) selection = { ...selection, enabled: false, setup: explicitB, offer_version: offer.offer_version }
+    },
+    setCatalogOutage(value: boolean) { catalogOutage = value },
+    resumeWrites() { writesPaused = false },
+  }
 }
 
 test.afterEach(async ({ page }) => {
@@ -99,10 +146,12 @@ test('hosted agent defers connection, retries the same save and edits in place',
   await page.getByRole('button', { name: 'Continue', exact: true }).click()
   await page.getByLabel('Instructions', { exact: true }).fill('Verify citations.')
   await page.getByRole('button', { name: 'Review', exact: true }).click()
+  await expect(page.getByText('Account deferred · Model not recorded', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Save agent' }).click()
   await expect(page.getByText(/We couldn’t confirm/)).toBeVisible()
   await page.getByRole('button', { name: 'Retry save' }).click()
   await expect(page.getByTestId('saved-instructions')).toHaveText('Verify citations.')
+  await expect(page.getByTestId('saved-agent-model')).toHaveText('Model not recorded')
   expect(writes[1]).toEqual(writes[0])
   expect(writes[0]).toMatchObject({ selection_version: 2, offer_version: 2, provider: 'openai', harness_id: 'codex' })
   expect(writes[0]).not.toHaveProperty('connection_id')
@@ -115,9 +164,97 @@ test('hosted agent defers connection, retries the same save and edits in place',
   expect(await page.getByTestId('agent-builder').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
   await page.getByRole('button', { name: 'Save changes' }).click()
   await expect(page.getByTestId('saved-instructions')).toHaveText('Cite primary documents.')
-  expect(writes[2]).toMatchObject({ expected_revision: 'revision-1' })
+  expect(writes[2]).toMatchObject({ setup_action: 'preserve', expected_revision: 'revision-1' })
   expect(writes[2].operation_id).not.toBe(writes[1].operation_id)
   expect(local).toEqual([])
+})
+
+async function confirmCodex(page: Page) {
+  await page.getByRole('button', { name: /Choose · Codex/ }).click()
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Name your agent' })).toBeVisible()
+}
+
+async function reviewNewAgent(page: Page, model: string) {
+  await page.goto(roster + '/new')
+  await confirmCodex(page)
+  await page.getByTestId('agent-setup-name').fill('Research lead')
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByLabel('Instructions', { exact: true }).fill('Verify citations.')
+  await page.getByRole('button', { name: 'Review', exact: true }).click()
+  await expect(page.getByText('Account deferred · ' + model, { exact: true })).toBeVisible()
+}
+
+test('saved model survives a new offer and a catalog outage until explicitly changed', async ({ page }) => {
+  test.setTimeout(90000)
+  const fixture = await install(page, { configured: 'explicit', organizationOwner: true })
+  await reviewNewAgent(page, explicitA.model_id)
+  await page.getByRole('button', { name: 'Save agent' }).click()
+  await expect(page.getByTestId('saved-agent-model')).toHaveText(explicitA.model_id)
+  expect(fixture.writes[0]).toMatchObject({ expected_setup_id: explicitA.id, offer_version: 2, selection_version: 2 })
+  const profile = page.url()
+  fixture.offerB()
+  await page.reload()
+  await expect(page.getByText('This saved choice is unavailable for new agent setup changes.')).toBeVisible()
+  await expect(page.getByTestId('saved-agent-model')).toHaveText(explicitA.model_id)
+  fixture.setCatalogOutage(true)
+  await page.reload()
+  await expect(page.getByText('Couldn’t load available setups.')).toBeVisible()
+  await page.getByRole('button', { name: 'Edit agent' }).click()
+  await page.getByLabel('Instructions', { exact: true }).fill('Cite the evidence and note the filing date.')
+  await page.getByRole('button', { name: 'Review', exact: true }).click()
+  await expect(page.getByText('Account deferred · ' + explicitA.model_id, { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByTestId('saved-agent-model')).toHaveText(explicitA.model_id)
+  expect(fixture.writes[1]).toEqual({ operation_id: expect.any(String), expected_revision: 'revision-1',
+    setup_action: 'preserve', label: 'Research lead', name: expect.stringMatching(/^research-lead-/), description: '', role: 'worker',
+    instructions: 'Cite the evidence and note the filing date.' })
+  fixture.setCatalogOutage(false)
+  await page.reload()
+  await page.getByRole('button', { name: 'Edit agent' }).click()
+  await page.getByRole('button', { name: 'Change setup' }).click()
+  await confirmCodex(page)
+  await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByRole('button', { name: 'Review', exact: true }).click()
+  await expect(page.getByText('Account deferred · ' + explicitB.model_id, { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByTestId('saved-agent-model')).toHaveText(explicitB.model_id)
+  await expect(page.getByTestId('saved-instructions')).toHaveText('Cite the evidence and note the filing date.')
+  await expect(page).toHaveURL(profile)
+  expect(fixture.writes[2]).toMatchObject({ setup_action: 'change', expected_revision: 'revision-2',
+    expected_setup_id: explicitB.id, offer_version: 3, selection_version: 3 })
+  expect(fixture.local).toEqual([])
+})
+
+test('configured default and rollout pause retain the exact save request', async ({ page }) => {
+  const fixture = await install(page, { configured: 'default', paused: true, legacyAlternative: true })
+  await reviewNewAgent(page, 'Harness default')
+  await page.getByRole('button', { name: 'Save agent' }).click()
+  await expect(page.getByRole('alert')).toContainText(/paused/i)
+  expect(fixture.writes[0]).toMatchObject({ expected_setup_id: explicitA.id })
+  fixture.resumeWrites()
+  await page.getByRole('button', { name: 'Retry save' }).click()
+  await expect(page.getByTestId('saved-agent-model')).toHaveText('Harness default')
+  expect(fixture.writes[1]).toEqual(fixture.writes[0])
+  await page.getByRole('button', { name: 'Edit agent' }).click()
+  await page.getByRole('button', { name: 'Change setup' }).click()
+  await expect(page.getByRole('button', { name: /Choose · Codex/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Choose · Claude Code/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Keep saved setup' }).click()
+  await expect(page.getByLabel('Instructions', { exact: true })).toHaveValue('Verify citations.')
+})
+
+test('a lost create response can be recovered by reopening the agent from the roster', async ({ page }) => {
+  const fixture = await install(page, { configured: 'explicit', retry: true })
+  await reviewNewAgent(page, explicitA.model_id)
+  await page.getByRole('button', { name: 'Save agent' }).click()
+  await expect(page.getByRole('button', { name: 'Retry save' })).toBeVisible()
+  await page.goto(roster)
+  await page.getByRole('link', { name: /Research lead/ }).click()
+  await expect(page.getByTestId('saved-agent-model')).toHaveText(explicitA.model_id)
+  await expect(page.getByTestId('saved-instructions')).toHaveText('Verify citations.')
+  expect(fixture.writes).toHaveLength(1)
 })
 
 test('an organization owner can confirm a new setup inside an empty project', async ({ page }) => {

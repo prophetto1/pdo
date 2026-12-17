@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { ArrowLeft, ChevronRight, LockKeyhole } from 'lucide-react'
@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { ADMIN_AI_ROUTES, aiSettingsHref, aiSettingsOrigin } from '@/lib/admin-ai-routes'
 import {
-  agentBuildsKey, type AgentBuild, type AgentDraft, type AgentScope, type AgentSummary, type AgentWrite, saveAgentBuild,
+  agentBuildsKey, type AgentBuild, type AgentDraft, type AgentScope, type AgentSummary, type AgentWrite, saveAgentBuild, savedAgentModel,
 } from '@/lib/agent-builds-api'
 import { projectAgentsRoute } from '@/lib/app-routes'
 import { harnessCatalogKey, saveRuntimeSetup, type HarnessChoice, type ProjectRuntimeSetupSave } from '@/lib/harness-catalog-api'
@@ -29,14 +29,18 @@ type Props = {
   organizationChoices: HarnessChoice[]
   roster: AgentSummary[]
   original?: AgentBuild
+  setupStatus?: 'loading' | 'unavailable'
+  onRetrySetups?: () => void
   onSaved: (id: string) => void
   onCancel: () => void
 }
 
 const stages = ['Marketplace', 'Model provider', 'Harness and account', 'Name your agent', 'Role and instructions', 'Review']
 const roles = { worker: 'Worker', manager: 'Manager', principal: 'Principal' } as const
+const setupModel = (choice?: HarnessChoice) => choice?.setup
+  ? choice.setup.model_id ?? 'Harness default' : 'Model not recorded'
 
-export function HostedAgentBuilder({ scope, choices, organizationChoices, roster, original, onSaved, onCancel }: Props) {
+export function HostedAgentBuilder({ scope, choices, organizationChoices, roster, original, setupStatus, onRetrySetups, onSaved, onCancel }: Props) {
   const { account } = useAuth()
   const cache = useQueryClient()
   const [step, setStep] = useState(original ? 4 : 0)
@@ -50,27 +54,52 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
   const [error, setError] = useState('')
   const [unconfirmed, setUnconfirmed] = useState<AgentWrite>()
   const [modelId, setModelId] = useState<string | null>(null)
-  const [confirmed, setConfirmed] = useState(() => original && choices.find(item =>
-    item.enabled && item.harness_id === original.harness_id && item.provider_key === original.provider))
+  const [confirmed, setConfirmed] = useState<HarnessChoice>()
+  const [changingSetup, setChangingSetup] = useState(false)
   const setupAttempt = useRef<ProjectRuntimeSetupSave>(undefined)
   const saving = useRef(false)
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
+  const preserved = changingSetup ? undefined : original
   const match = (item: HarnessChoice) => item.harness_id === draft.harness_id && item.provider_key === draft.provider
   const projectChoice = choices.find(match)
   const offer = organizationChoices.find(match)
   const selected = projectChoice ?? offer ?? confirmed
   const canConfigure = Boolean(offer && (!offer.enabled || !offer.setup))
-  const optionRows = organizationChoices.length ? organizationChoices.map(item => choices.find(row =>
+  const availableChoices = organizationChoices.length ? organizationChoices.map(item => choices.find(row =>
     row.harness_id === item.harness_id && row.provider_key === item.provider_key) ?? { ...item, enabled: false }) : choices
+  const optionRows = original?.schema_version === 2 ? availableChoices.filter(item => item.setup ||
+    organizationChoices.some(row => row.harness_id === item.harness_id && row.provider_key === item.provider_key))
+    : availableChoices
   const providers = optionRows.filter(item => item.harness_id === draft.harness_id)
   const duplicate = roster.some(row => row.name === draft.name && row.agent_id !== original?.agent_id)
   const valid = /^[a-z][a-z0-9_-]{0,62}$/.test(draft.name)
   const named = draft.label.trim() && valid && !duplicate
   const runtimes = aiSettingsHref(ADMIN_AI_ROUTES.harnesses, aiSettingsOrigin(projectAgentsRoute(scope)))
-  const stage = step > 0 && (!selected || (step >= 3 && !confirmed)) ? 0 : step
+  const stage = preserved ? Math.max(step, 3) : (step > 0 && (!selected || (step >= 3 && !confirmed)) ? 0 : step)
   const go = (next: number) => { setError(''); setStep(next) }
   const patch = (change: Partial<AgentDraft>) => {
     setDraft(value => ({ ...value, ...change }))
     setError('')
+  }
+
+  function changeSetup() {
+    setupAttempt.current = undefined
+    setConfirmed(undefined)
+    setChangingSetup(true)
+    go(0)
+  }
+
+  function keepSavedSetup() {
+    if (!original) return
+    setupAttempt.current = undefined
+    setConfirmed(undefined)
+    setChangingSetup(false)
+    patch({ harness_id: original.harness_id, provider: original.provider })
+    go(4)
   }
 
   function choose(item: HarnessChoice) {
@@ -95,7 +124,12 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
     setError('')
     try {
       const choice = await saveRuntimeSetup(scope.organizationPublicId, scope.projectPublicId, selected, body)
+      if (!mounted.current) return
       setupAttempt.current = undefined
+      if (original?.schema_version === 2 && !choice.setup) {
+        setError('Choose a configured setup for this agent.')
+        return
+      }
       setConfirmed(choice)
       go(3)
       void cache.invalidateQueries({ queryKey: harnessCatalogKey(scope.organizationPublicId, account?.user.id) })
@@ -113,23 +147,35 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
   }
 
   async function save() {
-    if (saving.current || (!unconfirmed && (!confirmed || !named))) return
-    // A refreshed roster can now include our just-created agent. Recover the receipt
-    // using the original versions even if that setup is no longer offered.
-    const body = unconfirmed ?? {
-      ...draft, label: draft.label.trim(), selection_version: confirmed!.version,
-      offer_version: confirmed!.offer_version, operation_id: crypto.randomUUID(),
+    if (saving.current) return
+    let body = unconfirmed
+    if (!body) {
+      if (!named) return
+      const { harness_id, provider, ...fields } = draft
+      const profile = { ...fields, label: fields.label.trim(), operation_id: crypto.randomUUID() }
+      if (preserved) {
+        body = { ...profile, setup_action: 'preserve', expected_revision: preserved.revision_id }
+      } else {
+        if (!confirmed) return
+        const setup = {
+          ...profile, harness_id, provider, selection_version: confirmed.version, offer_version: confirmed.offer_version,
+          ...(confirmed.setup ? { expected_setup_id: confirmed.setup.id } : {}),
+        }
+        body = original ? { ...setup, setup_action: 'change', expected_revision: original.revision_id } : setup
+      }
     }
     saving.current = true
     setPending(true)
     setError('')
     try {
-      const receipt = await saveAgentBuild(scope, body, original)
+      const receipt = await saveAgentBuild(scope, body, original?.agent_id)
       await cache.invalidateQueries({ queryKey: agentBuildsKey(scope, account?.user.id) })
-      onSaved(receipt.agent_id)
+      if (mounted.current) onSaved(receipt.agent_id)
     } catch (e) {
+      if (!mounted.current) return
       if (!(e instanceof PdoApiError) || e.status >= 500 || e.status === 408 || e.status < 400) {
         setUnconfirmed(body)
+        if (e instanceof PdoApiError && e.code === 'agent_build.setup_writes_paused') setError(e.message)
         void cache.invalidateQueries({ queryKey: agentBuildsKey(scope, account?.user.id) })
         void cache.invalidateQueries({ queryKey: harnessCatalogKey(scope.organizationPublicId, account?.user.id) })
         return
@@ -137,8 +183,8 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
       setUnconfirmed(undefined)
       if (e instanceof PdoApiError && e.code === 'agent_build.setup_changed') {
         await cache.invalidateQueries({ queryKey: harnessCatalogKey(scope.organizationPublicId, account?.user.id) })
-        setConfirmed(undefined)
-        setStep(0)
+        if (!mounted.current) return
+        changeSetup()
       }
       if (e instanceof PdoApiError && e.code === 'agent_build.handle_taken') setStep(3)
       if (e instanceof PdoApiError && e.code === 'agent_build.stale') {
@@ -156,20 +202,25 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
   const problem = error && <p role="alert" className="text-sm text-destructive">{error}</p>
   if (unconfirmed) return <div className="mx-auto grid w-full max-w-2xl justify-items-start gap-4">
     <PageHeader title="Check your save" />
-    <p role="alert" className="text-sm">We couldn’t confirm the save for {unconfirmed.label}.
-      Retry the same request to finish saving or recover its receipt.</p>
+    <p role="alert" className="text-sm">{error || <>We couldn’t confirm the save for {unconfirmed.label}.
+      Retry the same request to finish saving or recover its receipt.</>}</p>
     <div className="flex gap-2">
       <Button size="sm" disabled={pending} onClick={() => void save()}>{pending ? 'Checking…' : 'Retry save'}</Button>
       {actions}
     </div>
   </div>
-  if (!stage || !selected) return <>
+  if (!stage || (!preserved && !selected)) return <>
     <PageHeader title={original ? 'Change setup' : 'New agent'} description="Choose a harness."
-      actions={actions} />
+      actions={<>{original && <Button type="button" variant="outline" size="sm" onClick={keepSavedSetup}>Keep saved setup</Button>}{actions}</>} />
     {problem}
-    {!selected && draft.harness_id && <p role="status" className="text-sm">
+    {setupStatus === 'loading' && <p role="status">Loading available setups…</p>}
+    {setupStatus === 'unavailable' && <div className="flex items-center gap-2">
+      <p role="alert">Couldn’t load available setups.</p>
+      <Button type="button" size="sm" variant="outline" onClick={onRetrySetups}>Try again</Button>
+    </div>}
+    {!setupStatus && !selected && draft.harness_id && <p role="status" className="text-sm">
       Your previous setup is unavailable. Your agent details are preserved.</p>}
-    {optionRows.length ? <HarnessGrid rows={optionRows} project choose canManage saving={undefined} onChange={choose} />
+    {setupStatus ? null : optionRows.length ? <HarnessGrid rows={optionRows} project choose canManage saving={undefined} onChange={choose} />
       : <div className="grid justify-items-start gap-3 rounded-lg border p-5 text-sm">
         <h2 className="font-medium">No setups selected</h2>
         <p className="text-muted-foreground">Choose a setup shared with this project in Runtimes.</p>
@@ -178,15 +229,16 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
   </>
   return <div className="mx-auto grid w-full min-w-0 max-w-2xl grid-cols-1 gap-5 wrap-anywhere" data-testid="agent-builder">
     <div className="flex items-center gap-3 border-b pb-3">
-      <AgentIcon icon={selected.icon} size={32} />
+      <AgentIcon icon={preserved?.harness_id ?? selected?.icon ?? draft.harness_id} size={32} />
       <span className="min-w-0 flex-1 truncate text-sm font-medium">
-        {selected.title} <span className="text-muted-foreground">· {selected.provider_label}</span>
+        {preserved ? preserved.harness_id : selected?.title}
+        <span className="text-muted-foreground"> · {preserved ? savedAgentModel(preserved) : selected?.provider_label}</span>
       </span>
-      <Button type="button" size="sm" disabled={pending} variant="ghost" onClick={() => go(0)}>Change setup</Button>
+      <Button type="button" size="sm" disabled={pending} variant="ghost" onClick={changeSetup}>Change setup</Button>
     </div>
     <PageHeader title={stages[stage]} eyebrow={'Step ' + stage + ' of 5'} actions={actions} />
     <fieldset className="grid min-w-0 grid-cols-1 gap-5" disabled={pending}>
-      {stage === 1 && <>
+      {stage === 1 && selected && <>
         <Field>
           <FieldLabel htmlFor="runtime-setup-provider">Provider</FieldLabel>
           {providers.length > 1 ? <Select value={selected.provider_key} onValueChange={value => {
@@ -206,12 +258,12 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
             setModelId(value)
           }} /> : <Field>
           <FieldLabel>Model</FieldLabel>
-          <FieldDescription>{selected.setup?.model_id ?? 'Harness default'}</FieldDescription>
+          <FieldDescription>{setupModel(selected)}</FieldDescription>
         </Field>}
       </>}
-      {stage === 2 && <div className="grid gap-2 rounded-lg border p-4 text-sm">
+      {stage === 2 && selected && <div className="grid gap-2 rounded-lg border p-4 text-sm">
         <h2 className="font-medium">{selected.title}</h2>
-        <p>{selected.provider_label} · {(canConfigure ? modelId : selected.setup?.model_id) ?? 'Harness default'}</p>
+        <p>{selected.provider_label} · {canConfigure ? modelId ?? 'Harness default' : setupModel(selected)}</p>
         <p className="leading-6 text-muted-foreground">You can connect an account before running this agent.</p>
       </div>}
       {stage === 3 && <AgentNameField value={draft} invalid={Boolean(draft.name) && !valid}
@@ -258,14 +310,14 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
             {draft.instructions || 'No instructions yet.'}</p>
         </div>
         <div className="grid gap-2 py-3 text-muted-foreground">
-          <span>Account deferred · {confirmed?.setup?.model_id ?? 'Harness default'}</span>
+          <span>Account deferred · {preserved ? savedAgentModel(preserved) : setupModel(confirmed)}</span>
           <span>Skills and other resources are managed separately.</span>
           <span className="inline-flex items-center gap-1.5"><LockKeyhole className="size-3.5" />Memory policy · Private</span>
         </div>
       </div>}
       {problem}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
-        <Button variant="ghost" size="sm" type="button" onClick={() => go(stage - 1)}><ArrowLeft />Back</Button>
+        <Button variant="ghost" size="sm" type="button" disabled={pending || (Boolean(preserved) && stage === 3)} onClick={() => go(stage - 1)}><ArrowLeft />Back</Button>
         {stage === 5
           ? <Button size="sm" type="button" disabled={!named || pending} onClick={() => void save()}>
             {pending ? 'Saving…' : original ? 'Save changes' : 'Save agent'}</Button>

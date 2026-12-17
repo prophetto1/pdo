@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { projectAgentCreateRoute, projectAgentDetailRoute, projectAgentsRoute } from '@/lib/app-routes'
 import {
-  type AgentBuild, type AgentScope, type AgentSummary, useAgentBuild, useAgentRoster,
+  type AgentBuild, type AgentScope, type AgentSummary, savedAgentModel, useAgentBuild, useAgentRoster,
 } from '@/lib/agent-builds-api'
 import { useHarnessCatalog, type HarnessChoice } from '@/lib/harness-catalog-api'
 import { AgentIcon } from './add-agent/marketplace/agent-icon'
@@ -101,20 +101,22 @@ export function HostedAgentForm({ scope, original, onCancel, onSaved }: {
   const catalog = useHarnessCatalog(scope.organizationPublicId, scope.projectPublicId)
   const organization = useHarnessCatalog(scope.organizationPublicId)
   const navigate = useNavigate()
-  if ((!roster.data && roster.isError) || (!catalog.data && catalog.isError)) return <Retry retry={() => {
+  if ((!roster.data && roster.isError) || (!original && !catalog.data && catalog.isError)) return <Retry retry={() => {
     void roster.refetch()
     void catalog.refetch()
   }} />
-  if (!roster.data || !catalog.data) return <p role="status">Loading project setups…</p>
-  if (!roster.data.can_manage || !catalog.data.can_manage) return <div className="grid justify-items-start gap-4">
+  if (!roster.data || (!original && !catalog.data)) return <p role="status">Loading project setups…</p>
+  if (!roster.data.can_manage || (!original && !catalog.data?.can_manage)) return <div className="grid justify-items-start gap-4">
     <p role="alert">Only project owners and editors can change agents.</p>
     <Button onClick={onCancel} variant="outline">Back</Button>
   </div>
-  if (!organization.data && !organization.isError) return <p role="status">Loading organization setups…</p>
-  if (organization.isError && !catalog.data.items.length) return <Retry retry={() => void organization.refetch()} />
+  if (!original && !organization.data && !organization.isError) return <p role="status">Loading organization setups…</p>
+  if (!original && organization.isError && !catalog.data?.items.length) return <Retry retry={() => void organization.refetch()} />
+  const setupStatus = catalog.data ? undefined : catalog.isError ? 'unavailable' : 'loading'
   return <HostedAgentBuilder
     key={[account?.user.id, scope.organizationPublicId, scope.projectPublicId, original?.agent_id].join('/')}
-    scope={scope} original={original} choices={catalog.data.items}
+    scope={scope} original={original} choices={catalog.data?.items ?? []}
+    setupStatus={setupStatus} onRetrySetups={() => { void catalog.refetch(); void organization.refetch() }}
     organizationChoices={organization.data?.can_manage ? organization.data.items : []}
     roster={roster.data.items} onCancel={onCancel} onSaved={agentId => {
       if (onSaved) onSaved()
@@ -124,11 +126,16 @@ export function HostedAgentForm({ scope, original, onCancel, onSaved }: {
 
 export function HostedAgentProfile({ scope, agentId }: { scope: AgentScope; agentId: string }) {
   const profile = useAgentBuild(scope, agentId)
+  const roster = useAgentRoster(scope)
   const catalog = useHarnessCatalog(scope.organizationPublicId, scope.projectPublicId)
   const [editing, setEditing] = useState<AgentBuild>()
   const agent = profile.data
   const pair = agent && setupFor(agent, catalog.data?.items)
-  if (editing) return <HostedAgentForm scope={scope} original={editing} onCancel={() => setEditing(undefined)}
+  const bindingAvailable = agent?.schema_version === 2
+    ? Boolean(pair?.enabled && pair.setup?.id === agent.runtime_setup.setup_id)
+    : Boolean(pair?.enabled)
+  if (editing?.agent_id === agentId && editing.organization_public_id === scope.organizationPublicId
+      && editing.project_public_id === scope.projectPublicId) return <HostedAgentForm scope={scope} original={editing} onCancel={() => setEditing(undefined)}
     onSaved={() => setEditing(undefined)} />
   return <>
     <Link className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
@@ -138,19 +145,23 @@ export function HostedAgentProfile({ scope, agentId }: { scope: AgentScope; agen
       : <>
         <PageHeader title={<span className="break-words">{agent.label}</span>}
           description={<span className="break-all">@{agent.name}</span>}
-          actions={catalog.data?.can_manage &&
+          actions={roster.data?.can_manage &&
             <Button size="sm" onClick={() => setEditing(agent)}><Pencil />Edit agent</Button>} />
         <PageSection className="grid min-w-0 gap-5 text-sm">
           <div className="flex min-w-0 items-center gap-3 border-y py-3">
             <AgentIcon icon={pair?.icon ?? agent.harness_id} size={36} />
             <div className="min-w-0">
-              <div className="font-medium">{setupText(agent, pair)}</div>
+              <div className="font-medium">{setupText(agent, agent.schema_version === 1 || bindingAvailable ? pair : undefined)}</div>
+              <div className="text-sm" data-testid="saved-agent-model">{savedAgentModel(agent)}</div>
               <div className="text-xs text-muted-foreground">Account setup deferred · Private memory policy</div>
             </div>
           </div>
-          {catalog.isError ? <Retry retry={() => void catalog.refetch()} />
-            : catalog.data && !pair?.enabled && <p role="status">This setup is no longer available.
-              Choose another setup before saving changes.</p>}
+          {catalog.isError ? <div className="flex items-center gap-2">
+            <p role="status">Couldn’t load available setups.</p>
+            <Button size="sm" variant="outline" onClick={() => void catalog.refetch()}>Try again</Button>
+          </div> : catalog.data && !bindingAvailable && <p role="status">
+            This saved choice is unavailable for new agent setup changes.
+          </p>}
           <div className="grid gap-1.5">
             <h2 className="font-medium capitalize">{agent.role}</h2>
             <p className="whitespace-pre-wrap break-words text-muted-foreground">

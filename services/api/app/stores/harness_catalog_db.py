@@ -6,7 +6,7 @@ import json
 from collections.abc import Callable
 from datetime import UTC, datetime
 from hashlib import sha256
-from uuid import UUID, uuid5
+from uuid import UUID
 
 from sqlalchemy import (
     Boolean, CheckConstraint, DateTime, ForeignKey, ForeignKeyConstraint, Integer,
@@ -20,7 +20,7 @@ from app.database import create_database_engine
 from app.harness_catalog import (
     CatalogChange, CatalogConflict, CatalogDenied, CatalogInvalidModel, CatalogItem, CatalogStorageUnavailable,
     HarnessCatalog, HarnessOption, ProjectCatalogChange, ProjectRuntimeSetupSave, RuntimeSetup, RuntimeSetupSave,
-    catalog_options,
+    catalog_options, runtime_setup_id,
 )
 from app.object_storage import R2ObjectStorage
 from app.stores.base import Base
@@ -142,8 +142,8 @@ def _write_choice(choice: _Choice, version: int, actor: UUID, operation: UUID, e
     choice.updated_at = datetime.now(UTC)
 
 
-def _verify_setup(ctx: Context, option: HarnessOption, setup: RuntimeSetup,
-                  get_storage: Callable[[], R2ObjectStorage], *, publish: bool) -> None:
+def verify_runtime_setup(ctx: Context, option: HarnessOption, setup: RuntimeSetup,
+                         get_storage: Callable[[], R2ObjectStorage], *, publish: bool) -> None:
     content = json.dumps({
         "schema_version": 1, "organization_id": ctx.organization_id, "setup_id": str(setup.id),
         "harness_id": option.harness_id, "provider_key": option.provider_key, "model_id": setup.model_id,
@@ -249,8 +249,10 @@ class HarnessCatalogStore:
         fingerprint = sha256(change.model_dump_json().encode()).hexdigest()
         requested = None
         if configuration is not None:
-            identity = json.dumps([option.harness_id, option.provider_key, configuration.model_id])
-            requested = RuntimeSetup(id=uuid5(org, identity), model_id=configuration.model_id)
+            requested = RuntimeSetup(
+                id=runtime_setup_id(org, option.harness_id, option.provider_key, configuration.model_id),
+                model_id=configuration.model_id,
+            )
         expected = (change.expected_selection_version if isinstance(change, ProjectRuntimeSetupSave)
                     else change.expected_offer_version)
 
@@ -290,7 +292,7 @@ class HarnessCatalogStore:
         if publish and requested and requested.model_id is not None and not validate_model(option.provider_key, requested.model_id):
             raise CatalogInvalidModel
         if setup is not None:
-            _verify_setup(ctx, option, setup, get_storage, publish=publish)
+            verify_runtime_setup(ctx, option, setup, get_storage, publish=publish)
 
         with self._sessions.begin() as session:
             offer, selection, confirmed, replay = check(session)

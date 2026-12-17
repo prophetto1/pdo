@@ -35,6 +35,7 @@ _ERRORS = {
     "operation_reused": (409, "This save request already belongs to another change."),
     "conflict": (409, "The project changed. Check the roster and try again."),
     "storage_unavailable": (503, "Cloud storage is unavailable. Please retry."),
+    "setup_writes_paused": (503, "Saving agents with a confirmed setup is temporarily paused. Please retry."),
     "invalid_build": (503, "The saved definition could not be verified. No unverified version was opened."),
     "unavailable": (503, "The database could not confirm this request. Please retry."),
 }
@@ -103,4 +104,4 @@ def read_build(request: Request, agent_public_id: str, ctx: ProjectContext = Dep
 def edit_build(request: Request, agent_public_id: str, change: EditAgentBuild,
                ctx: ProjectContext = Depends(resolve_project_context),
                store: AgentBuildStore = Depends(_store)) -> AgentBuildReceipt:
-    return store.save(ctx, change, lambda: object_storage_for_request(request), agent_public_id)
+    return store.save(ctx, change.root, lambda: object_storage_for_request(request), agent_public_id)

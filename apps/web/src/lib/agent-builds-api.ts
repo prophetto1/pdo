@@ -12,23 +12,49 @@ export type AgentSummary = AgentReceipt & {
   description: string
 }
 export type AgentRoster = { items: AgentSummary[]; can_manage: boolean }
-export type AgentDraft = Omit<AgentSummary, keyof AgentReceipt> & {
+export type AgentProfileDraft = Omit<AgentSummary, keyof AgentReceipt | 'harness_id' | 'provider'> & {
   role: 'worker' | 'manager' | 'principal'
   instructions: string
 }
-export type AgentBuild = AgentDraft & AgentReceipt & {
-  schema_version: 1
+export type AgentDraft = AgentProfileDraft & Pick<AgentSummary, 'harness_id' | 'provider'>
+type AgentBuildBase = AgentDraft & AgentReceipt & {
   organization_public_id: string
   project_public_id: string
   connection_id: null
-  model_preference: { mode: 'harness_default' }
   memory: { scope: 'private' }
-  resources: Record<'skills' | 'hooks' | 'plugins' | 'knowledge' | 'connectors', []>
+  resources: Record<'skills' | 'hooks' | 'knowledge' | 'plugins' | 'connectors', []>
 }
-export type AgentWrite = AgentDraft & {
+export type AgentBuild = AgentBuildBase & (
+  { schema_version: 1; model_preference: { mode: 'harness_default' } } |
+  {
+    schema_version: 2
+    runtime_setup: {
+      setup_id: string
+      offer_version: number
+      selection_version: number
+      update_policy: 'pinned'
+    }
+    model_preference: { mode: 'harness_default' } | { mode: 'explicit'; model_id: string }
+  }
+)
+type AgentSetupWrite = AgentDraft & {
   operation_id: string
   selection_version: number
   offer_version: number
+  expected_setup_id?: string
+}
+export type AgentWrite = AgentSetupWrite | (AgentSetupWrite & {
+  setup_action: 'change'
+  expected_revision: string
+}) | (AgentProfileDraft & {
+  operation_id: string
+  setup_action: 'preserve'
+  expected_revision: string
+})
+
+export function savedAgentModel(agent: AgentBuild) {
+  if (agent.schema_version === 1) return 'Model not recorded'
+  return agent.model_preference.mode === 'explicit' ? agent.model_preference.model_id : 'Harness default'
 }
 
 export function hostedAgentPages() {
@@ -67,9 +93,9 @@ export function useAgentBuild(scope: AgentScope, agentId: string) {
   })
 }
 
-export function saveAgentBuild(scope: AgentScope, body: AgentWrite, original?: AgentReceipt) {
-  return pdoJson<AgentReceipt>(path(scope, original?.agent_id), {
-    method: original ? 'PUT' : 'POST',
-    body: JSON.stringify(original ? { ...body, expected_revision: original.revision_id } : body),
+export function saveAgentBuild(scope: AgentScope, body: AgentWrite, agentId?: string) {
+  return pdoJson<AgentReceipt>(path(scope, agentId), {
+    method: agentId ? 'PUT' : 'POST',
+    body: JSON.stringify(body),
   })
 }

@@ -4,7 +4,7 @@ from hashlib import sha256
 from io import BytesIO
 import json
 from types import SimpleNamespace
-from uuid import UUID, uuid4
+from uuid import UUID, NAMESPACE_URL, uuid4, uuid5
 
 from botocore.exceptions import ClientError
 from fastapi.testclient import TestClient
@@ -97,7 +97,175 @@ def create(x):
     return path, saved.json()
 
 
-def test_changed_organization_setup_requires_new_project_confirmation(x):
+def select_model(x, model, *, offer=1, selection=1):
+    x.app.state.provider_catalog_service = SimpleNamespace(get_llm_model=lambda *_: SimpleNamespace(status="active"))
+    saved = x.client.put(x.organization + CODEX + "/setup", json=runtime_setup(offer=offer, model=model))
+    assert saved.status_code == 200, saved.text
+    chosen = x.client.put(x.first + CODEX + "/setup", json=runtime_setup(
+        offer=offer + 1, selection=selection, reuse=True,
+    ))
+    assert chosen.status_code == 200, chosen.text
+    return chosen.json()
+
+
+def test_confirmed_model_is_in_the_saved_revision(x, monkeypatch):
+    monkeypatch.setenv("PDO_AGENT_BUILD_V2_WRITES", "1")
+    selected = select_model(x, "confirmed-model")
+    # Older Create callers can still use the confirmed scoped selection.
+    res = x.client.post(x.builds, json=payload(offer_version=2, selection_version=2))
+    assert res.status_code == 201, res.text
+    receipt = res.json()
+    path = x.root + "/" + receipt["agent_id"] + "/build"
+    reopened = signed_in(x.app, x.owner).get(path)
+    assert reopened.status_code == 200, reopened.text
+    saved = reopened.json()
+    assert saved["schema_version"] == 2
+    assert saved["runtime_setup"] == {
+        "setup_id": selected["setup"]["id"], "offer_version": 2,
+        "selection_version": 2, "update_policy": "pinned",
+    }
+    assert saved["model_preference"] == {"mode": "explicit", "model_id": "confirmed-model"}
+    raw = next(body for key, body in x.bucket.objects.items() if key.endswith("/agent.json"))
+    assert json.loads(raw) == saved
+
+
+def test_profile_edit_preserves_binding_until_explicit_change(x, postgres_db, monkeypatch):
+    monkeypatch.setenv("PDO_AGENT_BUILD_V2_WRITES", "1")
+    first_setup = select_model(x, "model-a")
+    original = payload(offer_version=2, selection_version=2, expected_setup_id=first_setup["setup"]["id"])
+    created = x.client.post(x.builds, json=original)
+    assert created.status_code == 201, created.text
+    path = x.root + "/" + created.json()["agent_id"] + "/build"
+    original_doc = x.client.get(path).json()
+    second_setup = select_model(x, "model-b", offer=2, selection=2)
+    signed_in_again = signed_in(x.app, x.owner)
+    assert signed_in_again.get(path).json() == original_doc
+    first_setup_key = next(key for key in x.bucket.objects if first_setup["setup"]["id"] in key)
+    del x.bucket.objects[first_setup_key]  # A historical definition needs its own bytes only.
+    profile = {k: v for k, v in original.items() if k in {"name", "label", "description", "role", "instructions"}}
+    edit = {**profile, "setup_action": "preserve", "operation_id": str(uuid4()),
+            "expected_revision": original_doc["revision_id"], "instructions": "Review two sources."}
+    viewer = member(x, "member", "viewer")
+    assert viewer.put(path, json=edit).status_code == 403
+    for forbidden in ({"expected_setup_id": second_setup["setup"]["id"]}, {"runtime_setup": {}}, {"model_id": "model-b"}):
+        assert x.client.put(path, json={**edit, **forbidden}).status_code == 422
+    kept = signed_in_again.put(path, json=edit)
+    assert kept.status_code == 200, kept.text
+    retained_doc = x.client.get(path).json()
+    assert retained_doc["runtime_setup"] == original_doc["runtime_setup"]
+    assert retained_doc["model_preference"] == original_doc["model_preference"]
+    assert retained_doc["instructions"] == edit["instructions"]
+    assert x.client.put(path, json={**edit, "operation_id": str(uuid4())}).json()["detail"]["code"] == "agent_build.stale"
+
+    change_setup = {
+        **payload(offer_version=3, selection_version=3, instructions=edit["instructions"]),
+        "expected_revision": kept.json()["revision_id"], "setup_action": "change",
+        "expected_setup_id": second_setup["setup"]["id"],
+    }
+    updated = x.client.put(path, json=change_setup)
+    assert updated.status_code == 200, updated.text
+    current = signed_in_again.get(path).json()
+    assert current["agent_id"] == original_doc["agent_id"]
+    assert current["runtime_setup"]["setup_id"] == second_setup["setup"]["id"]
+    assert current["model_preference"] == {"mode": "explicit", "model_id": "model-b"}
+
+    monkeypatch.delenv("PDO_AGENT_BUILD_V2_WRITES")
+    assert x.client.put(x.organization + CODEX, json=change(3, False)).is_success
+    assert signed_in_again.get(path).json() == current
+    assert signed_in_again.post(x.builds, json=original).json() == created.json()
+    assert signed_in_again.put(path, json=edit).json() == kept.json()
+    assert signed_in_again.put(path, json=change_setup).json() == updated.json()
+    assert viewer.put(path, json=edit).status_code == 403
+    denied = x.client.put(path, json={**edit, "operation_id": str(uuid4()), "expected_revision": current["revision_id"]})
+    assert denied.status_code == 503 and denied.json()["detail"]["code"] == "agent_build.setup_writes_paused"
+    changed_replay = signed_in_again.put(path, json={**edit, "instructions": "Different request."})
+    assert changed_replay.status_code == 409 and changed_replay.json()["detail"]["code"] == "agent_build.operation_reused"
+
+    with postgres_db.connect() as db:
+        row = db.execute(select(AgentDefinition)).mappings().one()
+        assert row["model"] is None and row["public_id"] == current["agent_id"]
+        revisions = db.execute(select(AgentDefinitionRevision).order_by(AgentDefinitionRevision.saved_at)).mappings().all()
+    assert len(revisions) == 3
+    assert [rev["schema_version"] for rev in revisions] == [2, 2, 2]
+    assert [rev["previous_revision_id"] for rev in revisions] == [None, revisions[0]["revision_id"], revisions[1]["revision_id"]]
+    for row, doc in zip(revisions, [original_doc, retained_doc, current], strict=True):
+        content = x.bucket.objects[row["object_key"]]
+        assert sha256(content).hexdigest() == row["content_sha256"]
+        assert json.loads(content) == doc
+
+
+def test_configured_setup_requires_exact_confirmation_and_verified_storage(x, monkeypatch):
+    monkeypatch.delenv("PDO_AGENT_BUILD_V2_WRITES", raising=False)
+    first = select_model(x, None)
+    selected_id = first["setup"]["id"]
+    body = payload(offer_version=2, selection_version=2, expected_setup_id=selected_id)
+    paused = x.client.post(x.builds, json=body)
+    assert paused.status_code == 503 and paused.json()["detail"]["code"] == "agent_build.setup_writes_paused"
+    assert x.bucket.attempts == 0
+
+    monkeypatch.setenv("PDO_AGENT_BUILD_V2_WRITES", "true")
+    assert x.client.post(x.builds, json={**body, "expected_setup_id": None}).status_code == 422
+    assert x.client.post(x.builds, json={**body, "expected_setup_id": str(uuid4())}).status_code == 409
+    # A withdrawal and re-offer of the same setup ID requires a fresh selection.
+    assert x.client.put(x.organization + CODEX, json=change(2, False)).is_success
+    same_setup = x.client.put(x.organization + CODEX + "/setup", json=runtime_setup(offer=3, model=None))
+    assert same_setup.status_code == 200 and same_setup.json()["setup"]["id"] == selected_id
+    changed = x.client.post(x.builds, json={**body, "offer_version": 4})
+    assert changed.status_code == 409 and changed.json()["detail"]["code"] == "agent_build.setup_changed"
+    confirmed = x.client.put(x.first + CODEX + "/setup", json=runtime_setup(offer=4, selection=2, reuse=True))
+    assert confirmed.status_code == 200, confirmed.text
+    body.update(offer_version=4, selection_version=3)
+    setup_key = next(key for key in x.bucket.objects if key.endswith("/setup.json"))
+    setup_bytes = x.bucket.objects[setup_key]
+    x.bucket.objects[setup_key] = b"{}"
+    unavailable = x.client.post(x.builds, json=body)
+    assert unavailable.status_code == 503 and unavailable.json()["detail"]["code"] == "agent_build.storage_unavailable"
+    assert x.bucket.attempts == 0
+    x.bucket.objects[setup_key] = setup_bytes
+    created = x.client.post(x.builds, json=body)
+    assert created.status_code == 201, created.text
+    path = x.root + "/" + created.json()["agent_id"] + "/build"
+    saved = x.client.get(path).json()
+    assert saved["model_preference"] == {"mode": "harness_default"}
+    edit = {**body, "operation_id": str(uuid4()), "expected_revision": saved["revision_id"]}
+    assert x.client.put(path, json=edit).status_code == 409
+    assert x.client.put(path, json={**edit, "setup_action": "change", "expected_setup_id": None}).status_code == 422
+    assert x.client.put(path, json={**edit, "setup_action": "change"}).status_code == 200
+
+    bad_key = next(key for key in x.bucket.objects if key.endswith("/agent.json") and saved["revision_id"] not in key)
+    x.bucket.objects[bad_key] += b" " * 300000
+    refused = x.client.get(path)
+    assert refused.status_code == 503 and refused.json()["detail"]["code"] == "agent_build.invalid_build"
+    assert x.client.post(x.builds, json=body).json() == created.json()
+
+
+def test_legacy_fingerprint_and_preserve_work_with_v2_writes_off(x, monkeypatch):
+    monkeypatch.delenv("PDO_AGENT_BUILD_V2_WRITES", raising=False)
+    body = payload()
+    created = x.client.post(x.builds, json=body)
+    assert created.status_code == 201, created.text
+    receipt = created.json()
+    path = x.root + "/" + receipt["agent_id"] + "/build"
+    base = x.client.get(path).json()
+    original_encoding = dict(sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    key = sha256(json.dumps({
+        "organization": x.org["id"], "project": x.project["id"], "actor": x.owner["id"], "operation": body["operation_id"],
+    }, **original_encoding).encode()).hexdigest()
+    fingerprint = sha256(json.dumps({"target": None, "change": body}, **original_encoding).encode()).hexdigest()
+    assert receipt["revision_id"] == str(uuid5(NAMESPACE_URL, f"pdo:agent-build:{key}:{fingerprint}"))
+    assert set(base["model_preference"]) == {"mode"} and "runtime_setup" not in base
+    assert x.client.put(x.organization + CODEX, json=change(1, False)).is_success
+    preserve = {k: v for k, v in body.items() if k in {"name", "label", "description", "role", "instructions"}}
+    preserve.update(setup_action="preserve", expected_revision=base["revision_id"],
+                    operation_id=str(uuid4()), instructions="Keep the legacy definition.")
+    edited = x.client.put(path, json=preserve)
+    assert edited.status_code == 200, edited.text
+    assert x.client.get(path).json()["schema_version"] == 1
+    assert x.client.post(x.builds, json=body).json() == receipt
+
+
+def test_changed_organization_setup_requires_new_project_confirmation(x, monkeypatch):
+    monkeypatch.setenv("PDO_AGENT_BUILD_V2_WRITES", "1")
     x.app.state.provider_catalog_service = SimpleNamespace(get_llm_model=lambda *_: SimpleNamespace(status="active"))
     org_setup = x.organization + CODEX + "/setup"
     project_setup = x.first + CODEX + "/setup"

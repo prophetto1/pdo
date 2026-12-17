@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 from functools import lru_cache
+import json
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 
@@ -60,6 +61,10 @@ class ProjectRuntimeSetupSave(RuntimeSetupSave):
 
 class RuntimeSetup(RuntimeSetupDraft):
     id: UUID
+
+
+def runtime_setup_id(organization_id: UUID, harness_id: str, provider: str, model_id: str | None) -> UUID:
+    return uuid5(organization_id, json.dumps([harness_id, provider, model_id]))
 
 
 class HarnessOption(BaseModel, frozen=True):
