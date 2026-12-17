@@ -96,6 +96,10 @@ function PdoWorkspaceTabsProvider({ children }: { children: ReactNode }) {
 
   function canNavigate() {
     if (pending) return false
+    // The address can change while React is still rendering the previous project.
+    const address = matches(PROJECT.projectRoot, window.location.pathname)?.params
+    if (route && (address?.organizationPublicId !== route.project.organizationPublicId
+      || address?.projectPublicId !== route.project.projectPublicId)) return false
     const uploading = matchPath(PROJECT.projectFiles, location.pathname)
       && new URLSearchParams(location.search).get('action') === 'upload'
     if (matchPath(PROJECT.agentsNew, location.pathname) || uploading) {
