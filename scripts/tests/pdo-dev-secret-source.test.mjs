@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { PDO_DEV_VAULT_CA_PATH, PDO_DEV_VAULT_ORIGIN, PdoDevVaultFailure } from '../lib/pdo-dev-infisical.mjs';
 import {
   PDO_DEV_DATABASE_SOURCE_ENV,
+  decodeSopsExtractedScalar,
+  defaultDecryptSopsField,
   legacyDatabaseUrl,
   resolveOrdinaryDevDatabase,
   sanitizeDevChildEnv,
@@ -378,6 +380,147 @@ test('sanitizeDevChildEnv strips all bootstrap/credential/SOPS/PG keys only in n
     assert.equal(result.UNRELATED, 'keep-me');
   }
   assert.throws(() => sanitizeDevChildEnv(input, 'unknown'), /dev_database_source_invalid/);
+});
+
+test('default SOPS decoder accepts raw scalar and quoted JSON scalar with line-ending normalization only', () => {
+  const raw = syntheticDirect;
+  assert.equal(decodeSopsExtractedScalar(raw), raw);
+  assert.equal(decodeSopsExtractedScalar(raw + '\n'), raw);
+  assert.equal(decodeSopsExtractedScalar(raw + '\r\n'), raw);
+  assert.equal(decodeSopsExtractedScalar(JSON.stringify(raw) + '\n'), raw);
+  assert.equal(decodeSopsExtractedScalar(JSON.stringify(raw) + '\r\n'), raw);
+  const quotedPassword = 'postgresql://pdo_dev_app:p%22%5Cq@db.sziabjtbrpduyuydcfog.supabase.co:5432/postgres?sslmode=require&channel_binding=require';
+  assert.equal(decodeSopsExtractedScalar(JSON.stringify(quotedPassword)), quotedPassword);
+  assert.equal(decodeSopsExtractedScalar(raw + ' \n'), raw + ' ');
+
+  const secretMarker = 'SYNTHETIC_SOPS_OUTPUT_SECRET_123';
+  for (const bad of [
+    '',
+    '\n',
+    '\r\n',
+    '   \n',
+    '\t\n',
+    `${raw}\n${raw}\n`,
+    `"${secretMarker}`,
+    `"${secretMarker}\\q"`,
+    JSON.stringify({ value: secretMarker }),
+    JSON.stringify([secretMarker]),
+    `${secretMarker}\u0000suffix\n`,
+    JSON.stringify(`${secretMarker}\nsecond-line`),
+    null,
+    undefined,
+    42,
+    Buffer.from(secretMarker),
+  ]) {
+    assert.throws(
+      () => decodeSopsExtractedScalar(bad),
+      error => error.code === 'dev_database_sops_failed'
+        && error.message === 'dev_database_sops_failed'
+        && !String(error).includes(secretMarker),
+    );
+  }
+});
+
+test('actual defaultDecryptSopsField contract runs the pinned SOPS command and decodes raw or quoted scalar safely', () => {
+  const raw = syntheticDirect;
+  for (const [stdout, expected] of [
+    [raw + '\n', raw],
+    [raw + '\r\n', raw],
+    [raw, raw],
+    [JSON.stringify(raw) + '\n', raw],
+  ]) {
+    const calls = [];
+    const value = defaultDecryptSopsField({
+      spawnSync: (program, args, options) => {
+        calls.push({ program, args, options });
+        return { status: 0, stdout, stderr: 'ignored synthetic stderr' };
+      },
+    });
+    assert.equal(value, expected);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].program, 'sops');
+    assert.deepEqual(calls[0].args.slice(0, 5), [
+      'decrypt', '--output-type', 'json', '--extract', '["PDO_DEV_DATABASE_URL"]',
+    ]);
+    assert.equal(calls[0].args[5].endsWith(path.join('secrets', 'dev', 'pdo-supabase.yaml')), true);
+    assert.equal(calls[0].options.windowsHide, true);
+    assert.equal(calls[0].options.encoding, 'utf8');
+    assert.equal(calls[0].options.maxBuffer, 1024 * 1024);
+    assert.equal(calls[0].options.timeout, 15000);
+    assert.equal(Object.hasOwn(calls[0].options, 'shell'), false);
+  }
+
+  const secretMarker = 'SYNTHETIC_SOPS_FAILURE_SECRET_456';
+  for (const result of [
+    null,
+    { status: 1, stdout: secretMarker, stderr: secretMarker },
+    { status: 0, stdout: '' },
+    { status: 0, stdout: `   \n${secretMarker}` },
+    { status: 0, stdout: Buffer.from(secretMarker) },
+    { status: 0, stdout: `{"value":"${secretMarker}"}\n` },
+    { status: 0, stdout: `"${secretMarker}\n` },
+    { status: 0, stdout: `${secretMarker}\n`, error: new Error(secretMarker) },
+  ]) {
+    assert.throws(
+      () => defaultDecryptSopsField({ spawnSync: () => result }),
+      error => error.code === 'dev_database_sops_failed'
+        && error.message === 'dev_database_sops_failed'
+        && !String(error).includes(secretMarker),
+    );
+  }
+  assert.throws(
+    () => defaultDecryptSopsField({ spawnSync: () => { throw new Error(secretMarker); } }),
+    error => error.code === 'dev_database_sops_failed'
+      && error.message === 'dev_database_sops_failed'
+      && !String(error).includes(secretMarker),
+  );
+});
+
+test('sops resolver uses the actual default decoder for raw/quoted scalars and strict canonical URL validation after decoding', async () => {
+  for (const stdout of [syntheticDirect + '\r\n', syntheticDirect + '\n', JSON.stringify(syntheticDirect) + '\n']) {
+    const order = [];
+    const parsedValues = [];
+    const result = await resolveOrdinaryDevDatabase({
+      env: { [PDO_DEV_DATABASE_SOURCE_ENV]: 'sops' },
+      deps: {
+        spawnSync: () => {
+          order.push('spawnSync');
+          return { status: 0, stdout, stderr: 'ignored synthetic stderr' };
+        },
+        parseDirectUrl: (value) => {
+          order.push('parse');
+          parsedValues.push(value);
+          return fakeParse(value);
+        },
+        deriveVerifyFullUrl: (parsed) => {
+          order.push('derive');
+          return fakeDerive(parsed);
+        },
+      },
+    });
+    assert.deepEqual(order, ['spawnSync', 'parse', 'derive']);
+    assert.deepEqual(parsedValues, [syntheticDirect]);
+    assert.deepEqual(result, { url: syntheticDerived.url, mode: 'sops', safe: syntheticDerived.safe });
+  }
+
+  for (const stdout of [
+    'not-a-canonical-pdo-url\n',
+    `${syntheticDirect} \n`,
+    '\n',
+    `"${syntheticDirect}\n`,
+    `{"value":"${syntheticDirect}"}\n`,
+  ]) {
+    await assert.rejects(
+      () => resolveOrdinaryDevDatabase({
+        env: { [PDO_DEV_DATABASE_SOURCE_ENV]: 'sops' },
+        deps: { spawnSync: () => ({ status: 0, stdout, stderr: 'ignored synthetic stderr' }) },
+      }),
+      error => error.code === 'dev_database_sops_failed'
+        && error.message === 'dev_database_sops_failed'
+        && !String(error).includes(syntheticDirect)
+        && !String(error).includes('SYNTHETIC_DIRECT_PASSWORD'),
+    );
+  }
 });
 
 test('source contains required SOPS commands and contains no raw-output error paths or logs', () => {

@@ -153,10 +153,39 @@ function defaultReadBootstrap(bootstrapPath) {
   return parsed;
 }
 
-function defaultDecryptSopsField() {
+export function decodeSopsExtractedScalar(output) {
+  if (typeof output !== 'string') fail('dev_database_sops_failed');
+  const text = output.replace(/\r?\n$/, '');
+  if (text === ''
+    || text.trim() === ''
+    || text.includes('\n')
+    || text.includes('\r')
+    || /[\u0000-\u001f\u007f]/.test(text)) {
+    fail('dev_database_sops_failed');
+  }
+  if (text.startsWith('"')) {
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      fail('dev_database_sops_failed');
+    }
+    if (typeof parsed !== 'string'
+      || parsed === ''
+      || /[\u0000-\u001f\u007f\r\n]/.test(parsed)) {
+      fail('dev_database_sops_failed');
+    }
+    return parsed;
+  }
+  if (text.startsWith('{') || text.startsWith('[')) fail('dev_database_sops_failed');
+  return text;
+}
+
+export function defaultDecryptSopsField(deps = {}) {
   let result;
   try {
-    result = spawnSync('sops', [
+    const run = deps.spawnSync ?? spawnSync;
+    result = run('sops', [
       'decrypt',
       '--output-type',
       'json',
@@ -173,17 +202,10 @@ function defaultDecryptSopsField() {
   } catch {
     fail('dev_database_sops_failed');
   }
-  if (!result || result.error || result.status !== 0 || typeof result.stdout !== 'string' || result.stdout.trim() === '') {
+  if (!result || result.error || result.status !== 0 || typeof result.stdout !== 'string') {
     fail('dev_database_sops_failed');
   }
-  let parsed;
-  try {
-    parsed = JSON.parse(result.stdout);
-  } catch {
-    fail('dev_database_sops_failed');
-  }
-  if (typeof parsed !== 'string' || parsed.trim() === '') fail('dev_database_sops_failed');
-  return parsed;
+  return decodeSopsExtractedScalar(result.stdout);
 }
 
 function mapVaultFailure(error) {
@@ -241,7 +263,7 @@ async function resolveInfisical(env, deps) {
 
 async function resolveSops(env, deps) {
   try {
-    const decryptSopsField = deps.decryptSopsField ?? defaultDecryptSopsField;
+    const decryptSopsField = deps.decryptSopsField ?? (() => defaultDecryptSopsField(deps));
     const directUrl = await decryptSopsField();
     const derived = parseAndDerive(directUrl, deps, 'dev_database_sops_failed');
     return { url: derived.url, mode: 'sops', safe: derived.safe };
