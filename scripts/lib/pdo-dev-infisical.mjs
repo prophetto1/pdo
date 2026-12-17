@@ -6,7 +6,7 @@ import { normalizeX509Sha256 } from './pdo-dev-database-target.mjs';
 
 export { normalizeX509Sha256 };
 
-export const PDO_DEV_SECRET_NAME = 'PDO_DE..._URL';
+export const PDO_DEV_SECRET_NAME = 'PDO_DEV_DATABASE_URL';
 export const PDO_VAULT_CA_FINGERPRINT256 = 'fdaf613a5de897e948b83aa465ff99caf3f7cceb4c1d65ed454b6ed29b3326d0';
 export const PDO_DEV_VAULT_CA_PATH = path.join(
   process.env.LOCALAPPDATA ?? '',

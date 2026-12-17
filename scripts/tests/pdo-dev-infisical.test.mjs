@@ -71,6 +71,7 @@ function successRequest(calls) {
 }
 
 test('verifies pinned vault CA with synthetic X509 and rejects malformed, wrong, bundled, or unreadable CA', () => {
+  assert.equal(PDO_DEV_SECRET_NAME, 'PDO_DEV_DATABASE_URL');
   const fingerprint = colonPin;
   class Certificate {
     constructor() {
@@ -181,6 +182,8 @@ test('uses one deadline signal and maps status, response-shape, network, timeout
     [() => ({ statusCode: 200, body: Buffer.from('x'.repeat(256 * 1024 + 1)) }), 'vault_entry_invalid'],
     [() => { throw new DOMException('The operation was aborted.', 'TimeoutError'); }, 'vault_unavailable'],
     [() => { throw Object.assign(new Error('network'), { code: 'ECONNREFUSED' }); }, 'vault_unavailable'],
+    [() => { throw Object.assign(new Error('tls'), { code: 'DEPTH_ZERO_SELF_SIGNED_CERT' }); }, 'vault_unavailable'],
+    [() => { throw Object.assign(new Error('tls'), { code: 'ERR_TLS_CERT_ALTNAME_INVALID' }); }, 'vault_unavailable'],
   ];
   for (const [failure, code] of failures) {
     let call = 0;
@@ -322,6 +325,30 @@ test('transport preflight checks /api/status only with pinned CA and does not fe
     error => error instanceof PdoDevVaultFailure && error.code === 'vault_configuration_invalid',
   );
   assert.equal(transportRequests, 0);
+});
+
+test('the shared eight-second deadline abort maps delayed login or secret to vault_unavailable without hanging', { timeout: 25000 }, async () => {
+  for (const delayedPath of ['/api/v1/auth/universal-auth/login', `/api/v4/secrets/${PDO_DEV_SECRET_NAME}`]) {
+    const request = (url, options) => new Promise((resolve, reject) => {
+      if (url.pathname === '/api/v1/auth/universal-auth/login' && delayedPath !== url.pathname) {
+        resolve(loginResponse());
+        return;
+      }
+      if (url.pathname.includes('/secrets/') && delayedPath !== url.pathname) {
+        resolve(secretResponse());
+        return;
+      }
+      options.signal.addEventListener('abort', () => {
+        reject(new DOMException('The operation was aborted.', 'TimeoutError'));
+      }, { once: true });
+    });
+    const started = Date.now();
+    await assert.rejects(
+      () => readPdoDevDatabaseUrl(config, ca({ request })),
+      error => error instanceof PdoDevVaultFailure && error.code === 'vault_unavailable',
+    );
+    assert.ok(Date.now() - started >= 7900);
+  }
 });
 
 test('source uses pinned TLS options, bounded response size, timeout, and forbidden insecure flags absent', () => {
