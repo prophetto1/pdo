@@ -1,85 +1,90 @@
 #!/usr/bin/env node
 import { spawn, spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { pdoApiUvEnvironmentPath } from '../lib/pdo-api-uv-env.mjs';
-import { PDO_PORTS, localApiUrl, localOtelHttpTracesUrl } from '../lib/pdo-dev-ports.mjs';
-import { startApiBeforeWeb } from '../lib/pdo-dev-startup.mjs';
+import { PDO_PORTS } from '../lib/pdo-dev-ports.mjs';
+import {
+  PDO_DEV_MISSING_DATABASE_MESSAGE,
+  PDO_DEV_READONLY_VERIFY_FILE_ENV,
+  dispatchPdoDevLaunch,
+  pdoDevLaunchSpecs,
+  preparePdoDevLaunch,
+  readReadonlyVerificationReceipt,
+} from '../lib/pdo-dev-launch.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const apiRoot = path.join(repoRoot, 'services', 'api');
-const tokenFromEnv = (process.env.PDO_SESSION_TOKEN ?? '').trim();
-const sessionToken = tokenFromEnv || randomBytes(32).toString('hex');
-const tokenSource = tokenFromEnv ? 'environment' : 'generated in-memory';
-const databaseUrl = (
-  process.env.PDO_DATABASE_URL ??
-  process.env.PDO_DEV_DATABASE_URL ??
-  ''
-).trim();
 const children = new Set();
 const API_READY_TIMEOUT_MS = 180_000;
 const API_READY_POLL_MS = 250;
 
-if (!databaseUrl) {
-  console.error(
-    'PDO dev runtime requires Postgres identity storage. Start with `pnpm run dev` so the SOPS Supabase wrapper can provide PDO_DATABASE_URL, or set PDO_DATABASE_URL/PDO_DEV_DATABASE_URL before running `pnpm run dev:runtime`.',
-  );
-  process.exit(1);
+export async function runPdoDev({ env = process.env, deps = {}, ports, launchMode = 'full' } = {}) {
+  const prepared = await preparePdoDevLaunch({ env, deps, ports, launchMode });
+  logEvent('pdo.runtime.dev_start', {
+    component: 'dev-orchestrator',
+    token_source: prepared.safe.token_source ?? 'not-applicable',
+    has_token: prepared.safe.has_token === true,
+    database_mode: 'postgres',
+    internal_open: prepared.safe.internal_open ?? '0',
+    ports: prepared.ports,
+  });
+
+  const real = createRealFactories(deps);
+  const overrides = deps.factories && typeof deps.factories === 'object' ? deps.factories : {};
+  const startReadonlyVerification =
+    overrides.startReadonlyVerification
+    ?? deps.startReadonlyVerification
+    ?? real.startReadonlyVerification;
+  const factories = {
+    startApi: overrides.startApi ?? deps.startApi ?? real.startApi,
+    waitForApiReady: overrides.waitForApiReady ?? deps.waitForApiReady ?? real.waitForApiReady,
+    startWeb: overrides.startWeb ?? deps.startWeb ?? real.startWeb,
+    startReadonlyVerification,
+    waitForReadonlyVerification:
+      overrides.waitForReadonlyVerification
+      ?? deps.waitForReadonlyVerification
+      ?? (startReadonlyVerification === real.startReadonlyVerification
+        ? real.waitForReadonlyVerification
+        : undefined),
+  };
+  return dispatchPdoDevLaunch({
+    prepared,
+    factories,
+    deps: {
+      ...deps,
+      stopOwned: deps.stopOwned ?? killOwnedChild,
+    },
+  });
 }
 
-logEvent('pdo.runtime.dev_start', {
-  component: 'dev-orchestrator',
-  token_source: tokenSource,
-  has_token: true,
-  database_mode: 'postgres',
-  internal_open: (process.env.PDO_INTERNAL_OPEN ?? '0').trim() || '0',
-  ports: PDO_PORTS,
-});
+function createRealFactories(deps) {
+  const spawnChild = typeof deps.startChild === 'function' ? deps.startChild : startChild;
+  const readiness = typeof deps.waitForApiReadiness === 'function'
+    ? deps.waitForApiReadiness
+    : waitForApiReadiness;
+  return {
+    startApi: (prepared) => {
+      const spec = pdoDevLaunchSpecs(prepared).api;
+      return spawnChild('api', spec.command, spec.args, spec.cwd, prepared.childEnv);
+    },
+    waitForApiReady: (api, prepared) =>
+      readiness(api, apiHealthUrl(prepared), prepared.childEnv.PDO_SESSION_TOKEN),
+    startWeb: (prepared) => {
+      const spec = pdoDevLaunchSpecs(prepared).web;
+      return spawnChild('web', spec.command, spec.args, spec.cwd, prepared.childEnv);
+    },
+    startReadonlyVerification: (prepared) => {
+      const spec = pdoDevLaunchSpecs(prepared).readonlyVerify;
+      return spawnChild('verify', spec.command, spec.args, spec.cwd, prepared.childEnv);
+    },
+    waitForReadonlyVerification: (child, prepared) => waitForReadonlyVerificationExit(child, prepared),
+  };
+}
 
-const childEnv = {
-  ...process.env,
-  UV_PROJECT_ENVIRONMENT: pdoApiUvEnvironmentPath(),
-  PDO_SESSION_TOKEN: sessionToken,
-  // PDO internal room: skip login; auto-mint the loopback owner (loopback only).
-  PDO_INTERNAL_OPEN:
-    (process.env.PDO_INTERNAL_OPEN ?? '').trim() || '0',
-  PDO_DATABASE_MODE: 'postgres',
-  PDO_DATABASE_URL: databaseUrl,
-  LOGFIRE_ENABLED:
-    (process.env.LOGFIRE_ENABLED ?? '').trim() ||
-    ((process.env.LOGFIRE_TOKEN ?? '').trim() ? 'true' : 'false'),
-  OTEL_TRACES_EXPORTER: (process.env.OTEL_TRACES_EXPORTER ?? '').trim() || 'otlp',
-  OTEL_EXPORTER_OTLP_ENDPOINT:
-    (process.env.OTEL_EXPORTER_OTLP_ENDPOINT ?? '').trim() || localOtelHttpTracesUrl(),
-  OTEL_SERVICE_NAME: (process.env.OTEL_SERVICE_NAME ?? '').trim() || 'pdo-api',
-};
-
-process.on('SIGINT', () => shutdown(130));
-process.on('SIGTERM', () => shutdown(143));
-
-let api;
-let web;
-try {
-  ({ api, web } = await startApiBeforeWeb({
-    startApi: () =>
-      startChild('api', 'uv', ['run', 'python', '-m', 'app.cli'], apiRoot, childEnv),
-    waitForApiReady: (apiChild) =>
-      waitForApiReadiness(apiChild, localApiUrl('/healthz')),
-    startWeb: () =>
-      startChild(
-        'web',
-        'pnpm',
-        ['--dir', 'apps/web', 'run', 'dev'],
-        repoRoot,
-        childEnv,
-      ),
-  }));
-} catch (error) {
-  const reason = error instanceof Error ? error.message : String(error);
-  console.error(`[api] readiness failed: ${reason}`);
-  shutdown(1);
+function apiHealthUrl(prepared) {
+  const port = prepared?.ports?.api ?? PDO_PORTS.api;
+  return `http://127.0.0.1:${port}/healthz`;
 }
 
 function startChild(label, command, args, cwd, env) {
@@ -91,9 +96,10 @@ function startChild(label, command, args, cwd, env) {
     stdio: ['inherit', 'pipe', 'pipe'],
   });
   children.add(child);
+  const sessionToken = typeof env?.PDO_SESSION_TOKEN === 'string' ? env.PDO_SESSION_TOKEN : '';
 
-  child.stdout.on('data', (data) => writeRedacted(process.stdout, label, data));
-  child.stderr.on('data', (data) => writeRedacted(process.stderr, label, data));
+  child.stdout.on('data', (data) => writeRedacted(process.stdout, label, data, sessionToken));
+  child.stderr.on('data', (data) => writeRedacted(process.stderr, label, data, sessionToken));
   child.on('exit', (code, signal) => {
     children.delete(child);
     const exitCode = typeof code === 'number' ? code : signal ? 1 : 0;
@@ -110,7 +116,7 @@ function startChild(label, command, args, cwd, env) {
   return child;
 }
 
-async function waitForApiReadiness(child, url) {
+async function waitForApiReadiness(child, url, sessionToken = '') {
   const deadline = Date.now() + API_READY_TIMEOUT_MS;
   let lastFailure = 'API has not accepted a health request';
 
@@ -143,7 +149,46 @@ async function waitForApiReadiness(child, url) {
     await delay(API_READY_POLL_MS);
   }
 
-  throw new Error(`API did not become ready at ${url}: ${lastFailure}`);
+  throw new Error(
+    `API did not become ready at ${url}: ${
+      sessionToken ? String(lastFailure).split(sessionToken).join('[redacted-session-token]') : lastFailure
+    }`,
+  );
+}
+
+function waitForReadonlyVerificationExit(child, prepared) {
+  return new Promise((resolve, reject) => {
+    if (!child || typeof child.once !== 'function') {
+      resolve();
+      return;
+    }
+    let settled = false;
+    const finish = (code, signal) => {
+      if (settled) return;
+      settled = true;
+      const exitCode = typeof code === 'number' ? code : signal ? 1 : 1;
+      if (exitCode !== 0) {
+        reject(new Error(`dev_readonly_verify_failed:${exitCode}`));
+        return;
+      }
+      try {
+        readReadonlyVerificationReceipt(prepared?.childEnv?.[PDO_DEV_READONLY_VERIFY_FILE_ENV]);
+        resolve(exitCode);
+      } catch (error) {
+        reject(error);
+      }
+    };
+    if (typeof child.exitCode === 'number') {
+      finish(child.exitCode, child.signalCode);
+      return;
+    }
+    child.once('exit', finish);
+    child.once('error', () => {
+      if (settled) return;
+      settled = true;
+      reject(new Error('dev_readonly_verify_failed'));
+    });
+  });
 }
 
 function delay(milliseconds) {
@@ -155,6 +200,11 @@ function shutdown(code) {
     killProcessTree(child);
   }
   process.exit(code);
+}
+
+function killOwnedChild(child) {
+  children.delete(child);
+  killProcessTree(child);
 }
 
 function killProcessTree(child) {
@@ -173,8 +223,9 @@ function killProcessTree(child) {
   child.kill();
 }
 
-function writeRedacted(stream, label, data) {
-  const text = String(data).replaceAll(sessionToken, '[redacted-session-token]');
+function writeRedacted(stream, label, data, sessionToken) {
+  const raw = String(data);
+  const text = sessionToken ? raw.replaceAll(sessionToken, '[redacted-session-token]') : raw;
   for (const line of text.split(/\r?\n/)) {
     if (line.length > 0) {
       stream.write(`[${label}] ${line}\n`);
@@ -186,5 +237,20 @@ function logEvent(event, fields) {
   console.log(JSON.stringify({ event, ...fields }));
 }
 
-void api;
-void web;
+const directInvocation = process.argv[1]
+  && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+
+if (directInvocation) {
+  process.on('SIGINT', () => shutdown(130));
+  process.on('SIGTERM', () => shutdown(143));
+  runPdoDev().catch((error) => {
+    const reason = error instanceof Error ? error.message : String(error);
+    if (reason === PDO_DEV_MISSING_DATABASE_MESSAGE) {
+      console.error(reason);
+      process.exitCode = 1;
+      return;
+    }
+    console.error(`[api] readiness failed: ${reason}`);
+    shutdown(1);
+  });
+}
