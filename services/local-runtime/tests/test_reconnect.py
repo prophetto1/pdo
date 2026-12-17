@@ -278,17 +278,9 @@ async def test_backoff_resets_only_after_exact_heartbeat_acknowledgement(
         await block_more_heartbeats.wait()
 
     async with FakeGateway() as gateway:
-        gateway.abort_after_server_hello_attempts = 1
-        gateway.disconnect_after_client_ack("runtime_event")
         binding = _binding(gateway.target)
         state = RuntimeState(tmp_path / "state.sqlite3")
         state.add_binding(binding)
-        _frames_module().enqueue_runtime_event(
-            state=state,
-            binding=binding,
-            kind=control_pb2.RUNTIME_EVENT_KIND_STARTED,
-            safe_detail="non-heartbeat acknowledgement must not reset backoff",
-        )
         client = client_module.BindingStreamClient(
             binding=binding,
             state=state,
@@ -299,26 +291,43 @@ async def test_backoff_resets_only_after_exact_heartbeat_acknowledgement(
             random_uniform=lambda _low, high: high,
         )
         task = asyncio.create_task(client.run_until_stopped())
-        await gateway.wait_for_connections(3)
-        runtime_event = next(
-            frame
-            for frame in gateway.received_frames
-            if frame.WhichOneof("payload") == "runtime_event"
-        )
-        assert runtime_event.metadata.sequence == 1
-        release_heartbeat.set()
-        await gateway.wait_for_client_payload("heartbeat")
-        await client.wait_until_idle(timeout=5.0)
-        heartbeat = next(
-            frame
-            for frame in gateway.received_frames
-            if frame.WhichOneof("payload") == "heartbeat"
-        )
-        assert heartbeat.metadata.sequence == 2
-        assert heartbeat.metadata.message_id != runtime_event.metadata.message_id
-        await gateway.abort_binding(BINDING_A, grpc.StatusCode.UNAVAILABLE)
-        await gateway.wait_for_connections(4)
-        await _stop(client, task)
+        try:
+            await client.wait_until_ready(timeout=5.0)
+            await gateway.abort_binding(BINDING_A, grpc.StatusCode.UNAVAILABLE)
+
+            await gateway.wait_for_connections(2)
+            event_row = _frames_module().enqueue_runtime_event(
+                state=state,
+                binding=binding,
+                kind=control_pb2.RUNTIME_EVENT_KIND_STARTED,
+                safe_detail="non-heartbeat acknowledgement must not reset backoff",
+            )
+            await client.send_committed(event_row)
+            await gateway.wait_for_client_payload("runtime_event")
+            await client.wait_until_idle(timeout=5.0)
+            runtime_event = next(
+                frame
+                for frame in gateway.connections[1].received
+                if frame.WhichOneof("payload") == "runtime_event"
+            )
+            assert runtime_event.metadata.sequence == 1
+            await gateway.abort_binding(BINDING_A, grpc.StatusCode.UNAVAILABLE)
+
+            await gateway.wait_for_connections(3)
+            release_heartbeat.set()
+            await gateway.wait_for_client_payload("heartbeat")
+            await client.wait_until_idle(timeout=5.0)
+            heartbeat = next(
+                frame
+                for frame in gateway.connections[2].received
+                if frame.WhichOneof("payload") == "heartbeat"
+            )
+            assert heartbeat.metadata.sequence == 2
+            assert heartbeat.metadata.message_id != runtime_event.metadata.message_id
+            await gateway.abort_binding(BINDING_A, grpc.StatusCode.UNAVAILABLE)
+            await gateway.wait_for_connections(4)
+        finally:
+            await _stop(client, task)
 
     assert delays[:3] == [1.0, 2.0, 1.0]
 
