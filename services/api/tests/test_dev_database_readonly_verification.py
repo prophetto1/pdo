@@ -7,6 +7,7 @@ a loopback TLS listener with a dummy credential.
 
 from __future__ import annotations
 
+import hashlib
 import ipaddress
 import json
 import socket
@@ -32,6 +33,29 @@ from sqlalchemy import create_engine  # noqa: E402
 
 
 DUMMY_PASSWORD = "not-a-real-password-fixture"
+PRODUCTION_CA_FINGERPRINT = verification.PINNED_SUPABASE_CA_FINGERPRINT256
+
+
+@pytest.fixture(scope="module")
+def generated_verifier_ca(tmp_path_factory):
+    from cryptography.hazmat.primitives import hashes
+
+    local_app_data = tmp_path_factory.mktemp("verifier-ca")
+    _, certificate, pem = _make_ca()
+    with pytest.MonkeyPatch.context() as environment:
+        environment.setenv("LOCALAPPDATA", str(local_app_data))
+        certificate_path = verification.pinned_supabase_ca_path()
+    certificate_path.parent.mkdir(parents=True)
+    certificate_path.write_bytes(pem)
+    return local_app_data, hashlib.sha256(pem).hexdigest(), certificate.fingerprint(hashes.SHA256()).hex()
+
+
+@pytest.fixture(autouse=True)
+def use_generated_verifier_ca(monkeypatch, generated_verifier_ca):
+    local_app_data, file_sha256, fingerprint = generated_verifier_ca
+    monkeypatch.setenv("LOCALAPPDATA", str(local_app_data))
+    monkeypatch.setattr(verification, "PINNED_SUPABASE_CA_FILE_SHA256", file_sha256)
+    monkeypatch.setattr(verification, "PINNED_SUPABASE_CA_FINGERPRINT256", fingerprint)
 
 
 def _canonical_url(ca_path: Path | None = None, *, password: str = DUMMY_PASSWORD) -> str:
@@ -244,15 +268,15 @@ def test_validate_readonly_request_accepts_exact_canonical_env(tmp_path):
 @pytest.mark.parametrize(
     "env_update",
     [
-        {"PDO_DATABASE_MODE": "sqlite"},
+        {"PDO_DATABASE_MODE": "unsupported"},
         {"PDO_DATABASE_MODE": ""},
         {"PDO_DATABASE_URL": ""},
         {"PDO_DATABASE_URL": None},
-        {"PDO_DEV_DATABASE_URL": _canonical_url()},
+        {"PDO_DEV_DATABASE_URL": _canonical_url},
         {"PDO_DEV_DATABASE_SOURCE": "infisical"},
         {"PDO_DEV_DATABASE_IDENTITY_VERIFY_FILE": "old-verification"},
-        {"PDO_MIGRATION_DATABASE_URL": _canonical_url()},
-        {"PDO_TEST_DATABASE_URL": _canonical_url()},
+        {"PDO_MIGRATION_DATABASE_URL": _canonical_url},
+        {"PDO_TEST_DATABASE_URL": _canonical_url},
         {"SUPABASE_ACCESS_TOKEN": "fixture-token"},
         {"PGPASSWORD": DUMMY_PASSWORD},
         {"PGSSLROOTCERT": "fixture-ca"},
@@ -263,7 +287,7 @@ def test_validate_readonly_request_accepts_exact_canonical_env(tmp_path):
 )
 def test_validate_readonly_request_rejects_extra_environment_or_mode(tmp_path, env_update):
     env = _valid_env(tmp_path)
-    env.update(env_update)
+    env.update({key: value() if callable(value) else value for key, value in env_update.items()})
     with pytest.raises(verification.ReadonlyVerificationError) as error:
         verification.validate_readonly_request(env)
     assert error.value.failure_class == "invalid_request"
@@ -321,15 +345,12 @@ def test_validate_canonical_dev_url_rejects_noncanonical_target(bad_url):
 
 def test_validate_canonical_dev_url_rejects_wrong_ca_hash_and_fingerprint(monkeypatch):
     url = _canonical_url()
+    file_sha256 = verification.PINNED_SUPABASE_CA_FILE_SHA256
     monkeypatch.setattr(verification, "PINNED_SUPABASE_CA_FILE_SHA256", "0" * 64)
     with pytest.raises(verification.ReadonlyVerificationError) as error:
         verification.validate_canonical_dev_url(url)
     assert error.value.failure_class == "target_rejected"
-    monkeypatch.setattr(
-        verification,
-        "PINNED_SUPABASE_CA_FILE_SHA256",
-        "1dcaafbf6fda7f21e34ff35825c1a1354408ea11e5839157e690af851c73453a",
-    )
+    monkeypatch.setattr(verification, "PINNED_SUPABASE_CA_FILE_SHA256", file_sha256)
     monkeypatch.setattr(verification, "PINNED_SUPABASE_CA_FINGERPRINT256", "0" * 64)
     with pytest.raises(verification.ReadonlyVerificationError) as error:
         verification.validate_canonical_dev_url(url)
@@ -340,7 +361,7 @@ def test_normalize_fingerprint_and_connection_role():
     assert verification.normalize_fingerprint256(
         "80:70:25:AD:50:D4:ED:21:9D:2C:9C:7D:29:9C:00:4F:"
         "82:4E:B0:0C:F7:F6:5A:FE:F6:07:D0:7B:72:E6:CA:FA"
-    ) == verification.PINNED_SUPABASE_CA_FINGERPRINT256
+    ) == PRODUCTION_CA_FINGERPRINT
     assert verification.normalize_connection_role("pdo_dev_app.sziabjtbrpduyuydcfog") == "pdo_dev_app"
     assert verification.normalize_connection_role("pdo_dev_app") == "pdo_dev_app"
     assert verification.normalize_connection_role("pdo_dev_app.other") == "pdo_dev_app.other"
