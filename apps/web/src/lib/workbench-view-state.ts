@@ -31,6 +31,8 @@ export type WorkbenchView = {
   pendingResultKeys: string[]
   messageScrollAnchor: string | null
   lastWorkDestination: Exclude<WorkDestination, 'none'>
+  threadListWidth: number | undefined
+  dockResized: boolean
   dockPercent: number
   dockRestorePercent: number | null
   projectFileId: string | null
@@ -76,6 +78,7 @@ export function initialWorkbenchView(): WorkbenchView {
     mode: 'workspace', destination: 'none', conversationPercent: 60, focus: 'conversation',
     selectedResultKey: null, pinnedResultKey: null, followRunId: null,
     pendingResultKeys: [], messageScrollAnchor: null,
+    threadListWidth: undefined, dockResized: false,
     lastWorkDestination: 'projectFiles', dockPercent: THREAD_DOCK_DEFAULT_PERCENT, dockRestorePercent: null,
     projectFileId: null, canvases: [], activeCanvasId: null,
   }
@@ -98,6 +101,9 @@ export function patchWorkbenchView(current: WorkbenchView, patch: Partial<Workbe
     pendingResultKeys: [...(patch.pendingResultKeys ?? current.pendingResultKeys)],
     messageScrollAnchor: patch.messageScrollAnchor === undefined ? current.messageScrollAnchor : patch.messageScrollAnchor,
     lastWorkDestination: destination === 'none' ? patch.lastWorkDestination ?? current.lastWorkDestination : destination,
+    threadListWidth: typeof patch.threadListWidth === 'number' && Number.isFinite(patch.threadListWidth)
+      ? patch.threadListWidth : current.threadListWidth,
+    dockResized: patch.dockResized ?? current.dockResized,
     dockPercent: typeof dockPercent === 'number' && Number.isFinite(dockPercent)
       ? Math.min(THREAD_DOCK_MAX_PERCENT, Math.max(THREAD_DOCK_MIN_PERCENT, dockPercent))
       : current.dockPercent,

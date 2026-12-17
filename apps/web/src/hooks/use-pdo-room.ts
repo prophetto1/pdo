@@ -20,8 +20,12 @@ import { beginSubmissionRetry, beginSubmissionStatus, isOneShotCommand, markSubm
 import { clearDraftIfRevision } from '@/stores/chat-draft-store'
 import { getWorkbenchView, updateWorkbenchView } from '@/stores/workbench-view-store'
 import { getSubmission, registerSubmissionReset, reserveOrdinarySubmission, updateSubmission, useChatSubmissionStore } from '@/stores/chat-submission-store'
+import { readParticipants, type GroupChat } from '@/lib/group-chat'
 
 export type PdoRoomMessage = {
+  author?: { kind: 'person' | 'agent'; key?: string }
+  queued_agent_ids?: string[]
+  reply_to?: number
   id?: number | string
   uid?: string
   sender: string
@@ -156,9 +160,15 @@ function normalizeMessage(value: unknown): PdoRoomMessage | null {
   const sender = typeof rawSender === 'string' && rawSender.trim() ? rawSender : 'system'
   const rawChannel = value.channel
   const channel = typeof rawChannel === 'string' && rawChannel.trim() ? rawChannel : 'general'
+  const author = isObject(value.author) ? value.author : null
 
   return {
     attachments,
+    author: author && (author.kind === 'person' || author.kind === 'agent')
+      ? { kind: author.kind, key: typeof author.key === 'string' ? author.key : undefined } : undefined,
+    queued_agent_ids: Array.isArray(value.queued_agent_ids)
+      ? value.queued_agent_ids.filter((id): id is string => typeof id === 'string') : undefined,
+    reply_to: typeof value.reply_to === 'number' ? value.reply_to : undefined,
     channel,
     id: typeof value.id === 'number' || typeof value.id === 'string' ? value.id : undefined,
     metadata: isObject(value.metadata) ? value.metadata : undefined,
@@ -268,6 +278,7 @@ export function usePdoRoom({
   const liveSubmissionRef = useRef<LiveSubmissionConnection | null>(null)
   const submissionTimersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>())
   const [submissionCapability, setSubmissionCapability] = useState<SubmissionCapability | null>(null)
+  const [groupChat, setGroupChat] = useState<GroupChat | null>(null)
   const ownerScope = accountId && organizationPublicId && projectPublicId && sessionHash && chatHash
     ? { userId: accountId, organizationPublicId, projectPublicId, sessionHash, chatHash } : null
   const ownerKey = ownerScope ? workbenchViewKey(ownerScope) : null
@@ -480,6 +491,8 @@ export function usePdoRoom({
 
     let disposed = false
     let snapshotTimer: ReturnType<typeof setTimeout> | undefined
+    let membershipRetry: ReturnType<typeof setTimeout> | undefined
+    let recoveryAttempts = 0
     let socket: WebSocket | null = null
     setMessages([])
     setSchedules([])
@@ -503,6 +516,20 @@ export function usePdoRoom({
       const nextSocket = new WebSocket(websocketUrl(scope, chatHash, workspaceEventCarrier))
       const epoch = ++generationRef.current
       const capturedOwnerKey = ownerKey
+      setGroupChat(null)
+      let rosterId: string | null = null
+      let selfKey: string | null = null
+      let refreshAfterReply = false
+      const requestRoster = () => {
+        if (!selfKey || !ownerScope || !current() || nextSocket.readyState !== WebSocket.OPEN) return
+        if (rosterId) {
+          refreshAfterReply = true
+          return
+        }
+        rosterId = crypto.randomUUID()
+        nextSocket.send(JSON.stringify({ type: 'thread.participants.request',
+          request_id: rosterId, ...submissionOrigin(ownerScope) }))
+      }
       socket = nextSocket
       socketRef.current = nextSocket
       scopeReadyRef.current = false
@@ -614,6 +641,12 @@ export function usePdoRoom({
           authRefreshAttemptedRef.current = false
           const capability = parseSubmissionCapability(data?.message_submission)
           setSubmissionCapability(capability)
+          const group = isObject(data.group_chat) ? data.group_chat : null
+          if (capturedOwnerKey && group && typeof group.self_key === 'string' && typeof group.can_post === 'boolean') {
+            selfKey = group.self_key
+            setGroupChat({ ownerKey: capturedOwnerKey, selfKey, canPost: group.can_post, members: [] })
+            requestRoster()
+          }
           if (ownerScope) {
             const lifetime = { scope: { ...ownerScope }, epoch, token: Symbol() }
             const inspection = parseInspectionCapability(data.file_inspection)
@@ -636,6 +669,31 @@ export function usePdoRoom({
           }
           flushPendingMessages()
           return
+        }
+
+        if (payload.type === 'thread.participants' || payload.type === 'thread.participants.unavailable') {
+          if (!selfKey || !rosterId || payload.request_id !== rosterId
+            || payload.organization_public_id !== scope.organizationPublicId
+            || payload.project_public_id !== scope.projectPublicId
+            || payload.session_hash !== scope.sessionHash || payload.chat_hash !== chatHash) return
+          rosterId = null
+          const members = payload.type === 'thread.participants' ? readParticipants(payload.items, selfKey) : null
+          // A new, authenticated team snapshot proves the membership store
+          // recovered. A later outage gets its own bounded retry budget.
+          if (members) recoveryAttempts = 0
+          const self = members?.find(item => item.key === selfKey)
+          setGroupChat(last => last && last.ownerKey === capturedOwnerKey && last.selfKey === selfKey
+            ? { ...last, members: members ?? [], unavailable: !members, canPost: self ? self.role !== 'viewer' : last.canPost }
+            : last)
+          if (refreshAfterReply) {
+            refreshAfterReply = false
+            requestRoster()
+          }
+          return
+        }
+        if (payload.type === 'thread.write_denied'
+          || (payload.type === 'message.submit.rejected' && isObject(payload.error) && payload.error.code === 'message.write_denied')) {
+          setGroupChat(last => last && { ...last, canPost: false })
         }
 
         if (payload.type.startsWith('tool.')) {
@@ -744,6 +802,7 @@ export function usePdoRoom({
         }
 
         if (payload.type === 'status' && isObject(payload.data)) {
+          requestRoster()
           queryClient.setQueryData(
             roomAgentStatusQueryKey(scope),
             parseRoomLiveAgents(payload.data as RoomAgentStatusResponse),
@@ -949,6 +1008,14 @@ export function usePdoRoom({
             }
           }
           setConnectionState('closed')
+          setGroupChat(null)
+          if (event.code === AUTH_REJECTED_CLOSE_CODE || event.code === SCOPE_NOT_FOUND_CLOSE_CODE) {
+            setMessages([])
+            setSchedules([])
+          } else if (event.code === 1013 && recoveryAttempts < 2) {
+            clearTimeout(membershipRetry)
+            membershipRetry = setTimeout(connect, 1000 * (1 + 2 * recoveryAttempts++))
+          }
           if (event.code === AUTH_REJECTED_CLOSE_CODE) {
             setCloseReason({
               code: AUTH_REJECTED_CLOSE_CODE,
@@ -1013,8 +1080,10 @@ export function usePdoRoom({
     connect()
 
     const dispose = () => {
+      clearTimeout(membershipRetry)
       clearTimeout(snapshotTimer)
       disconnectInspections(ownerKey)
+      setGroupChat(null)
       disposed = true
       generationRef.current += 1
       liveSubmissionRef.current = null
@@ -1135,6 +1204,7 @@ export function usePdoRoom({
 
   return {
     inspectionOwnerKey: ownerKey,
+    groupChat: connectionState === 'open' && groupChat?.ownerKey === ownerKey ? groupChat : null,
     inspections: inspections.ownerKey === ownerKey ? inspections : null,
     requestFileInspection,
     retryFileInspection,

@@ -39,6 +39,8 @@ from app.schemas.chat_submissions import (
 from app.stores.session_chats_db import lock_runtime_chat_scope, runtime_scope_from_locked
 from app.runtime.chat_scope import RuntimeChatScopeError
 from app.runtime.routing import HumanRoutingSnapshot, classify_ordinary_input
+from app.auth.tenancy import PROJECT_WRITE_ROLES
+from app.group_chat import agent_participants, live_member, people_in_project, person_key, person_label
 
 SYSTEM_MSG_TYPES = frozenset(
     {
@@ -99,6 +101,14 @@ def _project_message_row(row: ChatMessage) -> dict[str, Any]:
         "metadata": meta.get("metadata") or {},
         "deleted": bool(meta.get("deleted", False)),
     }
+    if row.author_user_id is not None:
+        projected["author"] = {"kind": "person", "key": person_key(row.chat_session_id, row.author_user_id)}
+        if meta.get("queued_agent_ids"):
+            projected["queued_agent_ids"] = meta["queued_agent_ids"]
+    elif row.role == "agent":
+        projected["author"] = {"kind": "agent"}
+        if meta.get("author_actor_id"):
+            projected["author"]["key"] = meta["author_actor_id"]
     if meta.get("reply_to") is not None:
         projected["reply_to"] = meta["reply_to"]
     if projected["timestamp"] is None and row.created_at is not None:
@@ -272,7 +282,7 @@ class SqlAlchemyMessageStore:
             return False
 
     @staticmethod
-    def _submission_scope(db: Session, scope: SubmissionScope):
+    def _submission_scope(db: Session, scope: SubmissionScope, *, writing=False):
         try:
             locked = lock_runtime_chat_scope(db, organization_id=scope.organization_id,
                 project_id=scope.project_id, parent_chat_session_id=scope.parent_chat_session_id,
@@ -297,13 +307,15 @@ class SqlAlchemyMessageStore:
         project_member = db.scalar(select(ProjectMembership).where(
             ProjectMembership.organization_id == scope.organization_id,
             ProjectMembership.project_id == scope.project_id,
-            ProjectMembership.user_id == scope.user_id, ProjectMembership.status == "active"))
+            ProjectMembership.user_id == scope.user_id, ProjectMembership.status == "active").with_for_update(read=True))
         if (user is None or user.status != "active" or org is None or org.status != "active"
                 or project is None or project.status != "active" or membership is None or project_member is None
                 or org.public_id != scope.public_origin.organization_public_id
                 or project.project_public_id != scope.public_origin.project_public_id
                 or project.organization_id != scope.organization_id):
             raise SubmissionError("message.scope_not_found")
+        if writing and project_member.role not in PROJECT_WRITE_ROLES:
+            raise SubmissionError("message.write_denied")
         return current, user
 
     @staticmethod
@@ -342,7 +354,7 @@ class SqlAlchemyMessageStore:
             return str(row.id) if row else None
 
     @staticmethod
-    def _human_recipients(db, scope, current, router, snapshot, text):
+    def _routing_candidates(db, scope, current, snapshot):
         from app.stores.agent_definitions_db import AgentDefinition
         from app.stores.runtime_invocations_db import AgentRuntimeSession
         from app.stores.repository_catalog_db import RepositoryAttachment
@@ -355,9 +367,12 @@ class SqlAlchemyMessageStore:
             AgentRuntimeSession.chat_session_id == scope.parent_chat_session_id)
             .order_by(AgentRuntimeSession.id).with_for_update()).all()
         recognized = set(snapshot.recognized_aliases)
+        present = set()
         eligible: dict[str, set[str]] = {}
         for definition in definitions:
             recognized.update((definition.public_id, definition.name))
+            if definition.lifecycle_state == "archived" or definition.definition_source == "project_r2":
+                continue
             candidates = [row for row in runtimes if row.actor_id == definition.public_id
                           and row.status in {"launching", "online", "reconnecting"}]
             if len(candidates) != 1:
@@ -376,12 +391,35 @@ class SqlAlchemyMessageStore:
                     or attachment.chat_session_id != scope.parent_chat_session_id
                     or attachment.repository_id != row.repository_id):
                 continue
+            # A late heartbeat for the same actor's old runtime does not make
+            # the new attachment available for an explicit @mention.
+            if (definition.public_id in snapshot.online_actor_ids
+                    and (snapshot.online_instances is None
+                         or (definition.public_id, row.public_id) in snapshot.online_instances)):
+                present.add(definition.public_id)
             for alias in (definition.public_id, definition.name, row.runtime_instance_name):
                 if alias:
                     eligible.setdefault(alias.casefold(), set()).add(definition.public_id)
-        frozen = HumanRoutingSnapshot(snapshot.default_mention, frozenset(recognized), snapshot.online_actor_ids)
+        frozen = HumanRoutingSnapshot(snapshot.default_mention, frozenset(recognized), frozenset(present))
+        return definitions, eligible, frozen
+
+    @classmethod
+    def _human_recipients(cls, db, scope, current, router, snapshot, text):
+        _, eligible, frozen = cls._routing_candidates(db, scope, current, snapshot)
         return router.plan_human_targets(text, snapshot=frozen,
             eligible_aliases={key: tuple(sorted(value)) for key, value in eligible.items()})
+
+    def live_room_member(self, scope, auth_id):
+        with self._sessions() as db:
+            return live_member(db, scope, auth_id)
+
+    def group_participants(self, *, scope: SubmissionScope, snapshot: HumanRoutingSnapshot):
+        with self._sessions() as db:
+            current, _ = self._submission_scope(db, scope)
+            people = people_in_project(db, scope)
+            definitions, eligible, checked = self._routing_candidates(db, scope, current, snapshot)
+            agents = agent_participants(definitions, eligible, checked.online_actor_ids)
+            return [item.model_dump(exclude_none=True) for item in people + agents]
 
     def commit_human_submission(self, *, scope: SubmissionScope, request: NormalizedSubmission,
                                 queue_store, router, routing_snapshot: HumanRoutingSnapshot,
@@ -399,7 +437,7 @@ class SqlAlchemyMessageStore:
     def _commit_human_once(self, scope, normalized, queue, router, snapshot, channels):
         request = normalized.request
         with self._sessions() as db:
-            current, user = self._submission_scope(db, scope)
+            current, user = self._submission_scope(db, scope, writing=True)
             previous = db.scalar(self._submission_query(scope, request.submission_id).with_for_update())
             if previous:
                 if previous.payload_sha256 != normalized.payload_sha256:
@@ -416,9 +454,7 @@ class SqlAlchemyMessageStore:
             targets = self._human_recipients(db, scope, current, router, snapshot, request.text)
             sequence = allocate_chat_message_sequence(db, scope.chat_session_id)
             receipt_id, message_id, ui_uid = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
-            sender = "".join(c for c in user.display_name if ord(c) >= 32 and ord(c) != 127).strip()[:120]
-            if not sender or sender.casefold() == "system":
-                sender = "user"
+            sender = person_label(user.display_name)
             timestamp = _now()
             metadata = {"sender": sender, "text": request.text, "type": request.msg_type,
                 "channel": request.channel, "attachments": [], "uid": str(ui_uid),
@@ -426,6 +462,9 @@ class SqlAlchemyMessageStore:
                 "metadata": {"card": "plan", "kind": "plan", "is_plan": True} if request.msg_type == "plan" else {}}
             if request.reply_to is not None:
                 metadata["reply_to"] = request.reply_to
+            # Historical recipients are from this commit. Later roster changes
+            # must never alter the delivery attribution for the saved message.
+            metadata["queued_agent_ids"] = targets
             message = ChatMessage(id=message_id, chat_session_id=scope.chat_session_id,
                 sequence=sequence, role="user", content=request.text, author_user_id=scope.user_id,
                 metadata_json=json.dumps(metadata, ensure_ascii=False), created_at=timestamp)
@@ -539,6 +578,7 @@ class SqlAlchemyMessageStore:
         timestamp: float | None = None,
         time_str: str | None = None,
         author_user_id: str | uuid.UUID | None = None,
+        author_actor_id: str | None = None,
         _bulk: bool = False,
     ) -> dict:
         cs_id = self._session_id(chat_session_id)
@@ -558,7 +598,9 @@ class SqlAlchemyMessageStore:
         if reply_to is not None:
             meta_payload["reply_to"] = reply_to
 
-        role = _normalize_role(sender, msg_type, agent_names=self._agent_names)
+        if author_actor_id:
+            meta_payload["author_actor_id"] = author_actor_id
+        role = "agent" if author_actor_id else _normalize_role(sender, msg_type, agent_names=self._agent_names)
         author_uuid = None
         if author_user_id is not None:
             author_uuid = (

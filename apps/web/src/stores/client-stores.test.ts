@@ -13,7 +13,7 @@ import { getSubmission, registerSubmissionReset, reserveOrdinarySubmission, rese
 import { resetShellUiStore, useShellUiStore } from './shell-ui-store.ts'
 import {
   applyWorkbenchViewDefault, clearWorkbenchScope, createWorkbenchViewActions,
-  discardAgentCreationDraft, getAgentCreationDraft, getWorkbenchView,
+  discardAgentCreationDraft, getAgentCreationDraft, getWorkbenchView, lastProjectThread,
   resetWorkbenchViewStore, setAgentCreationDraft, subscribeWorkbenchScope, updateWorkbenchView,
   type WorkbenchScopeSnapshot,
 } from './workbench-view-store.ts'
@@ -183,6 +183,31 @@ describe('workbench view and creation stores', () => {
     unsubscribe()
     updateWorkbenchView(viewScope, { destination: 'activity' })
     assert.equal(snapshots.length, 4)
+  })
+
+  it('returns only the confirmed thread in this account and project, and drops stale selections', () => {
+    const original = createWorkbenchViewActions(viewScope)
+    assert.equal(lastProjectThread(viewScope), null)
+    original.rememberThread()
+    assert.deepEqual(lastProjectThread(viewScope), { sessionHash: viewScope.sessionHash, chatHash: viewScope.chatHash })
+    for (const field of ['userId', 'organizationPublicId', 'projectPublicId']) {
+      assert.equal(lastProjectThread({ ...viewScope, [field]: 'elsewhere' }), null)
+    }
+    const next = { ...viewScope, sessionHash: 'newer' }
+    const actions = createWorkbenchViewActions(next)
+    actions.rememberThread()
+    original.forgetThread()
+    assert.equal(lastProjectThread(viewScope)?.sessionHash, 'newer')
+    actions.forgetThread()
+    assert.equal(lastProjectThread(viewScope), null)
+    actions.rememberThread()
+    clearWorkbenchScope(next)
+    actions.rememberThread()
+    assert.equal(lastProjectThread(viewScope), null)
+    original.rememberThread()
+    resetWorkbenchViewStore()
+    original.rememberThread()
+    assert.equal(lastProjectThread(viewScope), null)
   })
 
   it('isolates views and creation drafts across every ownership dimension', () => {

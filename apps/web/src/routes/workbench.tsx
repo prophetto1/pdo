@@ -14,7 +14,7 @@ import { type ComponentType, type CSSProperties, type FormEvent, type KeyboardEv
 import { Navigate, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Editor } from '@monaco-editor/react'
-import { IconMessageCircle, IconMessages } from '@tabler/icons-react'
+import { IconMessages } from '@tabler/icons-react'
 import { PanelRight, Reply } from 'lucide-react'
 
 import {
@@ -186,6 +186,11 @@ import { RoomAgentAvatarStrip } from '@/components/workbench/RoomAgentAvatarStri
 import { LiveVoiceController } from '@/components/workbench/voice/LiveVoiceController'
 import { SessionChatTitle } from '@/components/workbench/SessionChatTitle'
 import { ChatHistoryPanel } from '@/components/workbench/ChatHistoryPanel'
+import { GroupThreadsDivider } from '@/components/workbench/GroupThreadsDivider'
+import { ThreadParticipants } from '@/components/workbench/ThreadParticipants'
+import { GroupChatControls } from '@/components/workbench/GroupChatControls'
+import { GroupAvatar, GroupByline, GroupDelivery } from '@/components/workbench/GroupByline'
+import type { GroupChat, GroupParticipant } from '@/lib/group-chat'
 import { THREAD_WORK_DOCK_ID, ThreadWorkCanvas, ThreadWorkDock, ThreadWorkDockDivider, workDockMarkdown } from '@/components/workbench/ThreadWorkDock'
 import { ThreadWorkFiles } from '@/components/workbench/ThreadWorkFiles'
 import { PROJECT_THREADS_PARAM } from '@/lib/project-context-navigation'
@@ -234,7 +239,7 @@ import {
 import {
 } from '@/lib/project-agents-route'
 import { bumpChatDraftRevision, getChatReplyTarget, getDraftSnapshot, useChatDraft, type ChatDraftScope } from '@/stores/chat-draft-store'
-import { THREAD_DOCK_MAX_PERCENT, threadDockGeometry, threadDockLink } from '@/lib/thread-work-dock'
+import { THREAD_DOCK_DIVIDER_PX, THREAD_DOCK_MAX_PERCENT, threadDockGeometry, threadDockLink, threadListBounds } from '@/lib/thread-work-dock'
 import { useCreateChatSession } from '@/hooks/use-create-chat-session'
 import {
   createProjectSessionChat,
@@ -584,6 +589,7 @@ function SessionChatRoomConnection({
     connection.checkFileInspections,
     connection.closeReason,
     connection.connectionState,
+    connection.groupChat,
     connection.messages,
     connection.reconnect,
     connection.schedules,
@@ -2008,14 +2014,27 @@ function ChangesFilesOwnedContent({
   )
 }
 
-function toWorkbenchMessage(message: PdoRoomMessage): WorkbenchMessage {
+const groupMessageTime = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' })
+
+function displayRoomMessage(message: PdoRoomMessage, group: GroupChat | null) {
+  if (!group) return message
+  const key = message.author?.key
+  const agent = message.author?.kind === 'agent' && group.members.find(item =>
+    item.kind === 'agent' && (key ? item.key === key : item.key === message.sender))
+  const date = typeof message.timestamp === 'number' ? new Date(message.timestamp * 1000) : null
+  return { ...message, sender: agent ? agent.label : message.sender,
+    time: date && Number.isFinite(date.getTime()) ? groupMessageTime.format(date) : message.time }
+}
+
+function toWorkbenchMessage(message: PdoRoomMessage, selfKey?: string): WorkbenchMessage {
   const roomAttachments = normalizeRoomAttachments(message.attachments)
   const plan = isPlanMessage(message)
   return {
     id: message.type === 'message' && typeof message.id === 'number' && message.uid ? JSON.stringify([message.id, message.uid])
       : message.uid ?? message.id ?? `${message.sender}-${message.timestamp ?? message.text}`,
     raw: message,
-    role: message.sender === 'user' ? 'user' : 'assistant',
+    role: (message.author ? message.author.kind === 'person' && Boolean(selfKey) && message.author.key === selfKey
+      : message.sender === 'user') ? 'user' : 'assistant',
     sender: message.sender,
     text: message.text,
     attachmentData: roomAttachmentsToAttachmentData(roomAttachments),
@@ -2025,7 +2044,9 @@ function toWorkbenchMessage(message: PdoRoomMessage): WorkbenchMessage {
   }
 }
 
-function WorkbenchChatMessage({ index, message, linkRendering, onReply }: {
+function WorkbenchChatMessage({ index, message, linkRendering, onReply, groupChat, parent }: {
+  groupChat?: GroupChat | null
+  parent?: PdoRoomMessage
   index: number
   message: WorkbenchMessage
   linkRendering: Pick<MessageResponseProps, 'components' | 'rehypePlugins'>
@@ -2041,8 +2062,15 @@ function WorkbenchChatMessage({ index, message, linkRendering, onReply }: {
   }
 
   const hasAttachments = Boolean(message.attachmentData && message.attachmentData.length > 0)
+  const author = message.raw?.author
+  const member = author && groupChat?.members.find(item => item.kind === author.kind && (author.key
+    ? item.key === author.key
+    : item.kind === 'agent' && (item.key === message.sender || item.mention === message.sender || item.label === message.sender)))
+  const authorLabel = member?.kind === 'agent' ? member.label : message.sender
+  const queued = (message.raw?.queued_agent_ids ?? []).map(id =>
+    groupChat?.members.find(item => item.kind === 'agent' && item.key === id)?.label ?? id)
   const replyAction = onReply && (
-    <Button aria-label={`Reply to ${message.sender || 'this message'}`} title="Reply" className="ml-auto size-6"
+    <Button aria-label={`Reply to ${authorLabel || 'this message'}`} title="Reply" className="ml-auto size-6"
       size="icon-sm" type="button" variant="ghost" onClick={onReply}>
       <Reply aria-hidden="true" className="size-3.5" />
     </Button>
@@ -2058,7 +2086,7 @@ function WorkbenchChatMessage({ index, message, linkRendering, onReply }: {
               <div className="min-w-0 flex-1 space-y-1">
                 <PlanTitle>{message.planTitle || 'Plan'}</PlanTitle>
                 {message.sender ? (
-                  <p className="text-xs text-muted-foreground">from {message.sender}</p>
+                  <p className="text-xs text-muted-foreground">from {authorLabel}</p>
                 ) : null}
               </div>
               {replyAction}
@@ -2093,16 +2121,17 @@ function WorkbenchChatMessage({ index, message, linkRendering, onReply }: {
 
   return (
     <Message className="pdo-thread-message" from={message.role} key={`${message.role}-${index}`}>
-      <span className="pdo-thread-message-avatar" aria-hidden="true">{message.sender?.slice(0, 1).toLocaleUpperCase() || <IconMessageCircle className="size-4" />}</span>
+      <GroupAvatar member={member} label={authorLabel ?? ''} />
       <MessageContent
         className="pdo-thread-message-content"
         style={typographyStyle('ui.body')}
       >
-        {message.sender && <div className="pdo-thread-byline">
-          <span>{message.sender}</span>
-          {message.raw?.time && <time>{message.raw.time}</time>}
-          {replyAction}
+        {authorLabel && <GroupByline member={member} kind={author?.kind} label={authorLabel}
+          time={message.raw?.time} isSelf={message.role === 'user'} reply={replyAction} />}
+        {parent && <div className="truncate border-l-2 pl-2 text-xs text-muted-foreground">
+          Reply to {parent.sender} · {parent.text}
         </div>}
+        <GroupDelivery names={queued} />
         {message.reasoning && (
           <Reasoning className="mb-2.5" defaultOpen={false} duration={14}>
             <ReasoningTrigger />
@@ -2352,9 +2381,11 @@ function WorkbenchShell({
   const linkRendering = useMemo(() => workDockMarkdown(linkScope), [linkScope])
   const hasWork = view.destination !== 'none'
   const isDockFullscreen = routeDockFeature !== null
-  const dockGeometry = threadDockGeometry(threadWorkspaceWidth, view.dockPercent)
+  const dockGeometry = threadDockGeometry(threadWorkspaceWidth, view.dockPercent, !view.dockResized)
   const dockIsDrawer = isMobile || (threadWorkspaceWidth > 0 && !dockGeometry.paired)
-  const threadsUseDrawer = isMobile || (hasWork && !dockIsDrawer && dockGeometry.threadListWidth === 0)
+  const listBounds = threadListBounds(threadWorkspaceWidth -
+    (hasWork && !dockIsDrawer ? dockGeometry.width + THREAD_DOCK_DIVIDER_PX : 0), view.threadListWidth)
+  const threadsUseDrawer = isMobile || (threadWorkspaceWidth > 0 && !listBounds.width)
   // The URL owns setup, so Back, reload and the return button all select the same surface.
   const settingsSection = routeDockFeature ? null : threadAiSettingsSection(searchParams.get('setup'))
   const presentedMode = settingsSection ? 'computer' : 'workspace'
@@ -3255,11 +3286,23 @@ function WorkbenchShell({
     applySchedule = unavailableApplySchedule,
     closeReason = null,
     connectionState = 'connecting',
-    messages: roomMessages = [],
+    messages: incomingRoomMessages = [],
     reconnect = unavailableReconnect,
     schedules = [],
   } = activeRoomConnection ?? {}
   const roomLive = connectionState === 'open' && !closeReason
+  const groupChat = activeRoomConnection?.groupChat?.ownerKey === viewKey ? activeRoomConnection.groupChat : null
+  const sharedThreadReady = roomLive && !!groupChat && !groupChat.unavailable && groupChat.members.length > 0
+  useEffect(() => {
+    if (closeReason?.kind === 'auth_rejected' || closeReason?.kind === 'scope_not_found') {
+      viewActions.forgetThread()
+    } else if (sharedThreadReady) {
+      viewActions.rememberThread()
+    }
+  }, [closeReason?.kind, sharedThreadReady, viewActions])
+  const readOnlyChat = groupChat?.canPost === false
+  const roomMessages = useMemo(() => incomingRoomMessages.map(message => displayRoomMessage(message, groupChat)),
+    [incomingRoomMessages, groupChat])
   const inspection = activeRoomConnection?.inspectionOwnerKey === viewKey ? activeRoomConnection.inspections : null
   const resultEntries = useMemo(() => Object.values(inspection?.results ?? {}), [inspection?.results])
   const selectedResult = view.selectedResultKey ? inspection?.results[view.selectedResultKey] : undefined
@@ -3300,9 +3343,10 @@ function WorkbenchShell({
     if (next !== view) updateView(next)
   }, [isDockFullscreen, resultEntries, updateView, view, viewKey, viewScope, workHidden, workspaceDocuments, workspaceHidden])
   const chatMessages = useMemo(
-    () => roomMessages.map(toWorkbenchMessage),
-    [roomMessages]
+    () => roomMessages.map(message => toWorkbenchMessage(message, groupChat?.selfKey)),
+    [roomMessages, groupChat?.selfKey]
   )
+  const messageParents = useMemo(() => new Map(roomMessages.map(message => [message.id, message])), [roomMessages])
   const threadPreview = activeChat?.isMain && activeRoomConnection?.inspectionOwnerKey === viewKey
     ? roomMessages.filter(message => message.sender !== 'system' && message.text.trim()
       && ['chat', 'message', 'plan'].includes(message.type ?? 'chat')).at(-1) : undefined
@@ -3661,6 +3705,11 @@ function WorkbenchShell({
   }, [activeRoomConnection, activeChatHash])
 
   const captureComposerSubmit = useCallback((event: FormEvent<HTMLFormElement>) => {
+    if (activeRoomConnection?.groupChat?.canPost === false) {
+      event.preventDefault()
+      event.stopPropagation()
+      return
+    }
     const submitter = (event.nativeEvent as SubmitEvent).submitter
     const actionValue = submitter instanceof HTMLButtonElement ? submitter.value : ''
     composerAttemptsRef.current.set(event.nativeEvent, {
@@ -3711,6 +3760,9 @@ function WorkbenchShell({
         return
       }
       if (attempt.replyTo !== null) throw new Error('Clear the reply target before sending files or running a command.')
+      if (/(?:^|[^\p{L}\p{N}_.%+@-])@[\p{L}\p{N}_-]+(?![\p{L}\p{N}_@-]|\.\w)/u.test(text)) {
+        throw new Error('Send agent mentions separately from files and commands. Your draft is kept.')
+      }
       const envelope = (attachments: Awaited<ReturnType<typeof uploadComposerFiles>>) => createComposerRoomMessageEnvelope({
         activeChatHash: attempt.scope.chatHash, attachments, planChatHash: attempt.planChatHash, text,
       }).input
@@ -3851,8 +3903,31 @@ function WorkbenchShell({
   const dockTabs = [...standardDockTabs, ...view.canvases.map((canvas) => ({ id: canvas.id, label: `Canvas ${canvas.number}` }))]
   const extraDockLabel = extraDockLabels[view.destination]
   if (extraDockLabel) dockTabs.push({ id: view.destination, label: extraDockLabel })
+  function focusSharedThread(member?: GroupParticipant) {
+    if (readOnlyChat) return
+    if (threadsUseDrawer && threadsVisible) closeThreads()
+    if (member?.kind === 'agent' && member.state === 'available' && member.mention) {
+      const handle = '@' + member.mention
+      if (!composerText.toLowerCase().split(/\s+/).includes(handle.toLowerCase())) insertComposerText(handle)
+    } else if (member?.kind === 'person') {
+      const prefix = member.label + ', '
+      if (!/[@/]/.test(member.label) && !composerText.startsWith(prefix)) setComposerText(prefix + composerText)
+    }
+    setOneShotNotice(member ? 'Draft ready in this shared thread. Everyone in the project can read it.' : null)
+    requestAnimationFrame(() => {
+      if (composerOwnerRef.current === viewKey) composerTextareaRef.current?.focus()
+    })
+  }
+  function unavailableCall() {
+    if (threadsUseDrawer && threadsVisible) closeThreads()
+    setOneShotNotice('Calling isn’t available yet.')
+  }
   const threadList = (
     <ChatHistoryPanel key={`${scope.organizationPublicId}/${scope.projectPublicId}`}
+      team={groupChat && (groupChat.unavailable
+        ? <p role="status" className="p-3 text-xs text-muted-foreground">Team unavailable. Reconnect to retry.</p>
+        : <ThreadParticipants members={groupChat.members} selfKey={groupChat.selfKey}
+            onCall={unavailableCall} onText={focusSharedThread} readOnly={readOnlyChat} />)}
       organizationPublicId={scope.organizationPublicId} projectPublicId={scope.projectPublicId} sessionHash={scope.sessionHash}
       projectName={account?.project?.project_id === scope.projectPublicId ? account.project.name : undefined}
       currentTitle={conversationTitle.data?.title}
@@ -3865,8 +3940,8 @@ function WorkbenchShell({
       aria-expanded={hasWork}
       aria-controls={hasWork ? THREAD_WORK_DOCK_ID : undefined}
       title={hasWork ? 'Hide Work Dock' : 'Open Work Dock'}
-      aria-pressed={hasWork} type="button" variant="ghost" size="icon-sm" onClick={toggleWorkDock}>
-      <PanelRight aria-hidden="true" />
+      aria-pressed={hasWork} type="button" variant="ghost" size="sm" onClick={toggleWorkDock}>
+      <PanelRight aria-hidden="true" /> Work
     </Button>
   ) : null
   function renderDock(children: ReactNode) {
@@ -3927,7 +4002,7 @@ function WorkbenchShell({
           aria-hidden={workspaceHidden || undefined} className="pdo-thread-workspace monaco-workbench agent-sessions-workbench jwc-workbench-shell min-h-0 min-w-0 flex-1"
           style={{
             display: workspaceHidden ? 'none' : 'flex',
-            '--pdo-threads-list-width': hasWork && !dockIsDrawer && dockGeometry.threadListWidth ? `${dockGeometry.threadListWidth}px` : undefined,
+            '--pdo-threads-list-width': !threadsUseDrawer && listBounds.width ? `${listBounds.width}px` : undefined,
           } as CSSProperties}
           data-testid="workspace-view">
           {threadsVisible && (threadsUseDrawer ? (
@@ -3938,6 +4013,9 @@ function WorkbenchShell({
               </DrawerContent>
             </Drawer>
           ) : threadList)}
+          {threadsVisible && !threadsUseDrawer && listBounds.width > 0 &&
+            <GroupThreadsDivider width={listBounds.width} min={listBounds.min} max={listBounds.max}
+              onChange={threadListWidth => updateView({ threadListWidth })} />}
           <div className="pdo-workbench-grid pdo-workbench-panels flex h-full min-h-0 min-w-0 flex-1" ref={workbenchGridRef}>
               <div aria-hidden={conversationHidden || undefined} inert={conversationHidden || undefined}
                 className="pdo-workbench-chat flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background" id="chat">
@@ -4179,14 +4257,16 @@ function WorkbenchShell({
                           ) : (
                             chatMessages.map((m, i) => {
                               const messageId = m.raw?.id
-                              const canReply = m.raw?.type === 'message' && m.raw.sender !== 'system'
+                              const canReply = !readOnlyChat && m.raw && (m.raw.type === 'message' || m.raw.type === 'chat') && m.raw.sender !== 'system'
                                 && typeof messageId === 'number' && Number.isInteger(messageId)
                                 && messageId >= 0 && messageId <= 2147483647
                                 && canManageAgentsInChat(activeChat, requestedChatHash, chatTransitionPending)
                               return (
                               <div key={m.id ?? `${m.role}-${i}`} data-message-uid={m.raw?.uid} data-message-sequence={m.raw?.id} data-message-sender={m.sender}
                                 onClickCapture={openLinkedWork}>
-                                <WorkbenchChatMessage index={i} message={m} linkRendering={linkRendering} onReply={canReply ? () => {
+                                <WorkbenchChatMessage index={i} message={m} linkRendering={linkRendering} groupChat={groupChat}
+                                  parent={m.raw?.reply_to == null ? undefined : messageParents.get(m.raw.reply_to)}
+                                  onReply={canReply ? () => {
                                   setReplyTarget({ messageId, sender: m.sender || 'message' })
                                   composerTextareaRef.current?.focus()
                                 } : undefined} />
@@ -4235,15 +4315,17 @@ function WorkbenchShell({
                             {activeRoomConnection?.submissionStates.map((entry) => <div key={entry.request.submission_id} data-submission-id={entry.request.submission_id} data-state={entry.state} className="min-w-0 rounded-lg bg-muted/40 px-2 py-1.5">
                               {entry.receipt?.state !== 'deleted' && !(entry.receipt && roomMessages.some(message => message.uid === entry.receipt?.source_message_uid && message.id === entry.receipt?.source_message_id))
                                 && <p className="break-words whitespace-pre-wrap">{entry.request.text}</p>}
-                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><span>{submissionStatusLabel(entry)}</span>
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1"><span>{entry.state === 'failed' && entry.error?.code === 'message.recipient_unavailable'
+                                ? 'An agent is unavailable or the name was not recognized. Check the To menu and edit your draft.'
+                                : submissionStatusLabel(entry)}</span>
                                 {(entry.state === 'unknown' || entry.state === 'failed') && <>
                                   <Button type="button" disabled={!roomLive || !activeRoomConnection.submissionCapability?.status_supported} size="sm" variant="ghost" className="h-6 px-1 text-xs" onClick={() => activeRoomConnection.checkOrdinarySubmission(entry.request.submission_id)}>Check status</Button>
-                                  <Button type="button" disabled={!roomLive || !ordinarySubmitAvailable(activeRoomConnection.submissionCapability) || !activeRoomConnection.submissionCapability?.status_supported} size="sm" variant="ghost" className="h-6 px-1 text-xs" onClick={() => retryComposerSubmission(entry.request.submission_id)}>Check and retry</Button>
+                                  <Button type="button" disabled={readOnlyChat || !roomLive || !ordinarySubmitAvailable(activeRoomConnection.submissionCapability) || !activeRoomConnection.submissionCapability?.status_supported} size="sm" variant="ghost" className="h-6 px-1 text-xs" onClick={() => retryComposerSubmission(entry.request.submission_id)}>Check and retry</Button>
                                 </>}
                               </div>
                             </div>)}
                             {composerError && <p role="alert" className="text-destructive">{composerError}</p>}
-                            {oneShotNotice && <p className="text-muted-foreground">{oneShotNotice}</p>}
+                            {oneShotNotice && <p role="status" className="text-muted-foreground">{oneShotNotice}</p>}
                           </div>
                           {shareAsPlan ? (
                             <div className="flex min-h-7 items-center px-1">
@@ -4329,6 +4411,10 @@ function WorkbenchShell({
                               </Button>
                             </div>
                           )}
+                          {groupChat && <GroupChatControls members={groupChat.members} draft={composerText}
+                            onMention={insertComposerText} onText={() => focusSharedThread()}
+                            onCall={unavailableCall} readOnly={readOnlyChat} />}
+                          {readOnlyChat && <p role="status" className="text-xs text-muted-foreground">You can read this thread as a viewer.</p>}
                           <PromptInput
                             className="pdo-thread-composer w-full min-w-0"
                             globalDrop
@@ -4346,6 +4432,7 @@ function WorkbenchShell({
                               <PromptInputTextarea
                                 className="min-h-8 max-h-36 flex-1 px-1 py-1.5 text-[13px] leading-snug"
                                 onChange={handleComposerTextChange}
+                                readOnly={readOnlyChat}
                                 ref={composerTextareaRef}
                                 placeholder={
                                   shareAsPlan
@@ -4428,7 +4515,7 @@ function WorkbenchShell({
                                 size="icon-sm"
                                 variant="ghost"
                               />
-                              <ComposerSendControls text={composerText} available={ordinarySubmitAvailable(activeRoomConnection?.submissionCapability ?? null)} oneShotReady={roomLive && Boolean(account?.user.id)} />
+                              <ComposerSendControls text={composerText} available={!readOnlyChat && ordinarySubmitAvailable(activeRoomConnection?.submissionCapability ?? null)} oneShotReady={!readOnlyChat && roomLive && Boolean(account?.user.id)} />
                             </PromptInputInlineEnd>
                           </PromptInput>
                         </div>
@@ -4441,7 +4528,8 @@ function WorkbenchShell({
 
               {hasWork && !workspaceHidden && !dockIsDrawer && !isDockFullscreen && (
                 <ThreadWorkDockDivider workspace={threadWorkspace} geometry={dockGeometry}
-                  onResize={(dockPercent) => updateView({ dockPercent, dockRestorePercent: null })} onClose={closeWorkDock} />
+                  onResize={dockPercent => updateView({ dockPercent, dockResized: true, dockRestorePercent: null })}
+                  onClose={closeWorkDock} />
               )}
               {!workspaceHidden && (hasWork || isDockFullscreen) && renderDock(
                 <>

@@ -1,0 +1,166 @@
+/* Quiet Workroom identity, avatar and queued-delivery primitives for project group chat. */
+.pdo-group-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  line-height: 0;
+}
+
+.pdo-group-avatar {
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #3f556b;
+  color: #ffffff;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  user-select: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.pdo-group-avatar-initials {
+  display: block;
+  pointer-events: none;
+}
+
+.pdo-group-presence {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 2px var(--background);
+}
+
+.pdo-group-byline {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 1.125rem;
+  color: var(--foreground);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.125rem;
+}
+
+.pdo-group-byline-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdo-group-role {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 1rem;
+  padding: 0 0.375rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--foreground) 7%, transparent);
+  color: var(--ink-2, var(--muted-foreground));
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.pdo-group-self,
+.pdo-group-identity,
+.pdo-group-time {
+  flex: none;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+
+.pdo-group-self {
+  font-weight: 500;
+}
+
+.pdo-group-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 500;
+}
+
+.pdo-group-state-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+  opacity: 0.55;
+}
+
+.pdo-group-identity[data-state='available'] .pdo-group-state-dot {
+  background: var(--success);
+  opacity: 1;
+}
+
+.pdo-group-identity[data-state='draft'] .pdo-group-state-dot,
+.pdo-group-identity[data-state='ambiguous'] .pdo-group-state-dot {
+  background: var(--warning);
+  opacity: 1;
+}
+
+.pdo-group-byline-reply {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
+}
+
+.pdo-group-delivery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.375rem;
+  min-width: 0;
+  margin: 0.4rem 0 0;
+  color: var(--muted-foreground);
+  font-family: var(--font-ui);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+}
+
+.pdo-group-delivery-label {
+  flex: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pdo-group-delivery-names {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  .pdo-group-byline {
+    gap: 0.3125rem;
+  }
+
+  .pdo-group-role {
+    padding-inline: 0.3125rem;
+  }
+}

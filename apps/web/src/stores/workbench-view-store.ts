@@ -15,13 +15,33 @@ import {
 } from '../lib/workbench-view-state.ts'
 
 type ViewEntry = { value: WorkbenchView; manual: boolean; lifetime: symbol }
+type ProjectScope = Pick<WorkbenchScope, 'userId' | 'organizationPublicId' | 'projectPublicId'>
 type WorkbenchState = {
   views: Record<string, ViewEntry>
   agentCreation: Record<string, AgentCreationSession>
+  lastThreads: Record<string, WorkbenchScope>
 }
 
-const store = createStore<WorkbenchState>(() => ({ views: {}, agentCreation: {} }))
+const store = createStore<WorkbenchState>(() => ({ views: {}, agentCreation: {}, lastThreads: {} }))
 const newEntry = (): ViewEntry => ({ value: initialWorkbenchView(), manual: false, lifetime: Symbol() })
+
+// A navigation hint only. The normal project and room access checks still run on return.
+const projectKey = ({ userId, organizationPublicId, projectPublicId }: ProjectScope) =>
+  JSON.stringify([userId, organizationPublicId, projectPublicId])
+
+export function lastProjectThread(scope: ProjectScope) {
+  const thread = store.getState().lastThreads[projectKey(scope)]
+  return thread ? { sessionHash: thread.sessionHash, chatHash: thread.chatHash } : null
+}
+
+function forgetThread(scope: WorkbenchScope) {
+  const project = projectKey(scope)
+  const saved = store.getState().lastThreads[project]
+  if (!saved || workbenchViewKey(saved) !== workbenchViewKey(scope)) return
+  const lastThreads = { ...store.getState().lastThreads }
+  delete lastThreads[project]
+  store.setState({ lastThreads })
+}
 
 export type WorkbenchScopeSnapshot = {
   view: WorkbenchView
@@ -97,6 +117,7 @@ export function discardAgentCreationDraft(scope: WorkbenchScope): void {
 export function clearWorkbenchScope(scope: WorkbenchScope): void {
   const key = workbenchViewKey(scope)
   if (!key) return
+  forgetThread(scope)
   store.setState((state) => {
     const views = { ...state.views }
     const agentCreation = { ...state.agentCreation }
@@ -107,7 +128,7 @@ export function clearWorkbenchScope(scope: WorkbenchScope): void {
 }
 
 export function resetWorkbenchViewStore(): void {
-  store.setState({ views: {}, agentCreation: {} })
+  store.setState({ views: {}, agentCreation: {}, lastThreads: {} })
 }
 
 /**
@@ -140,6 +161,15 @@ export function createWorkbenchViewActions(scope: WorkbenchScope) {
   const lifetime = key ? store.getState().views[key]?.lifetime : undefined
   const active = () => Boolean(key && lifetime && store.getState().views[key]?.lifetime === lifetime)
   return {
+    rememberThread: () => {
+      if (!active()) return
+      store.setState(({ lastThreads }) => ({
+        lastThreads: { ...lastThreads, [projectKey(capturedScope)]: capturedScope },
+      }))
+    },
+    forgetThread: () => {
+      if (active()) forgetThread(capturedScope)
+    },
     update: (patch: Partial<WorkbenchView>) => {
       if (active()) updateWorkbenchView(capturedScope, patch)
     },

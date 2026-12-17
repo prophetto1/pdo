@@ -37,6 +37,7 @@ test('fresh views start with chat primary and independent mutable collections', 
     mode: 'workspace', destination: 'none', conversationPercent: 60, focus: 'conversation',
     selectedResultKey: null, pinnedResultKey: null, followRunId: null,
     pendingResultKeys: [], messageScrollAnchor: null,
+    threadListWidth: undefined, dockResized: false,
     lastWorkDestination: 'projectFiles', dockPercent: 50, dockRestorePercent: null,
     projectFileId: null, canvases: [], activeCanvasId: null,
   })

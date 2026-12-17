@@ -191,10 +191,10 @@ class ReceiptPostgresTests(unittest.TestCase):
         entered = threading.Event()
         class ObservedStore(SqlAlchemyMessageStore):
             @staticmethod
-            def _submission_scope(db, scope):
+            def _submission_scope(db, scope, *, writing=False):
                 pids.append(db.scalar(text("SELECT pg_backend_pid()")))
                 entered.set()
-                return SqlAlchemyMessageStore._submission_scope(db, scope)
+                return SqlAlchemyMessageStore._submission_scope(db, scope, writing=writing)
         def submit():
             try:
                 local = SubmissionFixture.__new__(SubmissionFixture)

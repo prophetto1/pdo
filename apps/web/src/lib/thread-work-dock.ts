@@ -1,14 +1,25 @@
 export const THREAD_DOCK_DEFAULT_PERCENT = 50
 export const THREAD_DOCK_MAX_PERCENT = 70
-export const THREAD_DOCK_MIN_PERCENT = 25
+export const THREAD_DOCK_MIN_PERCENT = 40
 
-const CHAT_MIN_PX = 350
+// Reserve the chat panel's 1px frame as well as its 350px usable content.
+const CHAT_MIN_PX = 351
 const DOCK_MIN_PX = 360
-const THREADS_MIN_PX = 220
+export const THREADS_MIN_PX = 226
+const THREADS_MAX_PX = 440
+const THREADS_DIVIDER_PX = 4
 const THREADS_PREFERRED_PX = 308
 export const THREAD_DOCK_DIVIDER_PX = 5
 
-export function threadDockGeometry(workspaceWidth: number, requestedPercent: number) {
+export function threadListBounds(space: number, preferred = THREADS_PREFERRED_PX) {
+  const max = Math.min(THREADS_MAX_PX, Math.floor(space - THREADS_DIVIDER_PX - CHAT_MIN_PX))
+  return {
+    min: THREADS_MIN_PX, max,
+    width: max < THREADS_MIN_PX ? 0 : Math.max(THREADS_MIN_PX, Math.min(preferred, max)),
+  }
+}
+
+export function threadDockGeometry(workspaceWidth: number, requestedPercent: number, initial = false) {
   const paired = workspaceWidth >= CHAT_MIN_PX + DOCK_MIN_PX + THREAD_DOCK_DIVIDER_PX
   if (!paired) {
     return { paired, width: 0, threadListWidth: 0, minPercent: 0, maxPercent: 0, percent: 0 }
@@ -16,12 +27,18 @@ export function threadDockGeometry(workspaceWidth: number, requestedPercent: num
   const usable = workspaceWidth - THREAD_DOCK_DIVIDER_PX
   const minWidth = Math.max(DOCK_MIN_PX, workspaceWidth * THREAD_DOCK_MIN_PERCENT / 100)
   const maxWidth = Math.min(usable - CHAT_MIN_PX, workspaceWidth * THREAD_DOCK_MAX_PERCENT / 100)
-  const width = Math.min(maxWidth, Math.max(minWidth, workspaceWidth * requestedPercent / 100))
-  const listSpace = usable - width - CHAT_MIN_PX
+  const preferred = workspaceWidth * requestedPercent / 100
+  // At the reviewed desktop size, double the original 368px drawer while
+  // retaining space for Threads. Explicit drags, including 50%, always win.
+  const opening = initial && requestedPercent === THREAD_DOCK_DEFAULT_PERCENT
+    && threadListBounds(usable - 736).width > 0
+    ? Math.max(preferred, 736)
+    : preferred
+  const width = Math.min(maxWidth, Math.max(minWidth, opening))
   return {
     paired,
     width,
-    threadListWidth: listSpace >= THREADS_MIN_PX ? Math.min(THREADS_PREFERRED_PX, listSpace) : 0,
+    threadListWidth: threadListBounds(usable - width).width,
     minPercent: 100 * minWidth / workspaceWidth,
     maxPercent: 100 * maxWidth / workspaceWidth,
     percent: 100 * width / workspaceWidth,

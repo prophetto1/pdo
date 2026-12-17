@@ -9,7 +9,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { PdoNavigationRail, PdoRailLink, railRowClass } from './PdoNavigationRail'
 import { usePdoWorkspaceTabs, workspaceSidebarTabLink } from './PdoWorkspaceRouteTabs'
 import { LocalRuntimeModule } from '@/components/local-runtime/LocalRuntimeModule'
-import { organizationHomeRoute, organizationProjectsRoute, projectLibraryRoute, projectPageRoutes } from '@/lib/app-routes'
+import { organizationHomeRoute, organizationProjectsRoute, projectLibraryRoute, projectPageRoutes, projectSessionChatRoute } from '@/lib/app-routes'
+import { lastProjectThread } from '@/stores/workbench-view-store'
 import type { LibraryScope } from '@/lib/library-route-state'
 import { projectNavigationDestinations, projectThreadReturn, withProjectThreads, withThreadReturn, type ProjectPage } from '@/lib/project-context-navigation'
 import { listProjects } from '@/lib/projects-client'
@@ -45,9 +46,13 @@ export function PdoContextSidebar({ scope, page, threadHref }: {
   const tabs = usePdoWorkspaceTabs()
   // The Threads destination may point at the account's selected conversation on a
   // project page, but peer destinations must not inherit that return context.
-  const thread = threadHref || project?.pdo?.status === 'ready'
+  const selected = threadHref || project?.pdo?.status === 'ready'
     ? projectThreadReturn(scope, threadHref ?? pathname, search, projectReturnRouteFromAccount(account))
     : null
+  const saved = !selected && account && project?.membership_role && !project.archived_at && project.pdo?.status === 'ready'
+    ? lastProjectThread({ userId: account.user.id, organizationPublicId: scope.organizationPublicId, projectPublicId: id })
+    : null
+  const thread = selected ?? (saved && projectSessionChatRoute({ ...scope, ...saved }))
   const returnThread = threadHref
     ? projectThreadReturn(scope, threadHref, search, projectReturnRouteFromAccount(account))
     : null

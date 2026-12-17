@@ -20,7 +20,9 @@ from app.schemas.chat_submissions import (
     MessageSubmissionStatusRequest, SubmissionOrigin, SubmissionScope,
     SubmissionError, SubmissionCommitUnknown, normalize_submission,
 )
-from app.runtime.routing import HumanRoutingSnapshot
+from app.runtime.routing import HumanRoutingSnapshot, has_human_mention
+from app.auth.tenancy import PROJECT_WRITE_ROLES
+from app.group_chat import ParticipantsRequest, person_key, person_label
 from app.runtime.queue_delivery_recovery import QueueDeliveryRecovery
 from app.runtime.chat_scope import RuntimeChatScopeError
 
@@ -1512,6 +1514,7 @@ def configure(cfg: dict, session_token: str = ""):
                 msg_type="message",
                 channel=channel,
                 skip_reason="provider_chat_runner_reply",
+                author_actor_id=str(runtime_row["actor_id"]),
                 metadata=metadata,
             )
             if delivery_id and getattr(app.state, "routine_store", None) is not None:
@@ -2701,6 +2704,26 @@ async def _broadcast(raw_json: str):
         _remove_dead_ws_clients(dead)
 
 
+async def _send_room_frame(client, raw_json):
+    # Only real authenticated room connections carry this binding. Validate at
+    # delivery too, so a removed member cannot watch on an already open socket.
+    binding = getattr(client, "_pdo_room_binding", None)
+    if isinstance(binding, tuple):
+        bound_store, scope, auth_id = binding
+        try:
+            member = await asyncio.to_thread(bound_store.live_room_member, scope, auth_id)
+        except SQLAlchemyError:
+            _unregister_ws_client(client)
+            await client.close(code=1013, reason="membership unavailable")
+            return False
+        if not member:
+            _unregister_ws_client(client)
+            await client.close(code=4004, reason="not found")
+            return False
+    await _send_text_with_timeout(client, raw_json)
+    return True
+
+
 async def _broadcast_to_chat_session(chat_session_id: str | None, raw_json: str):
     if not chat_session_id:
         return
@@ -2709,7 +2732,7 @@ async def _broadcast_to_chat_session(chat_session_id: str | None, raw_json: str)
         return
     clients = list(clients_for_session)
     results = await asyncio.gather(
-        *(_send_text_with_timeout(client, raw_json) for client in clients),
+        *(_send_room_frame(client, raw_json) for client in clients),
         return_exceptions=True,
     )
     dead = {client for client, result in zip(clients, results) if isinstance(result, Exception)}
@@ -3135,12 +3158,21 @@ def _message_submission_capability(board_scope, parent_scope):
         "reason": reason}
 
 
-def _fresh_submission_scope(websocket, board_scope, token):
-    auth = _validate_user_session(token)
-    if auth is None:
-        return None
+def _fresh_submission_scope(websocket, board_scope, token, *, passive=False):
+    if passive:
+        # Roster requests follow presence events. Do not extend the browser's
+        # idle timeout merely because another participant was active.
+        binding = getattr(websocket, "_pdo_room_binding", None)
+        if not binding or not binding[0].live_room_member(board_scope, binding[2]):
+            return None
+        user_id = board_scope.user_id
+    else:
+        auth = _validate_user_session(token)
+        if auth is None:
+            return None
+        user_id = auth["user_id"]
     identity = websocket.app.state.identity_store
-    parent = build_session_scope(identity, user_id=auth["user_id"],
+    parent = build_session_scope(identity, user_id=user_id,
         organization_public_id=board_scope.organization_public_id,
         project_public_id=board_scope.project_public_id, session_hash=board_scope.session_hash)
     current = websocket.app.state.session_chat_store.read_runtime_chat_scope(
@@ -3152,7 +3184,7 @@ def _fresh_submission_scope(websocket, board_scope, token):
         raise SubmissionError("message.child_scope_unsupported")
     if current.is_main is not True or current.chat_hash != board_scope.chat_hash:
         raise SubmissionError("message.scope_not_found")
-    scope = SubmissionScope(uuid.UUID(auth["user_id"]), uuid.UUID(parent.organization_id),
+    scope = SubmissionScope(uuid.UUID(user_id), uuid.UUID(parent.organization_id),
         uuid.UUID(parent.project_id), uuid.UUID(parent.chat_session_id),
         uuid.UUID(board_scope.chat_session_id), SubmissionOrigin(**_submission_origin(board_scope)))
     return scope, parent
@@ -3170,6 +3202,44 @@ async def _publish_committed_submission(result):
         await asyncio.to_thread(_reconcile_pdo_chat_bundle, sid)
     except (LookupError, OSError, ValueError, PdoRepositoryError):
         log.warning("ordinary_submission_bundle_projection_failed")
+
+
+def _room_routing_snapshot(scope):
+    instances = registry.get_all(organization_id=scope.organization_id, chat_session_id=scope.chat_session_id) if registry else {}
+    # Registry keys are display/runtime names, never definition identity.
+    online = frozenset((item["actor_id"], item["runtime_session_id"]) for item in instances.values()
+        if item.get("actor_id") and item.get("runtime_session_id")
+        and item.get("organization_id") == str(scope.organization_id)
+        and item.get("project_id") == str(scope.project_id)
+        and item.get("chat_session_id") == str(scope.chat_session_id)
+        and registry.is_instance_online(item, timeout_seconds=RUNTIME_SOCKET_PRESENCE_TIMEOUT))
+    return HumanRoutingSnapshot(router.default_mention if router else "none",
+                                frozenset(router.agent_names) if router else frozenset(),
+                                frozenset(actor for actor, _ in online), online)
+
+
+async def _handle_participants(websocket, event, board_scope, token):
+    try:
+        request = ParticipantsRequest.model_validate(event)
+        fresh = await asyncio.to_thread(_fresh_submission_scope, websocket, board_scope, token, passive=True)
+        if not fresh:
+            await websocket.close(code=4003, reason="unauthorized")
+            return False
+        scope, _ = fresh
+        if request.origin() != scope.public_origin.origin() or not store:
+            raise SubmissionError("message.scope_not_found")
+        items = await asyncio.to_thread(store.group_participants, scope=scope,
+                                        snapshot=_room_routing_snapshot(scope))
+    except (ValidationError, SessionScopeError, RuntimeChatScopeError, SubmissionError):
+        await websocket.close(code=4004, reason="not found")
+        return False
+    except SQLAlchemyError:
+        await websocket.send_json({"type": "thread.participants.unavailable",
+                                   "request_id": request.request_id, **_submission_origin(board_scope)})
+        return True
+    await websocket.send_json({"type": "thread.participants", **request.origin(),
+                               "request_id": request.request_id, "items": items})
+    return True
 
 
 async def _handle_submission_frame(websocket, event, board_scope, token):
@@ -3209,18 +3279,12 @@ async def _handle_submission_frame(websocket, event, board_scope, token):
                 "request_id": request.request_id, "state": receipt["state"] if receipt else "not_found",
                 "receipt": receipt})
             return True
+        if parent.project_membership_role not in PROJECT_WRITE_ROLES:
+            raise SubmissionError("message.write_denied")
         if not capability["submit_supported"]:
             raise SubmissionError("message.submission_unavailable", retryable=True)
         normalized = normalize_submission(request, scope)
-        instances = registry.get_all(organization_id=scope.organization_id, chat_session_id=scope.chat_session_id) if registry else {}
-        # Registry keys are display/runtime names, never definition identity.
-        online = frozenset(item["actor_id"] for item in instances.values()
-            if item.get("actor_id") and item.get("runtime_session_id")
-            and item.get("organization_id") == str(scope.organization_id)
-            and item.get("project_id") == str(scope.project_id)
-            and item.get("chat_session_id") == str(scope.chat_session_id)
-            and registry.is_instance_online(item, timeout_seconds=RUNTIME_SOCKET_PRESENCE_TIMEOUT))
-        snapshot = HumanRoutingSnapshot(router.default_mention, frozenset(router.agent_names), online)
+        snapshot = _room_routing_snapshot(scope)
         result = await asyncio.to_thread(store.commit_human_submission, scope=scope, request=normalized,
             queue_store=agent_queue_store, router=router, routing_snapshot=snapshot,
             channels=tuple(room_settings.get("channels", ["general"])))
@@ -3313,6 +3377,8 @@ async def websocket_endpoint(websocket: WebSocket):
         return
 
     await websocket.accept()
+    if auth_session.get("id") and store:
+        websocket._pdo_room_binding = (store, board_scope, auth_session["id"])
     _register_ws_client(websocket, board_scope.chat_session_id)
     scope_token = bind_active_chat_session_id(board_scope.chat_session_id)
     sid = board_scope.chat_session_id
@@ -3329,6 +3395,10 @@ async def websocket_endpoint(websocket: WebSocket):
                     "session_hash": board_scope.session_hash,
                     "chat_hash": board_scope.chat_hash,
                     "message_submission": submission_capability,
+                    "group_chat": {
+                        "self_key": person_key(sid, board_scope.user_id),
+                        "can_post": board_scope.project_membership_role in PROJECT_WRITE_ROLES,
+                    } if submission_capability["scope_kind"] == "main" else None,
                     "file_inspection": file_capability,
                 },
             }
@@ -3481,7 +3551,7 @@ async def websocket_endpoint(websocket: WebSocket):
         for start in range(0, total, _WS_HISTORY_BATCH_SIZE):
             batch = history[start : start + _WS_HISTORY_BATCH_SIZE]
             done = start + len(batch) >= total
-            await websocket.send_text(
+            sent = await _send_room_frame(websocket,
                 json.dumps(
                     {
                         "type": "history_batch",
@@ -3491,6 +3561,11 @@ async def websocket_endpoint(websocket: WebSocket):
                     ensure_ascii=False,
                 )
             )
+            if not sent:
+                if repository_watch_subscription is not None:
+                    await repository_watch_subscription.close()
+                reset_active_chat_session_id(scope_token)
+                return
     else:
         await websocket.send_text(
             json.dumps({"type": "history_batch", "messages": [], "done": True})
@@ -3507,6 +3582,10 @@ async def websocket_endpoint(websocket: WebSocket):
 
             if not isinstance(event, dict):
                 continue
+            if event.get("type") == "thread.participants.request":
+                if not await _handle_participants(websocket, event, board_scope, token):
+                    break
+                continue
             if event.get("type") in {"tool.inspect_file.request", "tool.inspect_file.cancel", "tool.snapshot.request"}:
                 await _handle_file_tool_frame(websocket, event, board_scope, token)
                 continue
@@ -3515,10 +3594,27 @@ async def websocket_endpoint(websocket: WebSocket):
                     break
                 continue
 
+            # Legacy one-shot commands, files, deletes and settings use the same
+            # current human identity as ordinary submissions. Ignore frame sender.
+            if auth_session.get("id") and store:
+                try:
+                    member = await asyncio.to_thread(store.live_room_member, board_scope, auth_session["id"])
+                except SQLAlchemyError:
+                    await websocket.close(code=1013, reason="membership unavailable")
+                    break
+                if not member:
+                    await websocket.close(code=4004, reason="not found")
+                    break
+                if member.role not in PROJECT_WRITE_ROLES:
+                    await websocket.send_json({"type": "thread.write_denied"})
+                    continue
+                sender = person_label(member.display_name)
+            else:
+                await websocket.close(code=4003, reason="unauthorized")
+                break
             if event.get("type") == "message":
                 text = event.get("text", "").strip()
                 attachments = event.get("attachments", [])
-                sender = event.get("sender") or room_settings.get("username", "user")
                 channel = event.get("channel", "general")
                 # Product message kind (chat vs plan). WS envelope type stays "message".
                 raw_msg_type = (
@@ -3546,6 +3642,12 @@ async def websocket_endpoint(websocket: WebSocket):
                     }
 
                 if not text and not attachments:
+                    continue
+
+                # Legacy uploads have no recipient receipt. Never let a typed
+                # address fall through to global name matching or room defaults.
+                if has_human_mention(text):
+                    await websocket.send_json({"type": "thread.mention_requires_submission"})
                     continue
 
                 # Command handling
@@ -3589,6 +3691,7 @@ async def websocket_endpoint(websocket: WebSocket):
                     reply_to=reply_to,
                     channel=channel,
                     metadata=metadata,
+                    author_user_id=board_scope.user_id,
                 )
 
             elif event.get("type") == "delete":
@@ -4177,14 +4280,11 @@ async def api_send(request: Request):
         return JSONResponse({"error": "text is required"}, status_code=400)
     channel = body.get("channel", "general")
 
-    msg = store.add(scope.chat_session_id, sender, text, channel=channel)
-    # Ensure chat_session_id is on the message for routing/broadcast.
-    if isinstance(msg, dict) and not msg.get("chat_session_id"):
-        msg = {**msg, "chat_session_id": scope.chat_session_id}
-    try:
-        await _handle_new_message(msg)
-    except Exception:
-        log.exception("api_send post-process failed for sender=%s", sender)
+    # The registered store callback performs projection and fanout exactly once.
+    instances = registry.get_all(organization_id=scope.organization_id, chat_session_id=scope.chat_session_id)
+    registered = instances.get(sender, {})
+    actor = registered.get("actor_id") if str(registered.get("project_id")) == str(scope.project_id) else None
+    msg = store.add(scope.chat_session_id, sender, text, channel=channel, author_actor_id=actor or sender)
     return JSONResponse(msg)
 
 
@@ -5495,6 +5595,7 @@ async def agent_websocket_endpoint(websocket: WebSocket):
             msg_type="message",
             channel=channel,
             skip_reason="agent_room_socket_reply",
+            author_actor_id=str(runtime["actor_id"]),
             metadata={"routine_delivery_id": delivery_id} if delivery_id else None,
         )
         if delivery_id and getattr(app.state, "routine_store", None) is not None:

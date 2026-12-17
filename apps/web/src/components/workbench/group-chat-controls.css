@@ -1,0 +1,199 @@
+/* Compact group-chat composer controls: quiet Text/Call modes and a thread-scoped To menu. */
+.pdo-group-chat-controls {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  width: 100%;
+  min-width: 0;
+  padding: .125rem .125rem .3125rem;
+  color: var(--muted-foreground);
+}
+
+.pdo-group-chat-controls__modes {
+  display: flex;
+  align-items: center;
+  gap: .125rem;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.pdo-group-chat-controls .pdo-group-chat-control {
+  height: 1.75rem;
+  min-width: 0;
+  gap: .375rem;
+  padding: 0 .5rem;
+  border-radius: var(--radius-control, .375rem);
+  color: var(--muted-foreground);
+  font-size: var(--ui-text-xs, .75rem);
+  font-weight: 500;
+  line-height: var(--ui-lh-xs, 1rem);
+  white-space: nowrap;
+}
+
+.pdo-group-chat-controls .pdo-group-chat-control:hover:not(:disabled) {
+  color: var(--foreground);
+}
+
+.pdo-group-chat-controls .pdo-group-chat-control:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.pdo-group-chat-control-icon {
+  width: .875rem;
+  height: .875rem;
+  flex: none;
+}
+
+.pdo-group-to-trigger {
+  margin-left: auto;
+  flex: 0 1 auto;
+  border: 1px solid color-mix(in oklab, var(--border) 62%, transparent);
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+
+.pdo-group-chat-controls .pdo-group-to-trigger:hover:not(:disabled) {
+  background: var(--accent);
+}
+
+.pdo-group-to-prefix {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.pdo-group-to-summary {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--ui-text-2xs, .6875rem);
+  line-height: var(--ui-lh-2xs, 1rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdo-group-chevron {
+  width: .75rem;
+  height: .75rem;
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+/* To menu */
+.pdo-group-to-menu {
+  width: 18rem;
+  max-width: calc(100vw - 1.5rem);
+}
+
+.pdo-group-menu-label {
+  padding: .25rem .5rem .125rem;
+  color: var(--foreground);
+  font-size: var(--ui-text-xs, .75rem);
+  font-weight: 600;
+  line-height: var(--ui-lh-xs, 1rem);
+}
+
+.pdo-group-menu-note {
+  margin: 0;
+  padding: 0 .5rem .375rem;
+  color: var(--muted-foreground);
+  font-size: var(--ui-text-2xs, .6875rem);
+  line-height: 1.45;
+}
+
+.pdo-group-menu-empty {
+  padding: .5rem;
+  color: var(--muted-foreground);
+  font-size: var(--ui-text-xs, .75rem);
+}
+
+.pdo-group-mention-item {
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+  padding: .4375rem .5rem;
+  border-radius: var(--radius-control, .375rem);
+}
+
+.pdo-group-mention-item[data-disabled] {
+  opacity: .58;
+}
+
+.pdo-group-mention-avatar {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  flex: none;
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--primary) 9%, var(--muted));
+  color: var(--foreground);
+  font-size: .625rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.pdo-group-mention-all-icon {
+  color: var(--muted-foreground);
+}
+
+.pdo-group-mention-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  gap: .0625rem;
+}
+
+.pdo-group-mention-name {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: var(--ui-text-xs, .75rem);
+  font-weight: 500;
+  line-height: var(--ui-lh-xs, 1rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdo-group-mention-cue {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--ui-text-2xs, .6875rem);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdo-group-mention-check {
+  width: .875rem;
+  height: .875rem;
+  flex: none;
+  color: var(--primary);
+}
+
+@media (max-width: 449px) {
+  .pdo-group-chat-controls {
+    gap: .25rem;
+    padding-inline: 0;
+  }
+
+  .pdo-group-chat-controls .pdo-group-chat-control {
+    padding-inline: .375rem;
+  }
+
+  .pdo-group-to-summary {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .pdo-group-chat-controls .pdo-group-chat-control {
+    height: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdo-group-chat-controls .pdo-group-chat-control {
+    transition: none;
+  }
+}

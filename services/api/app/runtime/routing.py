@@ -7,11 +7,25 @@ from app.schemas.chat_submissions import SubmissionError
 import warnings
 
 
+# Adapted from OpenAgents workspace/frontend/lib/people-mentions.ts (Apache-2.0).
+# Names inside addresses, e.g. pat@worker.com, are not instructions to an agent.
+def _mention_pattern(names: str) -> re.Pattern[str]:
+    return re.compile(rf"(?<![\w.%+@-])@({names})(?![\w@-]|\.\w)", re.IGNORECASE)
+
+
+_HUMAN_MENTIONS = _mention_pattern(r"[\w-]+")
+
+
+def has_human_mention(text: str) -> bool:
+    return bool(_HUMAN_MENTIONS.search(text))
+
+
 @dataclass(frozen=True)
 class HumanRoutingSnapshot:
     default_mention: str
     recognized_aliases: frozenset[str]
     online_actor_ids: frozenset[str]
+    online_instances: frozenset[tuple[str, str]] | None = None
 
 
 def classify_ordinary_input(text: str) -> str:
@@ -36,12 +50,15 @@ class Router:
         """No role inference, global alias expansion or hop mutation."""
         aliases = {key.casefold(): value for key, value in eligible_aliases.items()}
         recognized = {a.casefold() for a in snapshot.recognized_aliases} | set(aliases)
-        mentions = {m.group(1).casefold() for m in re.finditer(r"@([\w-]+)(?![\w-])", text)}
+        mentions = {m.group(1).casefold() for m in _HUMAN_MENTIONS.finditer(text)}
         explicit = mentions & (recognized | {"all", "both"})
+        if mentions - explicit:
+            # A typo must never become a default broadcast.
+            raise SubmissionError("message.recipient_unavailable")
         targets: set[str] = set()
-        def exact(alias):
+        def exact(alias, *, require_online):
             choices = aliases.get(alias, ())
-            if len(choices) != 1:
+            if len(choices) != 1 or (require_online and choices[0] not in snapshot.online_actor_ids):
                 raise SubmissionError("message.recipient_unavailable")
             targets.add(choices[0])
         if explicit:
@@ -50,13 +67,14 @@ class Router:
                     targets.update(a for values in aliases.values() for a in values
                                    if a in snapshot.online_actor_ids)
                 else:
-                    exact(alias)
+                    exact(alias, require_online=True)
         else:
+            # Preserve the room's established durable queue for unaddressed turns.
             default = snapshot.default_mention.casefold()
             if default in {"all", "both"}:
                 targets.update(a for values in aliases.values() for a in values)
             elif default != "none":
-                exact(default)
+                exact(default, require_online=False)
         return sorted(targets)
 
     def commit_human_turn(self, channel: str, chat_session_id: str) -> None:
@@ -105,9 +123,7 @@ class Router:
             else:
                 parts.append(rf"{esc}(?:-\d+)?")
         alternatives = "|".join(parts + ["both", "all"]) if parts else "both|all"
-        self._mention_re = re.compile(
-            rf"@({alternatives})(?![\w-])", re.IGNORECASE
-        )
+        self._mention_re = _mention_pattern(alternatives)
 
     def parse_mentions(self, text: str) -> list[str]:
         mentions = set()

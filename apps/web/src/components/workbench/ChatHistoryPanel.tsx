@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { IconFolder, IconLayoutSidebarLeftCollapse, IconMessageCircle, IconPlus, IconSearch, IconX } from '@tabler/icons-react'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 
 import { useAuth } from '@/components/auth/AuthProvider'
@@ -20,6 +20,7 @@ import { canonicalSessionHash } from '@/lib/route-segments'
 import { firstOpenProjectSessionChat, listProjectSessionChats, projectSessionChatsQueryKey } from '@/lib/session-chats-api'
 import { type UserAccount } from '@/lib/user-api'
 import './project-threads.css'
+import './group-threads-nav.css'
 
 // Row layout and selected/focus treatments adapted from OpenAgents ThreadRow.
 // See apps/web/third-party/openagents for provenance and the Apache-2.0 license.
@@ -36,6 +37,7 @@ type Props = {
   archived?: boolean
   fileView?: 'working-folder' | 'images' | null
   returnThread?: string | null
+  team?: ReactNode
 }
 
 const updatedFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' })
@@ -50,7 +52,7 @@ const folderPrerequisites = {
 
 export function ChatHistoryPanel({
   organizationPublicId, projectPublicId, projectName, sessionHash = '', currentTitle, currentPreview,
-  focusOnOpen, onClose, onSelect, archived = false, fileView, returnThread = null,
+  focusOnOpen, onClose, onSelect, archived = false, fileView, returnThread = null, team,
 }: Props) {
   const [search, setSearch] = useState('')
   const [selection, setSelection] = useState<{ locationKey: string; pending?: string; error?: string }>()
@@ -196,8 +198,8 @@ export function ChatHistoryPanel({
         </button>}
       </div>
       <div ref={scrollPane} className="pdo-thread-list-body" data-testid="conversation-history-list">
-        {projectLabel && <h3 className="pdo-thread-group"><IconFolder aria-hidden="true" className="size-4" />{projectLabel}
-          {!query && !hasNextPage && recent.isSuccess && <span>{conversations.length}</span>}</h3>}
+        {projectLabel && <h3 className="pdo-thread-group"><IconFolder aria-hidden="true" className="size-4" /><span className="pdo-thread-group-name">{projectLabel}</span>
+          {!query && !hasNextPage && recent.isSuccess && <span className="pdo-thread-group-count">{conversations.length}</span>}</h3>}
         {!archived && projects.isError && <p role="alert">
           Could not check the project folder. <button type="button" onClick={() => void projects.refetch()}>Retry</button>
         </p>}
@@ -221,11 +223,11 @@ export function ChatHistoryPanel({
             const preview = selected && currentPreview ? currentPreview : row.selected_branch
             const rowContent = <>
               <span className="pdo-thread-avatar" aria-hidden="true"><IconMessageCircle className="size-4" /></span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2"><span className="truncate text-sm font-medium">{title}</span>
-                  {Number.isFinite(date.getTime()) && <time className="ml-auto shrink-0 text-xs text-muted-foreground" dateTime={date.toISOString()}>{updatedFormat.format(date)}</time>}
+              <span className="pdo-thread-row-content min-w-0 flex-1">
+                <span className="pdo-thread-row-top flex items-center gap-2"><span className="pdo-thread-row-title truncate text-sm font-medium">{title}</span>
+                  {Number.isFinite(date.getTime()) && <time className="pdo-thread-row-time ml-auto shrink-0 text-xs text-muted-foreground" dateTime={date.toISOString()}>{updatedFormat.format(date)}</time>}
                 </span>
-                {preview && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{preview}</span>}
+                {preview && <span className="pdo-thread-row-preview mt-0.5 block truncate text-xs text-muted-foreground">{preview}</span>}
               </span>
             </>
             return <li key={row.id}>
@@ -253,6 +255,7 @@ export function ChatHistoryPanel({
         </ul>
         {hasNextPage && !query && <Button size="sm" variant="ghost" disabled={recent.isFetchingNextPage} onClick={() => void fetchNextPage()}>More threads</Button>}
       </div>
+      {team}
     </nav>
   )
 }
