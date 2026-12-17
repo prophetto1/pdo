@@ -274,7 +274,7 @@ def test_pins_are_isolated_between_signups(postgres_app_client):
         _ws_room_url(user_a),
         cookies=_session_cookies(user_a),
     ) as websocket:
-        _drain_ws_history(websocket)
+        _drain_ws_initial_payload(websocket)
         websocket.send_json(
             {
                 "type": "message",
@@ -283,6 +283,9 @@ def test_pins_are_isolated_between_signups(postgres_app_client):
                 "channel": "general",
             }
         )
+        delivered = websocket.receive_json()
+        assert delivered["type"] == "message"
+        assert delivered["data"]["text"] == "pin-me"
 
     client.cookies.clear()
     messages_a = client.get(

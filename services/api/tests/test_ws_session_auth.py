@@ -7,6 +7,7 @@ close code 4003 and accept a minted PDO session token.
 from __future__ import annotations
 
 import importlib
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -79,6 +80,8 @@ def test_room_ws_accepts_pdo_session():
         cookies=conftest.ws_session_cookies(pdo_session),
     ) as ws:
         frame = ws.receive_json()
+    self_key = frame["data"]["group_chat"]["self_key"]
+    assert re.fullmatch(r"human-[0-9a-f]{32}", self_key)
     assert frame == {
         "type": "scope_ready",
         "data": {
@@ -86,6 +89,7 @@ def test_room_ws_accepts_pdo_session():
             "project_public_id": conftest.TEST_BOARD_SCOPE["project_public_id"],
             "session_hash": conftest.TEST_BOARD_SCOPE["session_hash"],
             "chat_hash": conftest.TEST_BOARD_SCOPE["chat_hash"],
+            "group_chat": {"self_key": self_key, "can_post": True},
             "message_submission": {
                 "schema_version": "pdo.message-submission-capability.v1",
                 "submit_supported": False,
