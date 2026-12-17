@@ -332,6 +332,16 @@ def _parse_args():
     return parser.parse_args()
 
 def main():
+    if os.environ.get("PDO_DEV_DATABASE_READONLY_VERIFY_FILE") is not None:
+        try:
+            from app.dev_database_readonly_verification import run_readonly_verification_cli
+
+            exit_code = run_readonly_verification_cli()
+        except Exception:
+            sys.stderr.write("unexpected_failure\n")
+            exit_code = 2
+        sys.exit(exit_code)
+
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
