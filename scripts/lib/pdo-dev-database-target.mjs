@@ -52,14 +52,18 @@ export function verifyPdoDevCa(caPath = PDO_DEV_SUPABASE_CA_PATH, deps = {}) {
     if (typeof caPath !== 'string' || caPath.trim() === '') fail(ERROR_CA);
     const resolved = path.resolve(caPath);
     if (!isAllowedCaPath(resolved)) fail(ERROR_CA);
-    const real = realpathSync(resolved);
+    const realpathFn = deps.realpathSync ?? realpathSync;
+    const real = realpathFn(resolved);
     if (!isAllowedCaPath(real)) fail(ERROR_CA);
-    const stat = statSync(real);
+    const statFn = deps.statSync ?? statSync;
+    const stat = statFn(real);
     if (!stat.isFile() || stat.size === 0) fail(ERROR_CA);
 
-    const bytes = readFileSync(real);
+    const readFn = deps.readFileSync ?? readFileSync;
+    const bytes = readFn(real);
     const fileSha256 = createHash('sha256').update(bytes).digest('hex');
-    if (fileSha256 !== PDO_DEV_SUPABASE_CA_FILE_SHA256) fail(ERROR_CA);
+    const expectedFileSha256 = deps.expectedFileSha256 ?? PDO_DEV_SUPABASE_CA_FILE_SHA256;
+    if (fileSha256 !== expectedFileSha256) fail(ERROR_CA);
 
     const Certificate = deps.X509Certificate ?? X509Certificate;
     const certificate = new Certificate(bytes);
@@ -129,7 +133,7 @@ export function parsePdoDevDirectUrl(value) {
   }
 }
 
-export function derivePdoDevVerifyFullUrl(parsed, caPath = PDO_DEV_SUPABASE_CA_PATH) {
+export function derivePdoDevVerifyFullUrl(parsed, caPath = PDO_DEV_SUPABASE_CA_PATH, deps = {}) {
   try {
     if (!parsed || typeof parsed !== 'object'
       || parsed.username !== PDO_DEV_DATABASE_ROLE
@@ -140,7 +144,7 @@ export function derivePdoDevVerifyFullUrl(parsed, caPath = PDO_DEV_SUPABASE_CA_P
       || parsed.password.length === 0) {
       fail(ERROR_TARGET);
     }
-    const ca = verifyPdoDevCa(caPath);
+    const ca = verifyPdoDevCa(caPath, deps);
     const parameters = new URLSearchParams();
     parameters.set('sslmode', 'verify-full');
     parameters.set('sslrootcert', ca.caPath);
