@@ -14,9 +14,10 @@ type Props = {
   allowInsecureLoopback: boolean
   serverNow: () => number
   onBack: () => void
+  surfaceLabel?: string
 }
 
-export function RuntimeEnrollment({ scope, enrollmentAvailable, allowInsecureLoopback, serverNow, onBack }: Props) {
+export function RuntimeEnrollment({ scope, enrollmentAvailable, allowInsecureLoopback, serverNow, onBack, surfaceLabel = 'Local Runtime' }: Props) {
   const [grant, setGrant] = useState<RuntimeGrant | null>(null)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
@@ -49,7 +50,7 @@ export function RuntimeEnrollment({ scope, enrollmentAvailable, allowInsecureLoo
       }, remaining)
     } catch (cause) {
       if (!request.signal.aborted) setError(cause instanceof PdoApiError && cause.status === 403
-        ? 'Your project access changed. Reopen Local Runtime to check your permissions.'
+        ? `Your project access changed. Reopen ${surfaceLabel} to check your permissions.`
         : 'PDO could not issue a pairing code. Check the connection service and try again.')
     } finally {
       if (!request.signal.aborted) setPending(false)

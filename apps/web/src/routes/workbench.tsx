@@ -239,7 +239,7 @@ import {
 import {
 } from '@/lib/project-agents-route'
 import { bumpChatDraftRevision, getChatReplyTarget, getDraftSnapshot, useChatDraft, type ChatDraftScope } from '@/stores/chat-draft-store'
-import { THREAD_DOCK_DIVIDER_PX, THREAD_DOCK_MAX_PERCENT, threadDockGeometry, threadDockLink, threadListBounds } from '@/lib/thread-work-dock'
+import { THREAD_DOCK_DIVIDER_PX, THREAD_DOCK_MAX_PERCENT, threadDockDragState, threadDockGeometry, threadDockLink, threadListBounds, type ThreadDockDragState } from '@/lib/thread-work-dock'
 import { useCreateChatSession } from '@/hooks/use-create-chat-session'
 import {
   createProjectSessionChat,
@@ -2069,6 +2069,7 @@ function WorkbenchChatMessage({ index, message, linkRendering, onReply, groupCha
   const authorLabel = member?.kind === 'agent' ? member.label : message.sender
   const queued = (message.raw?.queued_agent_ids ?? []).map(id =>
     groupChat?.members.find(item => item.kind === 'agent' && item.key === id)?.label ?? id)
+  const parentPreviewText = parent?.text.trim() ?? ''
   const replyAction = onReply && (
     <Button aria-label={`Reply to ${authorLabel || 'this message'}`} title="Reply" className="ml-auto size-6"
       size="icon-sm" type="button" variant="ghost" onClick={onReply}>
@@ -2128,10 +2129,16 @@ function WorkbenchChatMessage({ index, message, linkRendering, onReply, groupCha
       >
         {authorLabel && <GroupByline member={member} kind={author?.kind} label={authorLabel}
           time={message.raw?.time} isSelf={message.role === 'user'} reply={replyAction} />}
-        {parent && <div className="truncate border-l-2 pl-2 text-xs text-muted-foreground">
-          Reply to {parent.sender} · {parent.text}
-        </div>}
-        <GroupDelivery names={queued} />
+        {parent && (groupChat ? (
+          <blockquote className="pdo-thread-reply-context" data-slot="thread-reply-context">
+            <span className="pdo-thread-reply-context-label">Reply to {parent.sender}</span>
+            {parentPreviewText && <span className="pdo-thread-reply-context-excerpt">{parentPreviewText}</span>}
+          </blockquote>
+        ) : (
+          <div className="truncate border-l-2 pl-2 text-xs text-muted-foreground">
+            Reply to {parent.sender} · {parent.text}
+          </div>
+        ))}
         {message.reasoning && (
           <Reasoning className="mb-2.5" defaultOpen={false} duration={14}>
             <ReasoningTrigger />
@@ -2143,6 +2150,7 @@ function WorkbenchChatMessage({ index, message, linkRendering, onReply, groupCha
             {message.text}
           </MessageResponse>
         ) : null}
+        <GroupDelivery names={queued} />
         {hasAttachments ? (
           <Attachments className="mt-1.5" variant="grid">
             {message.attachmentData!.map((attachment) => (
@@ -2369,6 +2377,7 @@ function WorkbenchShell({
   useEffect(() => subscribeWorkbenchScope(viewScope, ({ view }) => setViewSnapshot({ key: viewKey, view })), [viewScope, viewKey])
   const view = viewSnapshot.key === viewKey ? viewSnapshot.view : getWorkbenchView(viewScope)
   const updateView = useCallback((patch: Partial<WorkbenchView>) => viewActions.update(patch), [viewActions])
+  const [dockDrag, setDockDrag] = useState<(ThreadDockDragState & { originContext: string }) | null>(null)
   const currentCanvasIds = view.canvases.map((canvas) => canvas.id).join(',')
   const linkScope = useMemo(() => ({
     origin: window.location.origin,
@@ -2381,15 +2390,19 @@ function WorkbenchShell({
   const linkRendering = useMemo(() => workDockMarkdown(linkScope), [linkScope])
   const hasWork = view.destination !== 'none'
   const isDockFullscreen = routeDockFeature !== null
-  const dockGeometry = threadDockGeometry(threadWorkspaceWidth, view.dockPercent, !view.dockResized)
-  const dockIsDrawer = isMobile || (threadWorkspaceWidth > 0 && !dockGeometry.paired)
-  const listBounds = threadListBounds(threadWorkspaceWidth -
-    (hasWork && !dockIsDrawer ? dockGeometry.width + THREAD_DOCK_DIVIDER_PX : 0), view.threadListWidth)
-  const threadsUseDrawer = isMobile || (threadWorkspaceWidth > 0 && !listBounds.width)
-  // The URL owns setup, so Back, reload and the return button all select the same surface.
   const settingsSection = routeDockFeature ? null : threadAiSettingsSection(searchParams.get('setup'))
   const presentedMode = settingsSection ? 'computer' : 'workspace'
   const workspaceHidden = presentedMode === 'computer'
+  const dockGeometry = threadDockGeometry(threadWorkspaceWidth, view.dockPercent, !view.dockResized)
+  const dockIsDrawer = isMobile || (threadWorkspaceWidth > 0 && !dockGeometry.paired)
+  const dockDragContext = `${viewKey ?? ''}|${location.key}|${location.pathname}${location.search}|${dockIsDrawer ? 'drawer' : 'desktop'}|${threadWorkspaceWidth}|${workspaceHidden ? 'hidden' : 'shown'}|${isDockFullscreen ? 'fullscreen' : 'split'}|${hasWork ? 'work' : 'none'}|${view.destination}`
+  const activeDockDrag = dockDrag && dockDrag.originContext === dockDragContext ? dockDrag : null
+  useEffect(() => { setDockDrag(null) }, [dockDragContext])
+  const effectiveDockWidth = activeDockDrag?.previewWidth ?? dockGeometry.width
+  const listBounds = threadListBounds(threadWorkspaceWidth -
+    (hasWork && !dockIsDrawer ? effectiveDockWidth + THREAD_DOCK_DIVIDER_PX : 0), view.threadListWidth)
+  const threadsUseDrawer = isMobile || (threadWorkspaceWidth > 0 && !listBounds.width)
+  // The URL owns setup, so Back, reload and the return button all select the same surface.
   useEffect(() => {
     if (viewKey && !routeDockFeature) updateView({ mode: presentedMode })
   }, [viewKey, routeDockFeature, presentedMode, updateView])
@@ -2880,19 +2893,44 @@ function WorkbenchShell({
     selectDestination(destination)
   }
   function closeWorkDock() {
+    setDockDrag(null)
     openThreadTool('none')
     requestAnimationFrame(() => workDockToggle.current?.focus())
   }
   function toggleWorkDock() {
+    setDockDrag(null)
     if (hasWork) closeWorkDock()
     else selectDestination(view.lastWorkDestination)
+  }
+  function previewDockDrag(originContext: string, requestedWidth: number) {
+    if (originContext !== dockDragContext || dockIsDrawer || workspaceHidden || isDockFullscreen || !threadWorkspaceWidth || !hasWork) return
+    const next = threadDockDragState(threadWorkspaceWidth, requestedWidth)
+    if (!next.paired) return
+    setDockDrag({ ...next, originContext })
+  }
+  function commitDockDrag(originContext: string, requestedWidth: number) {
+    if (originContext !== dockDragContext || dockIsDrawer || workspaceHidden || isDockFullscreen || !threadWorkspaceWidth || !hasWork) {
+      setDockDrag(null)
+      return
+    }
+    const next = threadDockDragState(threadWorkspaceWidth, requestedWidth)
+    setDockDrag(null)
+    if (!next.paired) return
+    if (next.armed) {
+      closeWorkDock()
+      return
+    }
+    updateView({ dockPercent: next.percent, dockResized: true, dockRestorePercent: null })
+  }
+  function cancelDockDrag() {
+    setDockDrag(null)
   }
   function selectWorkTab(tab: string) {
     const canvas = view.canvases.find((item) => item.id === tab)
     if (canvas) {
       updateView({ destination: 'canvas', activeCanvasId: canvas.id, focus: 'work' })
-    } else if (tab === 'projectFiles' || tab === 'browser' || tab === 'activity') {
-      openThreadTool(tab)
+    } else if (['projectFiles', 'browser', 'activity', 'files', 'image'].includes(tab)) {
+      openThreadTool(tab as WorkDestination)
     }
   }
   function addWorkCanvas() {
@@ -3935,14 +3973,15 @@ function WorkbenchShell({
       focusOnOpen={focusThreadSearch || threadsRequested} onClose={closeThreads} onSelect={selectThread} returnThread={threadHref} />
   )
   const layoutButton = viewKey && !workspaceHidden && !isDockFullscreen ? (
-    <Button ref={workDockToggle}
-      aria-label={hasWork ? 'Hide Work Dock' : 'Open Work Dock'}
-      aria-expanded={hasWork}
-      aria-controls={hasWork ? THREAD_WORK_DOCK_ID : undefined}
-      title={hasWork ? 'Hide Work Dock' : 'Open Work Dock'}
-      aria-pressed={hasWork} type="button" variant="ghost" size="sm" onClick={toggleWorkDock}>
-      <PanelRight aria-hidden="true" /> Work
-    </Button>
+    <IconTooltip label={hasWork ? 'Hide side panel' : 'Show side panel'}>
+      <Button ref={workDockToggle} className="pdo-side-panel-toggle"
+        aria-label={hasWork ? 'Hide side panel' : 'Show side panel'}
+        aria-expanded={hasWork}
+        aria-controls={hasWork ? THREAD_WORK_DOCK_ID : undefined}
+        type="button" variant="ghost" size="icon-sm" onClick={toggleWorkDock}>
+        <PanelRight aria-hidden="true" />
+      </Button>
+    </IconTooltip>
   ) : null
   function renderDock(children: ReactNode) {
     if (isDockFullscreen) return (
@@ -3956,10 +3995,11 @@ function WorkbenchShell({
         activeCanvas={visibleCanvas}
         tabs={dockTabs}
         drawer={dockIsDrawer}
-        width={dockGeometry.width}
+        width={effectiveDockWidth}
         canWiden={view.dockRestorePercent !== null || dockGeometry.maxPercent > dockGeometry.percent + 0.5}
         widened={view.dockRestorePercent !== null}
         buttonRef={workDockToggle}
+        dragCue={activeDockDrag?.belowMinimum ? (activeDockDrag.armed ? 'Release to hide' : 'Drag farther to hide') : null}
         onSelect={selectWorkTab}
         onAddCanvas={addWorkCanvas}
         onCloseCanvas={closeWorkCanvas}
@@ -4527,8 +4567,10 @@ function WorkbenchShell({
               </div>
 
               {hasWork && !workspaceHidden && !dockIsDrawer && !isDockFullscreen && (
-                <ThreadWorkDockDivider workspace={threadWorkspace} geometry={dockGeometry}
-                  onResize={dockPercent => updateView({ dockPercent, dockResized: true, dockRestorePercent: null })}
+                <ThreadWorkDockDivider key={dockDragContext} workspace={threadWorkspace} geometry={dockGeometry}
+                  preview={activeDockDrag} dragContext={dockDragContext}
+                  onPreview={previewDockDrag} onCommit={commitDockDrag} onCancel={cancelDockDrag}
+                  onResize={dockPercent => { setDockDrag(null); updateView({ dockPercent, dockResized: true, dockRestorePercent: null }) }}
                   onClose={closeWorkDock} />
               )}
               {!workspaceHidden && (hasWork || isDockFullscreen) && renderDock(
@@ -4621,7 +4663,7 @@ function WorkbenchShell({
                   {inspection?.capability?.snapshot_supported && <Button type="button" variant="ghost" size="sm" onClick={() => activeRoomConnection?.checkFileInspections()}>Refresh result history</Button>}
                 </AdjacentWorkPane>}
                 {(isDockFullscreen || ['image', 'browser', 'tasker', 'notes', 'terminal', 'reactFlow', 'jsonEditor'].includes(view.destination)) && (
-                  <SessionDockSurface activeTab={activeDockTab} expandButtonRef={expandDockButtonRef} onCloseFullscreen={closeDockFullscreen}
+                  <SessionDockSurface activeTab={activeDockTab} onCloseFullscreen={closeDockFullscreen}
                     onExpand={expandDock} onOpenWindow={openDockWindow} onTabChange={openDockTab}
                     presentation={isDockFullscreen ? 'fullscreen' : 'embedded'} scope={activeDockScope} />
                 )}

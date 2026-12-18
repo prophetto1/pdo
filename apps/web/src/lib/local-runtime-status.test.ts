@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { bindingContact, inventoryStatus, runtimePairingCommands } from './local-runtime-status.ts'
+import { bindingContact, inventoryStatus, projectComputersStatusLabel, runtimePairingCommands, runtimeStatusLabel } from './local-runtime-status.ts'
 
 const connected = '2026-12-07T18:00:00Z'
 const seen = '2026-12-07T18:00:20Z'
@@ -27,6 +27,17 @@ test('the header reflects an actual active device even when other records are re
   assert.equal(inventoryStatus(['revoked'], false), 'unavailable')
   assert.equal(inventoryStatus(['revoked', 'offline', 'recent'], true), 'recent')
   assert.equal(inventoryStatus(['offline'], false), 'offline')
+})
+
+test('Threads uses plain Project computers labels while the default Local Runtime labels stay unchanged', () => {
+  assert.deepEqual(projectComputersStatusLabel, {
+    recent: 'Seen recently', waiting: 'Waiting for first connection', offline: 'Disconnected',
+    stale: 'No recent contact', revoked: 'Access revoked', unpaired: 'No computer paired',
+    unavailable: 'Pairing unavailable', checking: 'Checking', unknown: 'Status unavailable',
+  })
+  assert.equal(runtimeStatusLabel.recent, 'Recent contact')
+  assert.equal(runtimeStatusLabel.waiting, 'Awaiting first connection')
+  assert.equal(runtimeStatusLabel.unavailable, 'Setup unavailable')
 })
 
 

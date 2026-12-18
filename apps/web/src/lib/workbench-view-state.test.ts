@@ -58,3 +58,12 @@ test('patches retain omitted choices, copy arrays, and constrain finite pane wid
   assert.equal(patchWorkbenchView(chosen, { conversationPercent: -10 }).conversationPercent, 25)
   assert.equal(patchWorkbenchView(chosen, { conversationPercent: 110 }).conversationPercent, 75)
 })
+
+test('finite positive narrow dock percentages are accepted and capped at the maximum', () => {
+  const fresh = initialWorkbenchView()
+  assert.equal(patchWorkbenchView(fresh, { dockPercent: 26.55 }).dockPercent, 26.55)
+  assert.equal(patchWorkbenchView(fresh, { dockPercent: 85 }).dockPercent, 70)
+  for (const invalid of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+    assert.equal(patchWorkbenchView(fresh, { dockPercent: invalid }).dockPercent, 50)
+  }
+})

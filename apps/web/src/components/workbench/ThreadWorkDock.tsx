@@ -1,12 +1,13 @@
-import { Ellipsis, Maximize2, Minimize2, PanelRightClose, Plus, X } from 'lucide-react'
-import { lazy, Suspense, useRef, type ReactNode, type RefObject } from 'react'
+import { Ellipsis, Plus, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react'
 import { defaultRehypePlugins } from 'streamdown'
 import type { MessageResponseProps } from '@/components/ai-elements/message'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { IconTooltip } from '@/components/ui/icon-tooltip'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { THREAD_DOCK_MAX_PERCENT, threadDockLink, type ThreadDockLinkContext, type threadDockGeometry } from '@/lib/thread-work-dock'
+import { threadDockLink, type ThreadDockDragState, type ThreadDockLinkContext, type threadDockGeometry } from '@/lib/thread-work-dock'
 import type { ThreadCanvas } from '@/lib/workbench-view-state'
 
 export const THREAD_WORK_DOCK_ID = 'dock'
@@ -42,28 +43,68 @@ export function workDockMarkdown(context: ThreadDockLinkContext): Pick<MessageRe
   }
 }
 
-export function ThreadWorkDockDivider({ workspace, geometry, onResize, onClose }: {
+export function ThreadWorkDockDivider({ workspace, geometry, preview, dragContext, onPreview, onCommit, onCancel, onResize, onClose }: {
   workspace: RefObject<HTMLDivElement | null>
   geometry: ReturnType<typeof threadDockGeometry>
+  preview: ThreadDockDragState | null
+  dragContext: string
+  onPreview: (originContext: string, requestedWidth: number) => void
+  onCommit: (originContext: string, requestedWidth: number) => void
+  onCancel: () => void
   onResize: (percent: number) => void
   onClose: () => void
 }) {
-  const pointerOffset = useRef(0)
+  const element = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ pointerId: number; pointerOffset: number; originContext: string; moved: boolean; requestedWidth: number } | null>(null)
+  const cancelRef = useRef(onCancel)
+  cancelRef.current = onCancel
+  const [dragging, setDragging] = useState(false)
   const { minPercent, maxPercent, percent } = geometry
   const resize = (next: number) => onResize(Math.max(minPercent, Math.min(maxPercent, next)))
+  const releaseCapture = (pointerId: number) => {
+    if (element.current?.hasPointerCapture(pointerId)) element.current.releasePointerCapture(pointerId)
+  }
+  const cancelLocal = (notify = true) => {
+    const active = drag.current
+    drag.current = null
+    setDragging(false)
+    if (active) releaseCapture(active.pointerId)
+    if (notify) cancelRef.current()
+  }
+  useEffect(() => () => {
+    const active = drag.current
+    drag.current = null
+    if (active) releaseCapture(active.pointerId)
+  }, [])
+  const displayPercent = preview ? Math.max(minPercent, Math.min(maxPercent, preview.previewPercent)) : percent
+  const displayWidth = preview ? preview.previewWidth : geometry.width
+  const valueText = preview
+    ? `${Math.round(displayWidth)} pixels${preview.armed ? ', release to hide' : preview.belowMinimum ? ', drag farther to hide' : ''}`
+    : `${Math.round(geometry.width)} pixels`
 
   return (
     <div
+      ref={element}
       aria-controls={THREAD_WORK_DOCK_ID}
       aria-label="Resize Work Dock"
       aria-orientation="vertical"
       aria-valuemax={Math.round(maxPercent)}
       aria-valuemin={Math.round(minPercent)}
-      aria-valuenow={Math.round(percent)}
-      className="pdo-thread-dock-divider"
+      aria-valuenow={Math.round(displayPercent)}
+      aria-valuetext={valueText}
+      className="pdo-pane-divider pdo-thread-dock-divider"
+      data-dragging={dragging ? 'true' : undefined}
       role="separator"
       tabIndex={0}
       onKeyDown={(event) => {
+        if (drag.current) {
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            event.stopPropagation()
+            cancelLocal()
+          }
+          return
+        }
         switch (event.key) {
           case 'ArrowLeft': resize(percent + 2); break
           case 'ArrowRight': resize(percent - 2); break
@@ -74,22 +115,61 @@ export function ThreadWorkDockDivider({ workspace, geometry, onResize, onClose }
         }
         event.preventDefault()
       }}
-      onPointerDown={(event) => {
-        if (event.button !== 0) return
-        pointerOffset.current = event.currentTarget.getBoundingClientRect().right - event.clientX
-        event.currentTarget.setPointerCapture(event.pointerId)
+      onLostPointerCapture={(event) => {
+        if (drag.current?.pointerId === event.pointerId) cancelLocal()
       }}
-      onPointerMove={(event) => {
+      onPointerCancel={(event) => {
+        if (drag.current?.pointerId === event.pointerId) cancelLocal()
+      }}
+      onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
+        if (event.button !== 0) return
+        event.preventDefault()
+        event.currentTarget.focus({ preventScroll: true })
+        const rect = event.currentTarget.getBoundingClientRect()
+        event.currentTarget.setPointerCapture(event.pointerId)
+        drag.current = {
+          pointerId: event.pointerId,
+          pointerOffset: rect.right - event.clientX,
+          originContext: dragContext,
+          moved: false,
+          requestedWidth: geometry.width,
+        }
+        setDragging(true)
+      }}
+      onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
+        const active = drag.current
+        if (!active || active.pointerId !== event.pointerId) return
+        if (active.originContext !== dragContext) {
+          cancelLocal()
+          return
+        }
         if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
         const stage = workspace.current?.getBoundingClientRect()
-        if (stage?.width) resize(100 * (stage.right - event.clientX - pointerOffset.current) / stage.width)
+        if (!stage?.width) return
+        active.moved = true
+        active.requestedWidth = stage.right - event.clientX - active.pointerOffset
+        onPreview(active.originContext, active.requestedWidth)
       }}
-    />
+      onPointerUp={(event: PointerEvent<HTMLDivElement>) => {
+        const active = drag.current
+        if (!active || active.pointerId !== event.pointerId) return
+        const { originContext, moved, requestedWidth } = active
+        drag.current = null
+        setDragging(false)
+        releaseCapture(event.pointerId)
+        if (originContext !== dragContext) {
+          cancelRef.current()
+          return
+        }
+        if (moved) onCommit(originContext, requestedWidth)
+      }}>
+      <span aria-hidden="true" className="pdo-pane-divider-hit" />
+    </div>
   )
 }
 
 export function ThreadWorkDock({
-  activeTab, activeCanvas, tabs, drawer, width, canWiden, widened, buttonRef,
+  activeTab, activeCanvas, tabs, drawer, width, canWiden, widened, buttonRef, dragCue,
   onSelect, onAddCanvas, onCloseCanvas, onClose, onWiden, onFullscreen, onOpenWindow, dockOptionsRef, children,
 }: {
   activeTab: string
@@ -100,6 +180,7 @@ export function ThreadWorkDock({
   canWiden: boolean
   widened: boolean
   buttonRef: RefObject<HTMLButtonElement | null>
+  dragCue?: string | null
   onSelect: (id: string) => void
   onAddCanvas: () => void
   onCloseCanvas: (id: string) => void
@@ -122,37 +203,45 @@ export function ThreadWorkDock({
         </TabsList>
         <div className="flex shrink-0 items-center gap-0.5 pr-1">
           {activeCanvas && (
-            <Button aria-label={`Close Canvas ${activeCanvas.number}`} size="icon-sm" type="button" variant="ghost"
-              onClick={() => onCloseCanvas(activeCanvas.id)}>
-              <X aria-hidden="true" />
-            </Button>
+            <IconTooltip label={`Close Canvas ${activeCanvas.number}`}>
+              <Button aria-label={`Close Canvas ${activeCanvas.number}`} size="icon-sm" type="button" variant="ghost"
+                onClick={() => onCloseCanvas(activeCanvas.id)}>
+                <X aria-hidden="true" />
+              </Button>
+            </IconTooltip>
           )}
-          <Button aria-label="New canvas" title="New canvas" size="icon-sm" type="button" variant="ghost" onClick={onAddCanvas}>
-            <Plus aria-hidden="true" />
-          </Button>
-          {!drawer && canWiden && (
-            <Button aria-label={widened ? 'Restore Work Dock width' : 'Widen Work Dock'}
-              title={widened ? 'Restore Work Dock width' : `Widen Work Dock to ${THREAD_DOCK_MAX_PERCENT}%`}
-              size="icon-sm" type="button" variant="ghost" onClick={onWiden}>
-              {widened ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}
+          <IconTooltip label="New canvas">
+            <Button aria-label="New canvas" size="icon-sm" type="button" variant="ghost" onClick={onAddCanvas}>
+              <Plus aria-hidden="true" />
             </Button>
-          )}
-          {onFullscreen && onOpenWindow && (
-            <DropdownMenu>
+          </IconTooltip>
+          <DropdownMenu>
+            <IconTooltip label="Work Dock options">
               <DropdownMenuTrigger asChild>
-                <Button aria-label="Work Dock view options" ref={dockOptionsRef} size="icon-sm" type="button" variant="ghost">
+                <Button aria-label="Work Dock options" ref={dockOptionsRef} size="icon-sm" type="button" variant="ghost">
                   <Ellipsis aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={onFullscreen}>Full screen</DropdownMenuItem>
-                <DropdownMenuItem onSelect={onOpenWindow}>Open separate window</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            </IconTooltip>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => onSelect('files')}>Working folder</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onSelect('image')}>Images</DropdownMenuItem>
+              {!drawer && (widened || canWiden) && <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={onWiden}>{widened ? 'Restore panel width' : 'Widen panel'}</DropdownMenuItem>
+              </>}
+              {(onFullscreen || onOpenWindow) && <DropdownMenuSeparator />}
+              {onFullscreen && <DropdownMenuItem onSelect={onFullscreen}>Full screen</DropdownMenuItem>}
+              {onOpenWindow && <DropdownMenuItem onSelect={onOpenWindow}>Open in window</DropdownMenuItem>}
+            </DropdownMenuContent>
+          </DropdownMenu>
+          {drawer && (
+            <IconTooltip label="Close side panel">
+              <Button aria-label="Close side panel" size="icon-sm" type="button" variant="ghost" onClick={onClose}>
+                <X aria-hidden="true" />
+              </Button>
+            </IconTooltip>
           )}
-          <Button aria-label="Close Work Dock" title="Close Work Dock" size="icon-sm" type="button" variant="ghost" onClick={onClose}>
-            <PanelRightClose aria-hidden="true" />
-          </Button>
         </div>
       </header>
       <TabsContent value={activeTab} className="pdo-thread-dock-content flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -173,9 +262,10 @@ export function ThreadWorkDock({
 
   return (
     <aside id={THREAD_WORK_DOCK_ID} aria-label="Work Dock"
-      className="pdo-workbench-dock flex h-full min-h-0 min-w-0 shrink-0 flex-col overflow-hidden bg-background"
+      className="pdo-workbench-dock relative flex h-full min-h-0 min-w-0 shrink-0 flex-col overflow-hidden bg-background"
       style={{ width }}>
       {pane}
+      {dragCue && <div className="pdo-thread-dock-release" role="status" aria-live="polite">{dragCue}</div>}
     </aside>
   )
 }

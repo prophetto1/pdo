@@ -1,7 +1,7 @@
 /** Adapted AppHeader title/action composition, OpenAgents Apache-2.0.
  * Explicit props replace donor global stores, portals and onboarding inference. */
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import type { WorkDestination } from '@/lib/workbench-view-state'
 import { Wrench } from 'lucide-react'
 
@@ -17,13 +17,7 @@ export function ThreadToolsMenu({ onTool, compact = false }: {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => onTool('none')}>Conversation</DropdownMenuItem>
         <DropdownMenuItem onClick={() => onTool('agents')}>Participants</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onTool('activity')}>File inspection activity</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onTool('browser')}>Browser</DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => onTool('files')}>Working folder</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onTool('image')}>Images</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

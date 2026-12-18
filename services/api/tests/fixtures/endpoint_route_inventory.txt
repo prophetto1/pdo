@@ -294,6 +294,7 @@ POST /api/trigger-agent
 POST /api/upload
 POST /api/user/account/password
 POST /api/user/account/recovery-key
+POST /api/user/organizations
 POST /api/voice/speak
 POST /api/voice/transcribe
 POST /auth/local-owner/setup

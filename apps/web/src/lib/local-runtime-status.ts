@@ -20,6 +20,13 @@ export const runtimeStatusLabel: Record<RuntimeStatus, string> = {
   unknown: 'Status unavailable',
 }
 
+export const projectComputersStatusLabel: Record<RuntimeStatus, string> = {
+  ...runtimeStatusLabel,
+  recent: 'Seen recently',
+  waiting: 'Waiting for first connection',
+  unavailable: 'Pairing unavailable',
+}
+
 export function bindingContact(binding: ContactRecord, now: number, staleAfterSeconds: number): ContactState {
   if (binding.status === 'revoked') return 'revoked'
   if (!binding.last_connected_at) return 'waiting'

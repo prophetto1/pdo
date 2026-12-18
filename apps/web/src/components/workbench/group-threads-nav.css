@@ -214,32 +214,6 @@
   color: var(--foreground);
 }
 
-/* Thin 4px visual separator with a wider 12px pointer target around it. */
-.pdo-threads-divider {
-  position: relative;
-  z-index: 2;
-  flex: 0 0 4px;
-  width: 4px;
-  min-width: 4px;
-  align-self: stretch;
-  cursor: col-resize;
-  touch-action: none;
-  background: color-mix(in oklab, var(--border) 38%, transparent);
-  outline: none;
-}
-.pdo-threads-divider::before {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline: -4px;
-  cursor: col-resize;
-}
-.pdo-threads-divider:hover,
-.pdo-threads-divider:focus-visible,
-.pdo-threads-divider[data-dragging='true'] {
-  background: var(--ring);
-}
-
 @container (max-width: 270px) {
   .pdo-thread-list .pdo-thread-list-header { gap: .25rem; padding-inline: .5rem; }
   .pdo-thread-list .pdo-thread-list-body { padding-inline: .25rem; }

@@ -8,12 +8,13 @@ are uniform — the response never reveals whether the email exists.
 from __future__ import annotations
 
 from datetime import datetime
+import hashlib
 import logging
 import os
 import re
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field, ValidationError, field_validator
 from sqlalchemy.exc import IntegrityError
 
@@ -42,6 +43,7 @@ from app.product_routes import (
 )
 from app.stores.identity_db import (
     CredentialChangedDuringLogin,
+    OrganizationCreationError,
     SingleOwnerSetupConflict,
 )
 
@@ -84,6 +86,22 @@ class LocalOwnerSetupStatus(BaseModel):
 
 class ActiveOrganizationRequest(BaseModel):
     organization_public_id: str = Field(min_length=1, max_length=80)
+
+
+class CreateOrganizationRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=240)
+    expected_organization_public_id: str = Field(min_length=1, max_length=80)
+
+
+class CreatedOrganizationMembership(BaseModel):
+    public_id: str
+    name: str
+    tier: str
+    role: str
+
+
+class CreateOrganizationResponse(BaseModel):
+    organization: CreatedOrganizationMembership
 
 
 class ActiveContextRequest(BaseModel):
@@ -462,8 +480,44 @@ def user_organizations(
     store = _store(request)
     organizations = store.list_organizations_for_user(session["user_id"])
     return {
-        "organizations": [public_organization_membership(organization) for organization in organizations]
+        "organizations": [public_organization_membership(organization) for organization in organizations],
+        "create_organization_from": store.organization_creation_source_for_session(
+            session, user_id=session["user_id"]
+        ),
     }
+
+
+@router.post("/api/user/organizations", status_code=201, response_model=CreateOrganizationResponse)
+def create_organization(
+    payload: CreateOrganizationRequest,
+    request: Request,
+    session: dict[str, Any] = Depends(current_session),
+    idempotency_key: str = Header(..., alias="Idempotency-Key", min_length=1, max_length=200),
+) -> dict[str, Any]:
+    cleaned_name = payload.name.strip()
+    if not cleaned_name or len(cleaned_name) > 240:
+        raise HTTPException(status_code=422, detail="organization name is required")
+    expected_organization_public_id = payload.expected_organization_public_id.strip()
+    if not expected_organization_public_id:
+        raise HTTPException(status_code=422, detail="expected organization is required")
+    stripped_key = idempotency_key.strip()
+    if not stripped_key:
+        raise HTTPException(status_code=422, detail="Idempotency-Key is required")
+    store = _store(request)
+    name_fingerprint = hashlib.sha256(cleaned_name.encode("utf-8")).hexdigest()
+    idempotency_key_hash = hashlib.sha256(stripped_key.encode("utf-8")).hexdigest()
+    try:
+        organization = store.create_organization_for_owner(
+            actor_user_id=session["user_id"],
+            auth_session_id=session["id"],
+            expected_organization_public_id=expected_organization_public_id,
+            name=cleaned_name,
+            name_fingerprint=name_fingerprint,
+            idempotency_key_hash=idempotency_key_hash,
+        )
+    except OrganizationCreationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
+    return {"organization": public_organization_membership(organization)}
 
 
 @router.patch("/api/user/active-organization")

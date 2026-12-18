@@ -212,6 +212,17 @@ _c(
     "identity_db.organizations",
 )
 _c(
+    "POST",
+    "/api/user/organizations",
+    "user-session",
+    "identity",
+    "user",
+    "canonical",
+    "identity_db.organizations",
+    req="CreateOrganizationRequest",
+    res="CreateOrganizationResponse",
+)
+_c(
     "PATCH",
     "/api/user/active-organization",
     "user-session",

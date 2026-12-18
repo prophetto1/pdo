@@ -43,7 +43,8 @@ export function GroupThreadsDivider({
       aria-valuemax={Math.round(upper)}
       aria-valuemin={Math.round(lower)}
       aria-valuenow={Math.round(current)}
-      className="pdo-threads-divider"
+      aria-valuetext={`${Math.round(current)} pixels`}
+      className="pdo-pane-divider pdo-threads-divider"
       data-dragging={dragging ? 'true' : undefined}
       role="separator"
       tabIndex={0}
@@ -80,6 +81,8 @@ export function GroupThreadsDivider({
         apply(active.startWidth + event.clientX - active.startX)
       }}
       onPointerUp={finishDrag}
-    />
+    >
+      <span aria-hidden="true" className="pdo-pane-divider-hit" />
+    </div>
   )
 }

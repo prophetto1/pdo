@@ -435,3 +435,213 @@ def test_active_context_rejects_cross_project_chat_without_changing_session(auth
     account = client.get("/api/user/account").json()
     assert account["project"]["project_id"] == project_b["project_public_id"]
     assert account["chat_session"]["session_hash"] == chat_b["session_hash"]
+
+
+def test_owner_creates_organization_idempotently_without_switching_or_projects(auth_client):
+    from sqlalchemy import func, select
+
+    from app.stores.identity_db import OrganizationCreationReceipt
+
+    store, client = auth_client
+    unauthenticated = client.post(
+        "/api/user/organizations",
+        json={"name": "No Session", "expected_organization_public_id": "any"},
+        headers={"Idempotency-Key": "no-session-key"},
+    )
+    assert unauthenticated.status_code == 401
+    signup_response = client.post("/auth/signup", json=SIGNUP)
+    signup = signup_response.json()
+    original_org = signup["organization"]["public_id"]
+    user_id = signup["user"]["id"]
+    headers = {**_csrf_headers(signup_response), "Idempotency-Key": "create-owner-key-1"}
+    missing_csrf = client.post(
+        "/api/user/organizations",
+        json={"name": "No CSRF", "expected_organization_public_id": original_org},
+        headers={"Idempotency-Key": "no-csrf-key"},
+    )
+    assert missing_csrf.status_code == 403
+
+    capability = client.get("/api/user/organizations")
+    assert capability.status_code == 200
+    assert capability.json()["create_organization_from"] == original_org
+    missing_key = client.post(
+        "/api/user/organizations",
+        json={"name": "New Org", "expected_organization_public_id": original_org},
+        headers=_csrf_headers(signup_response),
+    )
+    assert missing_key.status_code == 422
+
+    created_response = client.post(
+        "/api/user/organizations",
+        json={"name": "  New Org  ", "expected_organization_public_id": original_org},
+        headers=headers,
+    )
+    assert created_response.status_code == 201, created_response.text
+    created = created_response.json()["organization"]
+    assert created["name"] == "New Org" and created["role"] == "owner" and created["tier"] == "free"
+    assert client.get("/api/user/account").json()["organization"]["public_id"] == original_org
+    assert store.list_projects_for_user(
+        organization_id=store.get_organization_by_public_id(created["public_id"])["id"],
+        user_id=user_id,
+    ) == []
+    memberships = client.get("/api/user/organizations").json()["organizations"]
+    assert {item["public_id"] for item in memberships} == {original_org, created["public_id"]}
+    assert client.get("/api/user/organizations").json()["create_organization_from"] == original_org
+
+    replay = client.post(
+        "/api/user/organizations",
+        json={"name": "New Org", "expected_organization_public_id": original_org},
+        headers=headers,
+    )
+    assert replay.status_code == 201 and replay.json()["organization"]["public_id"] == created["public_id"]
+    for changed_name in ("new Org", "New  Org"):
+        changed = client.post(
+            "/api/user/organizations",
+            json={"name": changed_name, "expected_organization_public_id": original_org},
+            headers=headers,
+        )
+        assert changed.status_code == 409
+    stale = client.post(
+        "/api/user/organizations",
+        json={"name": "Other", "expected_organization_public_id": "stale-organization"},
+        headers={**_csrf_headers(signup_response), "Idempotency-Key": "create-owner-key-2"},
+    )
+    assert stale.status_code == 409
+    with store._sessions() as db:
+        count = db.scalar(select(func.count()).select_from(OrganizationCreationReceipt))
+        assert count == 1
+        receipt = db.scalar(select(OrganizationCreationReceipt))
+        assert receipt is not None and len(receipt.idempotency_key_hash) == 64
+        assert not hasattr(receipt, "name") and not hasattr(receipt, "idempotency_key")
+
+
+def test_organization_creation_authority_member_admin_managed_and_inactive_fail_closed(auth_client, monkeypatch):
+    from sqlalchemy import update
+
+    from app.stores.identity_db import Organization
+
+    store, client = auth_client
+    owner_response = client.post("/auth/signup", json=SIGNUP)
+    owner = owner_response.json()
+    organization = store.get_organization_by_public_id(owner["organization"]["public_id"])
+    for role in ("admin", "member"):
+        other_response = client.post("/auth/signup", json={
+            "email": f"{role}@example.com", "password": "hunter2hunter2", "display_name": role.title(),
+        })
+        other = other_response.json()
+        store.add_membership(organization_id=organization["id"], user_id=other["user"]["id"], role=role)
+        token = _session_token(other_response)
+        store.set_active_organization_for_token(token, organization_public_id=organization["public_id"])
+        assert client.get("/api/user/organizations").json()["create_organization_from"] is None
+        denied = client.post(
+            "/api/user/organizations",
+            json={"name": f"{role} org", "expected_organization_public_id": organization["public_id"]},
+            headers={**_csrf_headers(other_response), "Idempotency-Key": f"{role}-key-1"},
+        )
+        assert denied.status_code == 403
+
+    # An inactive stored active organization fails closed rather than selecting another owner org.
+    from app.auth.passwords import hash_password
+
+    store.create_test_id(
+        organization_id=organization["id"], created_by_user_id=owner["user"]["id"],
+        email="managed-owner@example.com", display_name="Managed Owner",
+        password_hash=hash_password("managedpass1234"), role="owner",
+    )
+    managed_login = client.post("/auth/login", json={
+        "email": "managed-owner@example.com", "password": "managedpass1234",
+    })
+    assert managed_login.status_code == 200
+    assert client.get("/api/user/organizations").json()["create_organization_from"] is None
+    managed_denied = client.post(
+        "/api/user/organizations",
+        json={"name": "Managed create", "expected_organization_public_id": organization["public_id"]},
+        headers={**_csrf_headers(managed_login), "Idempotency-Key": "managed-owner-key"},
+    )
+    assert managed_denied.status_code == 403
+
+    second = store.create_organization(name="Second owner org", created_by_user_id=owner["user"]["id"])
+    store.add_membership(organization_id=second["id"], user_id=owner["user"]["id"], role="owner")
+    owner_login = client.post("/auth/login", json={
+        "email": SIGNUP["email"], "password": SIGNUP["password"],
+    })
+    assert owner_login.status_code == 200
+    with store._sessions.begin() as db:
+        db.execute(update(Organization).where(Organization.id == organization["id"]).values(status="inactive"))
+    inactive = client.post(
+        "/api/user/organizations",
+        json={"name": "Should fail", "expected_organization_public_id": organization["public_id"]},
+        headers={**_csrf_headers(owner_login), "Idempotency-Key": "inactive-owner-key"},
+    )
+    assert inactive.status_code == 403
+    assert client.get("/api/user/organizations").json()["create_organization_from"] is None
+
+
+def test_organization_creation_rollback_concurrency_and_revoked_replay(auth_client, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    import contextlib
+    import hashlib
+
+    from sqlalchemy import func, select, update
+
+    import app.stores.identity_db as identity_db
+    from app.stores.identity_db import Organization, OrganizationMembership, OrganizationCreationReceipt
+
+    store, client = auth_client
+    signup = client.post("/auth/signup", json=SIGNUP).json()
+    user_id = signup["user"]["id"]
+    organization = store.get_organization_by_public_id(signup["organization"]["public_id"])
+    session = store.validate_session(_session_token(client.post("/auth/login", json={
+        "email": SIGNUP["email"], "password": SIGNUP["password"],
+    })))
+    fingerprint = hashlib.sha256(b"Concurrent Org").hexdigest()
+    key_hash = hashlib.sha256(b"concurrent-key").hexdigest()
+
+    def failing_receipt_init(self, *args, **kwargs):
+        raise RuntimeError("injected receipt write failure")
+
+    # Keep the mapped class intact so later queries still work; fail only after both flushes.
+    with monkeypatch.context() as patch:
+        patch.setattr(identity_db.OrganizationCreationReceipt, "__init__", failing_receipt_init)
+        with pytest.raises(RuntimeError, match="injected receipt write failure"):
+            store.create_organization_for_owner(
+                actor_user_id=user_id, auth_session_id=session["id"],
+                expected_organization_public_id=organization["public_id"], name="Rollback Org",
+                name_fingerprint=hashlib.sha256(b"Rollback Org").hexdigest(),
+                idempotency_key_hash=hashlib.sha256(b"rollback-key").hexdigest(),
+            )
+    with store._sessions() as db:
+        assert db.scalar(select(func.count()).select_from(Organization).where(Organization.name == "Rollback Org")) == 0
+        assert db.scalar(select(func.count()).select_from(OrganizationMembership).where(OrganizationMembership.user_id == user_id)) == 1
+
+    def create(_):
+        return store.create_organization_for_owner(
+            actor_user_id=user_id, auth_session_id=session["id"],
+            expected_organization_public_id=organization["public_id"], name="Concurrent Org",
+            name_fingerprint=fingerprint, idempotency_key_hash=key_hash,
+        )
+
+    # Bypass the process-local lock so the two threads use their own sessions and PostgreSQL row locks.
+    with monkeypatch.context() as patch:
+        patch.setattr(store, "_lock", contextlib.nullcontext())
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(create, range(2)))
+    assert results[0]["public_id"] == results[1]["public_id"]
+    with store._sessions() as db:
+        assert db.scalar(select(func.count()).select_from(Organization).where(Organization.name == "Concurrent Org")) == 1
+        assert db.scalar(select(func.count()).select_from(OrganizationCreationReceipt)) == 1
+        created = db.scalar(select(Organization).where(Organization.public_id == results[0]["public_id"]))
+        assert created is not None
+
+    with store._sessions.begin() as db:
+        db.execute(
+            update(OrganizationMembership)
+            .where(
+                OrganizationMembership.organization_id == created.id,
+                OrganizationMembership.user_id == created.created_by_user_id,
+            )
+            .values(role="member")
+        )
+    with pytest.raises(identity_db.OrganizationCreationError) as revoked:
+        create(0)
+    assert revoked.value.status_code == 403

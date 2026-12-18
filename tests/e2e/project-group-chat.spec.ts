@@ -65,7 +65,7 @@ const threadList = (page: Page) => page.getByRole('navigation', { name: 'Project
 const team = (page: Page) => page.getByRole('region', { name: 'Project team', exact: true })
 const composer = (page: Page) => chat(page).locator('textarea')
 const workToggle = (page: Page) =>
-  page.getByRole('button', { name: /^(Open Work Dock|Hide Work Dock|Work)$/ }).first()
+  page.getByRole('button', { name: /^(Show|Hide) side panel$/ })
 const memberRow = (page: Page, label: string) =>
   team(page).getByRole('button', { name: new RegExp(`^View details for ${label}(?: \\(you\\))?:`) })
 const memberPopover = (page: Page, label: string) =>
@@ -208,6 +208,8 @@ async function installGroupFixture(page: Page, options: {
   theme?: 'day' | 'night'
   canPost?: boolean
   secondProjectRoom?: boolean
+  roster?: GroupParticipant[]
+  messages?: Array<Record<string, unknown>>
 } = {}) {
   const fixture = await installProjectPagesFixture(page, {
     chat: true,
@@ -219,12 +221,13 @@ async function installGroupFixture(page: Page, options: {
   await page.route('**/api/local-runtime/room-invocation-options**', route => route.fulfill({
     json: { actors: [], runtime_sessions: [], repository: { continuity_status: 'attached', id: 'repo_fixture', name: 'Fixture' } },
   }))
+  const fixtureRoster = options.roster ?? roster
   await installGroupChatSocket(page, {
     selfKey,
     canPost: options.canPost ?? true,
     roster: options.canPost === false
-      ? roster.map(m => m.key === selfKey ? { ...m, role: 'viewer' } : m) : roster,
-    messages: roomMessages,
+      ? fixtureRoster.map(m => m.key === selfKey ? { ...m, role: 'viewer' } : m) : fixtureRoster,
+    messages: options.messages ?? roomMessages,
   })
   return fixture
 }
@@ -262,8 +265,8 @@ test('project navigation opens the shared thread and keeps its draft and Work in
   await composer(page).fill(draft)
   await workToggle(page).click()
   await expect(pane(page).getByText('project_a-notes.txt', { exact: true })).toBeVisible()
-  await expect(page.getByTestId('chat-history-panel')).toHaveCSS('width', '260px')
-  await expect(chat(page)).toHaveCSS('width', '350px')
+  await expect(page.getByTestId('chat-history-panel')).toHaveCSS('width', '259px')
+  await expect(chat(page)).toHaveCSS('width', '351px')
   await expect(pane(page)).toHaveCSS('width', '736px')
   await threadsDivider(page).press('Home')
   await expect(threadsDivider(page)).toHaveAttribute('aria-valuenow', '226')
@@ -289,7 +292,7 @@ test('project navigation opens the shared thread and keeps its draft and Work in
   await workToggle(page).click()
   await expect(pane(page).getByText('project_b-notes.txt', { exact: true })).toBeVisible()
   await expect(pane(page)).not.toContainText('project_a-notes.txt')
-  await expect(threadsDivider(page)).toHaveAttribute('aria-valuenow', '260')
+  await expect(threadsDivider(page)).toHaveAttribute('aria-valuenow', '259')
   await composer(page).fill('Beta draft')
 
   await page.getByRole('button', { name: 'Project menu, Beta project' }).click()
@@ -437,8 +440,8 @@ test('Work Dock toggles and both desktop dividers clamp with usable chat width',
   await expect(pane(page)).toHaveCount(0)
   await toggle.click()
   await expect(pane(page)).toBeVisible()
-  const expanded = await toggle.evaluate(node => node.getAttribute('aria-expanded') === 'true' || node.getAttribute('aria-pressed') === 'true')
-  expect(expanded).toBe(true)
+  await expect(toggle).toHaveAccessibleName('Hide side panel')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
 
   const stage = page.getByTestId('workspace-view')
   const stageBox = await stage.boundingBox()
@@ -446,7 +449,7 @@ test('Work Dock toggles and both desktop dividers clamp with usable chat width',
   const chatBox = await chat(page).boundingBox()
   const threadsBox = await threadList(page).boundingBox()
   expect(stageBox && dockBox && chatBox && threadsBox).toBeTruthy()
-  expect(dockBox!.width).toBeGreaterThanOrEqual(736)
+  expect(dockBox!.width).toBeCloseTo(736, 0)
   expect(chatBox!.width).toBeGreaterThanOrEqual(350)
   expect(threadsBox!.width).toBeGreaterThanOrEqual(225)
   expect(threadsBox!.width).toBeLessThanOrEqual(441)
@@ -483,7 +486,7 @@ test('Work Dock toggles and both desktop dividers clamp with usable chat width',
   await expect.poll(async () => Number(await threadsHandle.getAttribute('aria-valuenow'))).toBe(Math.round(threadMax))
   const afterThreadEnd = await threadList(page).boundingBox()
   expect(afterThreadEnd!.width).toBeLessThanOrEqual(441)
-  expect((await chat(page).boundingBox())!.width).toBeGreaterThanOrEqual(349)
+  expect((await chat(page).boundingBox())!.width).toBeGreaterThanOrEqual(350)
   await page.keyboard.press('Home')
   await page.keyboard.press('ArrowRight')
   await expect.poll(async () => Number(await threadsHandle.getAttribute('aria-valuenow'))).toBeGreaterThan(Math.round(threadMin))
@@ -493,7 +496,7 @@ test('Work Dock toggles and both desktop dividers clamp with usable chat width',
   await expect.poll(async () => Number(await threadsHandle.getAttribute('aria-valuenow'))).toBe(Math.round(threadMax))
   const afterThreadDragMax = await threadList(page).boundingBox()
   expect(afterThreadDragMax!.width).toBeLessThanOrEqual(441)
-  expect((await chat(page).boundingBox())!.width).toBeGreaterThanOrEqual(349)
+  expect((await chat(page).boundingBox())!.width).toBeGreaterThanOrEqual(350)
   await dragSeparator(page, threadsHandle, 2)
   await expect.poll(async () => Number(await threadsHandle.getAttribute('aria-valuenow'))).toBe(Math.round(threadMin))
   expect((await threadList(page).boundingBox())!.width).toBeGreaterThanOrEqual(225)
@@ -507,24 +510,69 @@ test('Work Dock toggles and both desktop dividers clamp with usable chat width',
   await expect.poll(async () => Number(await dockHandle.getAttribute('aria-valuenow'))).toBe(Math.round(dockMax))
   const dockAtMax = await pane(page).boundingBox()
   expect(dockAtMax!.width).toBeCloseTo(stageBox!.width * dockMax / 100, 0)
-  expect((await chat(page).boundingBox())!.width).toBeGreaterThanOrEqual(349)
+  expect((await chat(page).boundingBox())!.width).toBeGreaterThanOrEqual(350)
   await page.keyboard.press('Home')
   await expect.poll(async () => Number(await dockHandle.getAttribute('aria-valuenow'))).toBe(Math.round(dockMin))
   const dockAtMin = await pane(page).boundingBox()
-  expect(dockAtMin!.width).toBeCloseTo(stageBox!.width * dockMin / 100, 0)
-  expect((await chat(page).boundingBox())!.width).toBeGreaterThanOrEqual(349)
+  expect(dockAtMin!.width).toBeCloseTo(360, 0)
+  expect((await chat(page).boundingBox())!.width).toBeGreaterThanOrEqual(350)
   await dragSeparator(page, dockHandle, 2)
   await expect.poll(async () => Number(await dockHandle.getAttribute('aria-valuenow'))).toBe(Math.round(dockMax))
-  expect((await chat(page).boundingBox())!.width).toBeGreaterThanOrEqual(349)
-  await dragSeparator(page, dockHandle, 1438)
-  await expect.poll(async () => Number(await dockHandle.getAttribute('aria-valuenow'))).toBe(Math.round(dockMin))
-  expect((await chat(page).boundingBox())!.width).toBeGreaterThanOrEqual(349)
+  expect((await chat(page).boundingBox())!.width).toBeGreaterThanOrEqual(350)
+  const activityTab = pane(page).getByRole('tab', { name: 'Activity', exact: true })
+  await activityTab.click()
+  await expect(activityTab).toHaveAttribute('aria-selected', 'true')
+
+  const stageRight = stageBox!.x + stageBox!.width
+  const holdDockAtWidth = async (width: number) => {
+    const box = await dockHandle.boundingBox()
+    expect(box).toBeTruthy()
+    const y = box!.y + Math.min(box!.height / 2, 240)
+    await page.mouse.move(box!.x + box!.width / 2, y)
+    await page.mouse.down()
+    await page.mouse.move(stageRight - width - box!.width / 2, y, { steps: 10 })
+  }
+  const readDockWidth = async () => (await pane(page).boundingBox())?.width ?? 0
+
+  // Release between the 272 px hide threshold and the 360 px resting minimum.
+  await holdDockAtWidth(320)
+  await expect(pane(page)).toBeVisible()
+  await expect.poll(readDockWidth).toBeLessThan(350)
+  expect(await readDockWidth()).toBeGreaterThan(272)
+  await expect(page.getByText('Drag farther to hide', { exact: true }).first()).toBeVisible()
+  await page.mouse.up()
+  await expect.poll(readDockWidth).toBeCloseTo(360, 0)
+  await expect(activityTab).toHaveAttribute('aria-selected', 'true')
+
+  // Save a width distinguishable from both the minimum and the initial 736 px.
+  await holdDockAtWidth(500)
+  await page.mouse.up()
+  await expect(dockHandle).not.toHaveAttribute('data-dragging', 'true')
+  await expect.poll(readDockWidth).toBeGreaterThan(480)
+  await expect.poll(readDockWidth).toBeLessThan(520)
+  const savedWidth = await readDockWidth()
+
+  // Reaching the far edge arms dismissal. The panel remains until release.
+  await holdDockAtWidth(5)
+  await expect(pane(page)).toBeVisible()
+  await expect.poll(readDockWidth).toBeLessThan(272)
+  await expect(page.getByText('Release to hide', { exact: true }).first()).toBeVisible()
+  await page.mouse.up()
+  await expect(pane(page)).toHaveCount(0)
+  await expect(toggle).toHaveAccessibleName('Show side panel')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(toggle).toBeFocused()
+
+  await toggle.click()
+  await expect(pane(page)).toBeVisible()
+  await expect.poll(readDockWidth).toBeCloseTo(savedWidth, 0)
+  await expect(activityTab).toHaveAttribute('aria-selected', 'true')
+  expect((await chat(page).boundingBox())!.width).toBeGreaterThanOrEqual(350)
   await expectNoHorizontalOverflow(page)
 
   await toggle.click()
   await expect(pane(page)).toHaveCount(0)
-  const collapsed = await toggle.evaluate(node => node.getAttribute('aria-expanded') === 'false' || node.getAttribute('aria-pressed') === 'false')
-  expect(collapsed).toBe(true)
+  await expect(toggle).toHaveAccessibleName('Show side panel')
   await toggle.click()
   await expect(pane(page)).toBeVisible()
   await expect.poll(async () => composer(page).inputValue()).toContain(draft)
@@ -584,3 +632,217 @@ test('Phone access exposes the Team drawer, composer controls, and Work Dock wit
 
   assertNoPageErrors(fixture)
 })
+
+const replyContextExcerpt =
+  'Compare the signup flow with the brief, confirm the launch checklist with Alex, review the confirmation wording with Jordan, and check the release notes before publishing the updated launch brief for the whole team.'
+
+const replyContextRoster: GroupParticipant[] = [
+  ...roster,
+  { key: 'agent-long-1', kind: 'agent', label: 'Alexandria Montgomery', state: 'available', mention: 'alexandria' },
+  { key: 'agent-long-2', kind: 'agent', label: 'Bartholomew Featherstonehaugh', state: 'offline' },
+]
+
+// Focused reply-context rows are local to these cases; other tests keep the original two-row fixture.
+function replyContextMessages(): Array<Record<string, unknown>> {
+  return [
+    {
+      id: 201,
+      uid: '00000000-0000-4000-8000-000000000201',
+      channel: 'general',
+      type: 'message',
+      sender: 'Alex Morgan',
+      text: replyContextExcerpt,
+      time: '10:00',
+      author: { kind: 'person', key: selfKey },
+      queued_agent_ids: ['agent-ava', 'agent-max', 'agent-long-1', 'agent-long-2'],
+    },
+    {
+      id: 202,
+      uid: '00000000-0000-4000-8000-000000000202',
+      channel: 'general',
+      type: 'message',
+      sender: 'Jordan Lee',
+      text: 'I checked the signup page. The confirmation wording still needs a review.',
+      time: '10:01',
+      author: { kind: 'person', key: 'human-jordan' },
+      reply_to: 201,
+    },
+    {
+      id: 203,
+      uid: '00000000-0000-4000-8000-000000000203',
+      channel: 'general',
+      type: 'message',
+      sender: 'agent-ava',
+      text: '',
+      time: '10:02',
+      author: { kind: 'agent', key: 'agent-ava' },
+      attachments: [
+        {
+          name: 'empty-note.txt',
+          url: 'https://pdo-fixture.invalid/download/empty-parent',
+          mediaType: 'text/plain',
+        },
+      ],
+    },
+    {
+      id: 204,
+      uid: '00000000-0000-4000-8000-000000000204',
+      channel: 'general',
+      type: 'message',
+      sender: 'Jordan Lee',
+      text: 'Acknowledged the empty note.',
+      time: '10:03',
+      author: { kind: 'person', key: 'human-jordan' },
+      reply_to: 203,
+    },
+    {
+      id: 205,
+      uid: '00000000-0000-4000-8000-000000000205',
+      channel: 'general',
+      type: 'message',
+      sender: 'Jordan Lee',
+      text: 'This reply points at a parent that is not in history.',
+      time: '10:04',
+      author: { kind: 'person', key: 'human-jordan' },
+      reply_to: 9999,
+    },
+  ]
+}
+
+async function replyContextMetrics(locator: ReturnType<Page['locator']>) {
+  return locator.evaluate((root) => {
+    const parseColor = (value: string) => {
+      const match = value.match(/rgba?\(([^)]+)\)/)
+      if (!match) return [0, 0, 0, 1]
+      const parts = match[1].split(',').map(part => Number(part.trim()))
+      return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts[3] ?? 1]
+    }
+    const effectiveBackground = (node: Element) => {
+      const layers: Array<[number, number, number, number]> = []
+      let current: Element | null = node
+      while (current) {
+        const [r, g, b, a] = parseColor(getComputedStyle(current).backgroundColor)
+        layers.push([r, g, b, a])
+        current = current.parentElement
+      }
+      let color = [255, 255, 255]
+      for (const [r, g, b, a] of layers.reverse()) {
+        color = [r * a + color[0] * (1 - a), g * a + color[1] * (1 - a), b * a + color[2] * (1 - a)]
+      }
+      return color
+    }
+    const luminance = (color: number[]) => {
+      const [r, g, b] = color.map((channel) => {
+        const value = channel / 255
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0)
+    }
+    const contrast = (foreground: number[], background: number[]) => {
+      const first = luminance(foreground)
+      const second = luminance(background)
+      return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05)
+    }
+    const label = root.querySelector('.pdo-thread-reply-context-label')
+    const excerpt = root.querySelector('.pdo-thread-reply-context-excerpt') as HTMLElement | null
+    if (!label || !excerpt) return null
+    const background = effectiveBackground(root)
+    return {
+      labelContrast: contrast(parseColor(getComputedStyle(label).color).slice(0, 3), background),
+      excerptContrast: contrast(parseColor(getComputedStyle(excerpt).color).slice(0, 3), background),
+      excerptLineClamp: getComputedStyle(excerpt).getPropertyValue('-webkit-line-clamp'),
+      excerptHeight: excerpt.getBoundingClientRect().height,
+      excerptLineHeight: Number.parseFloat(getComputedStyle(excerpt).lineHeight),
+      excerptClipped: excerpt.scrollHeight > excerpt.clientHeight,
+    }
+  })
+}
+
+for (const theme of ['day', 'night'] as const) {
+  test(`project Threads reply context and queue receipt render in ${theme} at the desktop Work Dock split`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const fixture = await installGroupFixture(page, {
+      theme,
+      roster: replyContextRoster,
+      messages: replyContextMessages(),
+    })
+    await page.goto(roomRoute)
+    await workToggle(page).click()
+    await expect(pane(page)).toBeVisible()
+    await expect(chat(page)).toHaveCSS('width', '351px')
+    await expect(pane(page)).toHaveCSS('width', '736px')
+    await expect(chat(page).locator('[data-message-sequence]')).toHaveCount(5)
+    await expectNoHorizontalOverflow(page)
+
+    const replyRow = chat(page).locator('[data-message-sequence="202"]')
+    const inset = replyRow.locator('[data-slot="thread-reply-context"]')
+    await expect(inset).toBeVisible()
+    const label = inset.locator('.pdo-thread-reply-context-label')
+    const excerpt = inset.locator('.pdo-thread-reply-context-excerpt')
+    await expect(label).toHaveText('Reply to Alex Morgan')
+    await expect(excerpt).toHaveText(replyContextExcerpt)
+    await expect(inset).toHaveCSS('background-color', theme === 'day' ? 'rgb(235, 235, 235)' : 'rgba(255, 255, 255, 0.07)')
+    await expect(inset).toHaveCSS('border-left-color', theme === 'day' ? 'rgb(19, 91, 69)' : 'rgb(217, 255, 122)')
+    await expect(inset).toHaveCSS('border-left-width', '2px')
+    await expect(label).toHaveCSS('color', theme === 'day' ? 'rgb(21, 21, 21)' : 'rgb(235, 235, 235)')
+    await expect(excerpt).toHaveCSS('color', theme === 'day' ? 'rgb(69, 69, 69)' : 'rgb(197, 197, 197)')
+    const metrics = await replyContextMetrics(inset)
+    expect(metrics).toBeTruthy()
+    expect(metrics!.labelContrast).toBeGreaterThanOrEqual(4.5)
+    expect(metrics!.excerptContrast).toBeGreaterThanOrEqual(4.5)
+    expect(metrics!.excerptLineClamp).toBe('2')
+    expect(metrics!.excerptClipped).toBe(true)
+    expect(metrics!.excerptHeight).toBeGreaterThanOrEqual(metrics!.excerptLineHeight * 2 - 1)
+    expect(metrics!.excerptHeight).toBeLessThanOrEqual(metrics!.excerptLineHeight * 2 + 1)
+
+    const emptyParentInset = chat(page).locator('[data-message-sequence="204"] [data-slot="thread-reply-context"]')
+    await expect(emptyParentInset).toBeVisible()
+    await expect(emptyParentInset.locator('.pdo-thread-reply-context-label')).toHaveText('Reply to Ava')
+    await expect(emptyParentInset.locator('.pdo-thread-reply-context-excerpt')).toHaveCount(0)
+
+    const missingParentRow = chat(page).locator('[data-message-sequence="205"]')
+    await expect(missingParentRow).toContainText('This reply points at a parent that is not in history.')
+    await expect(missingParentRow.locator('[data-slot="thread-reply-context"]')).toHaveCount(0)
+    await expect(missingParentRow).not.toContainText('Reply to')
+
+    const ownerRow = chat(page).locator('[data-message-sequence="201"]')
+    const delivery = ownerRow.locator('[data-slot="group-delivery"]')
+    await expect(delivery).toBeVisible()
+    await expect(delivery.locator('.pdo-group-delivery-label')).toHaveText('Queued for')
+    await expect(delivery.locator('.pdo-group-delivery-names')).toHaveText(
+      'Ava, Max, Alexandria Montgomery, Bartholomew Featherstonehaugh',
+    )
+    const placement = await ownerRow.evaluate((row) => {
+      const paragraph = row.querySelector('p')
+      const receipt = row.querySelector('[data-slot="group-delivery"]')
+      const content = row.querySelector('.pdo-thread-message-content')
+      if (!paragraph || !receipt || !content) return null
+      const paragraphBox = paragraph.getBoundingClientRect()
+      const receiptBox = receipt.getBoundingClientRect()
+      const contentBox = content.getBoundingClientRect()
+      return {
+        paragraphBottom: paragraphBox.bottom,
+        receiptTop: receiptBox.top,
+        receiptBottom: receiptBox.bottom,
+        receiptRight: receiptBox.right,
+        receiptHeight: receiptBox.height,
+        receiptLineHeight: Number.parseFloat(getComputedStyle(receipt).lineHeight),
+        contentRight: contentBox.right,
+        contentBottom: contentBox.bottom,
+      }
+    })
+    expect(placement).toBeTruthy()
+    expect(placement!.receiptTop).toBeGreaterThanOrEqual(placement!.paragraphBottom - 1)
+    expect(placement!.receiptHeight).toBeGreaterThan(placement!.receiptLineHeight * 1.5)
+    expect(placement!.receiptRight).toBeLessThanOrEqual(placement!.contentRight + 1)
+    expect(placement!.receiptBottom).toBeLessThanOrEqual(placement!.contentBottom + 1)
+
+    await replyRow.getByRole('button', { name: 'Reply to Jordan Lee', exact: true }).click()
+    await expect(chat(page).getByRole('group', { name: 'Reply target' })).toContainText('Jordan Lee')
+    await chat(page).getByRole('button', { name: 'Clear reply target' }).click()
+    await expect(chat(page).getByRole('group', { name: 'Reply target' })).toHaveCount(0)
+
+    await page.screenshot({ path: testInfo.outputPath(`project-group-chat-reply-context-${theme}.png`) })
+    assertNoPageErrors(fixture)
+  })
+}

@@ -7,11 +7,12 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { IconTooltip } from '@/components/ui/icon-tooltip'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { cn } from '@/lib/cn'
 import type { LibraryScope } from '@/lib/library-route-state'
 import { listRuntimeBindings, revokeRuntimeBinding, type RuntimeBinding } from '@/lib/local-runtime-api'
-import { bindingContact, inventoryStatus, runtimeStatusLabel, type RuntimeStatus } from '@/lib/local-runtime-status'
+import { bindingContact, inventoryStatus, projectComputersStatusLabel, runtimeStatusLabel, type RuntimeStatus } from '@/lib/local-runtime-status'
 import { useRuntimeHeaderElement } from './LocalRuntimeHeaderSlot'
 import { RuntimeEnrollment } from './RuntimeEnrollment'
 
@@ -30,8 +31,8 @@ function StatusDot({ state }: { state: RuntimeStatus }) {
     ['offline', 'stale', 'unknown'].includes(state) && 'bg-destructive')} />
 }
 
-export function LocalRuntimeModule({ principalId, scope, projectName, expanded }: {
-  principalId: string; scope: LibraryScope; projectName: string; expanded: boolean
+export function LocalRuntimeModule({ principalId, scope, projectName, expanded, dotOnly = false }: {
+  principalId: string; scope: LibraryScope; projectName: string; expanded: boolean; dotOnly?: boolean
 }) {
   const header = useRuntimeHeaderElement()
   const inRail = useRailPlacement()
@@ -98,18 +99,25 @@ export function LocalRuntimeModule({ principalId, scope, projectName, expanded }
     }
   }
 
-  const name = `Local Runtime, ${runtimeStatusLabel[state]}`
-  const button = (
-    <SheetTrigger render={<button ref={trigger} type="button" />} aria-label={name} title={name}
+  const statusLabel = dotOnly ? projectComputersStatusLabel[state] : runtimeStatusLabel[state]
+  const name = dotOnly ? `Project computers: ${statusLabel}` : `Local Runtime, ${statusLabel}`
+  const triggerButton = (
+    <SheetTrigger render={<button ref={trigger} type="button" />} aria-label={name} title={dotOnly ? undefined : name}
       data-testid="local-runtime-trigger" data-placement={inRail ? 'rail' : 'header'}
-      className={cn('inline-flex min-h-10 min-w-10 shrink-0 items-center gap-2 rounded-md px-2 text-xs font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
-        inRail && expanded && 'w-full justify-start text-sm', inRail && !expanded && 'justify-center px-1')}>
-      <Laptop aria-hidden="true" className="size-4 shrink-0" />
-      {(!inRail || expanded) && <span>Local Runtime</span>}
-      <StatusDot state={state} />
-      {!inRail && <span className="hidden font-normal text-muted-foreground min-[1100px]:inline">{runtimeStatusLabel[state]}</span>}
+      className={cn(dotOnly
+        ? 'inline-flex h-8 min-h-8 w-8 shrink-0 items-center justify-center rounded-md outline-none hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring'
+        : 'inline-flex min-h-10 min-w-10 shrink-0 items-center gap-2 rounded-md px-2 text-xs font-medium hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring',
+        !dotOnly && inRail && expanded && 'w-full justify-start text-sm', !dotOnly && inRail && !expanded && 'justify-center px-1',
+        dotOnly && inRail && expanded && 'w-full')}>
+      {dotOnly ? <StatusDot state={state} /> : <>
+        <Laptop aria-hidden="true" className="size-4 shrink-0" />
+        {(!inRail || expanded) && <span>Local Runtime</span>}
+        <StatusDot state={state} />
+        {!inRail && <span className="hidden font-normal text-muted-foreground min-[1100px]:inline">{runtimeStatusLabel[state]}</span>}
+      </>}
     </SheetTrigger>
   )
+  const button = dotOnly ? <IconTooltip label={name}>{triggerButton}</IconTooltip> : triggerButton
 
   return (
     <Sheet open={open} onOpenChange={changeOpen}>
@@ -117,7 +125,7 @@ export function LocalRuntimeModule({ principalId, scope, projectName, expanded }
       <SheetContent side="right" finalFocus={() => trigger.current}
         className="w-full gap-0 overflow-y-auto overscroll-contain sm:max-w-[460px] motion-reduce:duration-0 [&>button]:grid [&>button]:size-10 [&>button]:place-items-center">
         <SheetHeader className="border-b border-border px-5 py-4 pr-16">
-          <SheetTitle>Local Runtime</SheetTitle>
+          <SheetTitle>{dotOnly ? 'Project computers' : 'Local Runtime'}</SheetTitle>
           <SheetDescription>Connect a Windows computer to {projectName} for status and diagnostics. Your files stay on the computer.</SheetDescription>
         </SheetHeader>
         {open && <div className="space-y-5 p-5">
@@ -130,11 +138,12 @@ export function LocalRuntimeModule({ principalId, scope, projectName, expanded }
           : setup && data.can_manage ? (
             <RuntimeEnrollment key={String(data.enrollment_available)} scope={scope} enrollmentAvailable={data.enrollment_available}
               allowInsecureLoopback={data.allow_insecure_loopback} serverNow={serverNow}
+              surfaceLabel={dotOnly ? 'Project computers' : 'Local Runtime'}
               onBack={() => { setSetup(false); void inventory.refetch() }} />
           ) : <>
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold">Project computers</h3>
-              <Button type="button" size="sm" variant="ghost" className="min-h-10" disabled={inventory.isFetching}
+              {!dotOnly && <h3 className="text-sm font-semibold">Project computers</h3>}
+              <Button type="button" size="sm" variant="ghost" className={cn('min-h-10', dotOnly && 'ml-auto')} disabled={inventory.isFetching}
                 onClick={() => void inventory.refetch()}><RefreshCw aria-hidden="true" /> Check status</Button>
             </div>
             {!data.items.length && <p className="text-sm text-muted-foreground">No Windows computer has been paired with this project.</p>}
@@ -144,7 +153,7 @@ export function LocalRuntimeModule({ principalId, scope, projectName, expanded }
                   <Monitor aria-hidden="true" className="mt-1 size-5 shrink-0 text-muted-foreground" />
                   <div className="min-w-0">
                     <p className="break-words text-sm font-semibold">{item.machine_label}</p>
-                    <p className="mt-1 flex items-center gap-2 text-xs"><StatusDot state={states[i]} />{runtimeStatusLabel[states[i]]}</p>
+                    <p className="mt-1 flex items-center gap-2 text-xs"><StatusDot state={states[i]} />{dotOnly ? projectComputersStatusLabel[states[i]] : runtimeStatusLabel[states[i]]}</p>
                   </div>
                 </div>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">

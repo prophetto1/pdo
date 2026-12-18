@@ -3,7 +3,7 @@
  * Apache-2.0; provenance and changes: ../../third-party/openagents/README.md.
  * PDO uses complete room ownership and ephemeral state; browser handles stay with the visible pane.
  */
-import { THREAD_DOCK_DEFAULT_PERCENT, THREAD_DOCK_MAX_PERCENT, THREAD_DOCK_MIN_PERCENT } from './thread-work-dock.ts'
+import { THREAD_DOCK_DEFAULT_PERCENT, THREAD_DOCK_MAX_PERCENT } from './thread-work-dock.ts'
 
 export type WorkbenchScope = Readonly<{
   userId: string
@@ -104,8 +104,8 @@ export function patchWorkbenchView(current: WorkbenchView, patch: Partial<Workbe
     threadListWidth: typeof patch.threadListWidth === 'number' && Number.isFinite(patch.threadListWidth)
       ? patch.threadListWidth : current.threadListWidth,
     dockResized: patch.dockResized ?? current.dockResized,
-    dockPercent: typeof dockPercent === 'number' && Number.isFinite(dockPercent)
-      ? Math.min(THREAD_DOCK_MAX_PERCENT, Math.max(THREAD_DOCK_MIN_PERCENT, dockPercent))
+    dockPercent: typeof dockPercent === 'number' && Number.isFinite(dockPercent) && dockPercent > 0
+      ? Math.min(THREAD_DOCK_MAX_PERCENT, dockPercent)
       : current.dockPercent,
     dockRestorePercent: patch.dockRestorePercent === undefined ? current.dockRestorePercent : patch.dockRestorePercent,
     projectFileId: patch.projectFileId === undefined ? current.projectFileId : patch.projectFileId,

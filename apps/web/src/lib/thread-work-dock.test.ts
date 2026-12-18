@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { threadDockGeometry, threadDockLink, threadListBounds } from './thread-work-dock.ts'
+import { THREAD_DOCK_HIDE_TRAVEL_PX, THREAD_DOCK_MIN_PX, THREAD_DOCK_PREVIEW_MIN_PX, threadDockDragState, threadDockGeometry, threadDockLink, threadListBounds } from './thread-work-dock.ts'
 
 test('initial desktop width preserves both splitters and a usable conversation', () => {
   const open = threadDockGeometry(1356, 50, true)
   assert.equal(open.width, 736)
-  assert.equal(open.minPercent, 40)
+  assert.equal(THREAD_DOCK_MIN_PX, 360)
+  assert.equal(THREAD_DOCK_HIDE_TRAVEL_PX, 88)
+  assert.equal(THREAD_DOCK_PREVIEW_MIN_PX, 96)
+  assert.ok(Math.abs(open.minPercent - 36000 / 1356) < 1e-9)
   assert.equal(threadDockGeometry(1196, 50, true).width, 598)
-  assert.equal(open.threadListWidth, 260)
+  assert.equal(open.threadListWidth, 259)
   assert.equal(threadListBounds(1356, 999).width, 440)
   assert.equal(threadListBounds(1356, 10).width, 226)
   assert.equal(threadListBounds(579).width, 0)
@@ -21,6 +24,37 @@ test('returning to a manual 50% split does not substitute the initial 736px layo
   assert.equal(threadDockGeometry(1356, restored.dockPercent, !restored.dockResized).width, 678)
   assert.equal(restored.threadListWidth, 235)
   assert.equal(patchWorkbenchView(restored, { threadListWidth: NaN }).threadListWidth, 235)
+})
+
+test('drag preview distinguishes a narrow resting width from deliberate dismissal', () => {
+  const resting = threadDockDragState(1356, 400)
+  assert.equal(resting.previewWidth, 400)
+  assert.equal(resting.restingWidth, 400)
+  assert.equal(resting.armed, false)
+  assert.equal(resting.belowMinimum, false)
+
+  const between = threadDockDragState(1356, 340)
+  assert.equal(between.previewWidth, 340)
+  assert.equal(between.restingWidth, 360)
+  assert.equal(between.armed, false)
+  assert.equal(between.belowMinimum, true)
+
+  const threshold = threadDockDragState(1356, 272)
+  assert.equal(threshold.previewWidth, 272)
+  assert.equal(threshold.restingWidth, 360)
+  assert.equal(threshold.armed, true)
+  assert.equal(threshold.belowMinimum, true)
+
+  const armed = threadDockDragState(1356, 200)
+  assert.equal(armed.previewWidth, 200)
+  assert.equal(armed.armed, true)
+  const floor = threadDockDragState(1356, 50)
+  assert.equal(floor.previewWidth, 96)
+  assert.equal(floor.armed, true)
+  const cap = threadDockDragState(1356, 2000)
+  assert.equal(cap.previewWidth, 949.2)
+  assert.equal(cap.restingWidth, 949.2)
+  assert.equal(cap.belowMinimum, false)
 })
 
 test('the desktop dock uses the framed workspace and the list yields to chat', () => {

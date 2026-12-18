@@ -117,6 +117,15 @@ class TestIdConflict(ValueError):
         self.reason = reason
 
 
+class OrganizationCreationError(RuntimeError):
+    """A user-scoped organization creation was refused before or during its transaction."""
+
+    def __init__(self, status_code: int, detail: str):
+        super().__init__(detail)
+        self.status_code = status_code
+        self.detail = detail
+
+
 RECOVERY_KEY_PROVIDER = "pdo_recovery_key"
 
 
@@ -381,6 +390,41 @@ class OrganizationMembership(Base):
         default=_now,
         onupdate=_now,
     )
+
+
+class OrganizationCreationReceipt(Base):
+    __tablename__ = "organization_creation_receipts"
+    __table_args__ = (
+        UniqueConstraint(
+            "actor_user_id",
+            "idempotency_key_hash",
+            name="uq_organization_creation_receipts_actor_key",
+        ),
+        CheckConstraint(
+            "length(idempotency_key_hash) = 64",
+            name="ck_organization_creation_receipts_key_hash",
+        ),
+        CheckConstraint(
+            "length(name_fingerprint) = 64",
+            name="ck_organization_creation_receipts_name_fingerprint",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(), primary_key=True, default=uuid.uuid4)
+    actor_user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    source_organization_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(), ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True
+    )
+    source_organization_public_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    name_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    idempotency_key_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    target_organization_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(), ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True
+    )
+    target_organization_public_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now)
 
 
 class Project(Base):
@@ -852,6 +896,252 @@ class SqlAlchemyIdentityStore:
             session.add(workspace)
             session.commit()
             return self._organization_dict(workspace)
+
+    def organization_creation_source_for_session(
+        self,
+        session: dict[str, Any],
+        *,
+        user_id: str | uuid.UUID,
+    ) -> str | None:
+        with self._sessions() as db:
+            user = db.get(User, _to_uuid(user_id))
+            if user is None or user.status != "active" or user.account_kind != ACCOUNT_KIND_HUMAN:
+                return None
+            source = self._active_organization_and_membership(
+                db,
+                user_id=user.id,
+                auth_session_id=session.get("id"),
+                for_update=False,
+            )
+            if source is None:
+                return None
+            organization, membership = source
+            if organization.status != "active" or membership.status != "active" or membership.role != "owner":
+                return None
+            return organization.public_id
+
+    def _active_organization_and_membership(
+        self,
+        db: Session,
+        *,
+        user_id: str | uuid.UUID,
+        auth_session_id: str | uuid.UUID | None,
+        for_update: bool,
+    ) -> tuple[Organization, OrganizationMembership] | None:
+        if not auth_session_id:
+            return None
+        user_uuid = _to_uuid(user_id)
+        session_query = select(AuthSession).where(AuthSession.id == _to_uuid(auth_session_id))
+        if for_update:
+            session_query = session_query.with_for_update()
+        auth_session = db.scalar(session_query)
+        if (
+            auth_session is None
+            or auth_session.status != "active"
+            or auth_session.user_id != user_uuid
+        ):
+            return None
+        if auth_session.active_organization_id is not None:
+            organization_query = select(Organization).where(
+                Organization.id == auth_session.active_organization_id
+            )
+            if for_update:
+                organization_query = organization_query.with_for_update()
+            organization = db.scalar(organization_query)
+            if organization is not None:
+                membership_query = select(OrganizationMembership).where(
+                    OrganizationMembership.organization_id == organization.id,
+                    OrganizationMembership.user_id == user_uuid,
+                    OrganizationMembership.status == "active",
+                )
+                if for_update:
+                    membership_query = membership_query.with_for_update()
+                membership = db.scalar(membership_query)
+                if membership is not None:
+                    # Preserve the account resolver's selected organization even when it is inactive;
+                    # callers fail closed instead of authorizing a different owner organization.
+                    return organization, membership
+        fallback = (
+            select(Organization, OrganizationMembership)
+            .join(
+                OrganizationMembership,
+                OrganizationMembership.organization_id == Organization.id,
+            )
+            .where(
+                OrganizationMembership.user_id == user_uuid,
+                OrganizationMembership.status == "active",
+                Organization.status == "active",
+            )
+            .order_by(OrganizationMembership.created_at)
+            .limit(1)
+        )
+        if for_update:
+            fallback = fallback.with_for_update()
+        row = db.execute(fallback).first()
+        return (row[0], row[1]) if row is not None else None
+
+    def create_organization_for_owner(
+        self,
+        *,
+        actor_user_id: str | uuid.UUID,
+        auth_session_id: str | uuid.UUID,
+        expected_organization_public_id: str,
+        name: str,
+        name_fingerprint: str,
+        idempotency_key_hash: str,
+    ) -> dict[str, Any]:
+        with self._lock, self._sessions() as db:
+            try:
+                user = db.scalar(
+                    select(User).where(User.id == _to_uuid(actor_user_id)).with_for_update()
+                )
+                if user is None or user.status != "active":
+                    raise OrganizationCreationError(401, "invalid or expired session")
+                if user.account_kind != ACCOUNT_KIND_HUMAN:
+                    raise OrganizationCreationError(
+                        403,
+                        "managed Test IDs are restricted to their owning organization",
+                    )
+                source = self._active_organization_and_membership(
+                    db,
+                    user_id=user.id,
+                    auth_session_id=auth_session_id,
+                    for_update=True,
+                )
+                if source is None:
+                    raise OrganizationCreationError(
+                        409,
+                        "expected organization does not match the signed-in active organization",
+                    )
+                source_organization, source_membership = source
+                if source_organization.status != "active":
+                    raise OrganizationCreationError(403, "active organization is required")
+                if source_organization.public_id.strip() != expected_organization_public_id.strip():
+                    raise OrganizationCreationError(
+                        409,
+                        "expected organization does not match the signed-in active organization",
+                    )
+                if source_membership.status != "active" or source_membership.role != "owner":
+                    raise OrganizationCreationError(403, "organization owner role is required")
+                receipt = db.scalar(
+                    select(OrganizationCreationReceipt)
+                    .where(
+                        OrganizationCreationReceipt.actor_user_id == user.id,
+                        OrganizationCreationReceipt.idempotency_key_hash == idempotency_key_hash,
+                    )
+                    .with_for_update()
+                )
+                if receipt is not None:
+                    if (
+                        receipt.source_organization_id != source_organization.id
+                        or receipt.source_organization_public_id != source_organization.public_id
+                        or receipt.name_fingerprint != name_fingerprint
+                    ):
+                        raise OrganizationCreationError(
+                            409,
+                            "idempotency key was already used for a different organization request",
+                        )
+                    if receipt.target_organization_id is None:
+                        raise OrganizationCreationError(
+                            409,
+                            "organization creation target is no longer available",
+                        )
+                    target_row = db.execute(
+                        select(Organization, OrganizationMembership)
+                        .join(
+                            OrganizationMembership,
+                            OrganizationMembership.organization_id == Organization.id,
+                        )
+                        .where(
+                            Organization.id == receipt.target_organization_id,
+                            Organization.public_id == receipt.target_organization_public_id,
+                            Organization.status == "active",
+                            OrganizationMembership.user_id == user.id,
+                            OrganizationMembership.status == "active",
+                            OrganizationMembership.role == "owner",
+                        )
+                        .with_for_update()
+                    ).first()
+                    if target_row is None:
+                        target = db.get(Organization, receipt.target_organization_id)
+                        if (
+                            target is None
+                            or target.status != "active"
+                            or target.public_id != receipt.target_organization_public_id
+                        ):
+                            raise OrganizationCreationError(
+                                409,
+                                "organization creation target is no longer available",
+                            )
+                        raise OrganizationCreationError(
+                            403,
+                            "organization creation authority was revoked",
+                        )
+                    target, target_membership = target_row
+                    return {
+                        **self._organization_dict(target),
+                        "role": target_membership.role,
+                    }
+
+                public_id = None
+                for _ in range(10):
+                    candidate = _new_public_id()
+                    taken = db.scalar(
+                        select(Organization.id).where(Organization.public_id == candidate)
+                    )
+                    if taken is None:
+                        public_id = candidate
+                        break
+                if public_id is None:
+                    raise RuntimeError("failed to generate a unique organization public id")
+                try:
+                    with db.begin_nested():
+                        workspace = Organization(
+                            public_id=public_id,
+                            name=name,
+                            tier="free",
+                            created_by_user_id=user.id,
+                            status="active",
+                        )
+                        db.add(workspace)
+                        db.flush()
+                        membership = OrganizationMembership(
+                            organization_id=workspace.id,
+                            user_id=user.id,
+                            role="owner",
+                            status="active",
+                        )
+                        db.add(membership)
+                        db.flush()
+                        receipt = OrganizationCreationReceipt(
+                            actor_user_id=user.id,
+                            source_organization_id=source_organization.id,
+                            source_organization_public_id=source_organization.public_id,
+                            name_fingerprint=name_fingerprint,
+                            idempotency_key_hash=idempotency_key_hash,
+                            target_organization_id=workspace.id,
+                            target_organization_public_id=workspace.public_id,
+                            created_at=_now(),
+                        )
+                        db.add(receipt)
+                        db.flush()
+                except Exception:
+                    db.rollback()
+                    raise
+                db.commit()
+                return {**self._organization_dict(workspace), "role": membership.role}
+            except OrganizationCreationError:
+                db.rollback()
+                raise
+            except IntegrityError as exc:
+                db.rollback()
+                raise OrganizationCreationError(
+                    409,
+                    "organization creation conflicted; retry with the same idempotency key",
+                ) from exc
+            except Exception:
+                db.rollback()
+                raise
 
     def reissue_organization_public_id(
         self,
