@@ -33,13 +33,14 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 import tempfile
 import threading
 from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, BinaryIO, Mapping
 from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
@@ -478,6 +479,51 @@ def _write_jsonl_snapshot(
             temporary_path.unlink(missing_ok=True)
 
 
+def _open_jsonl_append(path: Path) -> BinaryIO:
+    """Open ``path`` for appending while keeping it renameable and deletable.
+
+    Standard Windows file handles omit FILE_SHARE_DELETE, so a held trace file
+    could not be rotated or cleared by another process. The handle stays valid
+    if the path is removed; callers reconcile it with the path on next export.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if os.name != "nt":
+        return path.open("ab")
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    create_file = kernel32.CreateFileW
+    create_file.argtypes = [
+        wintypes.LPCWSTR,
+        wintypes.DWORD,
+        wintypes.DWORD,
+        wintypes.LPVOID,
+        wintypes.DWORD,
+        wintypes.DWORD,
+        wintypes.HANDLE,
+    ]
+    create_file.restype = wintypes.HANDLE
+    handle = create_file(
+        str(path),
+        0x0004,  # FILE_APPEND_DATA
+        0x1 | 0x2 | 0x4,  # FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
+        None,
+        4,  # OPEN_ALWAYS
+        0x80,  # FILE_ATTRIBUTE_NORMAL
+        None,
+    )
+    if handle in (wintypes.HANDLE(-1).value, None):
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        fd = msvcrt.open_osfhandle(handle, os.O_WRONLY | os.O_APPEND | os.O_BINARY)
+    except OSError:
+        kernel32.CloseHandle(handle)
+        raise
+    return os.fdopen(fd, "ab", buffering=0)
+
+
 def _exporter_name(settings: Settings) -> str:
     return settings.otel_traces_exporter.strip().lower() or "jsonl"
 
@@ -831,10 +877,97 @@ def provider_catalog_compose_ms() -> Histogram | None:
 
 
 class _JsonlSpanExporter(SpanExporter):
-    """Append completed spans as JSON-lines to the current traces path."""
+    """Append completed spans as JSON-lines to the current traces path.
+
+    The trace file handle stays open between exports. On Windows, closing a
+    multi-megabyte file can block for hundreds of milliseconds while on-access
+    scanners inspect it, and the synchronous span processor runs export() on
+    the request path. Reusing the handle keeps export cost independent of file
+    size; rotation hands the previous file's close() to a helper thread, and
+    every export is flushed so tail readers see completed spans immediately.
+    """
 
     def __init__(self) -> None:
         self._write_lock = threading.Lock()
+        self._stream: BinaryIO | None = None
+        self._path: Path | None = None
+
+    def _close_stream(self) -> None:
+        stream, self._stream = self._stream, None
+        self._path = None
+        if stream is not None:
+            try:
+                stream.close()
+            except OSError:
+                pass
+
+    @staticmethod
+    def _close_stream_later(stream: BinaryIO) -> None:
+        def close() -> None:
+            try:
+                stream.close()
+            except OSError:
+                pass
+
+        threading.Thread(target=close, name="pdo-jsonl-close", daemon=True).start()
+
+    def _current_size(self, path: Path) -> int:
+        try:
+            size = path.stat().st_size
+        except FileNotFoundError:
+            self._close_stream()
+            return 0
+        if self._stream is None:
+            return size
+        if self._path != path:
+            self._close_stream()
+            return size
+        try:
+            open_size = os.fstat(self._stream.fileno()).st_size
+        except OSError:
+            self._close_stream()
+        else:
+            if open_size != size:
+                # The path was deleted, truncated, or replaced externally;
+                # reopen it from what is actually on disk.
+                self._close_stream()
+        return size
+
+    def _rotate(self, path: Path) -> None:
+        previous = self._stream
+        self._stream = None
+        self._path = None
+        try:
+            _rotate_jsonl(path, backup_count=_JSONL_BACKUP_COUNT)
+        finally:
+            if previous is not None:
+                self._close_stream_later(previous)
+
+    def _append_records(self, path: Path, records: list[dict[str, Any]]) -> None:
+        payload = _bounded_jsonl_payload(records, max_bytes=_JSONL_MAX_BYTES)
+        if not payload:
+            return
+        path = Path(path)
+        current_size = self._current_size(path)
+        if current_size > _JSONL_MAX_BYTES:
+            # An old unbounded file must not survive as an equally unbounded backup.
+            self._close_stream()
+            _enforce_jsonl_retention(
+                path,
+                max_bytes=_JSONL_MAX_BYTES,
+                backup_count=_JSONL_BACKUP_COUNT,
+            )
+        elif current_size + len(payload) > _JSONL_MAX_BYTES:
+            self._rotate(path)
+        if self._stream is None:
+            self._stream = _open_jsonl_append(path)
+            self._path = path
+        try:
+            self._stream.write(payload)
+            self._stream.flush()
+        except OSError:
+            self._close_stream()
+            raise
 
     def export(self, spans) -> SpanExportResult:
         records: list[dict[str, Any]] = []
@@ -858,13 +991,20 @@ class _JsonlSpanExporter(SpanExporter):
             )
         path = _get_traces_path()
         with self._write_lock:
-            _append_jsonl_bounded(path, records)
+            self._append_records(path, records)
         return SpanExportResult.SUCCESS
 
     def shutdown(self) -> None:  # pragma: no cover - lifecycle
-        pass
+        with self._write_lock:
+            self._close_stream()
 
     def force_flush(self, timeout_millis: int = 30_000) -> bool:
+        with self._write_lock:
+            if self._stream is not None:
+                try:
+                    self._stream.flush()
+                except OSError:
+                    self._close_stream()
         return True
 
 
@@ -1042,7 +1182,11 @@ def init_observability(data_dir: Path, settings: Settings | None = None) -> None
 def _build_span_processor(settings: Settings) -> SpanProcessor:
     exporter = _build_span_exporter(settings)
     exporter_name = settings.otel_traces_exporter.strip().lower()
-    if exporter_name in {"console", "jsonl"}:
+    # The managed localhost launcher opts in so file I/O stays off the request path.
+    # Preserve immediate file readback for existing JSONL compatibility callers.
+    if exporter_name == "console" or (
+        exporter_name == "jsonl" and not settings.otel_jsonl_batch_enabled
+    ):
         return SimpleSpanProcessor(exporter)
     return BatchSpanProcessor(exporter)
 

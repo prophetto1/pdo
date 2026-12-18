@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     otel_jaeger_ui_url: str = Field(default="", alias="OTEL_JAEGER_UI_URL")
     otel_service_name: str = Field(default="pdo-api", alias="OTEL_SERVICE_NAME")
     otel_traces_exporter: str = Field(default="jsonl", alias="OTEL_TRACES_EXPORTER")
+    otel_jsonl_batch_enabled: bool = Field(default=False, alias="PDO_OTEL_JSONL_BATCH_ENABLED")
     logfire_enabled: bool = Field(default=False, alias="LOGFIRE_ENABLED")
     logfire_token: str = Field(default="", alias="LOGFIRE_TOKEN")
     provider_credential_keyring_json: str = Field(

@@ -4,6 +4,9 @@ import json
 from pathlib import Path
 from typing import BinaryIO
 
+from opentelemetry.sdk.trace import ReadableSpan
+from opentelemetry.trace import SpanContext
+
 from app.observability import runtime as observability_runtime
 
 
@@ -13,6 +16,16 @@ def _read_jsonl(path: Path) -> list[dict]:
         for line in path.read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
+
+
+def _span(name: str, **attributes: str) -> ReadableSpan:
+    return ReadableSpan(
+        name=name,
+        context=SpanContext(1, 2, is_remote=False),
+        attributes=attributes,
+        start_time=1_000_000,
+        end_time=2_000_000,
+    )
 
 
 def test_bounded_jsonl_append_rotates_without_exceeding_limit(tmp_path: Path) -> None:
@@ -147,7 +160,7 @@ def test_jsonl_tail_reads_only_a_bounded_suffix(
 def test_jsonl_tail_handles_a_final_line_without_newline(tmp_path: Path) -> None:
     path = tmp_path / "otel_traces.jsonl"
     path.write_text(
-        '\n'.join(json.dumps({"sequence": sequence}) for sequence in range(5)),
+        "\n".join(json.dumps({"sequence": sequence}) for sequence in range(5)),
         encoding="utf-8",
     )
 
@@ -155,3 +168,73 @@ def test_jsonl_tail_handles_a_final_line_without_newline(tmp_path: Path) -> None
 
     assert [record["sequence"] for record in records] == [3, 4]
     assert errors == []
+
+
+def test_jsonl_span_exporter_reuses_one_open_handle_across_exports(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    observability_runtime.set_export_paths(tmp_path)
+    opened: list[Path] = []
+    real_open = observability_runtime._open_jsonl_append
+
+    def tracking_open(path: Path):
+        opened.append(Path(path))
+        return real_open(path)
+
+    monkeypatch.setattr(observability_runtime, "_open_jsonl_append", tracking_open)
+    exporter = observability_runtime._JsonlSpanExporter()
+    try:
+        exporter.export([_span("span-1")])
+        exporter.export([_span("span-2")])
+        records = _read_jsonl(tmp_path / "otel_traces.jsonl")
+    finally:
+        exporter.shutdown()
+
+    assert len(opened) == 1
+    assert [record["name"] for record in records] == ["span-1", "span-2"]
+
+
+def test_jsonl_span_exporter_reopens_after_file_removed_while_running(
+    tmp_path: Path,
+) -> None:
+    observability_runtime.set_export_paths(tmp_path)
+    path = tmp_path / "otel_traces.jsonl"
+    exporter = observability_runtime._JsonlSpanExporter()
+    try:
+        exporter.export([_span("before-clear")])
+        path.unlink()
+        exporter.export([_span("after-clear")])
+        records = _read_jsonl(path)
+    finally:
+        exporter.shutdown()
+
+    assert [record["name"] for record in records] == ["after-clear"]
+
+
+def test_jsonl_span_exporter_rotates_while_holding_an_open_handle(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    observability_runtime.set_export_paths(tmp_path)
+    path = tmp_path / "otel_traces.jsonl"
+    exporter = observability_runtime._JsonlSpanExporter()
+    try:
+        exporter.export([_span("span-1")])
+        first_size = path.stat().st_size
+        monkeypatch.setattr(
+            observability_runtime,
+            "_JSONL_MAX_BYTES",
+            first_size + 10,
+        )
+        exporter.export([_span("span-2")])
+        exporter.export([_span("span-3")])
+        backup = path.with_name(path.name + ".1")
+        backup_names = [record["name"] for record in _read_jsonl(backup)]
+        current_names = [record["name"] for record in _read_jsonl(path)]
+    finally:
+        exporter.shutdown()
+
+    assert backup_names == ["span-2"]
+    assert current_names == ["span-3"]
+    assert path.stat().st_size <= first_size + 10

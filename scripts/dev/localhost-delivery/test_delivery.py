@@ -60,6 +60,22 @@ class RecoveryTests(unittest.TestCase):
         self.assertIsNone(runtime.process_identity(999999))
 
 
+class ManagedTelemetryTests(unittest.TestCase):
+    def test_managed_api_opts_in_to_batched_jsonl(self):
+        with TemporaryDirectory() as private, ExitStack() as stack:
+            stack.enter_context(patch("runtime.slot_root", return_value=Path(private)))
+            stack.enter_context(patch("runtime.url", return_value="postgresql://fixture.invalid/pdo"))
+            stack.enter_context(patch("runtime.run", return_value="{}"))
+            stack.enter_context(patch.dict(os.environ, {"PDO_OTEL_JSONL_BATCH_ENABLED": "false"}))
+            env = runtime.environment(
+                {"runtime_directory": private, "node_executable": str(Path(private) / "node.exe")},
+                {"slot": "a"},
+                "fixture",
+            )
+        self.assertEqual(env["OTEL_TRACES_EXPORTER"], "jsonl")
+        self.assertEqual(env["PDO_OTEL_JSONL_BATCH_ENABLED"], "true")
+
+
 class LocalSourceTests(unittest.TestCase):
     def test_unpushed_commit_can_be_selected_and_transferred_without_workspace_edits(self):
         with TemporaryDirectory() as private:
