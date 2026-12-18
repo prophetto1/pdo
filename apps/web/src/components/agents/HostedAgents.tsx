@@ -44,19 +44,25 @@ export function HostedRoster({ scope, query, setQuery, view, onViewChange }: {
     .join(' ').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
   const grid = view === 'grid'
   return <>
-    <PageHeader title="Agents" actions={roster.data?.can_manage && !roster.isError &&
-      <Button size="sm" asChild><Link to={projectAgentCreateRoute(scope)}><Plus />New agent</Link></Button>} />
+    <PageHeader title="Agents" actions={
+      <div className="flex min-h-[var(--pdo-toolbar-control-height,2rem)] items-center">
+        {roster.data?.can_manage && !roster.isError &&
+          <Button size="sm" asChild><Link to={projectAgentCreateRoute(scope)}><Plus />New agent</Link></Button>}
+      </div>
+    } />
     <PageSection className="grid min-w-0 gap-4">
-      {roster.isError ? <Retry retry={() => void roster.refetch()} />
-        : roster.isPending ? <p role="status">Loading agents…</p>
-        : items.length === 0 ? (
-          <div className="grid justify-items-center gap-2 rounded-lg border border-dashed px-4 py-14 text-center">
-            <h2 className="text-base font-medium">No agents yet</h2>
-            <p className="text-sm text-muted-foreground">{roster.data.can_manage
-              ? 'Choose New agent to name an agent and define its role in this project.'
-              : 'A project owner or editor can create the first agent.'}</p>
-          </div>
-        ) : <>
+      {roster.isError || roster.isPending || items.length === 0 ? (
+        <div className="grid min-h-44 content-center justify-items-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center">
+          {roster.isError ? <Retry retry={() => void roster.refetch()} />
+            : roster.isPending ? <p role="status" className="text-sm text-muted-foreground">Checking this project’s roster…</p>
+            : <>
+              <h2 className="text-base font-medium">No agents yet</h2>
+              <p className="text-sm text-muted-foreground">{roster.data.can_manage
+                ? 'Choose New agent to name an agent and define its role in this project.'
+                : 'A project owner or editor can create the first agent.'}</p>
+            </>}
+        </div>
+      ) : <>
           <div className="flex items-center gap-1">
             <div className="relative mr-auto min-w-0 max-w-sm flex-1">
               <Search className="absolute left-2.5 top-2 size-4 text-muted-foreground" aria-hidden />

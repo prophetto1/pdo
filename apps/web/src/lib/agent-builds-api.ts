@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { isLocalPdoRuntime, pdoJson } from '@/lib/pdo-api'
+import { QUERY_POLICY } from '@/lib/query-policy'
 
 export type AgentScope = { organizationPublicId: string; projectPublicId: string }
 export type AgentReceipt = { agent_id: string; revision_id: string }
@@ -76,7 +77,7 @@ export function useAgentRoster(scope: AgentScope) {
     queryKey: [...agentBuildsKey(scope, account?.user.id), 'roster'],
     queryFn: ({ signal }) => pdoJson<AgentRoster>(path(scope), { signal }),
     enabled: Boolean(account?.user.id),
-    refetchOnMount: 'always',
+    ...QUERY_POLICY.default,
     retry: false,
   })
 }

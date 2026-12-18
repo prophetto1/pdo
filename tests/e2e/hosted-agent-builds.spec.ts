@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { AgentBuild, AgentProfileDraft, AgentReceipt } from '../../apps/web/src/lib/agent-builds-api'
-import { installProjectPagesFixture, organization, projectPagesWebOrigin } from './support/project-pages-fixture'
+import { installProjectPagesFixture, libraryRoute, organization, projectPagesWebOrigin } from './support/project-pages-fixture'
 
 // Use the actual bundle under a non-loopback origin without contacting a hosted service.
 const host = 'https://project.pdo.test'
@@ -134,6 +134,95 @@ test.afterEach(async ({ page }) => {
   await page.unrouteAll({ behavior: 'wait' })
 })
 
+for (const width of [1440, 390]) {
+  test(`hosted roster keeps its layout while loading, failing and confirming empty at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await install(page)
+    let release!: () => void
+    const held = new Promise<void>(resolve => { release = resolve })
+    await page.route(host + project + 'agent-definitions/builds', async route => {
+      await held
+      await route.fulfill({ status: 503, json: { detail: { code: 'agent_build.unavailable', message: 'Fixture unavailable' } } })
+    }, { times: 1 })
+
+    const main = page.getByRole('main')
+    const create = main.getByRole('link', { name: 'New agent', exact: true })
+    const empty = main.getByRole('heading', { name: 'No agents yet' })
+    const bounds = async () => ({
+      header: await main.locator('[data-page-header]').boundingBox(),
+      panel: await main.locator('[data-page-section]').boundingBox(),
+    })
+    try {
+      if (width === 1440) {
+        await page.goto(host + libraryRoute())
+        await page.getByRole('navigation', { name: 'Project navigation' }).getByRole('link', { name: 'Agents', exact: true }).click()
+      } else {
+        await page.goto(roster)
+      }
+      await expect(main.getByRole('status').filter({ hasText: /loading agents|checking.*roster/i })).toBeVisible()
+      await expect(empty).toHaveCount(0)
+      await expect(create).toHaveCount(0)
+      await page.evaluate(() => document.fonts.ready.then(() => {}))
+      const pending = await bounds()
+      release()
+      await expect(main.getByRole('alert')).toBeVisible()
+      await expect(empty).toHaveCount(0)
+      const failed = await bounds()
+      await main.getByRole('button', { name: 'Try again' }).click()
+      await expect(empty).toBeVisible()
+      await expect(create).toBeVisible()
+      expect({ failed, empty: await bounds() }).toEqual({ failed: pending, empty: pending })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    } finally {
+      release()
+    }
+  })
+}
+
+test('hosted roster reuses fresh results and refreshes stale results on return to Agents', async ({ page }) => {
+  await install(page)
+  const endpoint = host + project + 'agent-definitions/builds'
+  let reads = 0
+  await page.route(endpoint, route => { reads += 1; return route.fallback() })
+  const nav = page.getByRole('navigation', { name: 'Project navigation' })
+  const agents = nav.getByRole('link', { name: 'Agents', exact: true })
+  const library = nav.getByRole('link', { name: 'File Explorer', exact: true })
+  const empty = page.getByRole('heading', { name: 'No agents yet' })
+  await page.goto(roster)
+  await expect(empty).toBeVisible()
+  await library.click()
+  await agents.click()
+  await expect(empty).toBeVisible()
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
+  expect(reads).toBe(1)
+
+  await library.click()
+  await page.clock.setFixedTime(new Date(Date.now() + 6 * 60 * 1000))
+  const refresh = page.waitForResponse(response => response.url() === endpoint && response.ok())
+  await agents.click()
+  await expect(empty).toBeVisible()
+  await refresh
+  expect(reads).toBe(2)
+})
+
+test('switching projects reads the new project’s roster and permissions', async ({ page }) => {
+  await install(page)
+  await page.route(host + project.replace('/project_a/', '/project_b/') + 'agent-definitions/builds', route => route.fulfill({
+    json: { can_manage: false, items: [{ agent_id: 'beta-agent', revision_id: 'beta-revision', name: 'reviewer',
+      label: 'Beta reviewer', harness_id: 'codex', provider: 'openai', description: '' }] },
+  }))
+  const main = page.getByRole('main')
+  await page.goto(roster)
+  await expect(main.getByRole('heading', { name: 'No agents yet' })).toBeVisible()
+  await expect(main.getByRole('link', { name: 'New agent' })).toBeVisible()
+  await page.getByRole('button', { name: 'Project menu, Alpha project' }).click()
+  await page.getByRole('menuitem', { name: 'Beta project' }).click()
+  await page.getByRole('navigation', { name: 'Project navigation' }).getByRole('link', { name: 'Agents', exact: true }).click()
+  await expect(page).toHaveURL(roster.replace('/project_a/', '/project_b/'))
+  await expect(main.getByRole('link', { name: /Beta reviewer/ })).toBeVisible()
+  await expect(main.getByRole('link', { name: 'New agent' })).toHaveCount(0)
+})
+
 test('hosted agent defers connection, retries the same save and edits in place', async ({ page }) => {
   const { writes, local, confirmations } = await install(page, { retry: true })
   await page.goto(roster)
@@ -155,6 +244,10 @@ test('hosted agent defers connection, retries the same save and edits in place',
   expect(writes[1]).toEqual(writes[0])
   expect(writes[0]).toMatchObject({ selection_version: 2, offer_version: 2, provider: 'openai', harness_id: 'codex' })
   expect(writes[0]).not.toHaveProperty('connection_id')
+  await page.getByRole('main').getByRole('link', { name: 'Agents', exact: true }).click()
+  const savedAgent = page.getByRole('main').getByRole('link', { name: /Research lead/ })
+  await expect(savedAgent).toBeVisible()
+  await savedAgent.click()
   await page.reload()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Edit agent' }).click()
