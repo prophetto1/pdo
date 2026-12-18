@@ -447,7 +447,7 @@ const router = createBrowserRouter([
       { path: APP_ROUTES.home, element: <LegacyHomeRedirect /> },
       {
         path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.home,
-        element: <LegacyWorkspaceOrganizationRouteRedirect routeFor={organizationProjectsRoute} />,
+        element: <HomePage />,
         errorElement: <WorkbenchRouteError />,
       },
       { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.organizationAgents, element: <HomePage destination="agents" />, errorElement: <WorkbenchRouteError /> },

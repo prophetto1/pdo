@@ -719,7 +719,7 @@ export function PdoOrganizationStaticName({ routeOrganizationId }: { routeOrgani
   return (
     <div data-sidebar-scope-controls="" className="min-w-0 px-2 py-1">
       <span data-sidebar-scope-static-organization=""
-        className="block min-w-0 truncate text-left text-xs font-medium text-muted-foreground">
+        className="block min-w-0 truncate text-left text-[13px] font-semibold leading-5 text-foreground">
         {label}
       </span>
     </div>

@@ -14,7 +14,7 @@ const repoRoot = path.resolve(
 const webRequire = createRequire(path.join(repoRoot, 'apps/web/package.json'))
 const viteModuleUrl = pathToFileURL(webRequire.resolve('vite'))
 
-test('legacy Home opens the single Projects table and preserves explicit project actions', async () => {
+test('legacy Home opens the organization Home page and preserves explicit project actions', async () => {
   const { createServer } = await import(viteModuleUrl.href)
   const server = await createServer({
     appType: 'custom',
@@ -40,14 +40,14 @@ test('legacy Home opens the single Projects table and preserves explicit project
         organizationPublicId: 'org-1',
         search: '',
       }),
-      '/o/org-1/projects',
+      '/o/org-1/home',
     )
     assert.equal(
       compat.legacyHomeDestination({
         organizationPublicId: 'org-1',
         search: '?ignored=1',
       }),
-      '/o/org-1/projects',
+      '/o/org-1/home',
     )
     assert.equal(
       compat.legacyHomeDestination({

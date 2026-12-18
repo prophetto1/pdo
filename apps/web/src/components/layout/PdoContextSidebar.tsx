@@ -6,7 +6,7 @@ import { Link, useLocation } from 'react-router'
 
 import { useAuth } from '@/components/auth/AuthProvider'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { PdoNavigationRail, PdoOrganizationMenu, PdoRailLink, railRowClass } from './PdoNavigationRail'
+import { PdoNavigationRail, PdoOrganizationNavRows, PdoRailLink, railRowClass } from './PdoNavigationRail'
 import { PdoOrganizationScopeSelector, PdoOrganizationStaticName, useRailPopupId } from './PdoSidebarScopes'
 import { usePdoWorkspaceTabs, workspaceSidebarTabLink } from './PdoWorkspaceRouteTabs'
 import { LocalRuntimeModule } from '@/components/local-runtime/LocalRuntimeModule'
@@ -98,10 +98,7 @@ export function PdoContextSidebar({ scope, page, threadHref }: {
       {(expanded, sidebarScope) => (
         <>
           {expanded && sidebarScope === 'organization' ? (
-            <>
-              <PdoOrganizationScopeSelector routeOrganizationId={scope.organizationPublicId} />
-              <PdoOrganizationMenu expanded homeHref={organizationHomeRoute(scope)} />
-            </>
+            <PdoOrganizationScopeSelector routeOrganizationId={scope.organizationPublicId} />
           ) : expanded ? (
             <>
               <PdoOrganizationStaticName routeOrganizationId={scope.organizationPublicId} />
@@ -110,6 +107,9 @@ export function PdoContextSidebar({ scope, page, threadHref }: {
           ) : renderProjectMenu(false)}
           <nav aria-label={expanded && sidebarScope === 'organization' ? 'Organization navigation' : 'Project navigation'}
             className="mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
+            {expanded && sidebarScope === 'organization' ? (
+              <PdoOrganizationNavRows organizationPublicId={scope.organizationPublicId} />
+            ) : null}
             {(!expanded || sidebarScope !== 'organization') ? projectNavigationDestinations(Boolean(pdoTaskerOrigin)).map((item) => (
               <PdoRailLink key={item} item={item} expanded={expanded}
                 {...workspaceSidebarTabLink(tabs, item, destination(item))} active={page === item} />
@@ -118,9 +118,11 @@ export function PdoContextSidebar({ scope, page, threadHref }: {
               key={JSON.stringify([account.user.id, scope.organizationPublicId, scope.projectPublicId])}
               principalId={account.user.id} scope={scope} projectName={label} expanded={expanded}
               dotOnly={page === 'threads'} />}
-            <div className="mt-auto pt-4">
-              <PdoRailLink item="projects" expanded={expanded} to={organizationProjectsRoute(scope)} />
-            </div>
+            {!(expanded && sidebarScope === 'organization') ? (
+              <div className="mt-auto pt-4">
+                <PdoRailLink item="projects" expanded={expanded} to={organizationProjectsRoute(scope)} />
+              </div>
+            ) : null}
           </nav>
         </>
       )}

@@ -1,4 +1,5 @@
 import {
+  organizationHomeRoute,
   organizationProjectCreateRoute,
   organizationProjectsRoute,
 } from '@/lib/app-routes'
@@ -25,5 +26,5 @@ export function legacyHomeDestination({
     )
   }
 
-  return organizationProjectsRoute({ organizationPublicId })
+  return organizationHomeRoute({ organizationPublicId })
 }

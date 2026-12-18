@@ -1,12 +1,12 @@
-import { BookOpen, Building2, ChevronDown, CircleDot, Clock, Files, Folder, FolderOpen, ListChecks, NotebookText, MessagesSquare, Settings, Users } from 'lucide-react'
+import { BookOpen, Building2, ChevronDown, CircleDot, Clock, Files, Folder, FolderOpen, House, ListChecks, NotebookText, MessagesSquare, Settings, Users } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { Link, useLocation, type LinkProps } from 'react-router'
+import { Link, matchPath, useLocation, type LinkProps } from 'react-router'
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { ADMIN_AI_ROUTES, aiSettingsHref, aiSettingsOrigin, currentAdminAiSection, readAiSettingsOrigin, threadAiSettingsHref } from '@/lib/admin-ai-routes'
-import { APP_ROUTES, organizationSettingsRoute } from '@/lib/app-routes'
+import { APP_ROUTES, ORGANIZATION_PROJECT_ROUTE_PATTERNS, organizationAgentsRoute, organizationHomeRoute, organizationProjectsRoute, organizationSettingsRoute } from '@/lib/app-routes'
 import { currentOrganizationProjectScopeFromPath } from '@/lib/workspace-path'
 import { cn } from '@/lib/cn'
 import { useShellUiStore } from '@/stores/shell-ui-store'
@@ -58,8 +58,9 @@ export function PdoRailLink({ item, to, state, onClick, active = false, expanded
 }
 
 /**
- * Existing workspace dropdown preserved as PDO's Organization menu. Its accessible name,
- * destination labels and routes are unchanged; expanded mode shows the Organization menu row.
+ * Compact-rail trigger for PDO's workspace menu. Its accessible name, destination
+ * labels and routes are unchanged; the expanded Organization tab renders the
+ * organization destinations as inline rows through PdoOrganizationNavRows.
  */
 export function PdoOrganizationMenu({ expanded, homeHref }: { expanded: boolean; homeHref: string }) {
   const location = useLocation()
@@ -97,6 +98,45 @@ export function PdoOrganizationMenu({ expanded, homeHref }: { expanded: boolean;
         <DropdownMenuItem asChild><Link to={APP_ROUTES.localEnvironment}>Local environment</Link></DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+export const organizationRailItems = [
+  { id: 'home', label: 'Home', icon: House },
+  { id: 'projects', label: 'Projects', icon: Folder },
+  { id: 'ai', label: 'AI', icon: Users },
+  { id: 'settings', label: 'Settings', icon: Settings },
+] as const
+
+/** Expanded Organization-tab destinations. Mirrors Lia's rail rows without the Integrations link PDO does not own yet. */
+export function PdoOrganizationNavRows({ organizationPublicId }: { organizationPublicId?: string | null }) {
+  const { pathname } = useLocation()
+  if (!organizationPublicId) return null
+  const scope = { organizationPublicId }
+  const onPath = (pattern: string) => Boolean(matchPath({ path: pattern, end: false }, pathname))
+  const onProjectRoute = Boolean(currentOrganizationProjectScopeFromPath(pathname)?.projectPublicId)
+  const hrefs = {
+    home: organizationHomeRoute(scope),
+    projects: organizationProjectsRoute(scope),
+    ai: organizationAgentsRoute(scope),
+    settings: organizationSettingsRoute(scope),
+  } as const
+  const active = {
+    home: onPath(ORGANIZATION_PROJECT_ROUTE_PATTERNS.home),
+    projects: onPath(ORGANIZATION_PROJECT_ROUTE_PATTERNS.projects) || onProjectRoute,
+    ai: onPath(ORGANIZATION_PROJECT_ROUTE_PATTERNS.organizationAgents),
+    settings: onPath(ORGANIZATION_PROJECT_ROUTE_PATTERNS.settings),
+  } as const
+  return (
+    <>
+      {organizationRailItems.map(({ id, label, icon: Icon }) => (
+        <Link key={id} to={hrefs[id]} aria-label={label} title={label}
+          aria-current={active[id] ? 'page' : undefined} className={railRowClass(true, active[id])}>
+          <Icon aria-hidden="true" className="size-4 shrink-0" />
+          <span className="truncate">{label}</span>
+        </Link>
+      ))}
+    </>
   )
 }
 

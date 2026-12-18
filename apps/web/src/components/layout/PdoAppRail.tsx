@@ -7,7 +7,7 @@ import { Link, matchPath, useLocation } from 'react-router'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { LocalRuntimeModule } from '@/components/local-runtime/LocalRuntimeModule'
 import { PdoContextSidebar } from '@/components/layout/PdoContextSidebar'
-import { PdoNavigationRail, PdoOrganizationMenu, PdoRailLink, railRowClass } from '@/components/layout/PdoNavigationRail'
+import { PdoNavigationRail, PdoOrganizationNavRows, PdoRailLink, railRowClass } from '@/components/layout/PdoNavigationRail'
 import {
   PdoOrganizationScopeSelector,
   PdoOrganizationStaticName,
@@ -139,10 +139,7 @@ export function PdoAppRail() {
       {(expanded, sidebarScope) => (
         <>
           {expanded && sidebarScope === 'organization' ? (
-            <>
-              <PdoOrganizationScopeSelector routeOrganizationId={organizationPublicId} />
-              <PdoOrganizationMenu expanded homeHref={homeHref} />
-            </>
+            <PdoOrganizationScopeSelector routeOrganizationId={organizationPublicId} />
           ) : expanded ? (
             <>
               <PdoOrganizationStaticName routeOrganizationId={organizationPublicId} />
@@ -151,6 +148,9 @@ export function PdoAppRail() {
           ) : null}
           <nav aria-label={expanded && sidebarScope === 'organization' ? 'Organization navigation' : 'Project navigation'}
             className="mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
+            {expanded && sidebarScope === 'organization' ? (
+              <PdoOrganizationNavRows organizationPublicId={organizationPublicId} />
+            ) : null}
             {expanded && sidebarScope === 'project' && projectScope
               ? projectDestinations.map((item) => (
                 <PdoRailLink key={item} item={item} expanded={expanded}
@@ -163,10 +163,12 @@ export function PdoAppRail() {
                 principalId={account.user.id} scope={projectScope} projectName={activeProjectName ?? 'Project'}
                 expanded={expanded} />
             ) : null}
-            <div className="mt-auto pt-4">
-              <PdoRailLink item="projects" expanded={expanded} to={projectsHref}
-                active={isPage(routes.projects)} />
-            </div>
+            {!(expanded && sidebarScope === 'organization') ? (
+              <div className="mt-auto pt-4">
+                <PdoRailLink item="projects" expanded={expanded} to={projectsHref}
+                  active={isPage(routes.projects)} />
+              </div>
+            ) : null}
           </nav>
         </>
       )}
