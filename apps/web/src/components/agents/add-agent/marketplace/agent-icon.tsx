@@ -11,7 +11,7 @@ export function AgentIcon({ icon, size = 24 }: { icon: string | undefined; size?
   return (
     <span aria-hidden="true" className={cn(
       'inline-flex shrink-0 items-center justify-center overflow-hidden',
-      !bare.has(slug) && 'ring-1 ring-black/10 dark:ring-white/10',
+      !bare.has(slug) && 'ring-1 ring-[color:var(--effect-hairline-ring)]',
       size >= 48 ? 'rounded-xl' : size >= 32 ? 'rounded-lg' : 'rounded-md',
     )} style={{ width: size, height: size }}>
       {slug === 'goose'

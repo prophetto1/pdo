@@ -40,27 +40,6 @@ _SCHEMA_FALLBACK: dict[str, Any] = {
                     "color_scheme": "dark",
                     "html_classes": ["dark"],
                 },
-                {
-                    "value": "catppuccin",
-                    "label": "Catppuccin",
-                    "description": "Mocha token palette",
-                    "color_scheme": "dark",
-                    "html_classes": ["dark", "catppuccin"],
-                },
-                {
-                    "value": "ember",
-                    "label": "Ember",
-                    "description": "Warm dark token palette",
-                    "color_scheme": "dark",
-                    "html_classes": ["dark", "ember"],
-                },
-                {
-                    "value": "graphite",
-                    "label": "Graphite",
-                    "description": "Achromatic gray dark palette",
-                    "color_scheme": "dark",
-                    "html_classes": ["dark", "graphite"],
-                },
             ],
         },
         "app_shell_layout": {

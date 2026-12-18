@@ -6,6 +6,7 @@
     "manifest:import": "node scripts/visual-manifest/import.mjs",
     "manifest:emit": "node scripts/visual-manifest/emit-tokens-css.mjs && node scripts/visual-manifest/emit-theme-json.mjs",
     "manifest:verify": "node scripts/visual-manifest/verify-parity.mjs",
+    "manifest:verify:shipped": "node scripts/visual-manifest/verify-shipped-tokens.mjs",
     "dev": "node --max-http-header-size=1048576 ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 8800",
     "check:layout": "node ../../scripts/check-page-layouts.mjs",
     "test:layout-contract": "node --test ../../scripts/tests/page-layouts-contract.test.mjs",

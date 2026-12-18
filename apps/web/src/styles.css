@@ -178,7 +178,6 @@ select {
 }
 
 .pdo-navigation-rail[data-expanded='true'] {
-  --pdo-navigation-group-gap: 20px;
   width: var(--pdo-navigation-expanded-width);
   padding-inline: 10px;
 }
@@ -195,10 +194,8 @@ select {
 .pdo-navigation-rail[data-expanded='true'] .pdo-rail-row {
   min-height: 0;
   gap: 6px;
-  padding: 4px 7px;
   border: 1px solid transparent;
   border-radius: 4px;
-  font: 400 14px/1.4 var(--font-ui);
 }
 
 .pdo-navigation-rail[data-expanded='true'] .pdo-rail-row[aria-current='page'] {
@@ -208,24 +205,6 @@ select {
 .pdo-navigation-rail[data-expanded='true'] .pdo-rail-row > svg {
   width: 14px;
   height: 14px;
-}
-
-@media (min-width: 1024px) {
-  .pdo-app-shell[data-shell-frame] {
-    --pdo-toolbar-control-height: 1.875rem;
-    --pdo-form-control-height: 2.125rem;
-    --pdo-card-spacing: 1.375rem;
-    --card-pad: 0.875rem;
-  }
-
-  .pdo-navigation-rail[data-expanded='true'] {
-    --pdo-navigation-group-gap: 18px;
-  }
-
-  .pdo-navigation-rail[data-expanded='true'] .pdo-rail-row {
-    padding-block: 3px;
-    font-size: var(--ui-text-sm);
-  }
 }
 
 /* Pierre must follow PDO's selected app scheme instead of the browser preference. */

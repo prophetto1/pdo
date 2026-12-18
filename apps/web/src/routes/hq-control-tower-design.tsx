@@ -297,7 +297,7 @@ export default function HqControlTowerDesignPage() {
                 <div
                   className={cn(
                     'rounded-md px-2.5 py-2 text-sm hover:bg-muted/50',
-                    room.id === vm.preferredRoomId && 'bg-white/5 ring-1 ring-white/10',
+                    room.id === vm.preferredRoomId && 'bg-white/5 ring-1 ring-[color:var(--effect-hairline-ring)]',
                   )}
                   data-testid="hq-recent-room"
                   key={room.id}

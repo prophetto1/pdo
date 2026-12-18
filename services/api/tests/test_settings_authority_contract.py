@@ -106,7 +106,7 @@ def test_settings_api_persists_user_appearance_without_settings_json(tmp_path):
             "/api/settings",
             headers=conftest.session_headers(),
             json={
-                "selected_theme": "ember",
+                "selected_theme": "day",
                 "fonts": {"ui": "geist"},
                 "app_shell_layout": "sidebar",
             },
@@ -117,11 +117,11 @@ def test_settings_api_persists_user_appearance_without_settings_json(tmp_path):
 
     assert response.status_code == 200
     assert loaded.status_code == 200
-    assert loaded.json()["selected_theme"] == "ember"
+    assert loaded.json()["selected_theme"] == "day"
     assert loaded.json()["app_shell_layout"] == "sidebar"
     assert not (tmp_path / "settings.json").exists()
 
     session = app_module.app.state.identity_store.validate_session(conftest.TEST_SESSION_TOKEN)
     stored = SqlAlchemySettingsStore(require_test_database_url()).get_appearance(session["user_id"])
-    assert stored["selected_theme"] == "ember"
+    assert stored["selected_theme"] == "day"
     assert stored["app_shell_layout"] == "sidebar"

@@ -35,27 +35,34 @@ class ThemeSettingsApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         theme_ids = [theme["id"] for theme in body["items"]]
-        self.assertEqual(theme_ids, ["day", "night", "catppuccin", "ember", "graphite"])
+        self.assertEqual(theme_ids, ["day", "night"])
         self.assertEqual(body["selected_theme"], "night")
         self.assertEqual(body["items"][0]["html_classes"], [])
         self.assertEqual(body["items"][1]["html_classes"], ["dark"])
-        self.assertEqual(body["items"][2]["html_classes"], ["dark", "catppuccin"])
-        self.assertEqual(body["items"][3]["html_classes"], ["dark", "ember"])
-        self.assertEqual(body["items"][4]["html_classes"], ["dark", "graphite"])
 
     def test_patch_settings_persists_selected_theme(self):
         response = self.client.patch(
             "/api/settings",
             headers=_headers(),
-            json={"selected_theme": "ember"},
+            json={"selected_theme": "day"},
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["selected_theme"], "ember")
+        self.assertEqual(response.json()["selected_theme"], "day")
         settings_path = Path(self.tmp.name) / "settings.json"
         self.assertFalse(settings_path.exists())
         saved = self.client.get("/api/settings", headers=_headers())
-        self.assertEqual(saved.json()["selected_theme"], "ember")
+        self.assertEqual(saved.json()["selected_theme"], "day")
+
+    def test_patch_settings_rejects_retired_theme_ids(self):
+        for theme_id in ("catppuccin", "ember", "graphite"):
+            response = self.client.patch(
+                "/api/settings",
+                headers=_headers(),
+                json={"selected_theme": theme_id},
+            )
+            self.assertEqual(response.status_code, 400, theme_id)
+            self.assertEqual(response.json()["error"], "selected_theme is not available")
 
     def test_patch_settings_persists_fonts(self):
         response = self.client.patch(

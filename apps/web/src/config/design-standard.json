@@ -7,6 +7,7 @@
     "lia"
   ],
   "ownerSource": "codex://threads/01a26c41-8868-7480-8766-5c69f498aa63",
+  "version": 4,
   "directed": {
     "sidebar": {
       "normalWidthPx": 240,
@@ -42,7 +43,6 @@
       "scope": "night"
     }
   },
-  "version": 2,
   "approved": {
     "day": {
       "source": "Lia Day",
