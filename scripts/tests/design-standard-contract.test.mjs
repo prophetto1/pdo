@@ -105,7 +105,7 @@ test('PDO navigation uses the inset shell widths and retains the compact rail', 
   const styles = read('apps/web/src/styles.css')
   const rail = read('apps/web/src/components/layout/PdoNavigationRail.tsx')
   const frame = declarations(cssBlock(styles, '[data-pdo-navigation-frame] {'))
-  assert.equal(frame.get('pdo-navigation-expanded-width'), '224px')
+  assert.equal(frame.get('pdo-navigation-expanded-width'), '240px')
   assert.equal(frame.get('pdo-navigation-compact-width'), `${sidebar.compactWidthPx}px`)
   assert.match(rail, /data-pdo-navigation-frame[^>]*data-overlay=\{narrow/)
 })

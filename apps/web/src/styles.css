@@ -150,7 +150,7 @@ select {
 }
 
 [data-pdo-navigation-frame] {
-  --pdo-navigation-expanded-width: 224px;
+  --pdo-navigation-expanded-width: 240px;
   --pdo-navigation-compact-width: 60px;
   width: var(--pdo-navigation-compact-width);
 }

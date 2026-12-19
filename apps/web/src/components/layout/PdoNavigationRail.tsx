@@ -17,6 +17,7 @@ import {
   useRailPopupId,
 } from './PdoSidebarScopes'
 import { SidebarScopeTabs, type SidebarScope } from './SidebarScopeTabs'
+import { SignedInRailAccountFooter } from '@/components/workbench/RailAccountFooter'
 
 export const navigationRailItems = {
   projects: { label: 'Projects', icon: Folder },
@@ -232,6 +233,9 @@ export function PdoNavigationRail({ context, homeHref, children }: {
             <PdoOrganizationSwitchBanner />
             {!expanded && <PdoOrganizationMenu expanded={false} homeHref={homeHref} />}
             {children(expanded, scope)}
+            <div data-pdo-sidebar-account="" className="shrink-0">
+              <SignedInRailAccountFooter expanded={expanded} placement="sidebar" />
+            </div>
           </aside>
         </div>
       </RailPopupProvider>

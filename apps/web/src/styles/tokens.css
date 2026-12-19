@@ -549,18 +549,43 @@
   :root { --page-gutter-inline: var(--space-7); }
 }
 /* ════════════════════════════════════════════════════════════════════════
- * EFFECT TOKENS — Paint Policy registered effects
+ * EFFECT TOKENS — Paint Policy v1 registered effects
  * Transparency lives only in named effect tokens; components consume them.
- * --effect-hairline-ring: the 1px contrast ring around icon tiles
- * (10% black on day, 10% white on dark themes).
+ * Each token is registered under a shared PDO/Lia effect id in
+ * visual.manifest.json paintPolicy.effects; verify-paint-policy.mjs keeps the
+ * registry closed and the authenticated alpha baseline non-growing.
+ *
+ * effect.hairline.separator → --effect-hairline-ring: the 1px contrast ring
+ *   around icon tiles (10% black on day, 10% white on dark themes).
+ * effect.elevation → --effect-elevation-color-*: the rgba shadow colours of
+ *   the untitledui-theme.css @theme shadow tokens, moved verbatim (:root
+ *   only; identical in day and night). Shadow geometry stays in @theme and
+ *   references these colour tokens, so Tailwind shadow-<size>/<alpha> and
+ *   shadow-<colour>/<alpha> modifiers keep working.
+ *   Tokens: black-a03, black-a04, black-a05, black-a06, black-a08, black-a10, black-a14, black-a18, navy-a20, slate-a03, slate-a04, slate-a08.
  * ════════════════════════════════════════════════════════════════════════ */
 :root {
   --effect-hairline-ring: rgba(0, 0, 0, 0.1);
+
+  /* Registered elevation shadow colours — effect.elevation */
+  --effect-elevation-color-black-a03: rgba(0, 0, 0, 0.03);
+  --effect-elevation-color-black-a04: rgba(0, 0, 0, 0.04);
+  --effect-elevation-color-black-a05: rgba(0, 0, 0, 0.05);
+  --effect-elevation-color-black-a06: rgba(0, 0, 0, 0.06);
+  --effect-elevation-color-black-a08: rgba(0, 0, 0, 0.08);
+  --effect-elevation-color-black-a10: rgba(0, 0, 0, 0.1);
+  --effect-elevation-color-black-a14: rgba(0, 0, 0, 0.14);
+  --effect-elevation-color-black-a18: rgba(0, 0, 0, 0.18);
+  --effect-elevation-color-navy-a20: rgba(16, 24, 40, 0.2);
+  --effect-elevation-color-slate-a03: rgba(10, 13, 18, 0.03);
+  --effect-elevation-color-slate-a04: rgba(10, 13, 18, 0.04);
+  --effect-elevation-color-slate-a08: rgba(10, 13, 18, 0.08);
 }
 
 .dark {
   --effect-hairline-ring: rgba(255, 255, 255, 0.1);
 }
+
 /* ════════════════════════════════════════════════════════════════════════
  * RESPONSIVE — desktop shell (≥1024px)
  * The base values the desktop build refines live here too, so the generated

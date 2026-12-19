@@ -547,12 +547,51 @@
       },
       {
         "id": "effect-tokens",
-        "content": "/* ════════════════════════════════════════════════════════════════════════\n * EFFECT TOKENS — Paint Policy registered effects\n * Transparency lives only in named effect tokens; components consume them.\n * --effect-hairline-ring: the 1px contrast ring around icon tiles\n * (10% black on day, 10% white on dark themes).\n * ════════════════════════════════════════════════════════════════════════ */\n:root {\n  --effect-hairline-ring: rgba(0, 0, 0, 0.1);\n}\n\n.dark {\n  --effect-hairline-ring: rgba(255, 255, 255, 0.1);\n}\n"
+        "content": "/* ════════════════════════════════════════════════════════════════════════\n * EFFECT TOKENS — Paint Policy v1 registered effects\n * Transparency lives only in named effect tokens; components consume them.\n * Each token is registered under a shared PDO/Lia effect id in\n * visual.manifest.json paintPolicy.effects; verify-paint-policy.mjs keeps the\n * registry closed and the authenticated alpha baseline non-growing.\n *\n * effect.hairline.separator → --effect-hairline-ring: the 1px contrast ring\n *   around icon tiles (10% black on day, 10% white on dark themes).\n * effect.elevation → --effect-elevation-color-*: the rgba shadow colours of\n *   the untitledui-theme.css @theme shadow tokens, moved verbatim (:root\n *   only; identical in day and night). Shadow geometry stays in @theme and\n *   references these colour tokens, so Tailwind shadow-<size>/<alpha> and\n *   shadow-<colour>/<alpha> modifiers keep working.\n *   Tokens: black-a03, black-a04, black-a05, black-a06, black-a08, black-a10, black-a14, black-a18, navy-a20, slate-a03, slate-a04, slate-a08.\n * ════════════════════════════════════════════════════════════════════════ */\n:root {\n  --effect-hairline-ring: rgba(0, 0, 0, 0.1);\n\n  /* Registered elevation shadow colours — effect.elevation */\n  --effect-elevation-color-black-a03: rgba(0, 0, 0, 0.03);\n  --effect-elevation-color-black-a04: rgba(0, 0, 0, 0.04);\n  --effect-elevation-color-black-a05: rgba(0, 0, 0, 0.05);\n  --effect-elevation-color-black-a06: rgba(0, 0, 0, 0.06);\n  --effect-elevation-color-black-a08: rgba(0, 0, 0, 0.08);\n  --effect-elevation-color-black-a10: rgba(0, 0, 0, 0.1);\n  --effect-elevation-color-black-a14: rgba(0, 0, 0, 0.14);\n  --effect-elevation-color-black-a18: rgba(0, 0, 0, 0.18);\n  --effect-elevation-color-navy-a20: rgba(16, 24, 40, 0.2);\n  --effect-elevation-color-slate-a03: rgba(10, 13, 18, 0.03);\n  --effect-elevation-color-slate-a04: rgba(10, 13, 18, 0.04);\n  --effect-elevation-color-slate-a08: rgba(10, 13, 18, 0.08);\n}\n\n.dark {\n  --effect-hairline-ring: rgba(255, 255, 255, 0.1);\n}\n\n"
       },
       {
         "id": "responsive-desktop",
         "content": "/* ════════════════════════════════════════════════════════════════════════\n * RESPONSIVE — desktop shell (≥1024px)\n * The base values the desktop build refines live here too, so the generated\n * CSS is the one place these shell values are declared; styles.css consumes\n * them and declares none of them.\n * ════════════════════════════════════════════════════════════════════════ */\n.pdo-navigation-rail[data-expanded='true'] {\n  --pdo-navigation-group-gap: 20px;\n}\n\n.pdo-navigation-rail[data-expanded='true'] .pdo-rail-row {\n  padding: 4px 7px;\n  font: 400 14px/1.4 var(--font-ui);\n}\n\n@media (min-width: 1024px) {\n  .pdo-app-shell[data-shell-frame] {\n    --pdo-toolbar-control-height: 1.875rem;\n    --pdo-form-control-height: 2.125rem;\n    --pdo-card-spacing: 1.375rem;\n    --card-pad: 0.875rem;\n  }\n\n  .pdo-navigation-rail[data-expanded='true'] {\n    --pdo-navigation-group-gap: 18px;\n  }\n\n  .pdo-navigation-rail[data-expanded='true'] .pdo-rail-row {\n    padding-block: 3px;\n    font-size: var(--ui-text-sm);\n  }\n}\n"
       }
+    ]
+  },
+  "paintPolicy": {
+    "version": 1,
+    "name": "Paint Policy v1 (opaque stable paint + registered effects)",
+    "rule": "Stable paint resolves to an opaque colour. Transparency is allowed only through named effect tokens declared in the manifest effect-tokens CSS section and registered below under a shared PDO/Lia effect id. Authenticated-scope alpha usage in hand-authored CSS and TS/TSX may only shrink from the committed baseline (apps/web/src/config/paint-policy-baseline.json).",
+    "effects": {
+      "effect.elevation": {
+        "purpose": "Elevation shadow colours (--effect-elevation-color-*; referenced by the untitledui-theme.css @theme shadow tokens, whose geometry stays literal so Tailwind shadow-<size>/<alpha> and shadow-<colour>/<alpha> modifiers keep working).",
+        "tokens": [
+          "--effect-elevation-color-black-a03",
+          "--effect-elevation-color-black-a04",
+          "--effect-elevation-color-black-a05",
+          "--effect-elevation-color-black-a06",
+          "--effect-elevation-color-black-a08",
+          "--effect-elevation-color-black-a10",
+          "--effect-elevation-color-black-a14",
+          "--effect-elevation-color-black-a18",
+          "--effect-elevation-color-navy-a20",
+          "--effect-elevation-color-slate-a03",
+          "--effect-elevation-color-slate-a04",
+          "--effect-elevation-color-slate-a08"
+        ]
+      },
+      "effect.hairline.separator": {
+        "purpose": "1px contrast hairline ring around icon tiles drawn over variable backdrops (--effect-hairline-ring).",
+        "tokens": [
+          "--effect-hairline-ring"
+        ]
+      }
+    },
+    "pendingSharedEffectIds": [
+      "effect.collectionShadow",
+      "effect.diffTint",
+      "effect.focusRing",
+      "effect.interaction",
+      "effect.opacity",
+      "effect.overlay.scrim",
+      "effect.selection"
     ]
   }
 }

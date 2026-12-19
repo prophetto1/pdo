@@ -12,7 +12,7 @@
  * 1440 / 1024 / 1023 / 768 / 390 widths. Any computed value that changes when
  * hand CSS is added is a hand override and fails the check.
  *
- * Run: node apps/web/scripts/visual-manifest/verify-shipped-tokens.mjs
+ * Run: node apps/web/scripts/visual-manifest/verify-shipped-tokens.mjs [--static-only]
  */
 
 import { readFileSync } from 'node:fs'
@@ -71,6 +71,15 @@ for (const rel of handFiles) {
 }
 if (staticFailures === 0) {
   console.log(`STATIC OK — no hand CSS declares manifest-owned token names outside the ${Object.values(ALLOWED_HAND_TOKEN_NAMES).reduce((sum, set) => sum + set.size, 0)} documented exceptions`)
+}
+
+// --static-only: run the static pass and skip the headless-Chromium pass.
+// The build/CI path uses this where no Playwright browser is installed; run
+// without the flag locally (or in CI after `pnpm exec playwright install chromium`)
+// for the full computed-token comparison.
+if (process.argv.includes('--static-only')) {
+  console.log('STATIC ONLY — dynamic pass skipped by --static-only')
+  process.exit(staticFailures > 0 ? 1 : 0)
 }
 
 // ── Dynamic pass ───────────────────────────────────────────────────────────

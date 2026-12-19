@@ -118,11 +118,6 @@ export function PdoContextSidebar({ scope, page, threadHref }: {
               key={JSON.stringify([account.user.id, scope.organizationPublicId, scope.projectPublicId])}
               principalId={account.user.id} scope={scope} projectName={label} expanded={expanded}
               dotOnly={page === 'threads'} />}
-            {!(expanded && sidebarScope === 'organization') ? (
-              <div className="mt-auto pt-4">
-                <PdoRailLink item="projects" expanded={expanded} to={organizationProjectsRoute(scope)} />
-              </div>
-            ) : null}
           </nav>
         </>
       )}

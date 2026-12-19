@@ -163,12 +163,6 @@ export function PdoAppRail() {
                 principalId={account.user.id} scope={projectScope} projectName={activeProjectName ?? 'Project'}
                 expanded={expanded} />
             ) : null}
-            {!(expanded && sidebarScope === 'organization') ? (
-              <div className="mt-auto pt-4">
-                <PdoRailLink item="projects" expanded={expanded} to={projectsHref}
-                  active={isPage(routes.projects)} />
-              </div>
-            ) : null}
           </nav>
         </>
       )}

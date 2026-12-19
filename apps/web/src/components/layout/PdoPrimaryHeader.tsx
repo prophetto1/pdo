@@ -4,7 +4,6 @@ import { matchPath, useLocation, useParams } from 'react-router'
 import { LocalRuntimeHeaderSlot } from '@/components/local-runtime/LocalRuntimeHeaderSlot'
 import { useProjectNavigationContext } from '@/components/layout/PdoContextSidebar'
 import { PdoWorkspaceRouteTabs, usePdoWorkspaceTabs } from '@/components/layout/PdoWorkspaceRouteTabs'
-import { SignedInRailAccountFooter } from '@/components/workbench/RailAccountFooter'
 import { APP_ROUTES, ORGANIZATION_PROJECT_ROUTE_PATTERNS as PROJECT } from '@/lib/app-routes'
 
 type TitleEntry = readonly [pattern: string, title: string, ownsPageTitle?: boolean]
@@ -64,7 +63,6 @@ export function PdoPrimaryHeader() {
       </div>}
       <div className="pdo-primary-actions flex items-center justify-end gap-2">
         <LocalRuntimeHeaderSlot />
-        <SignedInRailAccountFooter expanded={false} placement="topbar" />
       </div>
     </header>
   )

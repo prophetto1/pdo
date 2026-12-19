@@ -50,30 +50,34 @@
     /* This must match the breakpoint in Sonner: https://github.com/emilkowalski/sonner/blob/main/src/styles.css */
     --breakpoint-xs: 600px;
 
-    /* SHADOW */
-    --shadow-xs: 0px 1px 2px rgba(0, 0, 0, 0.05);
-    --shadow-sm: 0px 1px 3px rgba(0, 0, 0, 0.1), 0px 1px 2px -1px rgba(0, 0, 0, 0.1);
-    --shadow-md: 0px 4px 6px -1px rgba(0, 0, 0, 0.1), 0px 2px 4px -2px rgba(0, 0, 0, 0.06);
-    --shadow-lg: 0px 12px 16px -4px rgba(0, 0, 0, 0.08), 0px 4px 6px -2px rgba(0, 0, 0, 0.03), 0px 2px 2px -1px rgba(0, 0, 0, 0.04);
-    --shadow-xl: 0px 20px 24px -4px rgba(0, 0, 0, 0.08), 0px 8px 8px -4px rgba(0, 0, 0, 0.03), 0px 3px 3px -1.5px rgba(0, 0, 0, 0.04);
-    --shadow-2xl: 0px 24px 48px -12px rgba(0, 0, 0, 0.18), 0px 4px 4px -2px rgba(0, 0, 0, 0.04);
-    --shadow-3xl: 0px 32px 64px -12px rgba(0, 0, 0, 0.14), 0px 5px 5px -2.5px rgba(0, 0, 0, 0.04);
+    /* SHADOW — Paint Policy v1 registered effects (effect.elevation).
+       Geometry stays literal; each colour is a registered
+       --effect-elevation-color-* token (manifest effect-tokens → tokens.css),
+       so Tailwind shadow-<size>/<alpha> and shadow-<colour>/<alpha>
+       modifiers keep working. Do not inline colour literals here. */
+    --shadow-xs: 0px 1px 2px var(--effect-elevation-color-black-a05);
+    --shadow-sm: 0px 1px 3px var(--effect-elevation-color-black-a10), 0px 1px 2px -1px var(--effect-elevation-color-black-a10);
+    --shadow-md: 0px 4px 6px -1px var(--effect-elevation-color-black-a10), 0px 2px 4px -2px var(--effect-elevation-color-black-a06);
+    --shadow-lg: 0px 12px 16px -4px var(--effect-elevation-color-black-a08), 0px 4px 6px -2px var(--effect-elevation-color-black-a03), 0px 2px 2px -1px var(--effect-elevation-color-black-a04);
+    --shadow-xl: 0px 20px 24px -4px var(--effect-elevation-color-black-a08), 0px 8px 8px -4px var(--effect-elevation-color-black-a03), 0px 3px 3px -1.5px var(--effect-elevation-color-black-a04);
+    --shadow-2xl: 0px 24px 48px -12px var(--effect-elevation-color-black-a18), 0px 4px 4px -2px var(--effect-elevation-color-black-a04);
+    --shadow-3xl: 0px 32px 64px -12px var(--effect-elevation-color-black-a14), 0px 5px 5px -2.5px var(--effect-elevation-color-black-a04);
 
-    --shadow-skeuomorphic: 0px 0px 0px 1px rgba(0, 0, 0, 0.18) inset, 0px -2px 0px 0px rgba(0, 0, 0, 0.05) inset;
+    --shadow-skeuomorphic: 0px 0px 0px 1px var(--effect-elevation-color-black-a18) inset, 0px -2px 0px 0px var(--effect-elevation-color-black-a05) inset;
     --shadow-xs-skeuomorphic: var(--shadow-skeuomorphic), var(--shadow-xs);
 
-    --shadow-modern-mockup-inner-lg: 0px 0px 3.765px 1.255px rgba(10, 13, 18, 0.08) inset, 0px 0px 2.51px 1.255px rgba(10, 13, 18, 0.03) inset;
-    --shadow-modern-mockup-inner-md: 0px 0px 1.692px 0.564px rgba(10, 13, 18, 0.08) inset, 0px 0px 1.128px 0.564px rgba(10, 13, 18, 0.03) inset;
-    --shadow-modern-mockup-inner-sm: 0px 0px 4.48px 1.493px rgba(10, 13, 18, 0.08) inset, 0px 0px 2.987px 1.493px rgba(10, 13, 18, 0.03) inset;
+    --shadow-modern-mockup-inner-lg: 0px 0px 3.765px 1.255px var(--effect-elevation-color-slate-a08) inset, 0px 0px 2.51px 1.255px var(--effect-elevation-color-slate-a03) inset;
+    --shadow-modern-mockup-inner-md: 0px 0px 1.692px 0.564px var(--effect-elevation-color-slate-a08) inset, 0px 0px 1.128px 0.564px var(--effect-elevation-color-slate-a03) inset;
+    --shadow-modern-mockup-inner-sm: 0px 0px 4.48px 1.493px var(--effect-elevation-color-slate-a08) inset, 0px 0px 2.987px 1.493px var(--effect-elevation-color-slate-a03) inset;
 
     --shadow-modern-mockup-outer-lg:
-        0px 7.529px 10.039px -2.51px rgba(10, 13, 18, 0.08), 0px 2.51px 3.765px -1.255px rgba(10, 13, 18, 0.03),
-        0px 1.255px 1.255px -0.627px rgba(10, 13, 18, 0.04);
+        0px 7.529px 10.039px -2.51px var(--effect-elevation-color-slate-a08), 0px 2.51px 3.765px -1.255px var(--effect-elevation-color-slate-a03),
+        0px 1.255px 1.255px -0.627px var(--effect-elevation-color-slate-a04);
     --shadow-modern-mockup-outer-md:
-        0px 3.385px 4.513px -1.128px rgba(10, 13, 18, 0.08), 0px 1.128px 1.692px -0.564px rgba(10, 13, 18, 0.03),
-        0px 0.564px 0.564px -0.282px rgba(10, 13, 18, 0.04);
+        0px 3.385px 4.513px -1.128px var(--effect-elevation-color-slate-a08), 0px 1.128px 1.692px -0.564px var(--effect-elevation-color-slate-a03),
+        0px 0.564px 0.564px -0.282px var(--effect-elevation-color-slate-a04);
 
-    --drop-shadow-iphone-mockup: 20px 12px 18px rgba(16, 24, 40, 0.2);
+    --drop-shadow-iphone-mockup: 20px 12px 18px var(--effect-elevation-color-navy-a20);
 
     /* ANIMATIONS */
     --animate-marquee: marquee 60s linear infinite;
@@ -481,7 +485,7 @@
 
     /* PDO themes apply `html.dark` (and sibling dark presets). Untitled's
      * shipped selector is `.dark-mode` only — without this alias, surface
-     * utilities like `bg-primary` stay on the light `#fff` token in night. */
+     * utilities like `bg-primary` stay on the light surface token in night. */
     .dark,
     .dark-mode {
         --color-alpha-white: rgb(12 14 18);

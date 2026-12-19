@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "policy": "Paint Policy v1 (opaque stable paint + registered effects)",
+  "scope": "PDO authenticated product scope: apps/web/src hand-authored CSS (generated styles/tokens.css excluded) and TS/TSX (tests/specs and public/auth/dev surfaces excluded: components/auth; routes landing, login, signup, recover-password, auth-complete, board-rules-visual, hq-control-tower-design)",
+  "note": "Non-growing baseline: counts may only decrease. Update this file only when removing or converting alpha usage.",
+  "recordedAt": "2026-12-18",
+  "css": {
+    "colorMix": 36,
+    "alphaColor": 5,
+    "hex8": 0,
+    "transparent": 69
+  },
+  "tsx": {
+    "slashOpacityUtilities": 483,
+    "colorMix": 5,
+    "literalAlphaColor": 10
+  }
+}

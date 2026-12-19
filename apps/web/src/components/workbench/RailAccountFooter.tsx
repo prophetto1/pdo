@@ -2,6 +2,7 @@
 
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '@/components/auth/AuthProvider'
+import { useRailPopupId } from '@/components/layout/PdoSidebarScopes'
 import type { WorkbenchCompactRailAccount } from '@/components/workbench/WorkbenchCompactRail'
 import {
   RailAccountChevronIcon,
@@ -35,13 +36,13 @@ function presenceStatusClass(status: NonNullable<WorkbenchCompactRailAccount['st
   }
 }
 
-/** Account card avatar: round size via s24 (24px), s26 (26px), or s28 (28px). */
+/** Account card avatar: round size via s24 (24px), s26 (26px), s28 (28px), or s32 (32px). */
 function AccountAvatar({
   account,
   size = 's24',
 }: {
   account: WorkbenchCompactRailAccount
-  size?: 's24' | 's26' | 's28'
+  size?: 's24' | 's26' | 's28' | 's32'
 }) {
   const status = presenceStatusClass(account.status ?? 'online')
 
@@ -90,6 +91,7 @@ export function RailAccountFooter({
   variant = 'rail',
 }: RailAccountFooterProps) {
   const { selectedTheme, setTheme } = useAppTheme()
+  const popupId = useRailPopupId()
   const selectedBuiltInTheme = selectedTheme === 'day' || selectedTheme === 'night'
     ? selectedTheme
     : ''
@@ -101,12 +103,23 @@ export function RailAccountFooter({
           <button
             aria-label={`${account.label} account`}
             className={variant === 'sidebar'
-              ? 'rail-acct-menu flex min-h-9 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring'
+              ? (expanded
+                ? 'rail-acct-menu flex min-h-11 w-full items-center gap-2.5 rounded-md px-1.5 py-1 text-left text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring'
+                : 'rail-acct-menu flex min-h-10 w-full items-center justify-center rounded-md text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring')
               : 'rail-acct-menu grid size-[24px] shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-foreground outline-none transition-[transform,opacity] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 active:scale-95'}
             type="button"
           >
-            <AccountAvatar account={account} size="s24" />
-            {variant === 'sidebar' && expanded && <span className="truncate">{account.label}</span>}
+            <AccountAvatar account={account} size={variant === 'sidebar' ? (expanded ? 's32' : 's28') : 's24'} />
+            {variant === 'sidebar' && expanded && (
+              <span className="flex min-w-0 flex-1 flex-col text-left">
+                <span className="truncate" style={typographyStyle('workbench.railAccountName')}>{account.label}</span>
+                {account.secondaryLabel ? (
+                  <span className="truncate text-muted-foreground" style={typographyStyle('workbench.railAccountMeta')}>
+                    {account.secondaryLabel}
+                  </span>
+                ) : null}
+              </span>
+            )}
           </button>
         </DropdownMenuTrigger>
       ) : expanded ? (
@@ -138,8 +151,9 @@ export function RailAccountFooter({
         </div>
       )}
       <DropdownMenuContent
-        align="end"
+        align={variant === 'sidebar' ? 'start' : 'end'}
         className="rail-acct-menu menu"
+        data-pdo-rail-popup={popupId}
         side={variant === 'topbar' ? 'bottom' : 'right'}
         sideOffset={variant === 'topbar' ? 6 : 8}
       >

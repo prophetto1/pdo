@@ -52,6 +52,35 @@
           }
         }
       }
+    },
+    "paintPolicy": {
+      "type": "object",
+      "required": ["version", "name", "rule", "effects"],
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "integer", "const": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "rule": { "type": "string", "minLength": 1 },
+        "effects": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["purpose", "tokens"],
+            "additionalProperties": false,
+            "properties": {
+              "purpose": { "type": "string", "minLength": 1 },
+              "tokens": {
+                "type": "array",
+                "items": { "type": "string", "pattern": "^--effect-[a-z0-9-]+$" }
+              }
+            }
+          }
+        },
+        "pendingSharedEffectIds": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^effect.[a-z0-9.]+$" }
+        }
+      }
     }
   },
   "$defs": {
