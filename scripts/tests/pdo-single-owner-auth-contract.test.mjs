@@ -132,13 +132,21 @@ test('protected routes redirect once to login with a safe next path', () => {
   assert.match(gate, /encodeURIComponent\(location\.pathname \+ location\.search \+ location\.hash\)/)
 })
 
-test('single-owner mode has no browser account-creation route', () => {
+test('the browser account flow uses the public signup client and keeps /register an alias', () => {
   const signup = read('apps/web/src/routes/signup.tsx')
+  const login = read('apps/web/src/routes/login.tsx')
+  const landing = read('apps/web/src/routes/landing.tsx')
   const main = read('apps/web/src/main.tsx')
-  assert.match(signup, /Navigate/)
-  assert.match(signup, /APP_ROUTES\.login/)
-  assert.doesNotMatch(signup, /<form|type="password"|Create account/)
-  assert.match(main, /path: '\/register', element: <Navigate to=\{APP_ROUTES\.login\} replace \/>/)
+  assert.match(signup, /<AuthShell/)
+  assert.match(signup, /await signup\(\{/)
+  assert.match(signup, /await establishSession\(\)/)
+  assert.match(signup, /authRedirectDestination\(session, next\)/)
+  assert.match(signup, /status === 403/)
+  assert.match(signup, /status === 409/)
+  assert.doesNotMatch(signup, /PDO_SINGLE_OWNER|single_owner_enabled/)
+  assert.match(login, /\{!choosingPassword && \(\s*<AuthFooter prompt="New to PDO\?" linkTo=\{signupPath\}/)
+  assert.match(landing, /<Link to=\{APP_ROUTES\.signup\}>Create account<\/Link>/)
+  assert.match(main, /path: '\/register', element: <Navigate to=\{APP_ROUTES\.signup\} replace \/>/)
 })
 
 test('checked-in auth enables multi-tenant signup and disables passwordless local sign-in', () => {

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { useAuth } from '@/components/auth/AuthProvider'
-import { AuthAlerts, AuthLoading, AuthShell } from '@/components/auth/auth-shell'
+import { AuthAlerts, AuthFooter, AuthLoading, AuthShell } from '@/components/auth/auth-shell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -43,6 +43,7 @@ export default function LoginPage() {
   const choosingPassword = setupRequired || Boolean(hostedGrant)
 
   const next = nextAuthRedirectParam(params)
+  const signupPath = next ? `${APP_ROUTES.signup}?${new URLSearchParams({ next })}` : APP_ROUTES.signup
   const continueDestination = useMemo(() => {
     if (!account) return APP_ROUTES.home
     return authRedirectDestination(account, next)
@@ -241,6 +242,9 @@ export default function LoginPage() {
         <Link className="justify-self-center text-sm underline underline-offset-4" to={APP_ROUTES.recoverPassword}>
           Forgot password?
         </Link>
+      )}
+      {!choosingPassword && (
+        <AuthFooter prompt="New to PDO?" linkTo={signupPath} linkLabel="Create an account" />
       )}
       {hostedGrant && (
         <Button type="button" variant="outline" disabled={submitting} onClick={() => {

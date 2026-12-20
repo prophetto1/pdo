@@ -32,11 +32,16 @@ export default function LandingPage() {
             <p className="mt-6 max-w-sm text-base leading-relaxed text-muted-foreground sm:text-lg">
               A workspace for your project conversations, files, and agents.
             </p>
-            <Button asChild size="lg" className="mt-7 min-h-11 gap-3 px-6">
-              <Link to={APP_ROUTES.login}>
-                Log in <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg" className="min-h-11 gap-3 px-6">
+                <Link to={APP_ROUTES.login}>
+                  Log in <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="min-h-11 px-6">
+                <Link to={APP_ROUTES.signup}>Create account</Link>
+              </Button>
+            </div>
           </section>
 
           <div

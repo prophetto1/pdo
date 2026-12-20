@@ -436,7 +436,7 @@ const router = createBrowserRouter([
   { path: APP_ROUTES.signup, element: <SignupPage /> },
   { path: APP_ROUTES.authComplete, element: <AuthCompletePage /> },
   // Locked route law names /signup; keep /register as a redirect alias only.
-  { path: '/register', element: <Navigate to={APP_ROUTES.login} replace /> },
+  { path: '/register', element: <Navigate to={APP_ROUTES.signup} replace /> },
   // Public control-tower design surface (demo states; no auth).
   { path: '/__design/hq-control-tower', element: <HqControlTowerDesignPage /> },
   // Everything below requires a server-validated auth session (login or OAuth).
