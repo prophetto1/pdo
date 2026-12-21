@@ -252,7 +252,7 @@ def test_load_options_runs_platform_adapter_with_a_scrubbed_environment(
     tmp_path,
     monkeypatch,
 ):
-    from app.runtime_invocation import load_invocation_options
+    from app.runtime_invocation import ADAPTER_TIMEOUT_SECONDS, load_invocation_options
 
     repository = tmp_path / "client-work"
     _initialize_runtime_repository(repository, with_agent=True)
@@ -296,7 +296,7 @@ def test_load_options_runs_platform_adapter_with_a_scrubbed_environment(
     ]
     assert all(
         kwargs["cwd"] == str(repository.resolve())
-        and kwargs["timeout"] <= 10
+        and kwargs["timeout"] == ADAPTER_TIMEOUT_SECONDS
         and kwargs["shell"] is False
         and "PDO_TEST_SECRET" not in kwargs["env"]
         for _argv, kwargs in captured["calls"]
