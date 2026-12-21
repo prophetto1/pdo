@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { AgentBuild, AgentProfileDraft, AgentReceipt } from '../../apps/web/src/lib/agent-builds-api'
 import { installProjectPagesFixture, libraryRoute, organization, projectPagesWebOrigin } from './support/project-pages-fixture'
+import { fulfillPreviewAsset } from './support/preview-asset'
 
 // Use the actual bundle under a non-loopback origin without contacting a hosted service.
 const host = 'https://project.pdo.test'
@@ -32,7 +33,7 @@ async function install(page: Page, flags: { empty?: boolean; viewer?: boolean; r
     const path = url.pathname
     if (!path.startsWith('/api/')) {
       const asset = new URL(url.pathname + url.search, projectPagesWebOrigin)
-      return route.fulfill({ response: await route.fetch({ url: asset.href }) })
+      return fulfillPreviewAsset(route, asset.href)
     }
     // The global header reads cloud-side device inventory on every project page.
     // Deny that read to prove it can fail without blocking the builder.

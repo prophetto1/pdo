@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
+import { fulfillPreviewAsset } from './support/preview-asset'
 
 declare const process: { env: Record<string, string | undefined> }
 
@@ -161,7 +162,7 @@ async function install(page: Page, flags: {
   await page.route(host + '/**', async (route) => {
     const url = new URL(route.request().url())
     const asset = new URL(url.pathname + url.search, projectPagesWebOrigin)
-    return route.fulfill({ response: await route.fetch({ url: asset.href }) })
+    return fulfillPreviewAsset(route, asset.href)
   })
   await page.route('**/api/**', api)
   return {

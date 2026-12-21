@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { installProjectPagesFixture, libraryRoute, organization, projectPagesWebOrigin } from './support/project-pages-fixture'
+import { fulfillPreviewAsset } from './support/preview-asset'
 
 const base = '/api/o/' + organization + '/projects'
 const hosted = 'https://project.pdo.test'
@@ -27,7 +28,7 @@ async function install(page: Page, role = 'owner', attached = false) {
     if (!path.startsWith('/api/')) {
       if (url.origin !== hosted) return route.fallback()
       const asset = new URL(path + url.search, projectPagesWebOrigin)
-      return route.fulfill({ response: await route.fetch({ url: asset.href }) })
+      return fulfillPreviewAsset(route, asset.href)
     }
     if (path === '/api/user/organizations' && req.method() === 'GET') {
       return route.fulfill({ json: { organizations: [
