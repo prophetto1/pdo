@@ -170,6 +170,16 @@ _c(
 _c("POST", "/auth/logout", "user-session", "identity", "user", "canonical", "identity_db.auth")
 _c(
     "GET",
+    "/auth/oauth/providers",
+    "public",
+    "identity",
+    "user",
+    "canonical",
+    "runtime (oauth configuration discovery)",
+    res="OAuthCapabilities",
+)
+_c(
+    "GET",
     "/auth/oauth/{provider_name}",
     "public",
     "identity",

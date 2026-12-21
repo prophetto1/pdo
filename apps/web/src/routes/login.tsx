@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { useAuth } from '@/components/auth/AuthProvider'
-import { AuthAlerts, AuthFooter, AuthLoading, AuthShell } from '@/components/auth/auth-shell'
+import { AuthAlerts, AuthDivider, AuthFooter, AuthLoading, AuthShell } from '@/components/auth/auth-shell'
+import { OAuthButtons, useOAuthProviders } from '@/components/auth/oauth-buttons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -38,9 +39,21 @@ export default function LoginPage() {
   const [confirmation, setConfirmation] = useState('')
   const hostedGrant = useSyncExternalStore(subscribeHostedOwnerActivation, pendingHostedOwnerActivation, () => null)
   const [submitting, setSubmitting] = useState(false)
+  const authErrorParam = params.get('auth_error')?.trim() ?? ''
+  // OAuth callback failures come from the URL (?auth_error=…) and stay separate
+  // from the owner-setup/email-form error so the setup probe cannot clear them.
+  const [callbackError, setCallbackError] = useState<string | null>(
+    authErrorParam ? authErrorParam.slice(0, 300) : null,
+  )
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const choosingPassword = setupRequired || Boolean(hostedGrant)
+  const oauthProviders = useOAuthProviders()
+  const displayedError = error ?? callbackError
+
+  useEffect(() => {
+    setCallbackError(authErrorParam ? authErrorParam.slice(0, 300) : null)
+  }, [authErrorParam])
 
   const next = nextAuthRedirectParam(params)
   const signupPath = next ? `${APP_ROUTES.signup}?${new URLSearchParams({ next })}` : APP_ROUTES.signup
@@ -124,6 +137,7 @@ export default function LoginPage() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     setError(null)
+    setCallbackError(null)
     setInfo(null)
     if (hostedGrant && confirmation !== password) {
       setError('The passwords do not match. Enter your new password again.')
@@ -179,7 +193,13 @@ export default function LoginPage() {
           : 'Sign in to continue to PDO.'
       }
     >
-      <AuthAlerts error={error} info={info} />
+      <AuthAlerts error={displayedError} info={info} />
+      {!choosingPassword && oauthProviders.length > 0 ? (
+        <>
+          <OAuthButtons providers={oauthProviders} next={next} />
+          <AuthDivider label="or" />
+        </>
+      ) : null}
       <form onSubmit={handleSubmit} className="grid gap-4">
         {setupRequired ? (
           <div className="grid gap-1.5">

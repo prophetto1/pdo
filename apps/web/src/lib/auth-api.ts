@@ -25,6 +25,12 @@ export type AuthSession = {
 }
 export type LocalOwnerSetupStatus = { setup_required: boolean }
 export type Auth0Connection = 'google-oauth2' | 'github' | 'windowslive'
+export type OAuthProviderCapability = {
+  id: string
+  label: string
+  connection: string
+}
+export type OAuthCapabilities = { providers: OAuthProviderCapability[] }
 
 export class AuthError extends Error {
   status: number
@@ -136,11 +142,16 @@ export async function logout(): Promise<void> {
   }
 }
 
+/** Public discovery of the sign-in providers this deployment enables. */
+export async function fetchOAuthCapabilities(): Promise<OAuthCapabilities> {
+  return authFetch<OAuthCapabilities>('/auth/oauth/providers', { method: 'GET' })
+}
+
 /** OAuth start endpoint (a 302 redirect on the backend) — navigate the browser to it. */
 export function oauthStartUrl(
   provider: 'auth0',
   next?: string | null,
-  options?: { connection?: Auth0Connection | null },
+  options?: { connection?: string | null },
 ): string {
   const search = new URLSearchParams()
   if (next && next.startsWith('/') && !next.startsWith('//')) {

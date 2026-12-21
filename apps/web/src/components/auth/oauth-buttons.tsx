@@ -1,68 +1,70 @@
-import { useState } from 'react'
-import type { Icon } from '@tabler/icons-react'
-import { IconBrandGithub, IconBrandGoogle, IconBrandWindows, IconMail } from '@tabler/icons-react'
+import { useEffect, useState } from 'react'
+import { IconBrandGithub } from '@tabler/icons-react'
 
 import { Button } from '@/components/ui/button'
-import type { Auth0Connection } from '@/lib/auth-api'
-import { oauthStartUrl } from '@/lib/auth-api'
+import type { OAuthProviderCapability } from '@/lib/auth-api'
+import { fetchOAuthCapabilities, oauthStartUrl } from '@/lib/auth-api'
 
-type Auth0LoginChoice = {
-  id: string
-  label: string
-  connection?: Auth0Connection
-  icon: Icon
+const PROVIDER_ICONS: Record<string, typeof IconBrandGithub> = {
+  github: IconBrandGithub,
 }
 
-const AUTH0_LOGIN_CHOICES: Auth0LoginChoice[] = [
-  {
-    id: 'google',
-    label: 'Continue with Google',
-    connection: 'google-oauth2',
-    icon: IconBrandGoogle,
-  },
-  {
-    id: 'github',
-    label: 'Continue with GitHub',
-    connection: 'github',
-    icon: IconBrandGithub,
-  },
-  {
-    id: 'microsoft',
-    label: 'Continue with Microsoft',
-    connection: 'windowslive',
-    icon: IconBrandWindows,
-  },
-  {
-    id: 'email',
-    label: 'Continue with email',
-    icon: IconMail,
-  },
-]
+/**
+ * Reads the server's public OAuth capability. Fails closed: while loading, on
+ * any error, or when the deployment returns no providers, nothing is rendered.
+ */
+export function useOAuthProviders(): OAuthProviderCapability[] {
+  const [providers, setProviders] = useState<OAuthProviderCapability[]>([])
 
-export function OAuthButtons({ next }: { next?: string | null }) {
+  useEffect(() => {
+    let active = true
+    fetchOAuthCapabilities()
+      .then((capabilities) => {
+        if (active) setProviders(capabilities.providers)
+      })
+      .catch(() => {
+        if (active) setProviders([])
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  return providers
+}
+
+export function OAuthButtons({
+  providers,
+  next,
+}: {
+  providers: OAuthProviderCapability[]
+  next?: string | null
+}) {
   const [pending, setPending] = useState<string | null>(null)
+
+  if (providers.length === 0) return null
 
   return (
     <div className="grid gap-2">
-      {AUTH0_LOGIN_CHOICES.map((choice) => {
-        const ChoiceIcon = choice.icon
+      {providers.map((provider) => {
+        const ProviderIcon = PROVIDER_ICONS[provider.id]
         return (
           <Button
-            key={choice.id}
+            key={provider.id}
             type="button"
             variant="outline"
             className="w-full justify-center gap-2"
             disabled={pending !== null}
-            aria-busy={pending === choice.id || undefined}
+            aria-busy={pending === provider.id || undefined}
             onClick={() => {
-              setPending(choice.id)
+              setPending(provider.id)
               window.location.assign(
-                oauthStartUrl('auth0', next, { connection: choice.connection ?? null }),
+                oauthStartUrl('auth0', next, { connection: provider.connection }),
               )
             }}
           >
-            <ChoiceIcon className="size-4" aria-hidden />
-            <span>{choice.label}</span>
+            {ProviderIcon ? <ProviderIcon className="size-4" aria-hidden /> : null}
+            <span>Continue with {provider.label}</span>
           </Button>
         )
       })}

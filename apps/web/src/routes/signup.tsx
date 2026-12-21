@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 
 import { useAuth } from '@/components/auth/AuthProvider'
-import { AuthAlerts, AuthFooter, AuthLoading, AuthShell } from '@/components/auth/auth-shell'
+import { AuthAlerts, AuthDivider, AuthFooter, AuthLoading, AuthShell } from '@/components/auth/auth-shell'
+import { OAuthButtons, useOAuthProviders } from '@/components/auth/oauth-buttons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -24,6 +25,7 @@ export default function SignupPage() {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [created, setCreated] = useState(false)
+  const oauthProviders = useOAuthProviders()
 
   const next = nextAuthRedirectParam(params)
   const signInPath = authPathWithNext(APP_ROUTES.login, next)
@@ -97,6 +99,12 @@ export default function SignupPage() {
       subtitle="Start with your own workspace and Projects list."
     >
       <AuthAlerts error={error} />
+      {oauthProviders.length > 0 ? (
+        <>
+          <OAuthButtons providers={oauthProviders} next={next} />
+          <AuthDivider label="or" />
+        </>
+      ) : null}
       <form onSubmit={handleSubmit} className="grid gap-4">
         <div className="grid gap-1.5">
           <Label htmlFor="signup-display-name">Display name (optional)</Label>

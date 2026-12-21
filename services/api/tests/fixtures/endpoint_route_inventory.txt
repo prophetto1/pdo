@@ -150,6 +150,7 @@ GET /api/workspace/diff-document
 GET /api/workspace/file
 GET /api/workspace/tree
 GET /auth/local-owner/setup-status
+GET /auth/oauth/providers
 GET /auth/oauth/{provider_name}
 GET /auth/oauth/{provider_name}/callback
 GET /healthz
