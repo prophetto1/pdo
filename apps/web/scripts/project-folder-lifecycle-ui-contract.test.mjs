@@ -37,9 +37,10 @@ test('structured API errors retain the lifecycle code used for recovery decision
 })
 
 test('new project and existing project use the same planner and executor', async () => {
-  const [flow, projects] = await Promise.all([
+  const [flow, projects, openProjectHook] = await Promise.all([
     source('src/components/projects/ProjectCreationDialogFlow.tsx'),
     source('src/routes/projects.tsx'),
+    source('src/hooks/use-open-project.ts'),
   ])
 
   assert.match(flow, /planProjectFolder\(organizationPublicId/)
@@ -84,8 +85,8 @@ test('new project and existing project use the same planner and executor', async
   }
 
   assert.match(projects, /<ProjectCreationDialogFlow\s+existingProject=\{projectToAttach\}/)
-  assert.match(projects, /project\.pdo\?\.status === 'invalid'/)
-  assert.match(projects, /'Review folder'/)
+  assert.match(openProjectHook, /status !== 'invalid'/)
+  assert.match(openProjectHook, /'Review folder'/)
   assert.doesNotMatch(projects, /registerLocalRepository|attachLocalRepositoryToProject/)
 })
 

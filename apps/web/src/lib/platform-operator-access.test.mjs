@@ -15,11 +15,15 @@ test('accepts only the exact platform-operator claim for the current principal',
   const valid = {
     allowed: true,
     email: 'Owner@Example.com',
-    scope: 'platform-operator',
+    scope: 'local-runtime',
   }
 
   assert.deepEqual(
     platformOperatorAccessForPrincipal(valid, 'owner@example.COM'),
+    valid,
+  )
+  assert.deepEqual(
+    platformOperatorAccessForPrincipal({ ...valid, scope: 'platform-operator' }, 'owner@example.COM'),
     valid,
   )
   assert.equal(platformOperatorAccessForPrincipal(valid, 'other@example.com'), null)

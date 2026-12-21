@@ -2,7 +2,7 @@
 
 import type { AgentCustomizationSection } from '@/lib/agent-customizations-route'
 import type { ClientSessionScope } from '@/lib/session-scope'
-import { executionOptionsKey } from './agent-execution-option-state'
+import { executionOptionsKey } from './agent-execution-option-state.ts'
 
 export type ProjectWorkspaceWatchCursor = {
   epoch: string

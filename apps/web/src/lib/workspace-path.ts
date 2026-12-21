@@ -1,4 +1,4 @@
-import { canonicalOrganizationPublicId } from './route-segments'
+import { canonicalOrganizationPublicId } from './route-segments.ts'
 
 export type OrganizationProjectPathScope = {
   organizationPublicId: string

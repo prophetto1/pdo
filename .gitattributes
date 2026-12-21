@@ -346,3 +346,7 @@ services/api/third_party/pipecat/TTS_CATALOG_PROVENANCE.json text eol=lf
 services/api/tests/fixtures/voice/tts-service-constructor-cases.v1.json text eol=lf
 services/api/app/catalogs/voice-services.v1.json text eol=lf
 services/api/app/catalogs/voice-runtime-manifest.v1.json text eol=lf
+
+# Generated local-runtime protocol modules are byte-compared by the generator; keep LF on Windows.
+services/api/pdo/** text eol=lf
+services/local-runtime/src/pdo/** text eol=lf

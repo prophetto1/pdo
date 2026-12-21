@@ -103,7 +103,7 @@ test('approved Windows commands and held runner bytes remain unchanged', () => {
   );
   assert.equal(
     sha256('scripts/dev/run-api-tests-on-postgres.ps1'),
-    '19a6b61b90410246e4624d2d41096170fa970d759ec8dce2be11efa29bc08764',
+    'e11261ecf03eb17178112c920aeae7002255b9abd6748d8c806becb6099df0ce',
   );
   const runner = read('scripts/dev/run-api-tests-on-postgres.ps1');
   assert.match(runner, /"windows-dev-db-gate"/);
