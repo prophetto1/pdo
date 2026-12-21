@@ -6,6 +6,7 @@ import { useAuth } from '@/components/auth/AuthProvider'
 import { AppShell } from '@/components/layout/AppShell'
 import { PageFrame } from '@/components/layout/PageLayout'
 import { PdoContextSidebar } from '@/components/layout/PdoContextSidebar'
+import { FileExplorerBoundary } from '@/components/library/CloudFileExplorer'
 import { ProjectFilesWorkspaceView } from '@/components/library/ProjectFilesWorkspaceView'
 import '@/components/workbench/project-threads.css'
 import { APP_ROUTES, projectLibraryRoute, projectProjectFilesRoute } from '@/lib/app-routes'
@@ -52,11 +53,19 @@ export default function LibraryPage() {
       rail={<PdoContextSidebar page="library" scope={scope} />}
     >
       <PageFrame className="h-full min-h-0 auto-rows-[minmax(0,1fr)] overflow-hidden" pageId="library">
-        <ProjectFilesWorkspaceView
-          onSurfaceChange={(next) => onStateChange({ ...state, surface: next })}
+        <FileExplorerBoundary
+          key={JSON.stringify([account.user.id, scope.organizationPublicId, scope.projectPublicId])}
+          userId={account.user.id}
           scope={scope}
-          surface={surface}
-        />
+          changes={surface === 'changes'}
+          onExitChanges={() => onStateChange({ ...state, surface: 'explorer' })}
+        >
+          <ProjectFilesWorkspaceView
+            onSurfaceChange={(next) => onStateChange({ ...state, surface: next })}
+            scope={scope}
+            surface={surface}
+          />
+        </FileExplorerBoundary>
       </PageFrame>
     </AppShell>
   )
