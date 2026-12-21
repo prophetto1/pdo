@@ -31,7 +31,7 @@ from app.agent_harnesses import (
 from app.pdo_repository import PdoRepositoryError, load_pdo_repository_state
 
 
-ADAPTER_TIMEOUT_SECONDS = 8
+ADAPTER_TIMEOUT_SECONDS = 30
 ADAPTER_OUTPUT_LIMIT_BYTES = 1_048_576
 INSTRUCTION_OUTPUT_LIMIT_BYTES = 1_048_576
 _PLATFORM_ADAPTER_TEMPLATE = Path(__file__).with_name("pdo_templates") / "Invoke-PdoAgent.ps1"
