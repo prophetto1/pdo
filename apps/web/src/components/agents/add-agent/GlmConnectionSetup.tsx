@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { CredentialEditor } from '@/components/organization-settings/AiCatalogSettings'
+import { CredentialEditor } from './CredentialEditor'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { agentCreationOutcomeUnknown } from '@/hooks/use-create-project-agent'
 import { useProviderTargets } from '@/hooks/use-provider-catalog'
 import {
   useCreateProviderConnection, usePatchProviderConnection, useProviderConnections, useStartProviderAction,
@@ -14,7 +13,7 @@ import {
   cancelProviderAction, getProviderConnection, replaceProviderCredential, setProviderTargetPolicy,
   subscribeToProviderAction, type ProviderActionAccepted, type ProviderConnectionDetail,
 } from '@/lib/organization-ai-api'
-import { errorMessage } from '@/lib/pdo-api'
+import { errorMessage, PdoApiError } from '@/lib/pdo-api'
 
 const standardTarget = { capability: 'llm', provider_id: 'zai', model_id: 'glm-5.3', variant_id: 'low' } as const
 const terminalEvents = new Set(['succeeded', 'failed', 'cancelled'])
@@ -110,7 +109,7 @@ export function GlmConnectionSetup({
       onRefreshOptions()
     } catch (error) {
       if (!alive.current) return
-      if (!createdId && agentCreationOutcomeUnknown(error)) {
+      if (!createdId && !(error instanceof PdoApiError && error.status >= 400 && error.status < 500)) {
         setUnknownCreation(true)
         setSaveError('The save response was interrupted. Select the connection if it appears in the refreshed list.')
       } else {

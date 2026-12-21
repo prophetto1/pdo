@@ -13,20 +13,20 @@ const explicitB = { id: 'ba808dd0-335e-4fe7-adc5-ffc3b50d8e02', model_id: 'proof
 
 async function install(page: Page, flags: { empty?: boolean; viewer?: boolean; retry?: boolean;
   organizationOwner?: boolean; retrySetup?: boolean; configured?: 'explicit' | 'default'; paused?: boolean;
-  legacyAlternative?: boolean } = {}) {
+  legacyAlternative?: boolean; loopback?: boolean } = {}) {
   const fixture = await installProjectPagesFixture(page, { theme: 'night' })
   const writes: Record<string, unknown>[] = []
   const confirmations: Record<string, unknown>[] = []
   const local: string[] = []
   const receipts = new Map<string, AgentReceipt>()
-  let agent: AgentBuild | undefined
+  const agents = new Map<string, AgentBuild>()
   type Choice = typeof setup & { setup: { id: string; model_id: string | null } | null }
   let offer: Choice = { ...setup, setup: flags.configured === 'default' ? { ...explicitA, model_id: null }
     : flags.configured ? explicitA : null }
   let selection: Choice | undefined = flags.empty ? undefined : offer
   let catalogOutage = false
   let writesPaused = flags.paused
-  await page.route(host + '/**', async route => {
+  await page.route(flags.loopback ? '**/api/**' : host + '/**', async route => {
     const request = route.request()
     const url = new URL(request.url())
     const path = url.pathname
@@ -79,12 +79,15 @@ async function install(page: Page, flags: { empty?: boolean; viewer?: boolean; r
     }
     if (!path.startsWith(project + 'agent-definitions')) return route.fallback()
     const collection = path === project + 'agent-definitions/builds'
-    if (!collection && path !== project + 'agent-definitions/agent-test/build') {
+    const detail = path.slice((project + 'agent-definitions/').length).match(/^(agent-test(?:-[0-9]+)?)\/build$/)
+    if (!collection && !detail) {
       local.push(path)
       return route.fulfill({ status: 404, json: {} })
     }
+    const agentId = detail?.[1] ?? (agents.size === 0 ? 'agent-test' : 'agent-test-' + (agents.size + 1))
+    let agent = agents.get(agentId)
     if (request.method() === 'GET') return route.fulfill({
-      json: collection ? { can_manage: !flags.viewer, items: agent ? [agent] : [] } : agent,
+      json: collection ? { can_manage: !flags.viewer, items: Array.from(agents.values()) } : agent,
     })
     const body = request.postDataJSON()
     writes.push(body)
@@ -93,7 +96,7 @@ async function install(page: Page, flags: { empty?: boolean; viewer?: boolean; r
     if (accepted) return route.fulfill({ status, json: accepted })
     if (writesPaused) return route.fulfill({ status: 503,
       json: { detail: { code: 'agent_build.setup_writes_paused', message: 'New setup writes are paused. Please retry.' } } })
-    const receipt = { agent_id: 'agent-test', revision_id: 'revision-' + (receipts.size + 1) }
+    const receipt = { agent_id: agentId, revision_id: 'revision-' + (receipts.size + 1) }
     const profile: AgentProfileDraft = {
       name: body.name, label: body.label, description: body.description, role: body.role, instructions: body.instructions,
     }
@@ -115,6 +118,7 @@ async function install(page: Page, flags: { empty?: boolean; viewer?: boolean; r
         model_preference: saved.setup.model_id ? { mode: 'explicit', model_id: saved.setup.model_id } : { mode: 'harness_default' },
       } : { ...definition, schema_version: 1, model_preference: { mode: 'harness_default' } }
     }
+    agents.set(agentId, agent)
     receipts.set(body.operation_id, receipt)
     if (flags.retry && writes.length === 1) return route.fulfill({ status: 503,
       json: { detail: { code: 'agent_build.unavailable', message: 'Please retry.' } } })
@@ -251,6 +255,8 @@ test('hosted agent defers connection, retries the same save and edits in place',
   await page.reload()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: 'Edit agent' }).click()
+  await expect(page.getByText('Edit agent', { exact: true })).toBeVisible()
+  await expect(page.getByText('Step 4 of 5', { exact: true })).toHaveCount(0)
   await page.getByLabel('Instructions', { exact: true }).fill('Cite primary documents.')
   expect(await page.getByTestId('agent-builder').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
   await page.getByRole('button', { name: 'Review', exact: true }).click()
@@ -381,11 +387,11 @@ test('an organization owner can confirm a new setup inside an empty project', as
   })
 })
 
-test('empty project offers the project Runtimes path on mobile', async ({ page }) => {
+test('empty project links directly to Providers & harnesses on mobile', async ({ page }) => {
   const { writes, local } = await install(page, { empty: true })
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(roster + '/new')
-  await expect(page.getByRole('link', { name: 'Open Runtimes' })).toHaveAttribute('href', /harnesses.*project_a/)
+  await expect(page.getByRole('link', { name: 'Open Providers & harnesses' })).toHaveAttribute('href', /harnesses.*project_a/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect([...writes, ...local]).toEqual([])
 })
@@ -403,4 +409,42 @@ test('viewer cannot create from a fresh direct link', async ({ page }) => {
   await page.goto(roster + '/new')
   await expect(page.getByText('Only project owners and editors can change agents.')).toBeVisible()
   expect([...writes, ...local]).toEqual([])
+})
+
+test('loopback with a working folder creates two independent cloud agents and reopens both', async ({ page }) => {
+  const f = await install(page, { loopback: true, configured: 'explicit', organizationOwner: true })
+  const path = '/o/' + organization + '/p/project_a/agents'
+  await page.goto(path)
+  const main = page.getByRole('main')
+  const names = ['Research lead', 'Quality reviewer']
+  for (const name of names) {
+    await main.getByRole('link', { name: 'New agent', exact: true }).click()
+    await expect(main.getByTestId(/^harness-/)).toHaveCount(9)
+    if (process.env.PDO_RAIL_SCREENSHOTS && name === names[0]) await page.screenshot({
+      path: process.env.PDO_RAIL_SCREENSHOTS + '/new-agent.png', animations: 'disabled',
+    })
+    await confirmCodex(page)
+    await page.getByTestId('agent-setup-name').fill(name)
+    await page.getByRole('button', { name: 'Continue', exact: true }).click()
+    await page.getByLabel('Instructions', { exact: true }).fill('Instructions for ' + name)
+    await page.getByRole('button', { name: 'Review', exact: true }).click()
+    await page.getByRole('button', { name: 'Save agent' }).click()
+    await expect(page.getByTestId('saved-instructions')).toHaveText('Instructions for ' + name)
+    await main.getByRole('link', { name: 'Agents', exact: true }).click()
+  }
+  await page.reload()
+  await expect(main.getByTestId('hosted-agent')).toHaveCount(2)
+  if (process.env.PDO_RAIL_SCREENSHOTS) await page.screenshot({
+    path: process.env.PDO_RAIL_SCREENSHOTS + '/two-agents.png', animations: 'disabled',
+  })
+  for (const name of names) {
+    await main.getByRole('link', { name: new RegExp(name) }).click()
+    await expect(page.getByTestId('saved-instructions')).toHaveText('Instructions for ' + name)
+    await expect(page.getByTestId('saved-agent-model')).toHaveText(explicitA.model_id)
+    await main.getByRole('link', { name: 'Agents', exact: true }).click()
+  }
+  expect(f.writes).toHaveLength(2)
+  expect(f.writes.map(write => write.expected_setup_id)).toEqual([explicitA.id, explicitA.id])
+  expect(f.writes[0].operation_id).not.toBe(f.writes[1].operation_id)
+  expect(f.local).toEqual([])
 })

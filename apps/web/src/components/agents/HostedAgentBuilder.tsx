@@ -10,11 +10,11 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { ADMIN_AI_ROUTES, aiSettingsHref, aiSettingsOrigin } from '@/lib/admin-ai-routes'
+import { aiSettingsHref, aiSettingsOrigin } from '@/lib/harness-setup'
 import {
   agentBuildsKey, type AgentBuild, type AgentDraft, type AgentScope, type AgentSummary, type AgentWrite, saveAgentBuild, savedAgentModel,
 } from '@/lib/agent-builds-api'
-import { projectAgentsRoute } from '@/lib/app-routes'
+import { organizationSettingsHarnessesRoute, projectAgentsRoute } from '@/lib/app-routes'
 import { harnessCatalogKey, saveRuntimeSetup, type HarnessChoice, type ProjectRuntimeSetupSave } from '@/lib/harness-catalog-api'
 import { PdoApiError } from '@/lib/pdo-api'
 import { generatedProjectAgentName } from '@/lib/project-agent-name'
@@ -35,7 +35,7 @@ type Props = {
   onCancel: () => void
 }
 
-const stages = ['Marketplace', 'Model provider', 'Harness and account', 'Name your agent', 'Role and instructions', 'Review']
+const stages = ['Choose a harness', 'Model provider', 'Harness and account', 'Name your agent', 'Role and instructions', 'Review']
 const roles = { worker: 'Worker', manager: 'Manager', principal: 'Principal' } as const
 const setupModel = (choice?: HarnessChoice) => choice?.setup
   ? choice.setup.model_id ?? 'Harness default' : 'Model not recorded'
@@ -78,7 +78,7 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
   const duplicate = roster.some(row => row.name === draft.name && row.agent_id !== original?.agent_id)
   const valid = /^[a-z][a-z0-9_-]{0,62}$/.test(draft.name)
   const named = draft.label.trim() && valid && !duplicate
-  const runtimes = aiSettingsHref(ADMIN_AI_ROUTES.harnesses, aiSettingsOrigin(projectAgentsRoute(scope)))
+  const harnessSetup = aiSettingsHref(organizationSettingsHarnessesRoute(scope), aiSettingsOrigin(projectAgentsRoute(scope)))
   const stage = preserved ? Math.max(step, 3) : (step > 0 && (!selected || (step >= 3 && !confirmed)) ? 0 : step)
   const go = (next: number) => { setError(''); setStep(next) }
   const patch = (change: Partial<AgentDraft>) => {
@@ -210,7 +210,7 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
     </div>
   </div>
   if (!stage || (!preserved && !selected)) return <>
-    <PageHeader title={original ? 'Change setup' : 'New agent'} description="Choose a harness."
+    <PageHeader title={original ? 'Change setup' : 'New agent'} description={stages[0] + '.'}
       actions={<>{original && <Button type="button" variant="outline" size="sm" onClick={keepSavedSetup}>Keep saved setup</Button>}{actions}</>} />
     {problem}
     {setupStatus === 'loading' && <p role="status">Loading available setups…</p>}
@@ -223,8 +223,8 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
     {setupStatus ? null : optionRows.length ? <HarnessGrid rows={optionRows} project choose canManage saving={undefined} onChange={choose} />
       : <div className="grid justify-items-start gap-3 rounded-lg border p-5 text-sm">
         <h2 className="font-medium">No setups selected</h2>
-        <p className="text-muted-foreground">Choose a setup shared with this project in Runtimes.</p>
-        <Button size="sm" asChild><Link to={runtimes}>Open Runtimes</Link></Button>
+        <p className="text-muted-foreground">Choose a setup shared with this project in Providers &amp; harnesses.</p>
+        <Button size="sm" asChild><Link to={harnessSetup}>Open Providers &amp; harnesses</Link></Button>
       </div>}
   </>
   return <div className="mx-auto grid w-full min-w-0 max-w-2xl grid-cols-1 gap-5 wrap-anywhere" data-testid="agent-builder">
@@ -236,7 +236,7 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
       </span>
       <Button type="button" size="sm" disabled={pending} variant="ghost" onClick={changeSetup}>Change setup</Button>
     </div>
-    <PageHeader title={stages[stage]} eyebrow={'Step ' + stage + ' of 5'} actions={actions} />
+    <PageHeader title={stages[stage]} eyebrow={preserved ? 'Edit agent' : 'Step ' + stage + ' of 5'} actions={actions} />
     <fieldset className="grid min-w-0 grid-cols-1 gap-5" disabled={pending}>
       {stage === 1 && selected && <>
         <Field>
@@ -264,7 +264,7 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
       {stage === 2 && selected && <div className="grid gap-2 rounded-lg border p-4 text-sm">
         <h2 className="font-medium">{selected.title}</h2>
         <p>{selected.provider_label} · {canConfigure ? modelId ?? 'Harness default' : setupModel(selected)}</p>
-        <p className="leading-6 text-muted-foreground">You can connect an account before running this agent.</p>
+        <p className="leading-6 text-muted-foreground">Account connection is separate from saving this setup.</p>
       </div>}
       {stage === 3 && <AgentNameField value={draft} invalid={Boolean(draft.name) && !valid}
         collision={duplicate} onLabel={label => patch({ label, ...(!manual ? {

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/components/auth/AuthProvider'
-import { isLocalPdoRuntime, pdoJson } from '@/lib/pdo-api'
+import { pdoJson } from '@/lib/pdo-api'
 import { QUERY_POLICY } from '@/lib/query-policy'
 
 export type AgentScope = { organizationPublicId: string; projectPublicId: string }
@@ -12,7 +12,12 @@ export type AgentSummary = AgentReceipt & {
   provider: string
   description: string
 }
-export type AgentRoster = { items: AgentSummary[]; can_manage: boolean }
+// Drafts have no execution authority. Selection for a run requires explicit publication.
+type AgentRosterEntry = AgentSummary & {
+  lifecycle_state?: 'draft' | 'published' | 'archived'
+  voice_profile_public_id?: string | null
+}
+export type AgentRoster = { items: AgentRosterEntry[]; can_manage: boolean }
 export type AgentProfileDraft = Omit<AgentSummary, keyof AgentReceipt | 'harness_id' | 'provider'> & {
   role: 'worker' | 'manager' | 'principal'
   instructions: string
@@ -58,10 +63,6 @@ export function savedAgentModel(agent: AgentBuild) {
   return agent.model_preference.mode === 'explicit' ? agent.model_preference.model_id : 'Harness default'
 }
 
-export function hostedAgentPages() {
-  return typeof window !== 'undefined' && !isLocalPdoRuntime(window.location.href)
-}
-
 function path(scope: AgentScope, agentId?: string) {
   const root = '/api/o/' + encodeURIComponent(scope.organizationPublicId) +
     '/projects/' + encodeURIComponent(scope.projectPublicId) + '/agent-definitions'
@@ -71,12 +72,12 @@ function path(scope: AgentScope, agentId?: string) {
 export const agentBuildsKey = (scope: AgentScope, user?: string) =>
   ['project-agent-builds', user, scope.organizationPublicId, scope.projectPublicId] as const
 
-export function useAgentRoster(scope: AgentScope) {
+export function useAgentRoster(scope: AgentScope, enabled = true) {
   const { account } = useAuth()
   return useQuery({
     queryKey: [...agentBuildsKey(scope, account?.user.id), 'roster'],
     queryFn: ({ signal }) => pdoJson<AgentRoster>(path(scope), { signal }),
-    enabled: Boolean(account?.user.id),
+    enabled: enabled && Boolean(account?.user.id && scope.organizationPublicId && scope.projectPublicId),
     ...QUERY_POLICY.default,
     retry: false,
   })

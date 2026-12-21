@@ -24,7 +24,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from '
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
-import { listAgentDefinitions } from '@/lib/agent-definitions-api'
+import { useAgentRoster } from '@/lib/agent-builds-api'
 import { APP_ROUTES } from '@/lib/app-routes'
 import { errorMessage } from '@/lib/pdo-api'
 import { QUERY_KEYS, QUERY_POLICY } from '@/lib/query-policy'
@@ -205,11 +205,7 @@ function RoutinesSurface({ scope, canEdit }: { scope: RoutineScope; canEdit: boo
     queryFn: () => listRoutines(scope, statusFilter),
     ...QUERY_POLICY.default,
   })
-  const agentsQuery = useQuery({
-    queryKey: QUERY_KEYS.agentDefinitions.list(scope.organizationPublicId, scope.projectPublicId),
-    queryFn: () => listAgentDefinitions(scope.organizationPublicId, scope.projectPublicId),
-    ...QUERY_POLICY.default,
-  })
+  const agentsQuery = useAgentRoster(scope)
   const routines = routinesQuery.data?.items ?? []
   const primaryRoom = routinesQuery.data?.primary_room ?? null
   const selected = routines.find((routine) => routine.id === selectedId) ?? routines[0] ?? null
@@ -232,7 +228,9 @@ function RoutinesSurface({ scope, canEdit }: { scope: RoutineScope; canEdit: boo
     ...QUERY_POLICY.live,
     refetchInterval: 15_000,
   })
-  const agents = (agentsQuery.data?.items ?? []).filter((agent) => agent.lifecycle_state === 'published')
+  const agents = (agentsQuery.isError ? [] : agentsQuery.data?.items ?? [])
+    .filter((agent) => agent.lifecycle_state === 'published')
+    .map(({ agent_id, name, label }) => ({ public_id: agent_id, name, label }))
   const invalidate = async () => {
     await queryClient.invalidateQueries({ queryKey: ['project-routines', scope.organizationPublicId, scope.projectPublicId] })
   }

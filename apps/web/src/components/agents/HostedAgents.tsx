@@ -58,7 +58,7 @@ export function HostedRoster({ scope, query, setQuery, view, onViewChange }: {
             : <>
               <h2 className="text-base font-medium">No agents yet</h2>
               <p className="text-sm text-muted-foreground">{roster.data.can_manage
-                ? 'Choose New agent to name an agent and define its role in this project.'
+                ? 'Choose New agent to select a harness and model, then give the agent a name and role.'
                 : 'A project owner or editor can create the first agent.'}</p>
             </>}
         </div>

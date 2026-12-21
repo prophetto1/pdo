@@ -11,10 +11,9 @@ import { PdoVoiceOrb } from '@/components/voice/PdoVoiceOrb'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useVoiceProfiles } from '@/hooks/use-organization-voice'
-import { listAgentDefinitions } from '@/lib/agent-definitions-api'
+import { useAgentRoster } from '@/lib/agent-builds-api'
 import { cn } from '@/lib/cn'
 import { errorMessage } from '@/lib/pdo-api'
-import { QUERY_KEYS } from '@/lib/query-policy'
 import {
   createVoiceSession,
   reconnectVoiceSession,
@@ -135,11 +134,7 @@ export function LiveVoiceController({
     staleTime: Number.POSITIVE_INFINITY,
     refetchOnWindowFocus: false,
   })
-  const definitionsQuery = useQuery({
-    queryKey: QUERY_KEYS.agentDefinitions.list(organizationPublicId, projectPublicId),
-    queryFn: () => listAgentDefinitions(organizationPublicId, projectPublicId),
-    staleTime: 60_000,
-  })
+  const definitionsQuery = useAgentRoster({ organizationPublicId, projectPublicId })
   const profilesQuery = useVoiceProfiles(organizationPublicId)
   const eligibleRuntimes = useMemo(
     () => (runtimeQuery.data?.runtime_sessions ?? []).filter(
@@ -151,7 +146,7 @@ export function LiveVoiceController({
     (runtime) => runtime.runtime_session_id === selectedRuntimeId,
   ) ?? eligibleRuntimes[0] ?? null
   const selectedDefinition = definitionsQuery.data?.items.find(
-    (definition) => definition.public_id === selectedRuntime?.actor_id,
+    (definition) => definition.agent_id === selectedRuntime?.actor_id,
   ) ?? null
   const voiceProfiles = profilesQuery.data?.items ?? []
   const selectedProfile = selectedDefinition?.voice_profile_public_id

@@ -88,6 +88,11 @@ async function install(page: Page, flags: {
     const path = url.pathname
     const method = request.method()
     if (path === '/api/user/account' && method === 'GET') return route.fulfill({ json: account })
+    if (path === '/api/user/organizations' && method === 'GET') {
+      return route.fulfill({ json: { organizations: [
+        { ...account.organization, role: flags.viewer ? 'viewer' : 'owner' },
+      ] } })
+    }
     if (path === '/api/user/active-context' && method === 'PATCH') return route.fulfill({ json: account })
     if (path === '/api/themes') return route.fulfill({ json: { items: [], selected_theme: 'night' } })
     if (path === '/api/settings') return route.fulfill({ json: { selected_theme: 'night' } })
@@ -237,13 +242,13 @@ test('loopback cloud project keeps the cloud roster', async ({ page }) => {
   expect(state.legacyRoster).toEqual([])
 })
 
-test('loopback working-folder project keeps the repository roster', async ({ page }) => {
+test('loopback working-folder project uses the same cloud roster', async ({ page }) => {
   const state = await install(page, { workingLocation: 'computer' })
   const dialog = await openDialog(page, projectPagesWebOrigin + skillsPath)
-  await expect(dialog.getByText('Local agent')).toBeVisible()
-  await expect(dialog.getByText('project-agent')).toBeVisible()
-  expect(state.legacyRoster).toHaveLength(1)
-  expect(state.cloudRoster).toEqual([])
+  await expect(dialog.getByText('Bob researcher')).toBeVisible()
+  await expect(dialog.getByText('Local agent')).toHaveCount(0)
+  expect(state.legacyRoster).toEqual([])
+  expect(state.cloudRoster.length).toBeGreaterThan(0)
 })
 
 test('hosted Add waits for a successful skill detail read and offers a retry', async ({ page }) => {
