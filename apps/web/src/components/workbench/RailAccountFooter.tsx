@@ -3,7 +3,6 @@
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '@/components/auth/AuthProvider'
 import { useRailPopupId } from '@/components/layout/PdoSidebarScopes'
-import type { WorkbenchCompactRailAccount } from '@/components/workbench/WorkbenchCompactRail'
 import {
   RailAccountChevronIcon,
   RailMenuLogoutIcon,
@@ -20,8 +19,16 @@ import { useAppTheme } from '@/components/theme/AppThemeProvider'
 import { APP_ROUTES } from '@/lib/app-routes'
 import { typographyStyle } from '@/lib/design-system'
 
+type RailAccount = {
+  avatarUrl?: string
+  email?: string
+  initials: string
+  label: string
+  secondaryLabel?: string
+  status?: 'online' | 'idle' | 'offline'
+}
 
-function presenceStatusClass(status: NonNullable<WorkbenchCompactRailAccount['status']>) {
+function presenceStatusClass(status: NonNullable<RailAccount['status']>) {
   switch (status) {
     case 'idle':
       return 'idle'
@@ -41,7 +48,7 @@ function AccountAvatar({
   account,
   size = 's24',
 }: {
-  account: WorkbenchCompactRailAccount
+  account: RailAccount
   size?: 's24' | 's26' | 's28' | 's32'
 }) {
   const status = presenceStatusClass(account.status ?? 'online')
@@ -59,7 +66,7 @@ function AccountAvatar({
 }
 
 type RailAccountFooterProps = {
-  account: WorkbenchCompactRailAccount
+  account: RailAccount
   expanded: boolean
   onLogOut?: () => void
   variant?: 'rail' | 'topbar' | 'sidebar'

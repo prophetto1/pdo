@@ -27,7 +27,8 @@ export async function chooseThreadTool(page: Page, label: 'Conversation' | 'Part
   await page.getByRole('menuitem', { name: label, exact: true }).click()
 }
 
-export async function chooseWorkspaceItem(page: Page, label: 'Models & connections' | 'Runtimes' | 'Workspace overview' | 'AI configuration' | 'Local environment') {
-  await page.getByRole('button', { name: /^Workspace menu,/ }).click()
-  await page.getByRole('menuitem', { name: label, exact: true }).click()
+export async function openOrganizationAI(page: Page) {
+  const sidebar = page.locator('#pdo-primary-navigation')
+  await sidebar.getByRole('tab', { name: 'Organization', exact: true }).click()
+  await sidebar.getByRole('link', { name: 'AI', exact: true }).click()
 }

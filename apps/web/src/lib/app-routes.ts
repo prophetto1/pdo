@@ -33,14 +33,7 @@ export const ORGANIZATION_PROJECT_ROUTE_PATTERNS = {
   session: '/o/:organizationPublicId/p/:projectPublicId/session/:sessionHash',
   sessionActivity: '/o/:organizationPublicId/p/:projectPublicId/session/:sessionHash/:activity',
   settings: '/o/:organizationPublicId/settings',
-  settingsOverview: '/o/:organizationPublicId/settings/overview',
-  settingsAiCatalog: '/o/:organizationPublicId/settings/ai-catalog',
   settingsHarnesses: '/o/:organizationPublicId/settings/harnesses',
-  settingsProviders: '/o/:organizationPublicId/settings/providers',
-  settingsModels: '/o/:organizationPublicId/settings/models',
-  settingsServiceRoles: '/o/:organizationPublicId/settings/service-roles',
-  settingsVoice: '/o/:organizationPublicId/settings/voice',
-  settingsVoiceLibrary: '/o/:organizationPublicId/settings/voice-library',
 } as const
 
 export const LEGACY_WORKSPACE_ROUTE_PATTERNS = {
@@ -68,7 +61,6 @@ export const APP_ROUTES = {
   library: '/library',
   libraryFileStores: '/library/file-stores',
   libraryNew: '/library/new',
-  localEnvironment: '/local-environment',
   login: '/login',
   organizationUnavailable: '/organization-unavailable',
   projects: '/projects',
@@ -241,52 +233,10 @@ export function organizationSettingsRoute({
   return `${organizationBaseRoute(organizationPublicId)}/settings`
 }
 
-export function organizationSettingsProvidersRoute(input: {
-  organizationPublicId: string
-}) {
-  return `${organizationSettingsRoute(input)}/providers`
-}
-
-export function organizationSettingsModelsRoute(input: {
-  organizationPublicId: string
-}) {
-  return `${organizationSettingsRoute(input)}/models`
-}
-
-export function organizationSettingsOverviewRoute(input: {
-  organizationPublicId: string
-}) {
-  return `${organizationSettingsRoute(input)}/overview`
-}
-
-export function organizationSettingsAiCatalogRoute(input: {
-  organizationPublicId: string
-}) {
-  return `${organizationSettingsRoute(input)}/ai-catalog`
-}
-
 export function organizationSettingsHarnessesRoute(input: {
   organizationPublicId: string
 }) {
   return `${organizationSettingsRoute(input)}/harnesses`
-}
-
-export function organizationSettingsServiceRolesRoute(input: {
-  organizationPublicId: string
-}) {
-  return `${organizationSettingsRoute(input)}/service-roles`
-}
-
-export function organizationSettingsVoiceRoute(input: {
-  organizationPublicId: string
-}) {
-  return `${organizationSettingsRoute(input)}/voice`
-}
-
-export function organizationSettingsVoiceLibraryRoute(input: {
-  organizationPublicId: string
-}) {
-  return `${organizationSettingsRoute(input)}/voice-library`
 }
 
 export function projectSessionActivityRoute({

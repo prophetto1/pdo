@@ -14,7 +14,7 @@ import {
   useRailPopupId,
 } from '@/components/layout/PdoSidebarScopes'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { APP_ROUTES, ORGANIZATION_PROJECT_ROUTE_PATTERNS, organizationHomeRoute, organizationProjectsRoute, projectLibraryRoute, projectPageRoutes } from '@/lib/app-routes'
+import { APP_ROUTES, ORGANIZATION_PROJECT_ROUTE_PATTERNS, organizationProjectsRoute, projectLibraryRoute, projectPageRoutes } from '@/lib/app-routes'
 import { currentOrganizationProjectScopeFromPath } from '@/lib/workspace-path'
 import { projectNavigationDestinations, type ProjectPage } from '@/lib/project-context-navigation'
 import { listProjects } from '@/lib/projects-client'
@@ -69,7 +69,6 @@ export function PdoAppRail() {
   const projectScope = activeProjectId && organizationPublicId
     ? { organizationPublicId, projectPublicId: activeProjectId }
     : null
-  const homeHref = org ? organizationHomeRoute(org) : APP_ROUTES.home
   const projectsHref = org ? organizationProjectsRoute(org) : APP_ROUTES.projects
   const projectDestinations = projectScope
     ? projectNavigationDestinations(Boolean(pdoTaskerOrigin))
@@ -135,29 +134,29 @@ export function PdoAppRail() {
   )
 
   return (
-    <PdoNavigationRail context="organization" homeHref={homeHref}>
+    <PdoNavigationRail context="organization">
       {(expanded, sidebarScope) => (
         <>
-          {expanded && sidebarScope === 'organization' ? (
-            <PdoOrganizationScopeSelector routeOrganizationId={organizationPublicId} />
-          ) : expanded ? (
+          {sidebarScope === 'organization' ? (
+            expanded && <PdoOrganizationScopeSelector routeOrganizationId={organizationPublicId} />
+          ) : (
             <>
-              <PdoOrganizationStaticName routeOrganizationId={organizationPublicId} />
-              {renderProjectMenu(true)}
+              {expanded && <PdoOrganizationStaticName routeOrganizationId={organizationPublicId} />}
+              {renderProjectMenu(expanded)}
             </>
-          ) : null}
-          <nav aria-label={expanded && sidebarScope === 'organization' ? 'Organization navigation' : 'Project navigation'}
+          )}
+          <nav aria-label={sidebarScope === 'organization' ? 'Organization navigation' : 'Project navigation'}
             className="mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
-            {expanded && sidebarScope === 'organization' ? (
-              <PdoOrganizationNavRows organizationPublicId={organizationPublicId} />
+            {sidebarScope === 'organization' ? (
+              <PdoOrganizationNavRows expanded={expanded} organizationPublicId={organizationPublicId} />
             ) : null}
-            {expanded && sidebarScope === 'project' && projectScope
+            {sidebarScope === 'project' && projectScope
               ? projectDestinations.map((item) => (
                 <PdoRailLink key={item} item={item} expanded={expanded}
                   to={projectPageRoutes[item](projectScope)} />
               ))
               : null}
-            {account?.user.id && projectScope ? (
+            {sidebarScope === 'project' && account?.user.id && projectScope ? (
               <LocalRuntimeModule
                 key={JSON.stringify([account.user.id, projectScope.organizationPublicId, projectScope.projectPublicId])}
                 principalId={account.user.id} scope={projectScope} projectName={activeProjectName ?? 'Project'}

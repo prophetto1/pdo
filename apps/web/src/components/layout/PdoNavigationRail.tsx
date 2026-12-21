@@ -1,12 +1,10 @@
-import { BookOpen, Building2, ChevronDown, CircleDot, Clock, Files, Folder, FolderOpen, House, ListChecks, NotebookText, MessagesSquare, Settings, Users } from 'lucide-react'
+import { BookOpen, CircleDot, Clock, Files, Folder, FolderOpen, House, ListChecks, NotebookText, MessagesSquare, Settings, Users } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Link, matchPath, useLocation, type LinkProps } from 'react-router'
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { useAuth } from '@/components/auth/AuthProvider'
-import { ADMIN_AI_ROUTES, aiSettingsHref, aiSettingsOrigin, currentAdminAiSection, readAiSettingsOrigin, threadAiSettingsHref } from '@/lib/admin-ai-routes'
-import { APP_ROUTES, ORGANIZATION_PROJECT_ROUTE_PATTERNS, organizationAgentsRoute, organizationHomeRoute, organizationProjectsRoute, organizationSettingsRoute } from '@/lib/app-routes'
+import { aiSettingsOrigin, showsThreadHarnessSetup, threadAiSettingsHref } from '@/lib/harness-setup'
+import { ORGANIZATION_PROJECT_ROUTE_PATTERNS, organizationSettingsHarnessesRoute, organizationHomeRoute, organizationProjectsRoute, organizationSettingsRoute } from '@/lib/app-routes'
 import { currentOrganizationProjectScopeFromPath } from '@/lib/workspace-path'
 import { cn } from '@/lib/cn'
 import { useShellUiStore } from '@/stores/shell-ui-store'
@@ -14,7 +12,6 @@ import {
   PdoOrganizationSwitchBanner,
   PdoOrganizationSwitchController,
   RailPopupProvider,
-  useRailPopupId,
 } from './PdoSidebarScopes'
 import { SidebarScopeTabs, type SidebarScope } from './SidebarScopeTabs'
 import { SignedInRailAccountFooter } from '@/components/workbench/RailAccountFooter'
@@ -48,58 +45,14 @@ export function PdoRailLink({ item, to, state, onClick, active = false, expanded
 }) {
   const { label, icon: Icon } = navigationRailItems[item]
   const link = (
-    <Link to={to} state={state} onClick={onClick} aria-label={label} title={label} aria-current={active ? 'page' : undefined}
+    <Link to={to} state={state} onClick={onClick} aria-label={label} title={expanded ? label : undefined} aria-current={active ? 'page' : undefined}
       className={railRowClass(expanded, active)}>
       <Icon aria-hidden="true" className="size-4 shrink-0" />
       {expanded && <span className="truncate">{label}</span>}
     </Link>
   )
   if (expanded) return link
-  return <Tooltip><TooltipTrigger asChild>{link}</TooltipTrigger><TooltipContent side="right">{label}</TooltipContent></Tooltip>
-}
-
-/**
- * Compact-rail trigger for PDO's workspace menu. Its accessible name, destination
- * labels and routes are unchanged; the expanded Organization tab renders the
- * organization destinations as inline rows through PdoOrganizationNavRows.
- */
-export function PdoOrganizationMenu({ expanded, homeHref }: { expanded: boolean; homeHref: string }) {
-  const location = useLocation()
-  const { account } = useAuth()
-  const popupId = useRailPopupId() ?? 'pdo-primary-navigation-popup'
-  const workspace = account?.organization?.name || 'Workspace'
-  const organizationPublicId = currentOrganizationProjectScopeFromPath(location.pathname)?.organizationPublicId
-    ?? account?.organization?.public_id
-  const origin = aiSettingsOrigin(location.pathname, location.search)
-  const settingsOrigin = currentAdminAiSection(location.pathname) ? readAiSettingsOrigin(location.search) : origin
-  const setupHref = (section: string) => origin?.kind === 'chat'
-    ? threadAiSettingsHref(location.pathname, location.search, section)
-    : aiSettingsHref(section, settingsOrigin)
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button type="button" title={expanded ? 'Organization menu' : workspace}
-          aria-label={`Workspace menu, ${workspace}`} className={railRowClass(expanded)}>
-          <Building2 aria-hidden="true" className="size-4 shrink-0" />
-          {expanded && <>
-            <span className="min-w-0 flex-1 truncate text-left">Organization menu</span>
-            <ChevronDown className="size-3" aria-hidden="true" />
-          </>}
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent side="right" align="start" sideOffset={8} data-pdo-rail-popup={popupId}>
-        <DropdownMenuItem asChild><Link to={homeHref}>Workspace overview</Link></DropdownMenuItem>
-        {organizationPublicId ? <DropdownMenuItem asChild>
-          <Link to={organizationSettingsRoute({ organizationPublicId })}>Organization settings</Link>
-        </DropdownMenuItem> : null}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild><Link to={setupHref(ADMIN_AI_ROUTES.overview)}>AI configuration</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild><Link to={setupHref(ADMIN_AI_ROUTES.catalog)}>Models &amp; connections</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild><Link to={setupHref(ADMIN_AI_ROUTES.harnesses)}>Runtimes</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild><Link to={APP_ROUTES.localEnvironment}>Local environment</Link></DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
+  return <Tooltip><TooltipTrigger asChild>{link}</TooltipTrigger><TooltipContent role="tooltip" side="right" sideOffset={6}>{label}</TooltipContent></Tooltip>
 }
 
 export const organizationRailItems = [
@@ -109,43 +62,48 @@ export const organizationRailItems = [
   { id: 'settings', label: 'Settings', icon: Settings },
 ] as const
 
-/** Expanded Organization-tab destinations. Mirrors Lia's rail rows without the Integrations link PDO does not own yet. */
-export function PdoOrganizationNavRows({ organizationPublicId }: { organizationPublicId?: string | null }) {
-  const { pathname } = useLocation()
+export function PdoOrganizationNavRows({ organizationPublicId, expanded }: {
+  organizationPublicId?: string | null
+  expanded: boolean
+}) {
+  const { pathname, search } = useLocation()
   if (!organizationPublicId) return null
   const scope = { organizationPublicId }
   const onPath = (pattern: string) => Boolean(matchPath({ path: pattern, end: false }, pathname))
   const onProjectRoute = Boolean(currentOrganizationProjectScopeFromPath(pathname)?.projectPublicId)
+  const inThread = aiSettingsOrigin(pathname, search)?.kind === 'chat'
+  const inSetup = onPath(ORGANIZATION_PROJECT_ROUTE_PATTERNS.settingsHarnesses)
+    || (inThread && showsThreadHarnessSetup(new URLSearchParams(search)))
   const hrefs = {
     home: organizationHomeRoute(scope),
     projects: organizationProjectsRoute(scope),
-    ai: organizationAgentsRoute(scope),
+    ai: inThread ? threadAiSettingsHref(pathname, search) : organizationSettingsHarnessesRoute(scope),
     settings: organizationSettingsRoute(scope),
   } as const
   const active = {
     home: onPath(ORGANIZATION_PROJECT_ROUTE_PATTERNS.home),
-    projects: onPath(ORGANIZATION_PROJECT_ROUTE_PATTERNS.projects) || onProjectRoute,
-    ai: onPath(ORGANIZATION_PROJECT_ROUTE_PATTERNS.organizationAgents),
-    settings: onPath(ORGANIZATION_PROJECT_ROUTE_PATTERNS.settings),
+    projects: !inSetup && (onPath(ORGANIZATION_PROJECT_ROUTE_PATTERNS.projects) || onProjectRoute),
+    ai: inSetup,
+    settings: !inSetup && onPath(ORGANIZATION_PROJECT_ROUTE_PATTERNS.settings),
   } as const
-  return (
-    <>
-      {organizationRailItems.map(({ id, label, icon: Icon }) => (
-        <Link key={id} to={hrefs[id]} aria-label={label} title={label}
-          aria-current={active[id] ? 'page' : undefined} className={railRowClass(true, active[id])}>
-          <Icon aria-hidden="true" className="size-4 shrink-0" />
-          <span className="truncate">{label}</span>
-        </Link>
-      ))}
-    </>
-  )
+  return organizationRailItems.map(({ id, label, icon: Icon }) => {
+    const link = (
+      <Link key={id} to={hrefs[id]} aria-label={label} title={expanded ? label : undefined}
+        aria-current={active[id] ? 'page' : undefined} className={railRowClass(expanded, active[id])}>
+        <Icon aria-hidden="true" className="size-4 shrink-0" />
+        {expanded && <span className="truncate">{label}</span>}
+      </Link>
+    )
+    return expanded ? link : (
+      <Tooltip key={id}><TooltipTrigger asChild>{link}</TooltipTrigger><TooltipContent role="tooltip" side="right" sideOffset={6}>{label}</TooltipContent></Tooltip>
+    )
+  })
 }
 
 const narrowNavigation = '(max-width: 1023px)'
 
-export function PdoNavigationRail({ context, homeHref, children }: {
+export function PdoNavigationRail({ context, children }: {
   context: 'organization' | 'project'
-  homeHref: string
   children: (expanded: boolean, scope: SidebarScope) => ReactNode
 }) {
   const preferredExpanded = useShellUiStore((state) => state.railExpanded)
@@ -225,13 +183,10 @@ export function PdoNavigationRail({ context, homeHref, children }: {
               </button>
             </div>
             <PdoOrganizationSwitchController />
-            {expanded && (
-              <div data-sidebar-scope-tabs-row="" className="mb-2 px-0.5">
-                <SidebarScopeTabs value={scope} onValueChange={setScope} />
-              </div>
-            )}
+            <div data-sidebar-scope-tabs-row="" className="mb-2 shrink-0 px-0.5">
+              <SidebarScopeTabs compact={!expanded} value={scope} onValueChange={setScope} />
+            </div>
             <PdoOrganizationSwitchBanner />
-            {!expanded && <PdoOrganizationMenu expanded={false} homeHref={homeHref} />}
             {children(expanded, scope)}
             <div data-pdo-sidebar-account="" className="shrink-0">
               <SignedInRailAccountFooter expanded={expanded} placement="sidebar" />

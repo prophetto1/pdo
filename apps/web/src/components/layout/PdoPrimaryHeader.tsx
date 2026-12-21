@@ -9,6 +9,7 @@ import { APP_ROUTES, ORGANIZATION_PROJECT_ROUTE_PATTERNS as PROJECT } from '@/li
 type TitleEntry = readonly [pattern: string, title: string, ownsPageTitle?: boolean]
 
 const titles: ReadonlyArray<TitleEntry> = [
+  [PROJECT.settingsHarnesses, 'AI'],
   [PROJECT.settings, 'Organization settings'],
   [PROJECT.projectSettings, 'Project settings'],
   [PROJECT.projectFiles, 'Project Files', true],
@@ -29,7 +30,6 @@ const titles: ReadonlyArray<TitleEntry> = [
   [PROJECT.home, 'Home'],
   [APP_ROUTES.home, 'Home'],
   [APP_ROUTES.account, 'Account'],
-  [APP_ROUTES.localEnvironment, 'Local environment'],
 ]
 
 export function PdoPrimaryHeader() {
@@ -43,7 +43,7 @@ export function PdoPrimaryHeader() {
     [organizationPublicId, projectPublicId],
   )
   const matched = titles.find(([pattern]) => matchPath({ path: pattern, end: false }, pathname))
-  const title = matched?.[1] ?? 'Workspace'
+  const title = matched?.[1] ?? 'PDO'
   const ownsPageTitle = matched?.[2] === true
   const { label } = useProjectNavigationContext(scope)
   const tabs = usePdoWorkspaceTabs()

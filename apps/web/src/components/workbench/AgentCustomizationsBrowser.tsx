@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { memo, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
@@ -38,7 +38,6 @@ import {
   type ProjectCustomizationItem,
 } from '@/lib/project-customizations-api'
 import { QUERY_KEYS } from '@/lib/query-policy'
-import { ADMIN_AI_ROUTES } from '@/lib/admin-ai-routes'
 
 export type {
   ProjectCustomizationSection,
@@ -399,13 +398,6 @@ export function AgentCustomizationsBrowser({
                   type="button"
                 >
                   New agent
-                </Button>
-              ) : null}
-              {isAgentsSection ? (
-                <Button asChild className="h-8 shrink-0 active:scale-95" size="sm" variant="outline">
-                  <Link to={ADMIN_AI_ROUTES.catalog}>
-                    Models
-                  </Link>
                 </Button>
               ) : null}
             </div>

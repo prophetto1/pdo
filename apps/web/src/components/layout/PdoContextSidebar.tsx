@@ -10,7 +10,7 @@ import { PdoNavigationRail, PdoOrganizationNavRows, PdoRailLink, railRowClass } 
 import { PdoOrganizationScopeSelector, PdoOrganizationStaticName, useRailPopupId } from './PdoSidebarScopes'
 import { usePdoWorkspaceTabs, workspaceSidebarTabLink } from './PdoWorkspaceRouteTabs'
 import { LocalRuntimeModule } from '@/components/local-runtime/LocalRuntimeModule'
-import { organizationHomeRoute, organizationProjectsRoute, projectLibraryRoute, projectPageRoutes, projectSessionChatRoute } from '@/lib/app-routes'
+import { organizationProjectsRoute, projectLibraryRoute, projectPageRoutes, projectSessionChatRoute } from '@/lib/app-routes'
 import { lastProjectThread } from '@/stores/workbench-view-store'
 import type { LibraryScope } from '@/lib/library-route-state'
 import { projectNavigationDestinations, projectThreadReturn, withProjectThreads, withThreadReturn, type ProjectPage } from '@/lib/project-context-navigation'
@@ -94,27 +94,27 @@ export function PdoContextSidebar({ scope, page, threadHref }: {
     </DropdownMenu>
   )
   return (
-    <PdoNavigationRail context="project" homeHref={organizationHomeRoute(scope)}>
+    <PdoNavigationRail context="project">
       {(expanded, sidebarScope) => (
         <>
-          {expanded && sidebarScope === 'organization' ? (
-            <PdoOrganizationScopeSelector routeOrganizationId={scope.organizationPublicId} />
-          ) : expanded ? (
+          {sidebarScope === 'organization' ? (
+            expanded && <PdoOrganizationScopeSelector routeOrganizationId={scope.organizationPublicId} />
+          ) : (
             <>
-              <PdoOrganizationStaticName routeOrganizationId={scope.organizationPublicId} />
-              {renderProjectMenu(true)}
+              {expanded && <PdoOrganizationStaticName routeOrganizationId={scope.organizationPublicId} />}
+              {renderProjectMenu(expanded)}
             </>
-          ) : renderProjectMenu(false)}
-          <nav aria-label={expanded && sidebarScope === 'organization' ? 'Organization navigation' : 'Project navigation'}
+          )}
+          <nav aria-label={sidebarScope === 'organization' ? 'Organization navigation' : 'Project navigation'}
             className="mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
-            {expanded && sidebarScope === 'organization' ? (
-              <PdoOrganizationNavRows organizationPublicId={scope.organizationPublicId} />
+            {sidebarScope === 'organization' ? (
+              <PdoOrganizationNavRows expanded={expanded} organizationPublicId={scope.organizationPublicId} />
             ) : null}
-            {(!expanded || sidebarScope !== 'organization') ? projectNavigationDestinations(Boolean(pdoTaskerOrigin)).map((item) => (
+            {sidebarScope === 'project' ? projectNavigationDestinations(Boolean(pdoTaskerOrigin)).map((item) => (
               <PdoRailLink key={item} item={item} expanded={expanded}
                 {...workspaceSidebarTabLink(tabs, item, destination(item))} active={page === item} />
             )) : null}
-            {account?.user.id && <LocalRuntimeModule
+            {sidebarScope === 'project' && account?.user.id && <LocalRuntimeModule
               key={JSON.stringify([account.user.id, scope.organizationPublicId, scope.projectPublicId])}
               principalId={account.user.id} scope={scope} projectName={label} expanded={expanded}
               dotOnly={page === 'threads'} />}

@@ -23,10 +23,11 @@ import { QUERY_KEYS } from '@/lib/query-policy'
 type Props = {
   project: AiSettingsProject
   retryProject: () => void
+  startAtOrganization?: boolean
   organizationPublicId: string
 }
 
-export function HarnessSettings({ organizationPublicId, project, retryProject }: Props) {
+export function HarnessSettings({ organizationPublicId, project, retryProject, startAtOrganization = false }: Props) {
   const { account } = useAuth()
   const current = project.state === 'ready' ? project.publicId : undefined
   // A membership or account change must never retain the previous project's actions.
@@ -40,19 +41,20 @@ export function HarnessSettings({ organizationPublicId, project, retryProject }:
             <Button size="sm" variant="outline" onClick={retryProject}>Try again</Button>
           </Alert>
         ) : <CatalogScope key={JSON.stringify([account?.user.id, organizationPublicId, current])}
-          organization={organizationPublicId} current={current}
+          organization={organizationPublicId} current={current} startAtOrganization={startAtOrganization}
           currentName={project.state === 'ready' ? project.name : undefined} />}
     </section>
   )
 }
 
-function CatalogScope({ organization, current, currentName }: {
+function CatalogScope({ organization, current, currentName, startAtOrganization }: {
+  startAtOrganization: boolean
   organization: string
   current?: string
   currentName?: string
 }) {
   const { account } = useAuth()
-  const [project, setProject] = useState(current)
+  const [project, setProject] = useState(startAtOrganization ? undefined : current)
   const projects = useQuery({
     queryKey: [...QUERY_KEYS.organization.projects(organization), 'harness-membership', account?.user.id],
     queryFn: () => listProjects(organization),

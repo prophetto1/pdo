@@ -768,7 +768,7 @@ select {
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/* Sidebar scope tabs sit immediately below the PDO mark and collapse only. */
+/* The same scope switch stays visible below the PDO mark at both rail widths. */
 .pdo-navigation-rail[data-expanded='true'] [data-sidebar-brand-row]:has(+ [data-sidebar-scope-tabs-row]) {
   margin-block-end: 8px;
 }
@@ -780,11 +780,6 @@ select {
 .pdo-navigation-rail [data-sidebar-scope-controls] {
   min-width: 0;
   margin-block-end: 8px;
-}
-
-.pdo-navigation-rail[data-expanded='false'] [data-sidebar-scope-tabs-row],
-.pdo-navigation-rail[data-expanded='false'] [data-sidebar-scope-controls] {
-  display: none;
 }
 
 .pdo-navigation-rail [data-sidebar-scope-static-organization] {

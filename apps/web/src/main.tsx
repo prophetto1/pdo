@@ -28,7 +28,6 @@ import {
 import { Button } from '@/components/ui/button'
 import RecentConversationsPage from './routes/recent-conversations'
 import HomePage from './routes/home'
-import LocalEnvironmentPage from './routes/local-environment'
 import LandingPage from './routes/landing'
 import BoardRulesVisualPage from './routes/board-rules-visual'
 import LoginPage from './routes/login'
@@ -49,15 +48,7 @@ import { ProjectRepositoriesPage } from './routes/workspace-unavailable'
 import AgentsRosterPage from './routes/agents'
 import AgentDetailPage from './routes/agent-detail'
 import AgentCreatePage from './routes/agents-new'
-import AdminAiRootPage from './routes/admin-ai-root'
-import { AdminAiRouteErrorPage } from './routes/admin-ai-route-error'
-import {
-  AdminAiCatalogPage,
-  AdminAiHarnessesPage,
-  AdminAiOverviewPage,
-  AdminAiServiceRolesPage,
-  AdminAiVoiceLibraryPage,
-} from './routes/admin-ai-pages'
+import { OrganizationAiPage } from './routes/organization-ai'
 import { LegacyOrganizationSettingsRedirect } from './routes/legacy-organization-settings-redirect'
 import { OrganizationSettingsPage, ProjectSettingsPage } from './routes/scoped-settings'
 import HqControlTowerDesignPage from './routes/hq-control-tower-design'
@@ -84,7 +75,6 @@ import { QUERY_POLICY } from '@/lib/query-policy'
 import { Toaster } from '@/components/ui/toast'
 import { notify } from '@/lib/notify'
 import { canonicalOrganizationPublicId } from '@/lib/route-segments'
-import { ADMIN_AI_ROUTE_SEGMENTS, ADMIN_AI_ROUTES } from '@/lib/admin-ai-routes'
 import type { UserAccount } from '@/lib/user-api'
 import { legacyHomeDestination } from '@/lib/home-route-compat'
 import './styles.css'
@@ -451,7 +441,6 @@ const router = createBrowserRouter([
         errorElement: <WorkbenchRouteError />,
       },
       { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.organizationAgents, element: <HomePage destination="agents" />, errorElement: <WorkbenchRouteError /> },
-      { path: APP_ROUTES.localEnvironment, element: <LocalEnvironmentPage /> },
       { path: APP_ROUTES.search, element: <LegacySearchRedirect /> },
       { path: APP_ROUTES.organizationUnavailable, element: <OrganizationProjectContextRequiredPage /> },
       { path: APP_ROUTES.agents, element: <LegacyAccountProjectRouteRedirect routeFor={projectAgentsRoute} /> },
@@ -512,61 +501,19 @@ const router = createBrowserRouter([
       },
       { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.projects, element: <ProjectsPage />, errorElement: <WorkbenchRouteError /> },
       { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.projectsNew, element: <ProjectsPage initialCreateOpen />, errorElement: <WorkbenchRouteError /> },
-      {
-        path: ADMIN_AI_ROUTES.root,
-        element: <AdminAiRootPage />,
-        errorElement: <AdminAiRouteErrorPage />,
-        children: [
-          { index: true, element: <Navigate replace to={ADMIN_AI_ROUTES.overview} /> },
-          {
-            path: ADMIN_AI_ROUTE_SEGMENTS.ai,
-            children: [
-              { index: true, element: <Navigate replace to={ADMIN_AI_ROUTES.overview} /> },
-              { path: ADMIN_AI_ROUTE_SEGMENTS.overview, element: <AdminAiOverviewPage /> },
-              { path: ADMIN_AI_ROUTE_SEGMENTS.catalog, element: <AdminAiCatalogPage /> },
-              { path: ADMIN_AI_ROUTE_SEGMENTS.harnesses, element: <AdminAiHarnessesPage /> },
-              { path: ADMIN_AI_ROUTE_SEGMENTS.serviceRoles, element: <AdminAiServiceRolesPage /> },
-              { path: ADMIN_AI_ROUTE_SEGMENTS.voiceLibrary, element: <AdminAiVoiceLibraryPage /> },
-            ],
-          },
-        ],
-      },
-      {
-        path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.settings,
-        element: <OrganizationSettingsPage />,
-      },
-      {
-        path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.settingsOverview,
-        element: <LegacyOrganizationSettingsRedirect to={ADMIN_AI_ROUTES.overview} />,
-      },
-      {
-        path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.settingsAiCatalog,
-        element: <LegacyOrganizationSettingsRedirect to={ADMIN_AI_ROUTES.catalog} />,
-      },
+      { path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.settings, element: <OrganizationSettingsPage /> },
       {
         path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.settingsHarnesses,
-        element: <LegacyOrganizationSettingsRedirect to={ADMIN_AI_ROUTES.harnesses} />,
+        element: <OrganizationAiPage />,
+        errorElement: <WorkbenchRouteError />,
       },
-      {
-        path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.settingsProviders,
-        element: <LegacyOrganizationSettingsRedirect to={ADMIN_AI_ROUTES.catalog} />,
-      },
-      {
-        path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.settingsModels,
-        element: <LegacyOrganizationSettingsRedirect to={ADMIN_AI_ROUTES.catalog} />,
-      },
-      {
-        path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.settingsServiceRoles,
-        element: <LegacyOrganizationSettingsRedirect to={ADMIN_AI_ROUTES.serviceRoles} />,
-      },
-      {
-        path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.settingsVoice,
-        element: <LegacyOrganizationSettingsRedirect to={ADMIN_AI_ROUTES.voiceLibrary} />,
-      },
-      {
-        path: ORGANIZATION_PROJECT_ROUTE_PATTERNS.settingsVoiceLibrary,
-        element: <LegacyOrganizationSettingsRedirect to={ADMIN_AI_ROUTES.voiceLibrary} />,
-      },
+      // Compatibility only. No administration pages or secondary settings menu.
+      ...[
+        '/admin', '/admin/ai', '/admin/ai/overview', '/admin/ai/catalog', '/admin/ai/harnesses',
+        '/admin/ai/service-roles', '/admin/ai/voice-library', '/local-environment',
+        ...['overview', 'ai-catalog', 'providers', 'models', 'service-roles', 'voice', 'voice-library']
+          .map((slug) => ORGANIZATION_PROJECT_ROUTE_PATTERNS.settings + '/' + slug),
+      ].map((path) => ({ path, element: <LegacyOrganizationSettingsRedirect /> })),
       { path: APP_ROUTES.workbenchHelper, element: <WorkbenchPage />, errorElement: <WorkbenchRouteError /> },
       // Legacy bare chat URL — carries no workspace/session, so it matched no route and 404'd.
       // Redirect to home (start surface), mirroring LegacyChatSessionRedirect's no-session behavior.

@@ -1,4 +1,4 @@
-import { aiSettingsOrigin, readAiSettingsOrigin } from './admin-ai-routes.ts'
+import { aiSettingsOrigin, readAiSettingsOrigin } from './harness-setup.ts'
 import { canonicalOrganizationPublicId, canonicalProjectPublicId } from './route-segments.ts'
 
 export const projectContextDestinations = ['library', 'projectFiles', 'threads', 'routines', 'issues', 'knowledge', 'agents', 'skills'] as const

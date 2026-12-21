@@ -13,7 +13,6 @@ import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   organizationProjectsRoute,
-  organizationSettingsAiCatalogRoute,
   organizationSettingsHarnessesRoute,
   projectAgentsRoute,
 } from '@/lib/app-routes'
@@ -61,11 +60,8 @@ export function OrganizationSettingsPage() {
               <InformationRow label="Your role"><span className="text-sm capitalize">{organization.role}</span></InformationRow>
             </InformationPanel>
             {activeOrganization ? <InformationPanel title="Shared setup">
-              <InformationRow label="Models & connections">
-                <Button asChild variant="outline" size="sm"><Link to={organizationSettingsAiCatalogRoute(scope)}>Manage models & connections</Link></Button>
-              </InformationRow>
-              <InformationRow label="Runtimes">
-                <Button asChild variant="outline" size="sm"><Link to={organizationSettingsHarnessesRoute(scope)}>Manage runtimes</Link></Button>
+              <InformationRow label="AI">
+                <Button asChild variant="outline" size="sm"><Link to={organizationSettingsHarnessesRoute(scope)}>Providers &amp; harnesses</Link></Button>
               </InformationRow>
             </InformationPanel> : null}
           </> : null}

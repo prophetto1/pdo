@@ -161,7 +161,7 @@ import {
   type WorkspaceMutationCapabilities,
 } from '@/lib/workspace-api'
 import { PdoApiError } from '@/lib/pdo-api'
-import { listAgentDefinitions } from '@/lib/agent-definitions-api'
+import { useAgentRoster } from '@/lib/agent-builds-api'
 import { getRoomInvocationOptions, roomInvocationOptionsQueryKey } from '@/lib/room-agents-api'
 import { fileMatchesReference, matchesResultSource, reduceResultAttention, sameResultOrigin, terminalResult,
   toolErrorMessages, workbenchResultKey, type WorkbenchResultEvent } from '@/lib/workbench-result-state'
@@ -172,7 +172,7 @@ import { ProjectWorkspaceImportQueue } from '@/lib/project-workspace-import-queu
 import { PdoContextSidebar } from '@/components/layout/PdoContextSidebar'
 import { ThreadToolsMenu } from '@/components/layout/PdoContextHeader'
 import { ComputerSetupPanel } from '@/components/workbench/ComputerSetupPanel'
-import { threadAiSettingsSection } from '@/lib/admin-ai-routes'
+import { showsThreadHarnessSetup } from '@/lib/harness-setup'
 import { getWorkbenchView, createWorkbenchViewActions, subscribeWorkbenchScope } from '@/stores/workbench-view-store'
 import { workbenchViewKey, type ThreadCanvas, type WorkbenchScope, type WorkDestination, type WorkbenchView } from '@/lib/workbench-view-state'
 import { isOneShotCommand, ordinarySubmitAvailable, submissionStatusLabel } from '@/lib/chat-submission-state'
@@ -2390,8 +2390,8 @@ function WorkbenchShell({
   const linkRendering = useMemo(() => workDockMarkdown(linkScope), [linkScope])
   const hasWork = view.destination !== 'none'
   const isDockFullscreen = routeDockFeature !== null
-  const settingsSection = routeDockFeature ? null : threadAiSettingsSection(searchParams.get('setup'))
-  const presentedMode = settingsSection ? 'computer' : 'workspace'
+  const showHarnessSetup = !routeDockFeature && showsThreadHarnessSetup(searchParams)
+  const presentedMode = showHarnessSetup ? 'computer' : 'workspace'
   const workspaceHidden = presentedMode === 'computer'
   const dockGeometry = threadDockGeometry(threadWorkspaceWidth, view.dockPercent, !view.dockResized)
   const dockIsDrawer = isMobile || (threadWorkspaceWidth > 0 && !dockGeometry.paired)
@@ -2571,7 +2571,7 @@ function WorkbenchShell({
   const closeDockFullscreen = useCallback(() => {
     if (!canonicalChatUrl) return
     const target = new URL(canonicalChatUrl, window.location.origin)
-    if (view.mode === 'computer' && !target.searchParams.has('setup')) target.searchParams.set('setup', 'catalog')
+    if (view.mode === 'computer' && !target.searchParams.has('setup')) target.searchParams.set('setup', 'harnesses')
     navigate(target.pathname + target.search, { replace: true })
   }, [canonicalChatUrl, navigate, view.mode])
   const expandDock = useCallback(() => {
@@ -3353,17 +3353,15 @@ function WorkbenchShell({
     && loadedFile.repository_attachment_public_id === currentEditorInput?.repositoryAttachmentPublicId
     && loadedFile.repository_public_id === workspaceCapabilitiesQuery.data?.repository_public_id
     && loadedFile.repository_attachment_public_id === workspaceCapabilitiesQuery.data?.repository_attachment_public_id ? loadedFile : null
-  const definitions = useQuery({ queryKey: QUERY_KEYS.agentDefinitions.list(scope.organizationPublicId, scope.projectPublicId),
-    queryFn: () => listAgentDefinitions(scope.organizationPublicId, scope.projectPublicId),
-    enabled: !!inspection?.capability?.request_supported, staleTime: 60_000 })
+  const definitions = useAgentRoster(scope, Boolean(inspection?.capability?.request_supported))
   const roomInvocations = useQuery({ queryKey: roomInvocationOptionsQueryKey(scope), queryFn: () => getRoomInvocationOptions(scope),
     enabled: !!inspection?.capability?.request_supported, refetchOnWindowFocus: false })
-  const agents = (definitions.data?.items ?? []).filter(agent => agent.lifecycle_state === 'published'
-    && roomInvocations.data?.runtime_sessions.some(runtime => runtime.actor_id === agent.public_id
+  const agents = (definitions.isError ? [] : definitions.data?.items ?? []).filter(agent => agent.lifecycle_state === 'published'
+    && roomInvocations.data?.runtime_sessions.some(runtime => runtime.actor_id === agent.agent_id
       && runtime.repository_id === workspaceCapabilitiesQuery.data?.repository_public_id && ['online','launching','reconnecting'].includes(runtime.status)))
   const [inspectionAgent, setInspectionAgent] = useState('')
-  const recipient = agents.find(agent => agent.public_id === inspectionAgent) ?? (agents.length === 1 ? agents[0] : null)
-  const labelFor = (id: string) => definitions.data?.items.find(def => def.public_id === id)?.label
+  const recipient = agents.find(agent => agent.agent_id === inspectionAgent) ?? (agents.length === 1 ? agents[0] : null)
+  const labelFor = (id: string) => definitions.data?.items.find(def => def.agent_id === id)?.label
   const attentionSeen = useRef({ key: viewKey, sequences: new Map<string, number>() })
   useEffect(() => {
     if (attentionSeen.current.key !== viewKey) attentionSeen.current = { key: viewKey, sequences: new Map() }
@@ -4036,8 +4034,8 @@ function WorkbenchShell({
         hideRail={isDockFullscreen} stageVariant="workbench-columns" rail={
         <PdoContextSidebar scope={scope} page="threads" threadHref={threadHref} />
       }>
-        {settingsSection && <ComputerSetupPanel key={viewKey} organizationPublicId={scope.organizationPublicId}
-          projectPublicId={scope.projectPublicId} section={settingsSection} onReturn={returnToThread} />}
+        {showHarnessSetup && <ComputerSetupPanel key={viewKey} organizationPublicId={scope.organizationPublicId}
+          projectPublicId={scope.projectPublicId} onReturn={returnToThread} />}
         <div ref={threadWorkspace} hidden={workspaceHidden} inert={workspaceHidden || undefined}
           aria-hidden={workspaceHidden || undefined} className="pdo-thread-workspace monaco-workbench agent-sessions-workbench jwc-workbench-shell min-h-0 min-w-0 flex-1"
           style={{
@@ -4594,13 +4592,13 @@ function WorkbenchShell({
                     </p>}
                   {currentEditorInput?.kind === 'file' && <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-1.5 text-xs" aria-label="Inspect selected file" role="group">
                     {inspection?.capability?.request_supported ? <>
-                      <select className="min-w-0 max-w-full rounded border border-border bg-background p-1" aria-label="Inspection agent" value={recipient?.public_id ?? ''}
+                      <select className="min-w-0 max-w-full rounded border border-border bg-background p-1" aria-label="Inspection agent" value={recipient?.agent_id ?? ''}
                         onChange={event => setInspectionAgent(event.target.value)}>
                         <option value="">{agents.length ? 'Choose an agent' : 'No eligible agent'}</option>
-                        {agents.map(agent => <option key={agent.public_id} value={agent.public_id}>{agent.label || agent.name}</option>)}
+                        {agents.map(agent => <option key={agent.agent_id} value={agent.agent_id}>{agent.label || agent.name}</option>)}
                       </select>
                       <Button type="button" size="sm" variant="outline" disabled={!recipient || !boundFile || !roomLive}
-                        onClick={() => recipient && boundFile && activeRoomConnection?.requestFileInspection({ recipient_agent_public_id: recipient.public_id,
+                        onClick={() => recipient && boundFile && activeRoomConnection?.requestFileInspection({ recipient_agent_public_id: recipient.agent_id,
                           resource: { kind: 'file_ref', repository_public_id: boundFile.repository_public_id, repository_attachment_public_id: boundFile.repository_attachment_public_id,
                             path: boundFile.path, expected_revision: boundFile.revision } })}>Inspect saved file</Button>
                     </> : <span className="text-muted-foreground">{inspection?.capability?.scope_kind === 'child' ? 'File inspection is available in main chat only.'

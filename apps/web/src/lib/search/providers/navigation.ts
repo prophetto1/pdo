@@ -19,7 +19,7 @@ import {
 } from '@/lib/app-routes'
 import type { WorkspaceSearchContext, WorkspaceSearchItem } from '@/lib/search/search-providers'
 
-/** Navigate rows mirror WorkbenchCompactRail + footer destinations. */
+/** Navigate rows mirror the current sidebar and footer destinations. */
 export function buildNavigationSearchItems(context: WorkspaceSearchContext): WorkspaceSearchItem[] {
   const { organizationPublicId, projectPublicId } = context
   const projectScope = { organizationPublicId, projectPublicId }

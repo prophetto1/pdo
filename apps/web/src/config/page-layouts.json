@@ -128,44 +128,6 @@
       ],
       "status": "ready"
     },
-    "local-environment": {
-      "source": "src/routes/local-environment.tsx",
-      "recipe": "settings",
-      "shell": "product",
-      "components": [
-        "LocalEnvironmentPage"
-      ],
-      "inventory": [
-        "P14"
-      ],
-      "status": "ready"
-    },
-    "admin-overview": {
-      "source": "src/components/organization-settings/OrganizationSettingsOverview.tsx",
-      "recipe": "settings",
-      "shell": "admin",
-      "components": [
-        "AdminAiOverviewPage"
-      ],
-      "inventory": [
-        "A01"
-      ],
-      "status": "ready",
-      "routeSource": "src/routes/admin-ai-pages.tsx"
-    },
-    "admin-voice": {
-      "source": "src/components/organization-settings/VoiceSettings.tsx",
-      "recipe": "settings",
-      "shell": "admin",
-      "components": [
-        "AdminAiVoiceLibraryPage"
-      ],
-      "inventory": [
-        "A05"
-      ],
-      "status": "ready",
-      "routeSource": "src/routes/admin-ai-pages.tsx"
-    },
     "organization-settings": {
       "source": "src/routes/scoped-settings.tsx",
       "recipe": "settings",
@@ -311,63 +273,17 @@
       ],
       "reason": "Compact standalone context/recovery state."
     },
-    "admin-host": {
-      "source": "src/routes/admin-ai-root.tsx",
-      "shell": "admin",
-      "components": [
-        "AdminAiRootPage"
-      ],
-      "inventory": [
-        "A06"
-      ],
-      "reason": "Separate administration shell owns its navigation, authorization and access states."
-    },
-    "admin-error": {
-      "source": "src/routes/admin-ai-route-error.tsx",
-      "shell": "access",
-      "components": [
-        "AdminAiRouteErrorPage"
-      ],
-      "inventory": [
-        "A06"
-      ],
-      "reason": "Compact semantic route-error surface."
-    },
-    "catalog": {
-      "source": "src/components/organization-settings/AiCatalogSettings.tsx",
-      "shell": "admin",
-      "components": [
-        "AdminAiCatalogPage"
-      ],
-      "inventory": [
-        "A02"
-      ],
-      "reason": "Fluid navigator/detail workspace with its own drawer and pane scroll regions.",
-      "routeSource": "src/routes/admin-ai-pages.tsx"
-    },
     "harnesses": {
       "source": "src/components/organization-settings/HarnessSettings.tsx",
-      "shell": "admin",
+      "shell": "product",
       "components": [
-        "AdminAiHarnessesPage"
+        "OrganizationAiPage"
       ],
       "inventory": [
         "A03"
       ],
-      "reason": "Fluid navigator/detail workspace, sharing admin workspace header geometry.",
-      "routeSource": "src/routes/admin-ai-pages.tsx"
-    },
-    "service-roles": {
-      "source": "src/components/organization-settings/ServiceRolesSettings.tsx",
-      "shell": "admin",
-      "components": [
-        "AdminAiServiceRolesPage"
-      ],
-      "inventory": [
-        "A04"
-      ],
-      "reason": "Fluid assignment workspace with independent navigator and detail regions.",
-      "routeSource": "src/routes/admin-ai-pages.tsx"
+      "reason": "Providers and harnesses use a scrollable catalog inside the product shell.",
+      "routeSource": "src/routes/organization-ai.tsx"
     },
     "workbench": {
       "source": "src/routes/workbench.tsx",

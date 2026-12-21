@@ -1,5 +1,7 @@
+import { Building2, PanelsTopLeft } from 'lucide-react'
 import { useRef, type KeyboardEvent } from 'react'
 
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/cn'
 
 export type SidebarScope = 'organization' | 'project'
@@ -15,10 +17,12 @@ const SCOPES: ReadonlyArray<{ label: string; value: SidebarScope }> = [
  */
 export function SidebarScopeTabs({
   className,
+  compact = false,
   onValueChange,
   value,
 }: {
   className?: string
+  compact?: boolean
   onValueChange: (scope: SidebarScope) => void
   value: SidebarScope
 }) {
@@ -51,8 +55,10 @@ export function SidebarScopeTabs({
   return (
     <div
       aria-label="Navigation scope"
+      aria-orientation={compact ? 'vertical' : 'horizontal'}
       className={cn(
-        'grid h-8 w-full grid-cols-2 gap-0.5 rounded-lg bg-muted/60 p-0.5 ring-1 ring-border ring-inset',
+        'grid w-full gap-0.5 rounded-lg bg-muted/60 p-0.5 ring-1 ring-border ring-inset',
+        compact ? 'grid-cols-1' : 'h-8 grid-cols-2',
         className,
       )}
       data-sidebar-scope-tabs=""
@@ -61,11 +67,14 @@ export function SidebarScopeTabs({
     >
       {SCOPES.map((scope) => {
         const active = scope.value === value
-        return (
+        const Icon = scope.value === 'organization' ? Building2 : PanelsTopLeft
+        const button = (
           <button
+            aria-label={scope.label}
             aria-selected={active}
             className={cn(
               'inline-flex h-7 min-w-0 items-center justify-center rounded-md px-2 text-xs font-medium leading-none text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring',
+              compact && 'h-8',
               active && 'bg-background text-foreground shadow-sm',
             )}
             data-active={active}
@@ -77,9 +86,15 @@ export function SidebarScopeTabs({
             tabIndex={active ? 0 : -1}
             type="button"
           >
-            {scope.label}
+            {compact ? <Icon aria-hidden="true" className="size-4" /> : scope.label}
           </button>
         )
+        return compact ? (
+          <Tooltip key={scope.value}>
+            <TooltipTrigger asChild>{button}</TooltipTrigger>
+            <TooltipContent role="tooltip" side="right" sideOffset={6}>{scope.label}</TooltipContent>
+          </Tooltip>
+        ) : button
       })}
     </div>
   )
