@@ -1,5 +1,5 @@
 diff --git a/services/api/app/director/agent/prompt_builder.py b/services/api/app/director/agent/prompt_builder.py
-index 11b74c2..8232912 100644
+index 11b74c2..05ae155 100644
 --- a/services/api/app/director/agent/prompt_builder.py
 +++ b/services/api/app/director/agent/prompt_builder.py
 @@ -37 +36,0 @@ from app.director.agent.skill_utils import (
@@ -16,6 +16,6 @@ index 11b74c2..8232912 100644
 -    "information. Load the `pdo-director` skill with skill_view(name='pdo-director') "
 -    "for additional guidance and proven workflows, but treat the docs as the source "
 -    "of truth when the two differ."
-+    "use the current PDO repository documentation and governance as the source of truth. "
++    "use the documentation and source code in the current PDO repository to verify your answers. "
 +    "Do not claim support for donor-only commands, services, or capabilities that are not "
 +    "implemented in PDO."

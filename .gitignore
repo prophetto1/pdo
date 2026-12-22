@@ -46,7 +46,9 @@ CLAUDE.local.md
 _references/
 _extract_ref/
 
-# Local-only source staging/import packages — never committed until promoted through governance.
+# Local maintainer tools and staging packages.
+/governance/
+/gates/
 _staging/
 
 # Operator-local scratch at repo root — never committed.

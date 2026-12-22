@@ -92,4 +92,4 @@ Do not claim complete until the integrator has regenerated shared artifacts and 
 - Generated artifacts and route ledger current.
 - No unexplained changes outside `paths_in_scope`.
 
-The maintainer verification commands use the local PDO governance files and Windows acceptance fixtures. The public CI jobs run from a fresh checkout.
+Run `python scripts/check-python-requirements-sync.py` from the repository root to check API dependency declarations. CI runs the same check during API tests and before release.

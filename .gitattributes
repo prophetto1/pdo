@@ -1,13 +1,5 @@
-# POSIX hook templates must retain LF so Git for Windows can execute them.
 .gitattributes text eol=lf
-governance/gates/hooks/git/pre-commit text eol=lf
-governance/gates/hooks/git/pre-push text eol=lf
-governance/gates/hooks/git/commit-msg text eol=lf
 
-# Owner-instruction evidence is byte-addressed by governance gates and must
-# materialize identically in Windows worktrees.
-dod/status/governance/evidence/**/owner-instruction-evidence.json text eol=lf
-dod/status/governance/evidence/**/owner-instruction-transcript.jsonl text eol=lf
 dod/plans/2026-08-15-pdo-provider-voice-final-implementation-plan.md text eol=lf
 dod/plans/2026-08-15-pdo-provider-voice-final-implementation-plan.hash.json text eol=lf
 
@@ -77,7 +69,6 @@ packages/provider-catalog/generated/**/*.json text eol=lf
 /dod/status/platform/evidence/ACT-20261202-pdo-execution-options/owner-transcript.jsonl text eol=lf
 /dod/status/platform/evidence/ACT-20261202-pdo-execution-options/source-reuse.json -text
 /dod/status/platform/evidence/ACT-20261202-pdo-execution-options/verification.json text eol=crlf
-/governance/c7-proportionate-check-control-plane.json text eol=lf
 /package.json text eol=lf
 /scripts/dev/run-agent-execution-options-tests.ps1 text eol=lf
 /scripts/dev/run-native-agent-capabilities-tests.ps1 text eol=lf
@@ -119,7 +110,6 @@ dod/status/platform/evidence/ACT-20261202-pdo-selected-chat-foundation/c4-high-i
 dod/status/platform/evidence/ACT-20261202-pdo-selected-chat-foundation/owner-instruction-context.jsonl text eol=lf
 dod/status/platform/evidence/ACT-20261202-pdo-selected-chat-foundation/owner-instruction-evidence.json text eol=lf
 dod/status/platform/evidence/ACT-20261202-pdo-selected-chat-foundation/postcheck.json text eol=lf
-governance/c7-proportionate-check-control-plane.json text eol=lf
 /package.json text eol=lf
 scripts/dev/run-selected-chat-tests.ps1 text eol=lf
 services/api/app/routes/home_start.py text eol=crlf
@@ -209,7 +199,6 @@ services/api/tests/test_runtime_selected_chat_postgres.py text eol=lf
 /dod/status/platform/evidence/ACT-20261203-pdo-ordinary-chat-frontend/owner-instruction-context.jsonl text eol=lf
 /dod/status/platform/evidence/ACT-20261203-pdo-ordinary-chat-frontend/owner-instruction-evidence.json text eol=lf
 /dod/status/platform/evidence/ACT-20261203-pdo-ordinary-chat-frontend/postcheck.json text eol=lf
-/governance/c7-proportionate-check-control-plane.json text eol=lf
 /package.json text eol=lf
 /scripts/dev/ordinary-chat-fixture-server.mjs text eol=lf
 /scripts/dev/run-ordinary-chat-fixture.ps1 text eol=lf
@@ -232,7 +221,6 @@ services/api/tests/test_runtime_selected_chat_postgres.py text eol=lf
 /dod/status/platform/evidence/ACT-20261203-pdo-visual-refinement/owner-instruction-context.jsonl text eol=lf
 /dod/status/platform/evidence/ACT-20261203-pdo-visual-refinement/owner-instruction-evidence.json text eol=lf
 /dod/status/platform/evidence/ACT-20261203-pdo-visual-refinement/postcheck.json text eol=lf
-/governance/c7-proportionate-check-control-plane.json text eol=lf
 /package.json text eol=lf
 /scripts/dev/run-visual-refinement-fixture.ps1 text eol=lf
 /scripts/tests/pdo-home-project-open-contract.test.mjs text eol=lf
@@ -248,7 +236,6 @@ services/api/tests/test_runtime_selected_chat_postgres.py text eol=lf
 /dod/status/platform/evidence/ACT-20261203-pdo-file-tool-core/owner-instruction-context.jsonl -text
 /dod/status/platform/evidence/ACT-20261203-pdo-file-tool-core/owner-instruction-evidence.json text eol=lf
 /dod/status/platform/evidence/ACT-20261203-pdo-file-tool-core/postcheck.json text eol=lf
-/governance/c7-proportionate-check-control-plane.json text eol=lf
 /package.json text eol=lf
 /scripts/dev/run-chat-primary-backend-tests.ps1 text eol=lf
 /services/api/app/runtime/tool_deadlines.py text eol=lf

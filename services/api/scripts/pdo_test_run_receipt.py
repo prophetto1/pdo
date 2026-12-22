@@ -90,7 +90,7 @@ MIGRATION_FAMILY_PATTERN = re.compile(
 )
 ROLE_PATTERN = re.compile(r"^pdo_[a-z0-9_]*test[a-z0-9_]*$")
 RUN_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$")
-MANIFEST_ROOTS = ("apps", "packages", "services", "scripts", "tests", "governance")
+MANIFEST_ROOTS = ("apps", "packages", "services", "scripts", "tests")
 MANIFEST_ROOT_FILES = ("package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", ".gitattributes")
 GENERATED_TEST_INPUTS = ("packages/provider-runtime/.test-dist/pdo-provider-runtime.mjs",)
 TERMINAL_STATES = {"never_created", "dropped_verified_absent"}

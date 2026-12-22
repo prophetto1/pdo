@@ -1,12 +1,9 @@
-// Endpoint-contracts governance: frontend raw-call boundary.
+// Frontend API call boundary.
 //
 // Product code (components/routes/hooks) must consume the contract-bound
 // helpers in apps/web/src/lib/*; raw transport usage (pdoJson,
 // pdoApiUrl, fetch('/api...')) is allowed ONLY in the API layer and the
 // frozen legacy exceptions below. New raw call sites anywhere else fail.
-//
-// Rule source: _governance/contracts/endpoint-contracts.json
-// (key: frontend boundary, plan Task 7).
 
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';

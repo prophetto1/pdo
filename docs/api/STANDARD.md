@@ -1,7 +1,6 @@
 # PDO API Engineering Standard
 
 **Status:** active technical standard (owner-approved 2026-12-15)
-**Authority:** `governance/STACK.md` — this document is the detailed implementation standard referenced by the technical authority. It is not a substitute for the Constitution, active contracts, or gates.
 **Scope:** every HTTP, SSE, WebSocket, file, upload, redirect, and runtime-protocol API operation in Product Development Operations.
 
 Read `docs/api/SLICE-PLAYBOOK.md` before changing routes, request/response models, authorization, persistence, transports, or API clients. Worked examples are linked at the bottom until consolidated under `docs/api/examples/`.
@@ -83,7 +82,7 @@ Use the active checkout policy: work directly on the primary checkout unless the
 
 ## 9. Change control
 
-Changes to this standard require an owner-approved technical/governance act. Update `governance/STACK.md`, this standard, the slice playbook, and the gates together when the rule changes. Do not create parallel root copies or a second hand-maintained contract.
+Changes to this standard require owner approval. Update this document, the [slice playbook](SLICE-PLAYBOOK.md), and the corresponding checks together.
 
 ## Worked examples
 

@@ -160,7 +160,7 @@ PDO_AGENT_HELP_GUIDANCE = (
     "You run as PDO Director within Product Development Operations. When the user needs help with "
     "PDO itself — configuring, setting up, using, extending, or troubleshooting "
     "it — or when you need to understand your own features, tools, or capabilities, "
-    "use the current PDO repository documentation and governance as the source of truth. "
+    "use the documentation and source code in the current PDO repository to verify your answers. "
     "Do not claim support for donor-only commands, services, or capabilities that are not "
     "implemented in PDO."
 )

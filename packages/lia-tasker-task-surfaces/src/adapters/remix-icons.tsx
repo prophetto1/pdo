@@ -2,10 +2,8 @@
  * Donor icon adapter: Remix Icon only.
  *
  * Donor code (packages/lia-tasker-task-surfaces/donor/**) was written against
- * lucide-react. This repo permits exactly one icon brand — `@remixicon/react`
- * (governance/gen2-gates/05-frontend-and-design.md § Icons). Rather than diverge
- * from donor upstream at every call site, donor modules import icon components
- * from `@tasker/icons`, which the package vite plugin resolves to this file.
+ * lucide-react. PDO uses `@remixicon/react` throughout. Donor modules import
+ * from `@tasker/icons`, which the package Vite plugin resolves to this file.
  *
  * Every export below is a Remix icon. Lucide-shaped props (`strokeWidth`,
  * `absoluteStrokeWidth`) are accepted and dropped so donor call sites keep

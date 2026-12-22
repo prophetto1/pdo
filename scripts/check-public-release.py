@@ -2,7 +2,7 @@ from pathlib import PurePosixPath
 import subprocess
 
 entries = subprocess.check_output(["git", "ls-files", "-z"]).decode("utf-8").split("\0")
-private_roots = {"dod", "secrets", "memory", "TODOS", ".hermes", ".hermes-tmp", ".cursor"}
+private_roots = {"dod", "governance", "gates", "secrets", "memory", "TODOS", ".hermes", ".hermes-tmp", ".cursor"}
 violations = []
 for entry in filter(None, entries):
     path = PurePosixPath(entry)
