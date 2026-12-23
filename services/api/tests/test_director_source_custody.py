@@ -14,7 +14,7 @@ MANIFEST = DIRECTOR / "SOURCE_MANIFEST.json"
 NOTICE = DIRECTOR / "NOTICE" / "LICENSE.pdo-director.txt"
 PIN = "4f675cf2fc1dede6a6f951f682c3232f41c4efb7"
 DONOR_REPOSITORY = "https://github.com/NousResearch/hermes-agent.git"
-DONOR_IDENTITY_SHA256 = "35491b836179560f3d60018c4a43d8b874a8e1fa84fbbde9f23219c84992a06c"
+DONOR_IDENTITY_SHA256 = "b956100f17c820af8db773427844920028f64c067f93d1bdfc0411b871ffec51"
 NOTICE_SHA256 = "821556e6336796450ab852d375117b48a4887e71d255794fd6318d99982a5ab6"
 AGENTS_TOML = API_ROOT / "app" / "launch" / "agents.toml"
 
@@ -39,9 +39,9 @@ def test_manifest_has_exact_closed_set_and_donor_identity() -> None:
     assert manifest["donor_commit"] == PIN
     assert manifest["license"] == "MIT"
     assert "hermes_cli/ and gateway/ donor trees not copied" in manifest["note"]
-    assert len(rows) == 331
-    assert len({row["donor_path"] for row in rows}) == 331
-    assert len({row["destination"] for row in rows}) == 331
+    assert len(rows) == 330
+    assert len({row["donor_path"] for row in rows}) == 330
+    assert len({row["destination"] for row in rows}) == 330
     assert all(re.fullmatch(r"[0-9a-f]{40}", row["donor_blob"]) for row in rows)
     donor_identity = "".join(
         f"{row['donor_path']}\0{row['donor_blob']}\0{row['disposition']}\n"
@@ -67,7 +67,7 @@ def test_package_contains_only_manifest_members_and_custody_files() -> None:
 def test_all_nonlicense_rows_retain_exact_donor_headers() -> None:
     rows = _manifest()["files"]
     source_rows = [row for row in rows if row["donor_path"] != "LICENSE"]
-    assert len(source_rows) == 330
+    assert len(source_rows) == 329
 
     for row in source_rows:
         first_lines = (DIRECTOR / row["destination"]).read_text(encoding="utf-8").splitlines()[:5]

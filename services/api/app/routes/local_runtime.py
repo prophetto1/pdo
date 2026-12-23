@@ -7,7 +7,6 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app.auth.local_runtime import require_local_runtime_session
-from app.platform_voice_config import PlatformVoiceConfigUpdate, default_config, response_from_record
 from app.visual_manifest import load_bundled_visual_manifest, validate_visual_manifest
 
 
@@ -32,13 +31,6 @@ def _visual_manifest_store(request: Request):
     return store
 
 
-def _platform_voice_config_store(request: Request):
-    store = getattr(request.app.state, "platform_voice_config_store", None)
-    if store is None:
-        raise HTTPException(status_code=503, detail="platform voice config store is not configured")
-    return store
-
-
 @router.get("/api/local-runtime/access")
 async def get_local_runtime_access(
     request: Request,
@@ -60,39 +52,6 @@ async def get_local_runtime_access(
             "email": email,
         }
     )
-
-
-@router.get("/api/local-runtime/voice/config")
-async def get_platform_operator_voice_config(
-    request: Request,
-    _session: dict = Depends(require_local_runtime_session),
-):
-    store = getattr(request.app.state, "platform_voice_config_store", None)
-    if store is None:
-        return JSONResponse(
-            response_from_record(
-                config=default_config(),
-                source="default",
-                revision_id=None,
-                updated_at=None,
-                updated_by_user_id=None,
-            )
-        )
-    return JSONResponse(store.get_effective_config())
-
-
-@router.put("/api/local-runtime/voice/config")
-async def save_platform_operator_voice_config(
-    payload: PlatformVoiceConfigUpdate,
-    request: Request,
-    session: dict = Depends(require_local_runtime_session),
-):
-    store = _platform_voice_config_store(request)
-    try:
-        saved = store.save_config(payload, updated_by_user_id=session["user_id"])
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return JSONResponse(saved)
 
 
 @router.get("/api/local-runtime/visual-manifest")

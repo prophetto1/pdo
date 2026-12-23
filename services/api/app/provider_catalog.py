@@ -29,8 +29,6 @@ from app.schemas.provider_catalog import (
     RuntimeAdapterDescriptor,
     SttAdapterDescriptor,
     TtsAdapterDescriptor,
-    VoiceRuntimeManifest,
-    VoiceServicesArtifact,
     catalog_schema_hash,
     validate_catalog_artifact_path,
 )
@@ -47,14 +45,9 @@ from app.schemas.provider_connections import (
 REPO_ROOT = Path(__file__).resolve().parents[3]
 LLM_CATALOG_PATH = REPO_ROOT / "packages/provider-catalog/generated/llm-catalog.v1.json"
 LLM_RUNTIME_PATH = REPO_ROOT / "packages/provider-runtime/dist/llm-adapter-manifest.v1.json"
-VOICE_SERVICES_PATH = REPO_ROOT / "services/api/app/catalogs/voice-services.v1.json"
-VOICE_RUNTIME_PATH = REPO_ROOT / "services/api/app/catalogs/voice-runtime-manifest.v1.json"
-
 _COMPONENT_PATHS = {
     "llm_catalog": "packages/provider-catalog/generated/llm-catalog.v1.json",
     "llm_runtime": "packages/provider-runtime/dist/llm-adapter-manifest.v1.json",
-    "voice_services": "services/api/app/catalogs/voice-services.v1.json",
-    "voice_runtime": "services/api/app/catalogs/voice-runtime-manifest.v1.json",
 }
 _DOMAIN_CONNECTION_KIND = {
     "api_key": "api",
@@ -225,17 +218,12 @@ class ProviderCatalogService:
         *,
         llm_catalog: LlmCatalogArtifact,
         llm_runtime: LlmRuntimeManifest | None = None,
-        voice_services: VoiceServicesArtifact | None = None,
-        voice_runtime: VoiceRuntimeManifest | None = None,
     ) -> None:
         self.schema_hash = llm_catalog.schema_hash
-        for artifact in (llm_runtime, voice_services, voice_runtime):
-            if artifact is not None and artifact.schema_hash != self.schema_hash:
-                raise ProviderCatalogError("provider catalog schema hashes disagree")
+        if llm_runtime is not None and llm_runtime.schema_hash != self.schema_hash:
+            raise ProviderCatalogError("provider catalog schema hashes disagree")
         self.llm_catalog = llm_catalog
         self.llm_runtime = llm_runtime
-        self.voice_services = voice_services
-        self.voice_runtime = voice_runtime
         self.providers = self._merge_providers()
         self.credential_schemas = self._merge_credential_schemas()
         self.llm_models = tuple(
@@ -244,34 +232,12 @@ class ProviderCatalogService:
                 key=lambda item: _identity_sort(f"{item.provider_id}:{item.model_id}"),
             )
         )
-        self.stt_models = tuple(
-            sorted(
-                voice_services.stt_models if voice_services else (),
-                key=lambda item: _identity_sort(
-                    f"{item.provider_id}:{item.service_id}:{item.model_id}"
-                ),
-            )
-        )
-        self.tts_services = tuple(
-            sorted(
-                voice_services.tts_services if voice_services else (),
-                key=lambda item: _identity_sort(f"{item.provider_id}:{item.service_id}"),
-            )
-        )
-        self.tts_voices = tuple(
-            sorted(
-                voice_services.tts_voices if voice_services else (),
-                key=lambda item: _identity_sort(
-                    f"{item.provider_id}:{item.service_id}:{item.voice_id}"
-                ),
-            )
-        )
+        self.stt_models = ()
+        self.tts_services = ()
+        self.tts_voices = ()
         self.adapters: tuple[RuntimeAdapterDescriptor, ...] = tuple(
             sorted(
-                (
-                    *(llm_runtime.adapters if llm_runtime else ()),
-                    *(voice_runtime.adapters if voice_runtime else ()),
-                ),
+                llm_runtime.adapters if llm_runtime else (),
                 key=lambda item: _identity_sort(item.adapter_id),
             )
         )
@@ -281,21 +247,15 @@ class ProviderCatalogService:
         self.component_revisions: Mapping[str, str | None] = {
             "llm_catalog_revision": llm_catalog.source_revision,
             "llm_runtime_revision": llm_runtime.source_revision if llm_runtime else None,
-            "speech_catalog_revision": (voice_services.source_revision if voice_services else None),
-            "speech_runtime_revision": voice_runtime.source_revision if voice_runtime else None,
         }
         preimage = [
             _component_item(_COMPONENT_PATHS["llm_catalog"], llm_catalog),
             _component_item(_COMPONENT_PATHS["llm_runtime"], llm_runtime),
-            _component_item(_COMPONENT_PATHS["voice_services"], voice_services),
-            _component_item(_COMPONENT_PATHS["voice_runtime"], voice_runtime),
         ]
         self._composition_revision = sha256(_canonical_json(preimage).encode("utf-8")).hexdigest()
         self.component_hashes: Mapping[str, str | None] = {
             "llm_catalog": _content_hash(llm_catalog),
             "llm_runtime": _content_hash(llm_runtime),
-            "voice_services": _content_hash(voice_services),
-            "voice_runtime": _content_hash(voice_runtime),
         }
         self._provider_by_id = {item.provider_id: item for item in self.providers}
         self._credential_schema_by_id = {
@@ -334,21 +294,9 @@ class ProviderCatalogService:
                     expected_hash,
                     LlmRuntimeManifest,
                 )
-                voice_services = cls._optional_artifact(
-                    VOICE_SERVICES_PATH,
-                    expected_hash,
-                    VoiceServicesArtifact,
-                )
-                voice_runtime = cls._optional_artifact(
-                    VOICE_RUNTIME_PATH,
-                    expected_hash,
-                    VoiceRuntimeManifest,
-                )
                 service = cls(
                     llm_catalog=llm_catalog,
                     llm_runtime=llm_runtime,
-                    voice_services=voice_services,
-                    voice_runtime=voice_runtime,
                 )
             except BaseException:
                 failure_attrs = {**metric_attrs, "provider.result": "failed"}
@@ -687,10 +635,7 @@ class ProviderCatalogService:
 
     def _merge_providers(self) -> tuple[ProviderDescriptor, ...]:
         merged: dict[str, ProviderDescriptor] = {}
-        source: Iterable[ProviderDescriptor] = (
-            *self.llm_catalog.providers,
-            *(self.voice_services.providers if self.voice_services else ()),
-        )
+        source: Iterable[ProviderDescriptor] = self.llm_catalog.providers
         for provider in source:
             current = merged.get(provider.provider_id)
             if current is None:
@@ -715,10 +660,7 @@ class ProviderCatalogService:
 
     def _merge_credential_schemas(self) -> tuple[CredentialSchemaDescriptor, ...]:
         merged: dict[tuple[str, int], CredentialSchemaDescriptor] = {}
-        source: Iterable[CredentialSchemaDescriptor] = (
-            *self.llm_catalog.credential_schemas,
-            *(self.voice_services.credential_schemas if self.voice_services else ()),
-        )
+        source: Iterable[CredentialSchemaDescriptor] = self.llm_catalog.credential_schemas
         for schema in source:
             identity = (schema.schema_id, schema.version)
             current = merged.get(identity)
@@ -730,9 +672,7 @@ class ProviderCatalogService:
         return tuple(merged[key] for key in sorted(merged))
 
     def _speech_component_revision(self) -> str:
-        if self.voice_services is None:
-            raise CatalogTargetNotFoundError("speech catalog is unavailable")
-        return self.voice_services.source_revision
+        raise CatalogTargetNotFoundError("speech catalog is unavailable")
 
     def _page(self, kind: str, values: list[Any], query: CatalogQuery) -> CatalogPage:
         filter_payload = {

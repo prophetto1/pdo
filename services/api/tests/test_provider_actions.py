@@ -28,7 +28,6 @@ from app.schemas.provider_connections import (
 )
 from app.settings import Settings
 from app.subscription_runtimes import SubscriptionRuntimeRegistry
-from app.voice_verification import VoiceVerificationProducer
 from provider_fakes import ProviderApiFixture
 
 
@@ -178,7 +177,7 @@ def test_api_target_verification_connects_once_and_records_exact_runtime_then_vo
             catalog=fixture.catalog,
             policies=fixture.policies,
             verifications=fixture.verification_service,
-            voice_verification=VoiceVerificationProducer(fixture.verification_service),
+            voice_verification=None,
             probe=probe,
         )
         service = ProviderConnectionActionService(action_store, runner=runner)
@@ -225,7 +224,11 @@ def test_api_target_verification_connects_once_and_records_exact_runtime_then_vo
         assert still_connected.version == connected.version
         readiness = fixture.readiness(still_connected, target)
         assert readiness.runtime_verified is True
-        assert readiness.voice_verified is True
+        assert readiness.voice_verified is False
+        retired = action_store.get(ORG, voice_action.public_id)
+        assert retired is not None
+        assert retired.status == "failed"
+        assert retired.failure_code == "provider.voice_retired"
         assert calls == [("runtime", connection.version), ("voice", connected.version)]
 
     asyncio.run(scenario())
@@ -292,7 +295,7 @@ def test_failed_api_target_verification_sets_bounded_error_and_cannot_leave_read
                 catalog=fixture.catalog,
                 policies=fixture.policies,
                 verifications=fixture.verification_service,
-                voice_verification=VoiceVerificationProducer(fixture.verification_service),
+                voice_verification=None,
                 probe=probe,
             ),
         )
@@ -356,7 +359,7 @@ def test_failed_voice_probe_preserves_connected_runtime_evidence() -> None:
                 catalog=fixture.catalog,
                 policies=fixture.policies,
                 verifications=fixture.verification_service,
-                voice_verification=VoiceVerificationProducer(fixture.verification_service),
+                voice_verification=None,
                 probe=probe,
             ),
         )
@@ -387,7 +390,7 @@ def test_failed_voice_probe_preserves_connected_runtime_evidence() -> None:
         final = action_store.get(ORG, action.public_id)
         assert final is not None
         assert final.status == "failed"
-        assert final.failure_code == "voice.attended_media_probe_required"
+        assert final.failure_code == "provider.voice_retired"
 
     asyncio.run(scenario())
 
@@ -424,7 +427,7 @@ def test_runtime_cleanup_failure_returns_before_connection_or_readiness_mutation
                 catalog=fixture.catalog,
                 policies=fixture.policies,
                 verifications=fixture.verification_service,
-                voice_verification=VoiceVerificationProducer(fixture.verification_service),
+                voice_verification=None,
                 probe=probe,
             ),
         )
@@ -499,7 +502,7 @@ def test_malformed_probe_result_fails_closed_without_demoting_connected_health(
                 catalog=fixture.catalog,
                 policies=fixture.policies,
                 verifications=fixture.verification_service,
-                voice_verification=VoiceVerificationProducer(fixture.verification_service),
+                voice_verification=None,
                 probe=probe,
             ),
         )
@@ -570,7 +573,7 @@ def test_owned_subscription_login_and_logout_update_connection_status_once() -> 
                 catalog=fixture.catalog,
                 policies=fixture.policies,
                 verifications=fixture.verification_service,
-                voice_verification=VoiceVerificationProducer(fixture.verification_service),
+                voice_verification=None,
                 probe=probe,
                 subscription_runner=subscription_runner,
             ),

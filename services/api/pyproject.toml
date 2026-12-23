@@ -18,7 +18,6 @@ dependencies = [
   "opentelemetry-instrumentation-fastapi>=0.63b1",
   "opentelemetry-instrumentation-sqlalchemy>=0.63b1",
   "opentelemetry-sdk>=1.42.1",
-  "pipecat-ai[soniox,webrtc]==1.7.0",
   "psycopg2-binary>=2.9",
   "protobuf==6.33.6",
   "pydantic>=2.7",

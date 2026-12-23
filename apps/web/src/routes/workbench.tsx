@@ -67,19 +67,6 @@ import {
   PromptInputTextarea,
   usePromptInputAttachments,
 } from '@/components/ai-elements/prompt-input'
-import { SpeechInput } from '@/components/ai-elements/speech-input'
-import type { SpeechInputState } from '@/components/ai-elements/speech-input'
-import {
-  MicSelector,
-  MicSelectorContent,
-  MicSelectorEmpty,
-  MicSelectorInput,
-  MicSelectorItem,
-  MicSelectorLabel,
-  MicSelectorList,
-  MicSelectorTrigger,
-  MicSelectorValue,
-} from '@/components/ai-elements/mic-selector'
 import {
   Tool,
   ToolContent,
@@ -183,7 +170,6 @@ import { SessionScopeProvider, useSessionScope } from '@/contexts/session-scope'
 import { ProjectInitializationGate } from '@/components/projects/ProjectInitializationGate'
 import { AgentJoinMenu, canManageAgentsInChat } from '@/components/workbench/AgentJoinMenu'
 import { RoomAgentAvatarStrip } from '@/components/workbench/RoomAgentAvatarStrip'
-import { LiveVoiceController } from '@/components/workbench/voice/LiveVoiceController'
 import { SessionChatTitle } from '@/components/workbench/SessionChatTitle'
 import { ChatHistoryPanel } from '@/components/workbench/ChatHistoryPanel'
 import { GroupThreadsDivider } from '@/components/workbench/GroupThreadsDivider'
@@ -259,7 +245,6 @@ import { useMonacoTheme } from '@/hooks/use-monaco-theme'
 import { cn } from '@/lib/cn'
 import { fontSlotCatalog, typographyStyle } from '@/lib/design-system'
 import { ensureFontFacePackagesLoaded } from '@/lib/font-face-loader'
-import { getVoiceStatus, transcribeVoiceSample } from '@/lib/voice-api'
 import { notify } from '@/lib/notify'
 import { Button } from '@/components/ui/button'
 import {
@@ -938,21 +923,6 @@ function PhosphorArrowUpIcon({ className }: { className?: string }) {
   )
 }
 
-function PhosphorMicrophoneIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      fill="currentColor"
-      height="16"
-      viewBox="0 0 256 256"
-      width="16"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path d="M128,180a52.06,52.06,0,0,0,52-52V64A52,52,0,0,0,76,64v64A52.06,52.06,0,0,0,128,180ZM100,64a28,28,0,0,1,56,0v64a28,28,0,0,1-56,0Zm40,155.22V240a12,12,0,0,1-24,0V219.22A92.14,92.14,0,0,1,36,128a12,12,0,0,1,24,0,68,68,0,0,0,136,0,12,12,0,0,1,24,0A92.14,92.14,0,0,1,140,219.22Z" />
-    </svg>
-  )
-}
 
 function WorkbenchRepositoryTree({ selectedPath }: { selectedPath: string }) {
   return (
@@ -2189,18 +2159,6 @@ function WorkbenchChatMessage({ index, message, linkRendering, onReply, groupCha
   )
 }
 
-function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onerror = () => reject(new Error('Could not read audio sample.'))
-    reader.onloadend = () => {
-      const value = String(reader.result ?? '')
-      resolve(value.includes(',') ? value.split(',')[1] : value)
-    }
-    reader.readAsDataURL(blob)
-  })
-}
-
 function routeWithSearchParams(route: string, params: URLSearchParams) {
   const query = params.toString()
   return query ? `${route}?${query}` : route
@@ -3412,30 +3370,6 @@ function WorkbenchShell({
       }
     }
   }, [roomConnections])
-  const [selectedMicId, setSelectedMicId] = useState<string | undefined>()
-  const [voiceInputState, setVoiceInputState] = useState<SpeechInputState>({
-    mode: 'none',
-    phase: 'idle',
-  })
-  const [voiceError, setVoiceError] = useState<string | null>(null)
-  const [voiceModeOpen, setVoiceModeOpen] = useState(false)
-  const isVoiceInputBusy = voiceInputState.phase === 'recording' || voiceInputState.phase === 'processing'
-  const showVoicePanel = voiceModeOpen || isVoiceInputBusy || Boolean(voiceError)
-  const voiceStatusQuery = useQuery({
-    queryKey: QUERY_KEYS.workbench.voiceStatus('pdo.chat'),
-    queryFn: () => getVoiceStatus('pdo.chat'),
-    staleTime: 30_000,
-  })
-  const voiceStatus = voiceStatusQuery.data
-  const voiceStatusError = voiceStatusQuery.error instanceof Error
-    ? voiceStatusQuery.error.message
-    : voiceStatusQuery.error
-      ? 'Voice status is unavailable.'
-      : null
-  const sttStatus = voiceStatus?.capabilities.stt
-  const sttUnavailableReason = voiceStatusError ?? sttStatus?.reason ?? null
-  const isSttAvailable = Boolean(sttStatus?.available)
-  const voiceInputDisabled = voiceStatusQuery.isLoading || !isSttAvailable
   const [useWebSearch, setUseWebSearch] = useState(false)
   useEffect(() => {
     setPlanChatHash(null)
@@ -3844,55 +3778,6 @@ function WorkbenchShell({
     }
     setComposerText(next)
   }, [composerText, setComposerText])
-
-  const handleTranscriptionChange = useCallback((transcript: string) => {
-    const trimmed = transcript.trim()
-    if (!trimmed) {
-      return
-    }
-    setVoiceError(null)
-    const current = composerTextareaRef.current?.value ?? composerText
-    const next = current ? `${current.trimEnd()} ${trimmed}` : trimmed
-    if (composerTextareaRef.current) {
-      composerTextareaRef.current.value = next
-    }
-    setComposerText(next)
-  }, [composerText, setComposerText])
-
-  const transcribeAudioBlob = useCallback(async (audioBlob: Blob): Promise<string> => {
-    if (!isSttAvailable) {
-      setVoiceError(sttUnavailableReason ?? 'Voice transcription is disabled.')
-      return ''
-    }
-    setVoiceError(null)
-    try {
-      const response = await transcribeVoiceSample({
-        audio_base64: await blobToBase64(audioBlob),
-        mime_type: audioBlob.type || 'audio/webm',
-        session_hash: scope.sessionHash,
-        organization_public_id: scope.organizationPublicId,
-        project_public_id: scope.projectPublicId,
-      })
-      const transcript = response.transcript.trim()
-      if (!transcript) {
-        const recorded = audioBlob.size ? ` Recorded ${formatAudioSize(audioBlob.size)}.` : ''
-        setVoiceError(`No transcript came back.${recorded} Try speaking closer to the mic or check voice policy.`)
-        return ''
-      }
-      handleTranscriptionChange(transcript)
-      return ''
-    } catch (exc) {
-      setVoiceError(exc instanceof Error ? exc.message : 'Voice transcription failed.')
-      return ''
-    }
-  }, [
-    handleTranscriptionChange,
-    isSttAvailable,
-    scope.organizationPublicId,
-    scope.projectPublicId,
-    scope.sessionHash,
-    sttUnavailableReason,
-  ])
 
   const toggleWebSearch = useCallback(() => {
     setUseWebSearch((current) => !current)
@@ -4381,63 +4266,6 @@ function WorkbenchShell({
                               </Button>
                             </div>
                           ) : null}
-                          {showVoicePanel ? (
-                            <div className="grid min-w-0 gap-2 rounded-xl bg-muted/45 p-2 text-muted-foreground shadow-[0_1px_3px_rgba(0,0,0,0.10)]">
-                              <div className="flex min-w-0 items-center justify-between gap-2">
-                                <div className="flex min-w-0 items-center gap-2">
-                                  <span className="px-1 text-xs font-medium text-foreground">Live voice</span>
-                                  <MicSelector onValueChange={setSelectedMicId} value={selectedMicId}>
-                                    <MicSelectorTrigger
-                                      aria-label="Select microphone"
-                                      className="h-8 max-w-48 px-2 text-xs"
-                                      size="xs"
-                                      type="button"
-                                      variant="outline"
-                                    >
-                                      <MicSelectorValue className="truncate" />
-                                    </MicSelectorTrigger>
-                                    <MicSelectorContent>
-                                      <MicSelectorInput />
-                                      <MicSelectorList>
-                                        {(devices) => (
-                                          <>
-                                            <MicSelectorEmpty />
-                                            {devices.map((device) => (
-                                              <MicSelectorItem key={device.deviceId} value={device.deviceId}>
-                                                <MicSelectorLabel device={device} />
-                                              </MicSelectorItem>
-                                            ))}
-                                          </>
-                                        )}
-                                      </MicSelectorList>
-                                    </MicSelectorContent>
-                                  </MicSelector>
-                                </div>
-                                <Button
-                                  aria-label="Close voice controls"
-                                  disabled={isVoiceInputBusy}
-                                  onClick={() => {
-                                    setVoiceModeOpen(false)
-                                    setVoiceError(null)
-                                  }}
-                                  size="icon-sm"
-                                  type="button"
-                                  variant="ghost"
-                                >
-                                  <PhosphorXIcon size={14} />
-                                </Button>
-                              </div>
-                              <LiveVoiceController
-                                audioDeviceId={selectedMicId}
-                                lastAcknowledgedRoomCursor={String(
-                                  chatMessages.at(-1)?.id ?? activeChatHash ?? 'room-initial'
-                                )}
-                                organizationPublicId={scope.organizationPublicId}
-                                projectPublicId={scope.projectPublicId}
-                                sessionHash={scope.sessionHash}
-                              />
-                            </div>
-                          ) : null}
                           {replyTarget && (
                             <div aria-label="Reply target" role="group"
                               className="flex min-w-0 items-center gap-1.5 rounded-md border border-border px-2 py-0.5 text-xs">
@@ -4511,19 +4339,6 @@ function WorkbenchShell({
                                     <PhosphorGlobeIcon size={18} />
                                     Web search
                                   </DropdownMenuCheckboxItem>
-                                  <DropdownMenuCheckboxItem
-                                    checked={voiceModeOpen}
-                                    onCheckedChange={(checked) => {
-                                      const nextOpen = Boolean(checked)
-                                      setVoiceModeOpen(nextOpen)
-                                      if (!nextOpen && !isVoiceInputBusy) {
-                                        setVoiceError(null)
-                                      }
-                                    }}
-                                  >
-                                    <PhosphorMicrophoneIcon className="size-4" />
-                                    Voice options
-                                  </DropdownMenuCheckboxItem>
                                 </PromptInputActionMenuContent>
                               </PromptInputActionMenu>
                               <ScheduleMessageButton
@@ -4537,22 +4352,6 @@ function WorkbenchShell({
                               />
                             </PromptInputInlineStart>
                             <PromptInputInlineEnd>
-                              <SpeechInput
-                                aria-label="Dictate message"
-                                audioDeviceId={selectedMicId}
-                                className="size-7 shrink-0 rounded-none bg-transparent text-muted-foreground shadow-none hover:bg-transparent hover:text-foreground active:scale-95"
-                                disabled={voiceInputDisabled}
-                                onAudioRecorded={transcribeAudioBlob}
-                                onError={(error) => {
-                                  setVoiceModeOpen(true)
-                                  setVoiceError(error.message || 'Microphone unavailable.')
-                                }}
-                                onStateChange={setVoiceInputState}
-                                onTranscriptionChange={handleTranscriptionChange}
-                                preferMediaRecorder
-                                size="icon-sm"
-                                variant="ghost"
-                              />
                               <ComposerSendControls text={composerText} available={!readOnlyChat && ordinarySubmitAvailable(activeRoomConnection?.submissionCapability ?? null)} oneShotReady={!readOnlyChat && roomLive && Boolean(account?.user.id)} />
                             </PromptInputInlineEnd>
                           </PromptInput>
@@ -4678,13 +4477,6 @@ function WorkbenchShell({
       />
     </TooltipProvider>
   )
-}
-
-function formatAudioSize(bytes: number) {
-  if (bytes < 1024) {
-    return `${bytes} B`
-  }
-  return `${Math.round(bytes / 1024)} KB`
 }
 
 function StandaloneSessionDock({ feature }: { feature: DockFeatureSlug }) {

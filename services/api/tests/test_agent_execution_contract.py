@@ -134,18 +134,6 @@ def _ordinary_context(organization_id: str = ORG) -> AgentExecutionContext:
     )
 
 
-def _voice_context(expected_version: int = 7) -> AgentExecutionContext:
-    return AgentExecutionContext(
-        organization_id=ORG,
-        user_id=USER,
-        project_id=PROJECT,
-        mode="voice",
-        execution_service_role_id="voice.response",
-        voice_profile_public_id="vp_fixture",
-        expected_service_role_assignment_version=expected_version,
-    )
-
-
 def _facade(*, context_authorized=True, cancellation_authorized=True):
     resolver = RecordingResolver()
     execution = RecordingExecution()
@@ -203,62 +191,14 @@ def test_facade_resolves_internal_plan_and_exposes_only_safe_room_events() -> No
     assert "credential" not in repr(records[0]).casefold()
 
 
-def test_voice_handoff_fixture_exposes_speech_binding_and_only_safe_agent_events() -> None:
-    from tests.provider_fakes import voice_provider_handoff_fixture
-
-    handoff = voice_provider_handoff_fixture()
-    assert handoff.speech_binding.target.capability == "stt"
-    assert "credential_authorization=redacted" in repr(handoff.speech_binding)
-
-    async def scenario():
-        return [
-            event
-            async for event in handoff.agent_facade.stream_turn(
-                handoff.execution_context,
-                handoff.agent_public_id,
-                handoff.session_public_id,
-                AgentTurnRequest(text="Hello PDO", idempotency_key="voice-handoff-turn-1"),
-            )
-        ]
-
-    events = asyncio.run(scenario())
-    assert [event.type for event in events] == [
-        "agent.turn.started",
-        "agent.message.delta",
-        "agent.message.delta",
-        "agent.usage",
-        "agent.turn.completed",
-    ]
-    for event in events:
-        assert_room_event_is_public(event)
-    assert handoff.invocation_records[0].service_role_id == "voice.response"
-
-
-def test_voice_context_uses_only_fixed_voice_response_role_and_revision() -> None:
-    facade, resolver, execution, records = _facade()
-
-    async def scenario():
-        return [
-            event
-            async for event in facade.stream_turn(
-                _voice_context(),
-                AGENT,
-                SESSION,
-                AgentTurnRequest(text="Answer quickly", idempotency_key="voice-turn-1"),
-            )
-        ]
-
-    events = asyncio.run(scenario())
-    assert events[-1].type == "agent.turn.completed"
-    assert not resolver.llm_calls
-    assert len(resolver.role_calls) == 1
-    context, role_id = resolver.role_calls[0]
-    assert role_id == "voice.response"
-    assert context.expected_service_role_assignment_version == 7
-    assert execution.turns[0].max_output_tokens == 512
-    assert records[0].service_role_id == "voice.response"
-    assert records[0].service_role_assignment_version == 7
-    assert records[0].voice_profile_public_id == "vp_fixture"
+def test_retired_voice_execution_context_is_rejected() -> None:
+    with pytest.raises(ValueError):
+        AgentExecutionContext(
+            organization_id=ORG,
+            user_id=USER,
+            project_id=PROJECT,
+            mode="voice",  # type: ignore[arg-type]
+        )
 
 
 def test_scope_mismatch_is_not_found_and_never_reaches_resolver() -> None:
@@ -368,14 +308,13 @@ def test_conversational_provider_harness_rejects_unexpected_tool_calls() -> None
     ]
 
 
-def test_browser_cannot_construct_a_voice_context_with_another_role() -> None:
+def test_ordinary_execution_cannot_carry_service_role_authority() -> None:
     with pytest.raises(ValueError):
         AgentExecutionContext(
             organization_id=ORG,
             user_id=USER,
             project_id=PROJECT,
-            mode="voice",
-            execution_service_role_id="voice.synthesis",
-            voice_profile_public_id="vp_fixture",
+            mode="ordinary",
+            execution_service_role_id="voice.response",
             expected_service_role_assignment_version=1,
         )

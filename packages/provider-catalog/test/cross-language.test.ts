@@ -47,8 +47,6 @@ test("TypeScript and Python accept the same four valid artifacts", () => {
   const names = [
     "llm-catalog.v1.json",
     "llm-runtime.v1.json",
-    "voice-services.v1.json",
-    "voice-runtime.v1.json",
   ]
   const values = names.map(fixture)
   const pythonResults = pythonAccepts(values, schemaHash)
@@ -67,27 +65,14 @@ test("TypeScript and Python reject the same unknown-field, duplicate-id, and has
   ;(unknown.adapters as Array<Record<string, unknown>>)[0]!.package = "unreviewed-package"
   cases.push(unknown)
 
-  const duplicate = fixture("voice-services.v1.json")
-  const services = duplicate.tts_services as Array<Record<string, unknown>>
-  services.push(structuredClone(services[0]!))
+  const duplicate = fixture("llm-catalog.v1.json")
+  const models = duplicate.llm_models as Array<Record<string, unknown>>
+  models.push(structuredClone(models[0]!))
   cases.push(duplicate)
 
   const hashMismatch = fixture("llm-catalog.v1.json")
   hashMismatch.schema_hash = "a".repeat(64)
   cases.push(hashMismatch)
-
-  const unknownSpeechProvider = fixture("voice-services.v1.json")
-  ;(unknownSpeechProvider.stt_models as Array<Record<string, unknown>>)[0]!.provider_id = "not-cataloged"
-  cases.push(unknownSpeechProvider)
-
-  const unknownVoiceService = fixture("voice-services.v1.json")
-  ;(unknownVoiceService.tts_voices as Array<Record<string, unknown>>)[0]!.service_id = "not-cataloged"
-  cases.push(unknownVoiceService)
-
-  const duplicateLanguages = fixture("voice-services.v1.json")
-  const languages = (duplicateLanguages.stt_models as Array<Record<string, unknown>>)[0]!.languages as string[]
-  languages.push(languages[0]!)
-  cases.push(duplicateLanguages)
 
   const unsafeDocumentationUrl = fixture("llm-catalog.v1.json")
   ;(unsafeDocumentationUrl.providers as Array<Record<string, unknown>>)[0]!.documentation_url = "javascript:alert(1)"
@@ -105,16 +90,6 @@ test("TypeScript and Python reject the same unknown-field, duplicate-id, and has
   const explicitNullOptionalField = fixture("llm-catalog.v1.json")
   ;(explicitNullOptionalField.providers as Array<Record<string, unknown>>)[0]!.documentation_url = null
   cases.push(explicitNullOptionalField)
-
-  const authKindOutsideProvider = fixture("voice-services.v1.json")
-  ;(authKindOutsideProvider.providers as Array<Record<string, unknown>>)[0]!.connection_kinds = ["gateway"]
-  cases.push(authKindOutsideProvider)
-
-  const undeclaredVoiceDescriptor = fixture("voice-services.v1.json")
-  const undeclaredVoiceIds = (undeclaredVoiceDescriptor.tts_services as Array<Record<string, unknown>>)[0]!
-    .voice_ids as string[]
-  undeclaredVoiceIds.push("soniox.missing")
-  cases.push(undeclaredVoiceDescriptor)
 
   const emptyRuntimeManifest = fixture("llm-runtime.v1.json")
   emptyRuntimeManifest.adapters = []
@@ -140,27 +115,6 @@ test("TypeScript and Python reject the same unknown-field, duplicate-id, and has
     provenance: {source: "pdo-test", revision: "test-fixture"},
   })
   cases.push(orphanedCredentialSchema)
-
-  const booleanWithNumericBounds = fixture("voice-services.v1.json")
-  const booleanSetting = (booleanWithNumericBounds.stt_models as Array<Record<string, unknown>>)[0]!
-    .typed_settings as Array<Record<string, unknown>>
-  booleanSetting[0]!.kind = "boolean"
-  booleanSetting[0]!.default_value = false
-  booleanSetting[0]!.minimum = 0
-  delete booleanSetting[0]!.allowed_values
-  cases.push(booleanWithNumericBounds)
-
-  const numberWithAllowedValues = fixture("voice-services.v1.json")
-  const numberSetting = (numberWithAllowedValues.tts_services as Array<Record<string, unknown>>)[0]!
-    .typed_settings as Array<Record<string, unknown>>
-  numberSetting[0]!.allowed_values = ["slow", "fast"]
-  cases.push(numberWithAllowedValues)
-
-  const invalidEnumDefault = fixture("voice-services.v1.json")
-  const enumSetting = (invalidEnumDefault.stt_models as Array<Record<string, unknown>>)[0]!
-    .typed_settings as Array<Record<string, unknown>>
-  enumSetting[0]!.default_value = "fr"
-  cases.push(invalidEnumDefault)
 
   const pythonResults = pythonAccepts(cases, schemaHash)
   for (const [index, value] of cases.entries()) {

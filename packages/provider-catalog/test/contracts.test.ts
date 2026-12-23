@@ -12,8 +12,6 @@ import {
   catalogSchemaHash,
   parseLlmCatalog,
   parseLlmRuntimeManifest,
-  parseVoiceRuntimeManifest,
-  parseVoiceServices,
 } from "../src/index.js"
 
 const packageRoot = path.resolve(fileURLToPath(new URL("../../", import.meta.url)))
@@ -28,8 +26,6 @@ test("all four versioned fixture artifacts validate against the committed schema
   const artifacts = [
     ["llm-catalog.v1.json", parseLlmCatalog],
     ["llm-runtime.v1.json", parseLlmRuntimeManifest],
-    ["voice-services.v1.json", parseVoiceServices],
-    ["voice-runtime.v1.json", parseVoiceRuntimeManifest],
   ] as const
 
   for (const [name, parse] of artifacts) {
@@ -55,13 +51,11 @@ test("the committed JSON Schema is deterministic and independently validates art
   for (const name of [
     "llm-catalog.v1.json",
     "llm-runtime.v1.json",
-    "voice-services.v1.json",
-    "voice-runtime.v1.json",
   ]) {
     assert.equal(validate(fixture(name)), true, `${name}: ${JSON.stringify(validate.errors)}`)
   }
 
-  const invalid = fixture("voice-runtime.v1.json")
+  const invalid = fixture("llm-runtime.v1.json")
   ;(invalid.adapters as Array<Record<string, unknown>>)[0]!.endpoint = "https://example.invalid"
   assert.equal(validate(invalid), false)
 })
@@ -111,12 +105,12 @@ test("upstream model identifiers may retain slash-delimited provider identity", 
 })
 
 test("unknown fields and forbidden runtime authority fields fail closed", () => {
-  const value = fixture("voice-runtime.v1.json")
+  const value = fixture("llm-runtime.v1.json")
   const schemaHash = catalogSchemaHash(packageRoot)
   const adapter = (value.adapters as Array<Record<string, unknown>>)[0]!
   adapter.endpoint = "https://example.invalid"
   adapter.executable = "python"
-  assert.throws(() => parseVoiceRuntimeManifest(value, schemaHash), /forbidden|unrecognized/i)
+  assert.throws(() => parseLlmRuntimeManifest(value, schemaHash), /forbidden|unrecognized/i)
 })
 
 test("duplicate stable identities are rejected", () => {

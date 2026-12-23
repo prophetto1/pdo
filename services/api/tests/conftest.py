@@ -220,11 +220,6 @@ def mint_test_session(app_module) -> str:
     app_module.app.state.visual_manifest_store = SqlAlchemyVisualManifestStore(
         require_test_database_url(),
     )
-    from app.stores.platform_voice_config_db import SqlAlchemyPlatformVoiceConfigStore
-
-    app_module.app.state.platform_voice_config_store = SqlAlchemyPlatformVoiceConfigStore(
-        require_test_database_url(),
-    )
     client = TestClient(app_module.app)  # no context manager: do not run app lifespan here
     try:
         response = client.post("/auth/local-session", json={})

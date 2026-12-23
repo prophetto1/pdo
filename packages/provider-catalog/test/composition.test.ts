@@ -15,20 +15,20 @@ function fourArtifacts() {
   return {
     llmCatalog: load("llm-catalog.v1.json"),
     llmRuntime: load("llm-runtime.v1.json"),
-    voiceServices: load("voice-services.v1.json"),
-    voiceRuntime: load("voice-runtime.v1.json"),
+    voiceServices: null,
+    voiceRuntime: null,
   }
 }
 
 test("composition accepts exactly the four named artifact positions", () => {
   const schemaHash = catalogSchemaHash(packageRoot)
   const result = composeProviderCatalog(fourArtifacts(), schemaHash)
-  assert.equal(result.providers.length, 2)
+  assert.equal(result.providers.length, 1)
   assert.equal(result.llm_models.length, 2)
-  assert.equal(result.stt_models.length, 1)
-  assert.equal(result.tts_services.length, 1)
-  assert.equal(result.tts_voices.length, 1)
-  assert.equal(result.adapters.length, 4)
+  assert.equal(result.stt_models.length, 0)
+  assert.equal(result.tts_services.length, 0)
+  assert.equal(result.tts_voices.length, 0)
+  assert.equal(result.adapters.length, 2)
   assert.deepEqual(
     result.adapters
       .filter((adapter) => adapter.capability === "llm" && adapter.model_ids.includes("gpt-5.4"))
@@ -70,16 +70,11 @@ test("composition revision is deterministic and content-bound", () => {
 test("provider identity conflicts and descriptor-to-adapter mismatches fail", () => {
   const schemaHash = catalogSchemaHash(packageRoot)
   const identityConflict = fourArtifacts()
-  ;(identityConflict.voiceServices.providers as Array<Record<string, unknown>>).push({
+  ;(identityConflict.llmCatalog.providers as Array<Record<string, unknown>>).push({
     ...(identityConflict.llmCatalog.providers as Array<Record<string, unknown>>)[0],
     display_name: "Different OpenAI",
   })
-  ;(identityConflict.voiceServices.credential_schemas as Array<Record<string, unknown>>).push(
-    structuredClone(
-      (identityConflict.llmCatalog.credential_schemas as Array<Record<string, unknown>>)[0]!,
-    ),
-  )
-  assert.throws(() => composeProviderCatalog(identityConflict, schemaHash), /provider identity conflict/i)
+  assert.throws(() => composeProviderCatalog(identityConflict, schemaHash), /duplicate|provider identity conflict/i)
 
   const missingModel = fourArtifacts()
   ;(missingModel.llmRuntime.adapters as Array<Record<string, unknown>>)[0]!.model_ids = ["not-cataloged"]
@@ -91,14 +86,14 @@ test("adapter references remain provider-scoped and adapter ids are globally uni
 
   const crossProviderModel = fourArtifacts()
   ;(crossProviderModel.llmRuntime.adapters as Array<Record<string, unknown>>)[0]!.provider_ids = ["soniox"]
-  assert.throws(() => composeProviderCatalog(crossProviderModel, schemaHash), /provider-scoped|compatible/i)
+  assert.throws(() => composeProviderCatalog(crossProviderModel, schemaHash), /provider-scoped|compatible|not cataloged/i)
 
   const ambiguousCrossProduct = fourArtifacts()
   const ambiguousAdapter = (ambiguousCrossProduct.llmRuntime.adapters as Array<Record<string, unknown>>)[0]!
   ambiguousAdapter.provider_ids = ["openai", "soniox"]
   ambiguousAdapter.connection_kinds = ["api_key"]
   ambiguousAdapter.auth_method_ids = ["openai.api-key", "soniox.api-key"]
-  assert.throws(() => composeProviderCatalog(ambiguousCrossProduct, schemaHash), /soniox\/gpt-5/i)
+  assert.throws(() => composeProviderCatalog(ambiguousCrossProduct, schemaHash), /soniox\/gpt-5|not cataloged/i)
 
   const incompatibleConnectionKind = fourArtifacts()
   ;(incompatibleConnectionKind.llmRuntime.adapters as Array<Record<string, unknown>>)[0]!.connection_kinds = ["gateway"]
@@ -118,7 +113,7 @@ test("adapter references remain provider-scoped and adapter ids are globally uni
   assert.throws(() => composeProviderCatalog(mixedProfileAuthority, schemaHash), /mix|authority/i)
 
   const duplicateAdapter = fourArtifacts()
-  const llmAdapterId = (duplicateAdapter.llmRuntime.adapters as Array<Record<string, unknown>>)[0]!.adapter_id
-  ;(duplicateAdapter.voiceRuntime.adapters as Array<Record<string, unknown>>)[0]!.adapter_id = llmAdapterId
+  const adapters = duplicateAdapter.llmRuntime.adapters as Array<Record<string, unknown>>
+  adapters.push(structuredClone(adapters[0]!))
   assert.throws(() => composeProviderCatalog(duplicateAdapter, schemaHash), /duplicate adapter id/i)
 })

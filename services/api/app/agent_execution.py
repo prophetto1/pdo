@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 import json
 import re
 import secrets
-from typing import Literal, Mapping, Protocol, TypeAlias
+from typing import Literal, Protocol, TypeAlias
 
 from app.provider_execution import (
     ProviderEventValidator,
@@ -60,32 +60,22 @@ class AgentExecutionContext:
     organization_id: str
     user_id: str
     project_id: str
-    mode: Literal["ordinary", "voice"]
+    mode: Literal["ordinary"]
     execution_service_role_id: str | None = None
-    voice_profile_public_id: str | None = None
     expected_service_role_assignment_version: int | None = None
 
     def __post_init__(self) -> None:
         for value in (self.organization_id, self.user_id, self.project_id):
             if not value or len(value) > 255:
                 raise ValueError("agent execution context is invalid")
-        if self.mode == "voice":
-            if (
-                self.execution_service_role_id != "voice.response"
-                or not self.voice_profile_public_id
-                or self.expected_service_role_assignment_version is None
-                or self.expected_service_role_assignment_version < 1
-            ):
-                raise ValueError("voice execution context is incomplete")
-        elif any(
+        if self.mode != "ordinary" or any(
             value is not None
             for value in (
                 self.execution_service_role_id,
-                self.voice_profile_public_id,
                 self.expected_service_role_assignment_version,
             )
         ):
-            raise ValueError("ordinary execution cannot carry voice authority")
+            raise ValueError("ordinary execution cannot carry service-role authority")
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,11 +113,10 @@ class AgentInvocationRecord:
     agent_public_id: str
     session_public_id: str
     user_id: str
-    mode: Literal["ordinary", "voice"]
+    mode: Literal["ordinary"]
     harness_id: str
     service_role_id: str | None
     service_role_assignment_version: int | None
-    voice_profile_public_id: str | None
     connection_public_id: str
     connection_version: int
     target_fingerprint: str
@@ -286,47 +275,25 @@ class PdoAgentExecutionFacade:
 
         history = tuple(self._load_authorized_history(authorized))
         messages = (*history, ProviderMessage(role="user", content=turn.text))
-        if context.mode == "voice":
-            resolver_context = ResolverContext(
-                organization_id=context.organization_id,
-                user_id=context.user_id,
-                project_id=context.project_id,
-                agent_public_id=agent_public_id,
-                session_public_id=session_public_id,
-                purpose="voice.execute",
-                harness_id=authorized.harness_id,
-                expected_service_role_assignment_version=(
-                    context.expected_service_role_assignment_version
-                ),
-            )
-            role_id = context.execution_service_role_id
-            assert role_id == "voice.response"
-            role_binding = self._resolver.resolve_service_role(resolver_context, role_id)
-            plan = role_binding.llm_plan
-            if plan is None:
-                raise AgentExecutionError("agent.voice_role_is_not_llm")
-            assignment_version = role_binding.assignment_version
-            max_output_tokens = self._voice_max_output_tokens(role_binding.behavior_settings)
-        else:
-            resolver_context = ResolverContext(
-                organization_id=context.organization_id,
-                user_id=context.user_id,
-                project_id=context.project_id,
-                agent_public_id=agent_public_id,
-                session_public_id=session_public_id,
-                purpose="agent.invoke",
-                harness_id=authorized.harness_id,
-            )
-            plan = self._resolver.resolve_llm(
-                resolver_context,
-                LlmResolutionRequest(
-                    target=authorized.target,
-                    connection_public_id=authorized.connection_public_id,
-                ),
-            )
-            role_id = None
-            assignment_version = None
-            max_output_tokens = 1024
+        resolver_context = ResolverContext(
+            organization_id=context.organization_id,
+            user_id=context.user_id,
+            project_id=context.project_id,
+            agent_public_id=agent_public_id,
+            session_public_id=session_public_id,
+            purpose="agent.invoke",
+            harness_id=authorized.harness_id,
+        )
+        plan = self._resolver.resolve_llm(
+            resolver_context,
+            LlmResolutionRequest(
+                target=authorized.target,
+                connection_public_id=authorized.connection_public_id,
+            ),
+        )
+        role_id = None
+        assignment_version = None
+        max_output_tokens = 1024
 
         invocation_public_id = f"pi_{secrets.token_hex(16)}"
         self._record_invocation(
@@ -417,13 +384,6 @@ class PdoAgentExecutionFacade:
             raise AgentExecutionError("agent.execution_scope_not_found")
 
     @staticmethod
-    def _voice_max_output_tokens(settings: Mapping[str, object]) -> int:
-        value = settings.get("max_output_tokens", 512)
-        if type(value) is not int or not 64 <= value <= 2048:
-            raise AgentExecutionError("agent.voice_role_settings_invalid")
-        return value
-
-    @staticmethod
     def _invocation_record(
         *,
         invocation_public_id: str,
@@ -445,7 +405,6 @@ class PdoAgentExecutionFacade:
             harness_id=authorized.harness_id,
             service_role_id=role_id,
             service_role_assignment_version=assignment_version,
-            voice_profile_public_id=context.voice_profile_public_id,
             connection_public_id=plan.connection_public_id,
             connection_version=plan.connection_version,
             target_fingerprint=plan.target_fingerprint,

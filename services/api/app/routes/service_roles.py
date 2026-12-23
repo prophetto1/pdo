@@ -146,14 +146,11 @@ def _resolution_projection(
             "reason_codes": ["provider.resolver_unavailable"],
         }
     if definition.capability == "llm":
-        purpose = "voice.session"
+        purpose = "agent.invoke"
         harness_id = "provider-chat"
-    elif definition.capability == "stt":
-        purpose = "speech.construct"
-        harness_id = "pipecat-stt"
     else:
-        purpose = "speech.construct"
-        harness_id = "pipecat-tts"
+        purpose = "agent.create"
+        harness_id = "provider-chat"
     try:
         binding = resolver.resolve_service_role(
             ResolverContext(

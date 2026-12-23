@@ -35,21 +35,6 @@ export const QUERY_KEYS = {
     serviceRoles: (organizationPublicId: string | null | undefined) =>
       ['organization-ai', organizationPublicId ?? null, 'service-roles'] as const,
   },
-  organizationVoice: {
-    profiles: (organizationPublicId: string | null | undefined) =>
-      ['organization-voice', organizationPublicId ?? null, 'profiles'] as const,
-    catalog: (
-      organizationPublicId: string | null | undefined,
-      capability: 'stt' | 'tts',
-      filters: Readonly<Record<string, unknown>> = {},
-    ) => [
-      'organization-voice',
-      organizationPublicId ?? null,
-      'catalog',
-      capability,
-      filters,
-    ] as const,
-  },
   agentDefinitions: {
     profile: (
       organizationPublicId: string | null | undefined,
@@ -123,7 +108,6 @@ export const QUERY_KEYS = {
     tree: ['workspace-tree'] as const,
     file: (path: string) => ['workspace-file', path] as const,
     diff: (path: string) => ['workspace-diff', path] as const,
-    voiceStatus: (channel: string) => ['voice-status', channel] as const,
   },
   projectWorkspace: {
     scope: (scope: ClientSessionScope) => [

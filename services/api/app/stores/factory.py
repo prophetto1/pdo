@@ -24,7 +24,6 @@ from app.stores.routing_decisions_db import SqlAlchemyRoutingDecisionStore
 from app.stores.rules_db import SqlAlchemyRuleStore
 from app.stores.model_providers_db import SqlAlchemyModelProviderStore
 from app.stores.messages_db import SqlAlchemyMessageStore
-from app.stores.platform_voice_config_db import SqlAlchemyPlatformVoiceConfigStore
 from app.stores.provider_connections_db import (
     SqlAlchemyProviderActionStore,
     SqlAlchemyProviderConnectionStore,
@@ -43,8 +42,6 @@ from app.stores.service_role_assignments_db import SqlAlchemyServiceRoleAssignme
 from app.stores.skills_db import SqlAlchemySkillStore
 from app.stores.summaries import SqlAlchemySummaryStore
 from app.stores.visual_manifest_db import SqlAlchemyVisualManifestStore
-from app.stores.voice_profiles_db import SqlAlchemyVoiceProfileStore
-from app.stores.voice_sessions_db import SqlAlchemyVoiceSessionStore
 
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
@@ -221,24 +218,6 @@ def create_visual_manifest_store(
     config: dict[str, Any],
 ) -> SqlAlchemyVisualManifestStore:
     return SqlAlchemyVisualManifestStore(_postgres_url(config))
-
-
-def create_platform_voice_config_store(
-    config: dict[str, Any],
-) -> SqlAlchemyPlatformVoiceConfigStore:
-    return SqlAlchemyPlatformVoiceConfigStore(_postgres_url(config))
-
-
-def create_voice_profile_store(
-    config: dict[str, Any],
-) -> SqlAlchemyVoiceProfileStore:
-    return SqlAlchemyVoiceProfileStore(_postgres_url(config))
-
-
-def create_voice_session_store(
-    config: dict[str, Any],
-) -> SqlAlchemyVoiceSessionStore:
-    return SqlAlchemyVoiceSessionStore(_postgres_url(config))
 
 
 def create_library_store(config: dict[str, Any]) -> SqlAlchemyLibraryStore:

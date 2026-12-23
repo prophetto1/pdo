@@ -1,2 +1,0 @@
-{"schema_version":"pdo.neutts-worker.v1","type":"ready","protocol_version":1,"service_id":"neutts.local","model_id":"neutts-air-q4-gguf","voice_id":"pdo-neutts-reference-v1","sample_rate":24000,"channels":1,"sample_width_bytes":2,"unexpected":"rejected"}
-{"schema_version":"pdo.neutts-worker.v1","type":"audio","request_id":"fixture-request-1","sequence":0,"sample_count":3,"audio_base64":"AAECAw=="}

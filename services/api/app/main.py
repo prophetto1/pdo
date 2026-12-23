@@ -34,13 +34,10 @@ from app.stores.factory import (
     create_local_runtime_binding_store,
     create_repository_catalog_store,
     create_library_store,
-    create_platform_voice_config_store,
     create_routine_store,
     create_settings_store,
     create_skill_store,
     create_visual_manifest_store,
-    create_voice_profile_store,
-    create_voice_session_store,
     create_job_store,
     create_locked_store,
     create_message_store,
@@ -115,14 +112,6 @@ from app.provider_verification import (
     ProviderVerificationService,
     ReadinessContext,
 )
-from app.voice_verification import VoiceVerificationProducer
-from app.voice_profiles import (
-    VoiceProfileError,
-    VoiceProfileService,
-    build_voice_role_snapshot_loader,
-    build_attended_voice_profile_verifier,
-    prepare_voice_profile_authority,
-)
 from app.schemas.provider_catalog import (
     ReasoningBudgetVariant,
     ReasoningEffortVariant,
@@ -166,12 +155,9 @@ from app.routes.auth import router as identity_auth_router
 from app.routes.invitations import router as workspace_invitations_router
 from app.routes.test_ids import router as test_ids_router
 from app.routes.oauth import router as oauth_router
-from app.routes.voice import router as voice_router
 from app.routes.provider_catalog import router as provider_catalog_router
 from app.routes.provider_connections import router as provider_connections_router
 from app.routes.service_roles import router as service_roles_router
-from app.routes.organization_voice import router as organization_voice_router
-from app.routes.voice_sessions import router as voice_sessions_router
 from app.auth.oauth_providers import load_oauth_providers
 from app.session_scope import (
     active_chat_session_id,
@@ -308,12 +294,9 @@ app.include_router(identity_auth_router)
 app.include_router(workspace_invitations_router)
 app.include_router(test_ids_router)
 app.include_router(oauth_router)
-app.include_router(voice_router)
 app.include_router(provider_catalog_router)
 app.include_router(provider_connections_router)
 app.include_router(service_roles_router)
-app.include_router(organization_voice_router)
-app.include_router(voice_sessions_router)
 
 # --- globals (set by configure()) ---
 store = None
@@ -418,10 +401,6 @@ def _sync_runtime_context() -> None:
     runtime_context.subscription_runtime_registry = getattr(
         app.state, "subscription_runtime_registry", None
     )
-    runtime_context.voice_profile_store = getattr(app.state, "voice_profile_store", None)
-    runtime_context.voice_profile_service = getattr(app.state, "voice_profile_service", None)
-    runtime_context.voice_session_store = getattr(app.state, "voice_session_store", None)
-    runtime_context.voice_session_manager = getattr(app.state, "voice_session_manager", None)
     runtime_context.image_dock_service = getattr(app.state, "image_dock_service", None)
     runtime_context.file_tool_service = getattr(app.state, "file_tool_service", None)
     runtime_context.config = config
@@ -1026,11 +1005,6 @@ def configure(cfg: dict, session_token: str = ""):
     app.state.provider_target_policy_store = create_provider_target_policy_store(cfg)
     app.state.service_role_assignment_store = create_service_role_assignment_store(cfg)
     app.state.provider_action_store = create_provider_action_store(cfg)
-    app.state.voice_profile_store = create_voice_profile_store(cfg)
-    app.state.voice_session_store = create_voice_session_store(cfg)
-    app.state.voice_session_recovery_count = (
-        app.state.voice_session_store.terminalize_orphaned_sessions()
-    )
     app.state.service_role_registry = ServiceRoleRegistry()
     provider_settings = get_app_settings()
     app.state.subscription_runtime_registry = SubscriptionRuntimeRegistry(provider_settings)
@@ -1228,16 +1202,6 @@ def configure(cfg: dict, session_token: str = ""):
         subscription_runtimes=app.state.subscription_runtime_registry,
         enabled=provider_settings.provider_catalog_enabled,
     )
-    app.state.voice_profile_service = VoiceProfileService(
-        app.state.voice_profile_store,
-        load_role_snapshot=build_voice_role_snapshot_loader(
-            resolver=app.state.provider_connection_resolver,
-        ),
-        verifier=build_attended_voice_profile_verifier(
-            app.state.provider_verification_service
-        ),
-        is_profile_active=app.state.voice_session_store.has_active_profile,
-    )
     api_provider_execution = None
     if (
         provider_settings.provider_catalog_enabled
@@ -1320,55 +1284,12 @@ def configure(cfg: dict, session_token: str = ""):
                 metrics=result.metrics,
                 safe_error_code=result.safe_error_code,
             )
-        voice_probe = getattr(app.state, "voice_target_probe", None)
-        if voice_probe is None:
-            return TargetProbeResult(
-                passed=False,
-                metrics={},
-                safe_error_code="provider.voice_probe_unavailable",
-            )
-        return await voice_probe(probe_request, cancellation)
-
-    if provider_crypto is not None and provider_settings.provider_catalog_enabled:
-        from app.voice_verification import (
-            PipecatSpeechTargetProbe,
-            load_attended_speech_fixture,
+        return TargetProbeResult(
+            passed=False,
+            metrics={},
+            safe_error_code="provider.voice_probe_unavailable",
         )
 
-        attended_speech_fixture = load_attended_speech_fixture(
-            path=provider_settings.voice_attended_fixture_path,
-            pcm_sha256=provider_settings.voice_attended_fixture_sha256,
-            expected_transcript_sha256=(
-                provider_settings.voice_attended_transcript_sha256
-            ),
-        )
-
-        speech_target_probe = PipecatSpeechTargetProbe(
-            crypto=provider_crypto,
-            connections=app.state.provider_connection_store,
-            catalog=app.state.provider_catalog_service,
-            attended_fixture=attended_speech_fixture,
-        )
-
-        async def _voice_target_probe(probe_request, cancellation):
-            result = await speech_target_probe.verify(
-                connection=probe_request.connection,
-                descriptor=probe_request.descriptor,
-                adapter=probe_request.adapter,
-                verification_kind=probe_request.verification_kind,
-                cancellation=cancellation,
-            )
-            return TargetProbeResult(
-                passed=result.passed,
-                metrics=result.metrics,
-                safe_error_code=result.safe_error_code,
-            )
-
-        app.state.voice_target_probe = _voice_target_probe
-
-    app.state.voice_verification_producer = VoiceVerificationProducer(
-        app.state.provider_verification_service
-    )
     app.state.provider_action_service = ProviderConnectionActionService(
         app.state.provider_action_store,
         runner=ProviderTargetVerificationActionRunner(
@@ -1377,7 +1298,7 @@ def configure(cfg: dict, session_token: str = ""):
             catalog=app.state.provider_catalog_service,
             policies=app.state.provider_target_policy_store,
             verifications=app.state.provider_verification_service,
-            voice_verification=app.state.voice_verification_producer,
+            voice_verification=None,
             probe=_provider_target_probe,
             subscription_runner=subscription_action_runner,
         ),
@@ -1385,7 +1306,6 @@ def configure(cfg: dict, session_token: str = ""):
     app.state.provider_action_runner_available = bool(
         api_provider_execution is not None
         or subscription_available
-        or getattr(app.state, "voice_target_probe", None) is not None
     )
     app.state.repository_catalog_store = create_repository_catalog_store(cfg)
     app.state.image_dock_store = create_image_dock_store(cfg)
@@ -1409,7 +1329,6 @@ def configure(cfg: dict, session_token: str = ""):
     app.state.skill_store = create_skill_store(cfg)
     app.state.routine_store = create_routine_store(cfg)
     app.state.visual_manifest_store = create_visual_manifest_store(cfg)
-    app.state.platform_voice_config_store = create_platform_voice_config_store(cfg)
     app.state.object_storage = object_storage
     # OAuth providers from SOPS-decrypted env; unconfigured providers -> 503.
     app.state.oauth_providers = load_oauth_providers()
@@ -1599,134 +1518,6 @@ def configure(cfg: dict, session_token: str = ""):
 
     app.state.provider_chat_runner_factory = _provider_chat_runner_factory
 
-    async def _prepare_voice_authority(
-        scope,
-        runtime_session_id,
-        agent_id,
-        voice_session_id,
-        voice_profile_public_id,
-        expected_voice_profile_revision,
-    ):
-        from app.agent_execution import AgentExecutionContext
-        from app.provider_credentials import ProviderCredentialBroker
-        from app.provider_resolution import ProviderResolutionError, ResolverContext
-        from app.voice_runtime.credentials import build_speech_credential_access
-        from app.voice_runtime.session_manager import PreparedVoiceAuthority, VoiceSessionError
-        from app.voice_runtime.soniox_stt import SonioxSttFactory
-        from app.voice_runtime.tts_factory import PipecatTtsFactory
-
-        crypto = getattr(app.state, "provider_credential_crypto", None)
-        resolver = getattr(app.state, "provider_connection_resolver", None)
-        if crypto is None or resolver is None:
-            raise VoiceSessionError("voice.provider_authority_unavailable", status_code=503)
-        if expected_voice_profile_revision is None:
-            raise VoiceSessionError("voice.profile_revision_required", status_code=422)
-        try:
-            voice_profile = prepare_voice_profile_authority(
-                app.state.voice_profile_service,
-                organization_id=scope.organization_id,
-                explicit_public_id=voice_profile_public_id,
-                expected_revision=expected_voice_profile_revision,
-            )
-        except VoiceProfileError as error:
-            status_code = 409
-            if error.code == "voice.profile_not_found":
-                status_code = 404
-            elif error.code == "voice.profile_ineligible":
-                status_code = 422
-            raise VoiceSessionError(error.code, status_code=status_code) from error
-        runner = await agent_room_hub.get_server_runtime(
-            runtime_session_id,
-            organization_id=scope.organization_id,
-            project_id=scope.project_id,
-            chat_session_id=scope.chat_session_id,
-            actor_id=agent_id,
-        )
-        if runner is None:
-            raise VoiceSessionError("voice.agent_runtime_unavailable")
-
-        role_assignments = app.state.service_role_assignment_store
-        versions = {}
-        profile_versions = {
-            "voice.transcription": voice_profile.transcription_assignment_revision,
-            "voice.response": voice_profile.response_assignment_revision,
-            "voice.synthesis": voice_profile.synthesis_assignment_revision,
-        }
-        harness_by_role = {
-            "voice.transcription": "pipecat-stt",
-            "voice.response": "provider-chat",
-            "voice.synthesis": "pipecat-tts",
-        }
-        for role_id, harness_id in harness_by_role.items():
-            assignment = role_assignments.get(scope.organization_id, role_id)
-            if assignment is None or assignment.version != profile_versions[role_id]:
-                raise VoiceSessionError("provider.service_role_unassigned")
-            try:
-                resolver.resolve_service_role(
-                    ResolverContext(
-                        organization_id=scope.organization_id,
-                        user_id=scope.user_id,
-                        project_id=scope.project_id,
-                        agent_public_id=agent_id,
-                        session_public_id=runtime_session_id,
-                        purpose="voice.session",
-                        harness_id=harness_id,
-                        expected_service_role_assignment_version=assignment.version,
-                    ),
-                    role_id,
-                )
-            except ProviderResolutionError as error:
-                raise VoiceSessionError(error.code) from error
-            versions[role_id] = assignment.version
-
-        load_current, binding_for_speech = build_speech_credential_access(
-            organization_id=scope.organization_id,
-            connections=app.state.provider_connection_store,
-            catalog=app.state.provider_catalog_service,
-        )
-        broker = ProviderCredentialBroker(crypto, load_current)
-        return PreparedVoiceAuthority(
-            facade=runner.create_voice_facade(channel="general"),
-            execution_context=AgentExecutionContext(
-                organization_id=scope.organization_id,
-                user_id=scope.user_id,
-                project_id=scope.project_id,
-                mode="voice",
-                execution_service_role_id="voice.response",
-                voice_profile_public_id=voice_profile.public_id,
-                expected_service_role_assignment_version=versions["voice.response"],
-            ),
-            stt_factory=SonioxSttFactory(
-                resolver=resolver,
-                credential_broker=broker,
-                credential_binding_for=binding_for_speech,
-            ),
-            tts_factory=PipecatTtsFactory(
-                resolver=resolver,
-                credential_broker=broker,
-                credential_binding_for=binding_for_speech,
-            ),
-            transcription_assignment_version=versions["voice.transcription"],
-            response_assignment_version=versions["voice.response"],
-            synthesis_assignment_version=versions["voice.synthesis"],
-            persist_user_turn=lambda text: runner.persist_voice_user_turn(
-                text,
-                channel="general",
-            ),
-            persist_assistant_turn=lambda text: runner.persist_voice_assistant_turn(
-                text,
-                channel="general",
-            ),
-            emit_room_event=runner.emit_voice_event,
-            voice_profile=voice_profile,
-        )
-
-    from app.voice_runtime.session_manager import VoiceSessionManager
-
-    app.state.voice_session_manager = VoiceSessionManager(
-        _prepare_voice_authority,
-        session_store=app.state.voice_session_store,
-    )
     agents.set_live_dispatch(
         lambda delivery: _schedule_runtime_coroutine(agent_room_hub.dispatch(delivery))
     )
@@ -2087,9 +1878,6 @@ async def _shutdown_provider_runtime():
     recovery = getattr(app.state, "chat_submission_recovery", None)
     if recovery is not None:
         await recovery.stop()
-    voice_manager = getattr(app.state, "voice_session_manager", None)
-    if voice_manager is not None:
-        await voice_manager.shutdown()
     hub = getattr(app.state, "agent_room_hub", None)
     if hub is not None:
         await hub.shutdown_server_runtimes()

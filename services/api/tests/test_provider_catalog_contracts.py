@@ -28,13 +28,11 @@ def fixture(name: str) -> dict:
     return json.loads((FIXTURE_ROOT / name).read_text(encoding="utf-8"))
 
 
-def test_all_four_catalog_artifacts_validate_with_the_committed_schema_hash() -> None:
+def test_llm_catalog_artifacts_validate_with_the_committed_schema_hash() -> None:
     expected_hash = catalog_schema_hash()
     for name in (
         "llm-catalog.v1.json",
         "llm-runtime.v1.json",
-        "voice-services.v1.json",
-        "voice-runtime.v1.json",
     ):
         payload = fixture(name)
         assert payload["schema_version"] == PROVIDER_CATALOG_SCHEMA_VERSION
@@ -68,15 +66,15 @@ def test_model_ids_preserve_slashes_without_becoming_paths() -> None:
 
 
 def test_unknown_and_runtime_authority_fields_are_rejected() -> None:
-    payload = fixture("voice-runtime.v1.json")
+    payload = fixture("llm-runtime.v1.json")
     payload["adapters"][0]["endpoint"] = "https://example.invalid"
     with pytest.raises((ValidationError, ValueError), match="forbidden|extra"):
         validate_catalog_artifact(payload, catalog_schema_hash())
 
 
 def test_duplicate_stable_ids_are_rejected() -> None:
-    payload = fixture("voice-services.v1.json")
-    payload["tts_services"].append(copy.deepcopy(payload["tts_services"][0]))
+    payload = fixture("llm-catalog.v1.json")
+    payload["llm_models"].append(copy.deepcopy(payload["llm_models"][0]))
     with pytest.raises((ValidationError, ValueError), match="duplicate"):
         validate_catalog_artifact(payload, catalog_schema_hash())
 
@@ -93,17 +91,7 @@ def test_schema_version_and_hash_are_exact() -> None:
         validate_catalog_artifact(payload, catalog_schema_hash())
 
 
-def test_voice_ingress_paths_are_exact_and_absence_does_not_claim_packaging() -> None:
-    assert VOICE_SERVICES_INGRESS_PATH == (
-        REPO_ROOT / "services" / "api" / "app" / "catalogs" / "voice-services.v1.json"
-    )
-    assert VOICE_RUNTIME_INGRESS_PATH == (
-        REPO_ROOT
-        / "services"
-        / "api"
-        / "app"
-        / "catalogs"
-        / "voice-runtime-manifest.v1.json"
-    )
-    present = validate_present_voice_artifacts()
-    assert all(path.exists() for path in present)
+def test_retired_voice_catalogs_are_absent() -> None:
+    assert not VOICE_SERVICES_INGRESS_PATH.exists()
+    assert not VOICE_RUNTIME_INGRESS_PATH.exists()
+    assert validate_present_voice_artifacts() == ()

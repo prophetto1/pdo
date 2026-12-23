@@ -559,7 +559,7 @@ class NodeProviderExecutionService(ProviderExecutionService):
             endpoint_profile_id=connection.endpoint_profile_id,
             auth_kind=connection.connection_kind,
             readiness_verification_public_id="provider-attended-verification-pending",
-            purpose="voice.execute",
+            purpose="agent.invoke",
             harness_id="provider-chat",
             credential_authorization=CredentialBrokerAuthorizationToken(run_nonce),
         )

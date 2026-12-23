@@ -208,8 +208,8 @@ test('retired bookmarks cannot open old settings or initiate operator checks', a
   await expect(page.getByRole('heading', { name: 'Providers & harnesses' })).toBeVisible()
   for (const url of [
     '/admin', '/admin/ai', '/admin/ai/overview', '/admin/ai/catalog/', '/admin/ai/service-roles',
-    '/admin/ai/voice-library', '/local-environment',
-    ...['overview', 'models', 'providers', 'ai-catalog', 'service-roles', 'voice', 'voice-library']
+    '/local-environment',
+    ...['overview', 'models', 'providers', 'ai-catalog', 'service-roles']
       .map(slug => orgBase + '/settings/' + slug),
   ]) {
     await page.evaluate(path => {

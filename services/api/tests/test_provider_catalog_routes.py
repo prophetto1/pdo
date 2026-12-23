@@ -25,21 +25,17 @@ def _catalog() -> ProviderCatalogService:
     return ProviderCatalogService(
         llm_catalog=validate_catalog_artifact_path(FIXTURES / "llm-catalog.v1.json"),
         llm_runtime=validate_catalog_artifact_path(FIXTURES / "llm-runtime.v1.json"),
-        voice_services=validate_catalog_artifact_path(FIXTURES / "voice-services.v1.json"),
-        voice_runtime=validate_catalog_artifact_path(FIXTURES / "voice-runtime.v1.json"),
     )
 
 
 def test_python_composition_matches_the_typescript_contract_revision() -> None:
     catalog = _catalog()
     assert catalog.composition_revision() == (
-        "a61593feb593b6830d565489b824a6e66dd8f33b1de5ba7f442ec37b4702b6eb"
+        "8423a772e42f0be6728b6e46ea5570b0a430f427b9853c058b0cf51c7660befe"
     )
     assert catalog.component_hashes == {
         "llm_catalog": "e6b6457079baaa9aa10c8fc1753d6d5d708868b1536dab76fe784688f10aeb2d",
         "llm_runtime": "f0e52a3cba63731b6cc750da646af68ba601796843e34059d49349b172628ab6",
-        "voice_services": "78087551f6905e9c11a6ca9b958e30b8ac4ba387779b2b6a0fa41e539fc202fd",
-        "voice_runtime": "1a390bfc7311305f23ba7cd2380336557c064bb9be2bae6456410fcffae875d4",
     }
 
 
@@ -100,31 +96,28 @@ def test_cataloged_and_packaged_are_distinct_exact_target_facts() -> None:
     assert page.next_cursor is not None
 
 
-def test_voice_targets_are_exact_and_stale_tts_settings_revision_fails() -> None:
+def test_retired_speech_targets_are_unavailable() -> None:
     catalog = _catalog()
-    stt = catalog.get_target(
-        SttTarget(
-            capability="stt",
-            provider_id="soniox",
-            service_id="soniox.streaming-stt",
-            model_id="stt-rt-v5",
-        )
-    )
-    assert stt.packaged is True
-
-    tts = catalog.get_target(
-        TtsTarget(
-            capability="tts",
-            provider_id="soniox",
-            service_id="soniox.streaming-tts",
-            model_id="soniox-tts-v1",
-            voice_id="soniox.default",
-            settings_revision="voice:test-fixture",
-        )
-    )
-    assert tts.packaged is True
     with pytest.raises(CatalogTargetNotFoundError):
-        catalog.get_target(tts.target.model_copy(update={"settings_revision": "stale-settings"}))
+        catalog.get_target(
+            SttTarget(
+                capability="stt",
+                provider_id="soniox",
+                service_id="soniox.streaming-stt",
+                model_id="stt-rt-v5",
+            )
+        )
+    with pytest.raises(CatalogTargetNotFoundError):
+        catalog.get_target(
+            TtsTarget(
+                capability="tts",
+                provider_id="soniox",
+                service_id="soniox.streaming-tts",
+                model_id="soniox-tts-v1",
+                voice_id="soniox.default",
+                settings_revision="voice:test-fixture",
+            )
+        )
 
 
 def test_provider_connection_facts_map_metadata_to_closed_pdo_shapes() -> None:
@@ -147,7 +140,6 @@ def test_catalog_api_is_org_scoped_etagged_private_and_bounded() -> None:
     providers = client.get(f"{base}/providers", params={"limit": 1})
     assert providers.status_code == 200
     assert len(providers.json()["items"]) == 1
-    assert providers.json()["next_cursor"]
     assert providers.headers["cache-control"] == "private, no-store"
     assert providers.headers["vary"] == "Authorization"
     etag = providers.headers["etag"]
@@ -160,12 +152,19 @@ def test_catalog_api_is_org_scoped_etagged_private_and_bounded() -> None:
         == 304
     )
 
+    models = client.get(
+        f"{base}/llm-models",
+        params={"provider_id": "openai", "limit": 1},
+    )
+    assert models.status_code == 200
+    assert models.json()["next_cursor"]
     stale_filter = client.get(
-        f"{base}/providers",
+        f"{base}/llm-models",
         params={
-            "capability": "llm",
+            "provider_id": "openai",
+            "query": "gpt",
             "limit": 1,
-            "cursor": providers.json()["next_cursor"],
+            "cursor": models.json()["next_cursor"],
         },
     )
     assert stale_filter.status_code == 400

@@ -52,6 +52,7 @@ from app.service_roles import (
     RoleTargetFacts,
     ServiceRoleAssignmentService,
     ServiceRoleRegistry,
+    UnknownServiceRoleError,
 )
 from app.routes.agent_definitions import _eligible_runtime_binding_candidates
 from app.settings import Settings
@@ -88,8 +89,6 @@ def _catalog() -> ProviderCatalogService:
     return ProviderCatalogService(
         llm_catalog=validate_catalog_artifact_path(FIXTURES / "llm-catalog.v1.json"),
         llm_runtime=validate_catalog_artifact_path(FIXTURES / "llm-runtime.v1.json"),
-        voice_services=validate_catalog_artifact_path(FIXTURES / "voice-services.v1.json"),
-        voice_runtime=validate_catalog_artifact_path(FIXTURES / "voice-runtime.v1.json"),
     )
 
 
@@ -517,45 +516,16 @@ def test_persisted_agent_binding_is_rederived_and_closes_launch_toctou() -> None
     assert stale.value.code == "provider.runtime_verification_required"
 
 
-def test_voice_service_role_requires_exact_voice_evidence_and_session_revision() -> None:
-    without_voice = _resolver_fixture(voice=False)
-    with pytest.raises(RoleEligibilityError):
-        _assign_role(without_voice, LLM_TARGET, "voice.response")
-
+def test_retired_voice_roles_and_speech_harnesses_are_unavailable() -> None:
     fixture = _resolver_fixture(voice=True)
-    version = _assign_role(fixture, LLM_TARGET, "voice.response")
-    binding = fixture["resolver"].resolve_service_role(
-        _context(
-            purpose="voice.execute",
-            expected_assignment_version=version,
-        ),
-        "voice.response",
-    )
-    assert binding.llm_plan is not None
-    assert binding.speech_binding is None
-    assert binding.assignment_version == version
-    assert binding.behavior_settings == {"max_output_tokens": 512}
-
-    with pytest.raises(ProviderResolutionError) as stale_session:
-        fixture["resolver"].resolve_service_role(
-            _context(purpose="voice.execute", expected_assignment_version=version + 1),
-            "voice.response",
+    with pytest.raises(UnknownServiceRoleError):
+        _assign_role(fixture, LLM_TARGET, "voice.response")
+    with pytest.raises(ProviderResolutionError) as harness:
+        fixture["resolver"].resolve_llm(
+            _context(harness_id="pipecat-stt"),
+            LlmResolutionRequest(target=LLM_TARGET, connection_public_id=CONNECTION),
         )
-    assert stale_session.value.code == "provider.service_role_session_stale"
-
-
-def test_speech_resolution_is_exact_and_requires_voice_verification() -> None:
-    without_voice = _resolver_fixture(STT_TARGET, voice=False)
-    request = SpeechResolutionRequest(target=STT_TARGET, connection_public_id=CONNECTION)
-    context = _context(purpose="speech.construct", harness_id="pipecat-stt")
-    with pytest.raises(ProviderResolutionError) as unverified:
-        without_voice["resolver"].resolve_speech(context, request)
-    assert unverified.value.code == "provider.voice_verification_required"
-
-    fixture = _resolver_fixture(STT_TARGET, voice=True)
-    binding = fixture["resolver"].resolve_speech(context, request)
-    assert binding.target == STT_TARGET
-    assert binding.adapter_id == "pipecat.soniox.stt"
+    assert harness.value.code == "provider.harness_not_allowed"
 
 
 def test_runtime_binding_candidates_are_indivisible_resolver_selected_tuples() -> None:

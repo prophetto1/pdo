@@ -114,11 +114,6 @@ class AgentDefinitionCreateRequest(ExecutionSelectionRequest):
         pattern=r"^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
     )
     harness_id: str = Field(min_length=1, max_length=120)
-    voice_profile_public_id: str | None = Field(
-        default=None,
-        max_length=160,
-        pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,159}$",
-    )
     instruction: str | None = Field(default=None, max_length=100_000)
     description: str | None = Field(default=None, max_length=2_000)
     setup_preset_id: PresetId | None = None
@@ -325,7 +320,6 @@ class AgentDefinitionResponse(BaseModel):
     model: str = ""
     variant_id: str | None = None
     harness_id: str = "legacy"
-    voice_profile_public_id: str | None = None
     personal_memory_backend: str = "local"
     lifecycle_state: str
     created_at: float
@@ -610,7 +604,6 @@ def _read_only_repository_item(
             "model": manifest["model"],
             "variant_id": manifest.get("variant_id"),
             "harness_id": manifest["harness_id"],
-            "voice_profile_public_id": manifest.get("voice_profile_public_id"),
             "instruction_path": str(bundle.instructions_path),
             "personal_db_path": str(bundle.memory_db_path),
             "personal_memory_backend": "local",
@@ -1281,7 +1274,6 @@ def create_agent_definition(
                 model=runtime.model_id,
                 variant_id=runtime.variant_id,
                 harness_id=runtime.harness_id,
-                voice_profile_public_id=body.voice_profile_public_id,
                 cli_base=runtime.cli_base,
                 launch_profile_id=runtime.launch_profile_id,
                 transport=runtime.transport,

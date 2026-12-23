@@ -39,7 +39,6 @@ def test_product_store_factories_are_postgres_only(monkeypatch, tmp_path) -> Non
         "SqlAlchemyKnowledgeBaseStore": RecordingStore,
         "SqlAlchemyLibraryStore": RecordingStore,
         "SqlAlchemyVisualManifestStore": RecordingStore,
-        "SqlAlchemyPlatformVoiceConfigStore": RecordingStore,
         "SqlAlchemyMessageStore": RecordingMessageStore,
     }
     for name, replacement in replacements.items():
@@ -55,11 +54,9 @@ def test_product_store_factories_are_postgres_only(monkeypatch, tmp_path) -> Non
     factory.create_knowledge_base_store(config)
     factory.create_library_store(config)
     factory.create_visual_manifest_store(config)
-    factory.create_platform_voice_config_store(config)
     factory.create_message_store(config, str(tmp_path / "pdo_log.jsonl"))
 
     assert created == [
-        ("RecordingStore", config["database"]["url"]),
         ("RecordingStore", config["database"]["url"]),
         ("RecordingStore", config["database"]["url"]),
         ("RecordingStore", config["database"]["url"]),

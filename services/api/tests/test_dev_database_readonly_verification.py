@@ -569,13 +569,6 @@ def test_run_success_uses_guarded_cached_engine_and_real_healthz_without_configu
         raise AssertionError("configure must not be called by the verification branch")
 
     monkeypatch.setattr(main_module, "configure", forbidden)
-    from app.stores.voice_sessions_db import SqlAlchemyVoiceSessionStore
-
-    monkeypatch.setattr(
-        SqlAlchemyVoiceSessionStore,
-        "terminalize_orphaned_sessions",
-        lambda _self: (_ for _ in ()).throw(AssertionError("voice recovery must not run")),
-    )
     monkeypatch.setattr(
         main_module,
         "_start_background_workers",

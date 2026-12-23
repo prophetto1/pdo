@@ -33,7 +33,6 @@ import app.stores.knowledge_bases_db  # noqa: E402, F401
 import app.stores.library_db  # noqa: E402, F401
 import app.stores.model_providers_db  # noqa: E402, F401
 import app.stores.messages_db  # noqa: E402, F401
-import app.stores.platform_voice_config_db  # noqa: E402, F401
 import app.stores.repository_catalog_db  # noqa: E402, F401
 import app.stores.visual_manifest_db  # noqa: E402, F401
 import app.stores.locked_db  # noqa: E402, F401

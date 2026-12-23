@@ -16,7 +16,6 @@ Built-in TTS providers:
 - Mistral (Voxtral TTS): Multilingual, native Opus, needs MISTRAL_API_KEY
 - Google Gemini TTS: Controllable, 30 prebuilt voices, needs GEMINI_API_KEY
 - xAI TTS: Grok voices, uses xAI Grok OAuth credentials or XAI_API_KEY
-- NeuTTS (local, free, no API key): On-device TTS via neutts
 - KittenTTS (local, free, no API key): On-device 25MB model
 - Piper (local, free, no API key): OHF-Voice/piper1-gpl neural VITS, 44 languages
 
@@ -285,7 +284,6 @@ PROVIDER_MAX_TEXT_LENGTH: Dict[str, int] = {
     "mistral": 4000,      # conservative; no published per-request cap
     "gemini": 32000,      # Gemini TTS has a 32k-token context window; char cap is conservative
     "elevenlabs": 10000,  # fallback when model-aware lookup can't resolve (multilingual_v2)
-    "neutts": 2000,       # local model, quality falls off on long text
     "kittentts": 2000,    # local 25MB model
     "piper": 5000,        # local VITS model, phoneme-based; practical cap
 }
@@ -781,7 +779,6 @@ BUILTIN_TTS_PROVIDERS = frozenset({
     "xai",
     "mistral",
     "gemini",
-    "neutts",
     "kittentts",
     "piper",
     "deepinfra",
@@ -2604,7 +2601,7 @@ def _generate_gemini_tts(text: str, output_path: str, tts_config: Dict[str, Any]
     Gemini's generateContent endpoint with responseModalities=["AUDIO"] returns
     raw 24kHz mono 16-bit PCM (L16) as base64. We wrap it with a WAV RIFF
     header to produce a playable file, then ffmpeg-convert to MP3 / Opus if
-    the caller requested those formats (same pattern as NeuTTS).
+    the caller requested those formats.
 
     Args:
         text: Text to convert (prompt-style; supports inline direction like
@@ -2729,7 +2726,7 @@ def _generate_gemini_tts(text: str, output_path: str, tts_config: Dict[str, Any]
 
     # Otherwise write WAV to a temp file and ffmpeg-convert to the target
     # format (.mp3 or .ogg). If ffmpeg is missing, fall back to renaming the
-    # WAV -- this matches the NeuTTS behavior and keeps the tool usable on
+    # WAV -- keep the tool usable on
     # systems without ffmpeg (audio still plays, just with a misleading
     # extension).
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
@@ -2771,19 +2768,6 @@ def _generate_gemini_tts(text: str, output_path: str, tts_config: Dict[str, Any]
     return output_path
 
 
-# ===========================================================================
-# NeuTTS (local, on-device TTS via neutts_cli)
-# ===========================================================================
-
-def _check_neutts_available() -> bool:
-    """Check if the neutts engine is importable (installed locally)."""
-    try:
-        import importlib.util
-        return importlib.util.find_spec("neutts") is not None
-    except Exception:
-        return False
-
-
 def _check_kittentts_available() -> bool:
     """Check if the kittentts engine is importable (installed locally)."""
     try:
@@ -2792,68 +2776,6 @@ def _check_kittentts_available() -> bool:
     except Exception:
         return False
 
-
-def _default_neutts_ref_audio() -> str:
-    """Return path to the bundled default voice reference audio."""
-    return str(Path(__file__).parent / "neutts_samples" / "jo.wav")
-
-
-def _default_neutts_ref_text() -> str:
-    """Return path to the bundled default voice reference transcript."""
-    return str(Path(__file__).parent / "neutts_samples" / "jo.txt")
-
-
-def _generate_neutts(text: str, output_path: str, tts_config: Dict[str, Any]) -> str:
-    """Generate speech using the local NeuTTS engine.
-
-    Runs synthesis in a subprocess via tools/neutts_synth.py to keep the
-    ~500MB model in a separate process that exits after synthesis.
-    Outputs WAV; the caller handles conversion for Telegram if needed.
-    """
-    import sys
-
-    neutts_config = tts_config.get("neutts") or {}
-    ref_audio = neutts_config.get("ref_audio", "") or _default_neutts_ref_audio()
-    ref_text = neutts_config.get("ref_text", "") or _default_neutts_ref_text()
-    model = neutts_config.get("model", "neuphonic/neutts-air-q4-gguf")
-    device = neutts_config.get("device", "cpu")
-
-    # NeuTTS outputs WAV natively — use a .wav path for generation,
-    # let the caller convert to the final format afterward.
-    wav_path = output_path
-    if not output_path.endswith(".wav"):
-        wav_path = output_path.rsplit(".", 1)[0] + ".wav"
-
-    synth_script = str(Path(__file__).parent / "neutts_synth.py")
-    cmd = [
-        sys.executable, synth_script,
-        "--text", text,
-        "--out", wav_path,
-        "--ref-audio", ref_audio,
-        "--ref-text", ref_text,
-        "--model", model,
-        "--device", device,
-    ]
-
-    result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=120, stdin=subprocess.DEVNULL)
-    if result.returncode != 0:
-        stderr = result.stderr.strip()
-        # Filter out the "OK:" line from stderr
-        error_lines = [line for line in stderr.splitlines() if not line.startswith("OK:")]
-        raise RuntimeError(f"NeuTTS synthesis failed: {chr(10).join(error_lines) or 'unknown error'}")
-
-    # If the caller wanted .mp3 or .ogg, convert from WAV
-    if wav_path != output_path:
-        ffmpeg = shutil.which("ffmpeg")
-        if ffmpeg:
-            conv_cmd = [ffmpeg, "-i", wav_path, "-y", "-loglevel", "error", output_path]
-            subprocess.run(conv_cmd, check=True, timeout=30, stdin=subprocess.DEVNULL, creationflags=windows_hide_flags())
-            os.remove(wav_path)
-        else:
-            # No ffmpeg — just rename the WAV to the expected path
-            os.rename(wav_path, output_path)
-
-    return output_path
 
 
 # ===========================================================================
@@ -3334,16 +3256,6 @@ def _text_to_speech_single(
             logger.info("Generating speech with Google Gemini TTS...")
             _generate_gemini_tts(text, file_str, tts_config)
 
-        elif provider == "neutts":
-            if not _check_neutts_available():
-                return json.dumps({
-                    "success": False,
-                    "error": "NeuTTS provider selected but neutts is not installed. "
-                             "Run pdo setup and choose NeuTTS, or install espeak-ng and run python -m pip install -U neutts[all]."
-                }, ensure_ascii=False)
-            logger.info("Generating speech with NeuTTS (local)...")
-            _generate_neutts(text, file_str, tts_config)
-
         elif provider == "kittentts":
             try:
                 _import_kittentts()
@@ -3371,33 +3283,24 @@ def _text_to_speech_single(
             _generate_piper_tts(text, file_str, tts_config)
 
         else:
-            # Default: Edge TTS (free), with NeuTTS as local fallback
-            edge_available = True
+            # Default: Edge TTS (free)
             try:
                 _import_edge_tts()
             except ImportError:
-                edge_available = False
-
-            if edge_available:
-                logger.info("Generating speech with Edge TTS...")
-                try:
-                    import concurrent.futures
-                    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-                        pool.submit(
-                            lambda: asyncio.run(_generate_edge_tts(text, file_str, tts_config))
-                        ).result(timeout=60)
-                except RuntimeError:
-                    asyncio.run(_generate_edge_tts(text, file_str, tts_config))
-            elif _check_neutts_available():
-                logger.info("Edge TTS not available, falling back to NeuTTS (local)...")
-                provider = "neutts"
-                _generate_neutts(text, file_str, tts_config)
-            else:
                 return json.dumps({
                     "success": False,
-                    "error": "No TTS provider available. Install edge-tts (pip install edge-tts) "
-                             "or set up NeuTTS for local synthesis."
+                    "error": "No TTS provider available. Install edge-tts (pip install edge-tts)."
                 }, ensure_ascii=False)
+
+            logger.info("Generating speech with Edge TTS...")
+            try:
+                import concurrent.futures
+                with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                    pool.submit(
+                        lambda: asyncio.run(_generate_edge_tts(text, file_str, tts_config))
+                    ).result(timeout=60)
+            except RuntimeError:
+                asyncio.run(_generate_edge_tts(text, file_str, tts_config))
 
         # Check the file was actually created
         if not os.path.exists(file_str) or os.path.getsize(file_str) == 0:
@@ -3415,7 +3318,7 @@ def _text_to_speech_single(
         file_str = _repair_ogg_container(file_str)
 
         # Try Opus conversion for Telegram compatibility.
-        # Edge TTS outputs MP3, NeuTTS/KittenTTS output WAV. Keep those native
+        # Edge TTS outputs MP3, KittenTTS outputs WAV. Keep those native
         # formats for local/CLI playback and only convert when the current
         # platform actually needs Opus voice delivery.
         voice_compatible = False
@@ -3443,7 +3346,7 @@ def _text_to_speech_single(
                 voice_compatible = file_str.endswith(".ogg")
         elif (
             want_opus
-            and provider in {"edge", "neutts", "minimax", "xai", "kittentts", "piper"}
+            and provider in {"edge", "minimax", "xai", "kittentts", "piper"}
             and not file_str.endswith(".ogg")
         ):
             opus_path = _convert_to_opus(file_str)
@@ -3725,7 +3628,7 @@ def check_tts_requirements() -> bool:
             _import_edge_tts()
             return True
         except ImportError:
-            return _check_neutts_available()
+            return False
     if provider == "elevenlabs":
         try:
             _import_elevenlabs()
@@ -3768,8 +3671,6 @@ def check_tts_requirements() -> bool:
         except ImportError:
             return False
         return bool(_resolve_provider_key("MISTRAL_API_KEY", "mistral"))
-    if provider == "neutts":
-        return _check_neutts_available()
     if provider == "kittentts":
         return _check_kittentts_available()
     if provider == "piper":
@@ -4486,7 +4387,7 @@ TTS_SCHEMA = {
                 "description": (
                     "Optional TTS provider override. Accepts built-in names "
                     "(edge, openai, elevenlabs, minimax, xai, mistral, gemini, "
-                    "neutts, kittentts, piper), user-declared command provider "
+                    "kittentts, piper), user-declared command provider "
                     "names from tts.providers.<name>, or plugin-registered names. "
                     "When omitted, the configured tts.provider from config.yaml is used."
                 )

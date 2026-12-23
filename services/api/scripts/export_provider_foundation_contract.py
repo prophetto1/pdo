@@ -34,19 +34,15 @@ _IDENTIFIER = re.compile(r"[^A-Za-z0-9_$]")
 
 def _provider_app() -> FastAPI:
     from app.routes.agent_definitions import router as agent_definitions_router
-    from app.routes.organization_voice import router as organization_voice_router
     from app.routes.provider_catalog import router as catalog_router
     from app.routes.provider_connections import router as connections_router
     from app.routes.service_roles import router as roles_router
-    from app.routes.voice_sessions import router as voice_sessions_router
 
     app = FastAPI(title="PDO Provider Foundation API", version="1")
     app.include_router(catalog_router)
     app.include_router(connections_router)
     app.include_router(roles_router)
     app.include_router(agent_definitions_router)
-    app.include_router(organization_voice_router)
-    app.include_router(voice_sessions_router)
     return app
 
 

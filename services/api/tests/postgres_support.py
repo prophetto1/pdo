@@ -47,7 +47,6 @@ def _register_all_models() -> None:
     import app.stores.local_runtime_bindings_db  # noqa: F401
     import app.stores.messages_db  # noqa: F401
     import app.stores.model_providers_db  # noqa: F401
-    import app.stores.platform_voice_config_db  # noqa: F401
     import app.stores.routines_db  # noqa: F401
     import app.stores.runtime_state  # noqa: F401
     import app.stores.schedules  # noqa: F401

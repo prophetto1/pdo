@@ -83,7 +83,7 @@ test('only harness setup can open inside a thread and unrelated URL state surviv
   const href = threadAiSettingsHref(path, '?dock=files&setup=overview')
   assert.equal(href, path + '?dock=files&setup=harnesses')
   assert.ok(showsThreadHarnessSetup(new URL(href, 'http://localhost').searchParams))
-  for (const search of ['', 'setup=overview', 'setup=catalog', 'setup=service-roles', 'setup=voice-library',
+  for (const search of ['', 'setup=overview', 'setup=catalog', 'setup=service-roles',
     'setup=harnesses&setup=overview', 'setup=overview&setup=harnesses']) {
     assert.equal(showsThreadHarnessSetup(new URLSearchParams(search)), false)
   }

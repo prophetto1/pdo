@@ -15,7 +15,6 @@ export type AgentSummary = AgentReceipt & {
 // Drafts have no execution authority. Selection for a run requires explicit publication.
 type AgentRosterEntry = AgentSummary & {
   lifecycle_state?: 'draft' | 'published' | 'archived'
-  voice_profile_public_id?: string | null
 }
 export type AgentRoster = { items: AgentRosterEntry[]; can_manage: boolean }
 export type AgentProfileDraft = Omit<AgentSummary, keyof AgentReceipt | 'harness_id' | 'provider'> & {

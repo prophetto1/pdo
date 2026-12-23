@@ -510,8 +510,8 @@ const router = createBrowserRouter([
       // Compatibility only. No administration pages or secondary settings menu.
       ...[
         '/admin', '/admin/ai', '/admin/ai/overview', '/admin/ai/catalog', '/admin/ai/harnesses',
-        '/admin/ai/service-roles', '/admin/ai/voice-library', '/local-environment',
-        ...['overview', 'ai-catalog', 'providers', 'models', 'service-roles', 'voice', 'voice-library']
+        '/admin/ai/service-roles', '/local-environment',
+        ...['overview', 'ai-catalog', 'providers', 'models', 'service-roles']
           .map((slug) => ORGANIZATION_PROJECT_ROUTE_PATTERNS.settings + '/' + slug),
       ].map((path) => ({ path, element: <LegacyOrganizationSettingsRedirect /> })),
       { path: APP_ROUTES.workbenchHelper, element: <WorkbenchPage />, errorElement: <WorkbenchRouteError /> },

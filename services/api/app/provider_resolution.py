@@ -45,9 +45,6 @@ Purpose = Literal[
     "agent.reconcile",
     "agent.launch",
     "agent.invoke",
-    "voice.session",
-    "voice.execute",
-    "speech.construct",
 ]
 
 _ALLOWED_AGENT_HARNESSES = frozenset((*SERVER_OWNED_AGENT_HARNESS_IDS, "codex-native"))
@@ -57,9 +54,6 @@ _ALLOWED_HARNESS_BY_PURPOSE = {
     "agent.reconcile": _ALLOWED_AGENT_HARNESSES,
     "agent.launch": _ALLOWED_AGENT_HARNESSES,
     "agent.invoke": _ALLOWED_AGENT_HARNESSES,
-    "voice.session": frozenset({"provider-chat", "pipecat-stt", "pipecat-tts"}),
-    "voice.execute": frozenset({"provider-chat"}),
-    "speech.construct": frozenset({"pipecat-stt", "pipecat-tts"}),
 }
 _CATALOG_CONNECTION_KIND = {
     "api": "api_key",
@@ -580,7 +574,7 @@ class ProviderConnectionResolver:
             raise ProviderResolutionError("provider.harness_not_allowed")
         if context.purpose.startswith("agent.") and context.project_id is None:
             raise ProviderResolutionError("provider.project_context_required")
-        if context.purpose in {"agent.launch", "agent.invoke", "voice.execute"}:
+        if context.purpose in {"agent.launch", "agent.invoke"}:
             if context.agent_public_id is None or context.session_public_id is None:
                 raise ProviderResolutionError("provider.agent_session_context_required")
 

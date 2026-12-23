@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 import math
 import secrets
 import threading
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 
 from app.provider_catalog import (
     CatalogAdapterSelectionError,
@@ -40,7 +40,6 @@ from app.schemas.provider_connections import (
     target_fingerprint,
 )
 from app.schemas.provider_catalog import RuntimeAdapterDescriptor
-from app.voice_verification import VoiceVerificationProducer
 
 
 ACTIVE_STATUSES = frozenset({"accepted", "running", "awaiting_user"})
@@ -276,7 +275,7 @@ class ProviderTargetVerificationActionRunner:
         catalog: ProviderCatalogService,
         policies: ProviderTargetPolicyStore,
         verifications: ProviderVerificationService,
-        voice_verification: VoiceVerificationProducer,
+        voice_verification: Any = None,
         probe: TargetProbe,
         subscription_runner: ActionRunner | None = None,
     ) -> None:
@@ -596,6 +595,9 @@ class ProviderTargetVerificationActionRunner:
         context = self._readiness_context(checked, descriptor, policy, adapter)
         try:
             if action.verification_kind == "voice":
+                if self._voice_verification is None:
+                    await emit("failed", {"reason_code": "provider.voice_retired"})
+                    return
                 readiness = await self._voice_verification.verify(
                     context=context,
                     actor_user_id=action.actor_user_id,
@@ -667,13 +669,7 @@ class ProviderTargetVerificationActionRunner:
 
     @staticmethod
     async def _voice_result(result: TargetProbeResult):
-        from app.voice_verification import VoiceProbeResult
-
-        return VoiceProbeResult(
-            passed=result.passed,
-            metrics=result.metrics,
-            safe_error_code=result.safe_error_code,
-        )
+        return result
 
 
 class ProviderConnectionActionService:

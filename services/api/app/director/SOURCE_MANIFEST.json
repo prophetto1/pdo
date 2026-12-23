@@ -1872,12 +1872,6 @@
       "disposition": "copy-keep-layout"
     },
     {
-      "donor_path": "tools/neutts_synth.py",
-      "donor_blob": "56ecee434da71354a2144e496f630d1a5ba952d8",
-      "destination": "tools/neutts_synth.py",
-      "disposition": "copy-keep-layout"
-    },
-    {
       "donor_path": "tools/open_preview_tool.py",
       "donor_blob": "f230b563d04605ea88276020cd604377a055c0b6",
       "destination": "tools/open_preview_tool.py",

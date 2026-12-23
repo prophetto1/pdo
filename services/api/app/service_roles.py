@@ -14,10 +14,7 @@ from app.provider_target_policies import CatalogTargetPolicy
 from app.provider_verification import ProviderReadiness
 from app.schemas.provider_connections import (
     CatalogTarget,
-    LlmTarget,
     ServiceRoleAssignmentUpdate,
-    SttTarget,
-    TtsTarget,
     canonical_target_json,
     target_fingerprint,
 )
@@ -112,49 +109,7 @@ def _definition(
 
 
 _EMPTY_SETTINGS = {"type": "object", "additionalProperties": False, "properties": {}}
-_ROLE_DEFINITIONS = (
-    _definition(
-        role_id="voice.response",
-        display_name="Voice response",
-        purpose="Produce a low-latency conversational response for a live voice session.",
-        consumers=("PdoAgentExecutionFacade", "PdoAgentBridge"),
-        capability="llm",
-        required_readiness="voice_verified",
-        behavior_profile_id="voice.concise-conversational.v1",
-        settings_schema={
-            "type": "object",
-            "additionalProperties": False,
-            "properties": {
-                "max_output_tokens": {
-                    "type": "integer",
-                    "minimum": 64,
-                    "maximum": 2048,
-                    "default": 512,
-                }
-            },
-        },
-    ),
-    _definition(
-        role_id="voice.synthesis",
-        display_name="Voice synthesis",
-        purpose="Stream interruptible speech for a live voice response.",
-        consumers=("PipecatTtsFactory",),
-        capability="tts",
-        required_readiness="voice_verified",
-        behavior_profile_id=None,
-        settings_schema=_EMPTY_SETTINGS,
-    ),
-    _definition(
-        role_id="voice.transcription",
-        display_name="Voice transcription",
-        purpose="Stream interim and final transcription for a live voice session.",
-        consumers=("PipecatSttFactory",),
-        capability="stt",
-        required_readiness="voice_verified",
-        behavior_profile_id=None,
-        settings_schema=_EMPTY_SETTINGS,
-    ),
-)
+_ROLE_DEFINITIONS: tuple[ServiceRoleDefinition, ...] = ()
 
 
 class ServiceRoleRegistry:
@@ -482,47 +437,13 @@ class ServiceRoleAssignmentService:
         definition: ServiceRoleDefinition,
         raw: Mapping[str, object],
     ) -> Mapping[str, object]:
-        if definition.role_id != "voice.response":
-            if raw:
-                raise RoleEligibilityError("service role settings are closed")
-            return {}
-        if set(raw) - {"max_output_tokens"}:
-            raise RoleEligibilityError("service role setting is not allowed")
-        value = raw.get("max_output_tokens", 512)
-        if isinstance(value, bool) or not isinstance(value, int) or not 64 <= value <= 2048:
-            raise RoleEligibilityError("max_output_tokens is out of range")
-        return {"max_output_tokens": value}
+        if raw:
+            raise RoleEligibilityError("service role settings are closed")
+        return {}
 
     @staticmethod
     def _validate_target(
         definition: ServiceRoleDefinition,
         facts: RoleTargetFacts,
     ) -> None:
-        target = facts.target
-        if definition.role_id == "voice.transcription":
-            if not isinstance(target, SttTarget):
-                raise RoleEligibilityError("voice transcription requires an STT target")
-            if (
-                target.provider_id != "soniox"
-                or target.service_id != "soniox.streaming-stt"
-                or target.model_id != "stt-rt-v5"
-            ):
-                raise RoleEligibilityError("voice transcription target is not eligible")
-            if not (facts.streaming and facts.interim_results and facts.final_results):
-                raise RoleEligibilityError("voice transcription traits are incomplete")
-        elif definition.role_id == "voice.response":
-            if not isinstance(target, LlmTarget) or target.variant_id is None:
-                raise RoleEligibilityError("voice response requires an exact LLM variant")
-            if not (facts.streaming and facts.cancellation and facts.session_affinity):
-                raise RoleEligibilityError("voice response traits are incomplete")
-            if facts.reasoning_behavior not in {"low", "bounded"}:
-                raise RoleEligibilityError("voice response reasoning is not bounded")
-            if facts.structured_output_required:
-                raise RoleEligibilityError("voice response cannot require structured output")
-        elif definition.role_id == "voice.synthesis":
-            if not isinstance(target, TtsTarget):
-                raise RoleEligibilityError("voice synthesis requires a TTS target")
-            if not (facts.streaming and facts.cancellation and facts.interruption):
-                raise RoleEligibilityError("voice synthesis traits are incomplete")
-        else:  # pragma: no cover - registry construction makes this unreachable
-            raise UnknownServiceRoleError("service role is unavailable")
+        raise UnknownServiceRoleError("service role is unavailable")
