@@ -35,7 +35,22 @@ type Props = {
   onCancel: () => void
 }
 
-const stages = ['Choose a harness', 'Model provider', 'Harness and account', 'Name your agent', 'Role and instructions', 'Review']
+const stages = [
+  'Choose a harness', 'Model provider', 'Harness and account', 'Name your agent', 'Role and instructions',
+  'Capabilities and resources', 'Memory and continuity', 'Review and create',
+]
+const resourceGroups = [
+  ['Skills', 'None attached', 'Skills are managed separately from this build.'],
+  ['Tools & MCP', 'None attached', 'Tools and MCP servers follow organization and project limits.'],
+  ['Knowledge', 'None attached', 'Project knowledge stays read-only until a resource has its own authorization check.'],
+  ['Hooks & triggers', 'None attached', 'Hooks and triggers are attached after the agent is created.'],
+] as const
+const memoryRows = [
+  ['Private memory', 'Created on save', 'Bound to this agent\u2019s immutable ID in this project. Model and harness changes keep the same individual.'],
+  ['Project memory', 'Read access', 'Reads the collective memory of this project. Private notes stay private.'],
+  ['Publishing findings', 'Project policy', 'Sharing a finding into project memory follows the project\u2019s publication policy and keeps the contributor.'],
+  ['Continuity', 'One presence', 'One active presence at a time; sessions and history stay attributable to this agent.'],
+] as const
 const roles = { worker: 'Worker', manager: 'Manager', principal: 'Principal' } as const
 const setupModel = (choice?: HarnessChoice) => choice?.setup
   ? choice.setup.model_id ?? 'Harness default' : 'Model not recorded'
@@ -236,7 +251,7 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
       </span>
       <Button type="button" size="sm" disabled={pending} variant="ghost" onClick={changeSetup}>Change setup</Button>
     </div>
-    <PageHeader title={stages[stage]} eyebrow={preserved ? 'Edit agent' : 'Step ' + stage + ' of 5'} actions={actions} />
+    <PageHeader title={stages[stage]} eyebrow={preserved ? 'Edit agent' : 'Step ' + stage + ' of 7'} actions={actions} />
     <fieldset className="grid min-w-0 grid-cols-1 gap-5" disabled={pending}>
       {stage === 1 && selected && <>
         <Field>
@@ -297,33 +312,83 @@ export function HostedAgentBuilder({ scope, choices, organizationChoices, roster
           <FieldDescription>Project members can read this definition. Keep credentials out of it.</FieldDescription>
         </Field>
       </>}
-      {stage === 5 && <div className="grid min-w-0 divide-y rounded-lg border px-4 text-sm">
+      {stage === 5 && <>
+        <div className="grid gap-1 rounded-lg border p-4 text-sm">
+          <p className="leading-6 text-muted-foreground">Capabilities are assigned to this agent from organization and project limits.
+            Nothing is attached in this build yet; a listing alone grants no access.</p>
+        </div>
+        <dl className="grid divide-y rounded-lg border px-4 text-sm">
+          {resourceGroups.map(([title, state, body]) => (
+            <div className="grid gap-1 py-3" key={title}>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="font-medium">{title}</dt>
+                <dd className="text-xs text-muted-foreground">{state}</dd>
+              </div>
+              <p className="text-xs leading-5 text-muted-foreground">{body}</p>
+            </div>
+          ))}
+        </dl>
+      </>}
+      {stage === 6 && <>
+        <div className="grid gap-1 rounded-lg border p-4 text-sm">
+          <p className="leading-6 text-muted-foreground">
+            Memory is created when {original ? 'Save changes' : 'Create agent'} completes; a cancelled run creates no agent and no memory.</p>
+        </div>
+        <dl className="grid divide-y rounded-lg border px-4 text-sm">
+          {memoryRows.map(([title, state, body]) => (
+            <div className="grid gap-1 py-3" key={title}>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="font-medium">{title}</dt>
+                <dd className="text-xs text-muted-foreground">{state}</dd>
+              </div>
+              <p className="text-xs leading-5 text-muted-foreground">{body}</p>
+            </div>
+          ))}
+        </dl>
+      </>}
+      {stage === 7 && <div className="grid min-w-0 divide-y rounded-lg border px-4 text-sm">
+        <div className="grid gap-1 py-3">
+          <span className="text-xs font-medium text-muted-foreground">Harness</span>
+          <span>{preserved ? preserved.harness_id : selected?.title}</span>
+        </div>
+        <div className="grid gap-1 py-3">
+          <span className="text-xs font-medium text-muted-foreground">Provider &amp; model</span>
+          <span>{preserved
+            ? savedAgentModel(preserved)
+            : selected?.provider_label + ' · ' + (canConfigure ? modelId ?? 'Harness default' : setupModel(selected))}</span>
+        </div>
         <div className="flex min-w-0 items-center gap-2 py-3">
-          <div className="grid min-w-0 flex-1 gap-1 break-words"><strong>{draft.label}</strong>
-            <span className="text-muted-foreground">@{draft.name} · {roles[draft.role]}</span></div>
+          <div className="grid min-w-0 flex-1 gap-1 break-words">
+            <span className="text-xs font-medium text-muted-foreground">Identity</span>
+            <span><strong>{draft.label}</strong>
+              <span className="text-muted-foreground"> @{draft.name} · {roles[draft.role]}</span></span>
+          </div>
           <Button size="sm" variant="ghost" onClick={() => go(3)}>Edit name</Button>
         </div>
         <div className="grid min-w-0 gap-2 py-4">
+          <span className="text-xs font-medium text-muted-foreground">Instructions</span>
           {draft.description && <p className="break-words">{draft.description}</p>}
-          <h2 className="font-medium">Instructions</h2>
           <p className="whitespace-pre-wrap break-words leading-6 text-muted-foreground">
             {draft.instructions || 'No instructions yet.'}</p>
         </div>
+        <div className="grid gap-1 py-3">
+          <span className="text-xs font-medium text-muted-foreground">Capabilities</span>
+          <span>None attached · managed separately from this build</span>
+        </div>
         <div className="grid gap-2 py-3 text-muted-foreground">
           <span>Account deferred · {preserved ? savedAgentModel(preserved) : setupModel(confirmed)}</span>
-          <span>Skills and other resources are managed separately.</span>
-          <span className="inline-flex items-center gap-1.5"><LockKeyhole className="size-3.5" />Memory policy · Private</span>
+          <span className="inline-flex items-center gap-1.5"><LockKeyhole className="size-3.5" />Memory: Private memory created on save</span>
         </div>
       </div>}
       {problem}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">
         <Button variant="ghost" size="sm" type="button" disabled={pending || (Boolean(preserved) && stage === 3)} onClick={() => go(stage - 1)}><ArrowLeft />Back</Button>
-        {stage === 5
+        {stage === 7
           ? <Button size="sm" type="button" disabled={!named || pending} onClick={() => void save()}>
-            {pending ? 'Saving…' : original ? 'Save changes' : 'Save agent'}</Button>
+            {pending ? 'Saving…' : original ? 'Save changes' : 'Create agent'}</Button>
           : <Button size="sm" type="button" disabled={pending || (stage >= 3 && !named)}
             onClick={() => stage === 2 ? void confirmSetup() : go(stage + 1)}>
-            {pending ? 'Confirming…' : stage === 4 ? 'Review' : 'Continue'}<ChevronRight /></Button>}
+            {pending ? 'Confirming…' : 'Continue'}<ChevronRight /></Button>}
       </div>
     </fieldset>
   </div>
