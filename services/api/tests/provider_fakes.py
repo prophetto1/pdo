@@ -1,18 +1,11 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI
 
-from app.agent_execution import (
-    AgentExecutionContext,
-    AgentInvocationRecord,
-    AuthorizedAgentExecution,
-    PdoAgentExecutionFacade,
-)
 from app.auth.deps import current_session
 from app.provider_actions import InMemoryProviderActionStore, ProviderConnectionActionService
 from app.provider_catalog import ProviderCatalogService, select_catalog_adapter
@@ -22,11 +15,8 @@ from app.provider_connections import (
     ProviderConnectionService,
 )
 from app.provider_credentials import CredentialCrypto, CredentialKeyring
-from app.provider_execution import DeterministicFakeProviderExecutionService, ProviderMessage
 from app.provider_resolution import (
     ProviderConnectionResolver,
-    ResolverContext,
-    ResolvedSpeechBinding,
     policy_revision,
 )
 from app.provider_target_policies import (
@@ -46,9 +36,6 @@ from app.routes.service_roles import router as service_roles_router
 from app.schemas.provider_catalog import validate_catalog_artifact_path
 from app.schemas.provider_connections import (
     CatalogTarget,
-    LlmTarget,
-    ServiceRoleAssignmentUpdate,
-    SttTarget,
     target_fingerprint,
 )
 from app.service_roles import (

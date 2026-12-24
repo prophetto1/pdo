@@ -23,7 +23,6 @@ from app.provider_resolution import (
     ProviderConnectionResolver,
     ProviderResolutionError,
     ResolverContext,
-    SpeechResolutionRequest,
     policy_revision,
     resolve_persisted_agent_llm,
 )
@@ -48,7 +47,6 @@ from app.schemas.provider_connections import (
 from app.service_roles import (
     ConnectionEligibility,
     InMemoryServiceRoleAssignmentStore,
-    RoleEligibilityError,
     RoleTargetFacts,
     ServiceRoleAssignmentService,
     ServiceRoleRegistry,
