@@ -1,5 +1,4 @@
-/* PDO public landing — "The Broadsheet" (Design #16 v6, approved by Jon 23 Dec 2026).
-   Scoped to .pdo-landing; Day and Night follow the document .dark class and PDO tokens. */
+/* PDO public landing. Opening page keeps Broadsheet tokens; Day and Night follow .dark. */
 
 .pdo-landing {
   --pl-paper: #f6f4ef;
@@ -151,9 +150,15 @@
   display: inline-block;
   margin-left: -2px;
   padding: 0 10px 0.06em;
+  border: 0;
   border-radius: 8px;
   background: var(--pl-mark-bg);
   color: var(--pl-mark-ink);
+  font: inherit;
+}
+
+button.pdo-landing-markword {
+  cursor: pointer;
 }
 
 .pdo-landing-sub {
@@ -283,6 +288,722 @@
 
   .pdo-landing-slotwrap {
     padding: 0 28px 24px;
+  }
+}
+
+/* Opening landing: hero, steps, clickable workspace preview, close. */
+.pdo-landing-opening .pdo-landing-inner {
+  max-width: 1440px;
+  padding: 0 32px 56px;
+}
+
+.pdo-landing-opening .pdo-landing-nav {
+  padding: 0;
+  height: 72px;
+}
+
+.pdo-landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) 280px;
+  gap: 40px;
+  align-items: center;
+  min-height: calc(100svh - 72px);
+  padding: 24px 0 40px;
+}
+
+.pdo-landing-opening .pdo-landing-display {
+  font-size: clamp(42px, 5.4vw, 68px);
+  line-height: 0.96;
+}
+
+.pdo-landing-caption,
+.pdo-landing-screencap {
+  margin: 14px 0 0;
+  max-width: 54ch;
+  color: var(--pl-ink-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.pdo-landing-screencap {
+  margin: 10px 0 0;
+  color: var(--pl-ink-2);
+  font-size: 13.5px;
+}
+
+.pdo-landing-opening .pdo-landing-sub {
+  font-size: 17px;
+}
+
+.pdo-landing-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 8px;
+}
+
+.pdo-landing-step {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pdo-landing-step strong,
+.pdo-landing-step span:last-child {
+  display: block;
+}
+
+.pdo-landing-step strong {
+  margin: 3px 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.pdo-landing-step span:last-child {
+  color: var(--pl-ink-2);
+  font-size: 13.5px;
+}
+
+.pdo-landing-step:hover,
+.pdo-landing-step.is-on {
+  background: var(--pl-slot-bg);
+  border-color: var(--pl-line);
+}
+
+.pdo-landing-stage {
+  --pl-paper: #222222;
+  --pl-ink: #ebebeb;
+  --pl-ink-2: #c5c5c5;
+  --pl-line: #373737;
+  --pl-mark-bg: #d9ff7a;
+  --pl-mark-ink: #171717;
+  --pl-primary: #d9ff7a;
+  --pl-on-primary: #171717;
+  --pl-focus: #d9ff7a;
+  --pl-slot-line: #373737;
+  --pl-slot-bg: #1c1c1d;
+  --pl-slot-ink: #949494;
+  overflow: hidden;
+  min-height: calc(100svh - 40px);
+  border: 1px solid #373737;
+  border-radius: 18px;
+  background: #08090a;
+  color: #ebebeb;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.4);
+  scroll-margin-top: 16px;
+}
+
+.pdo-landing-stagebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--pl-line);
+  background: #0d0e10;
+}
+
+.pdo-landing-stagek {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pl-ink-2);
+}
+
+.pdo-landing-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pdo-landing-tab {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--pl-ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.pdo-landing-tab[aria-selected='true'] {
+  background: color-mix(in srgb, var(--pl-ink) 8%, var(--pl-slot-bg));
+  color: var(--pl-ink);
+  border-color: var(--pl-line);
+}
+
+.pdo-landing-reset,
+.pdo-landing-modes button,
+.pdo-landing-trace-tabs button,
+.pdo-landing-scope button {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--pl-line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--pl-ink-2);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.pdo-landing-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pdo-landing-modes button.is-on,
+.pdo-landing-trace-tabs button.is-on,
+.pdo-landing-scope button.is-on {
+  background: color-mix(in srgb, var(--pl-mark-bg) 16%, var(--pl-slot-bg));
+  color: var(--pl-ink);
+  border-color: var(--pl-mark-bg);
+}
+
+.pdo-landing-builder {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 280px;
+  min-height: calc(100svh - 96px);
+}
+
+.pdo-landing-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 10px;
+  border-right: 1px solid var(--pl-line);
+  background: #0d0e10;
+}
+
+.pdo-landing-tenant {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 8px;
+  border: 1px solid var(--pl-line);
+  border-radius: 9px;
+  background: var(--pl-paper);
+}
+
+.pdo-landing-tenant span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--pl-mark-bg) 18%, var(--pl-paper));
+  font-weight: 700;
+}
+
+.pdo-landing-tenant b,
+.pdo-landing-tenant small,
+.pdo-landing-railend b {
+  display: block;
+}
+
+.pdo-landing-tenant small,
+.pdo-landing-railend {
+  color: var(--pl-ink-2);
+  font-size: 11px;
+}
+
+.pdo-landing-scope {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.pdo-landing-railend {
+  margin: auto 0 0;
+  padding: 12px 8px 4px;
+  border-top: 1px solid var(--pl-line);
+}
+
+.pdo-landing-rail button,
+.pdo-landing-actions button,
+.pdo-landing-choice,
+.pdo-landing-agent,
+.pdo-landing-wizard button,
+.pdo-landing-reset {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pdo-landing-rail button {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pl-ink-2);
+  font-size: 13px;
+  text-align: left;
+}
+
+.pdo-landing-rail button.is-on,
+.pdo-landing-rail button:hover {
+  background: color-mix(in srgb, var(--pl-ink) 8%, transparent);
+  color: var(--pl-ink);
+}
+
+.pdo-landing-canvas {
+  min-width: 0;
+  padding: 16px 20px 18px;
+  overflow: auto;
+  background: #222222;
+}
+
+.pdo-landing-crumbrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.pdo-landing-crumb {
+  margin: 0;
+  color: var(--pl-ink-2);
+  font-size: 12.5px;
+}
+
+.pdo-landing-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #22261c;
+  color: #d9ff7a;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.pdo-landing-live::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pl-mark-bg);
+}
+
+.pdo-landing-trace {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border-left: 1px solid var(--pl-line);
+  overflow: auto;
+  background: #1c1c1d;
+}
+
+.pdo-landing-trace-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.pdo-landing-trace-tabs button {
+  flex: 1;
+}
+
+.pdo-landing-counters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 10px 0;
+  border-block: 1px solid var(--pl-line);
+  text-align: center;
+}
+
+.pdo-landing-counters b {
+  display: block;
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.pdo-landing-counters span,
+.pdo-landing-tracefoot {
+  color: var(--pl-ink-2);
+  font-size: 12px;
+}
+
+.pdo-landing-log {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.pdo-landing-log small {
+  display: block;
+  color: var(--pl-ink-2);
+}
+
+.pdo-landing-data {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--pl-line);
+  border-radius: 8px;
+  background: var(--pl-paper);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.pdo-landing-tracefoot {
+  margin: auto 0 0;
+}
+
+.pdo-landing-crumb strong {
+  color: var(--pl-ink);
+}
+
+.pdo-landing-screen h2,
+.pdo-landing-empty h3 {
+  margin: 0;
+}
+
+.pdo-landing-kicker {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pl-ink-2);
+}
+
+.pdo-landing-screen h2 {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+
+.pdo-landing-screen > p {
+  margin: 8px 0 0;
+  max-width: 62ch;
+  color: var(--pl-ink-2);
+}
+
+.pdo-landing-facts {
+  display: grid;
+  gap: 0;
+  margin: 16px 0 0;
+}
+
+.pdo-landing-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--pl-line);
+}
+
+.pdo-landing-facts dt {
+  color: var(--pl-ink-2);
+}
+
+.pdo-landing-facts dd {
+  margin: 0;
+  font-weight: 650;
+  text-align: right;
+}
+
+.pdo-landing-fields,
+.pdo-landing-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.pdo-landing-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.pdo-landing-fields .pdo-landing-field,
+.pdo-landing-checks .pdo-landing-check {
+  margin-top: 0;
+}
+
+.pdo-landing-field input,
+.pdo-landing-field select,
+.pdo-landing-field textarea,
+.pdo-landing-inset {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--pl-line);
+  border-radius: 8px;
+  background: var(--pl-paper);
+  color: var(--pl-ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.pdo-landing-field textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.pdo-landing-note,
+.pdo-landing-warn,
+.pdo-landing-reply {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 9px;
+  font-size: 13.5px;
+}
+
+.pdo-landing-note,
+.pdo-landing-inset {
+  background: var(--pl-paper);
+  color: var(--pl-ink-2);
+}
+
+.pdo-landing-warn {
+  background: color-mix(in srgb, #825008 12%, var(--pl-paper));
+  color: var(--pl-ink);
+}
+
+.pdo-landing-reply {
+  background: color-mix(in srgb, var(--pl-mark-bg) 16%, var(--pl-paper));
+  color: var(--pl-ink);
+}
+
+.pdo-landing-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--pl-line);
+}
+
+.pdo-landing-actions button,
+.pdo-landing-choice {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--pl-line);
+  border-radius: 8px;
+  background: var(--pl-paper);
+}
+
+.pdo-landing-actions button.is-primary {
+  border-color: var(--pl-primary);
+  background: var(--pl-primary);
+  color: var(--pl-on-primary);
+  font-weight: 650;
+}
+
+.pdo-landing-empty,
+.pdo-landing-agent,
+.pdo-landing-choice,
+.pdo-landing-bubble {
+  margin-top: 16px;
+}
+
+.pdo-landing-empty {
+  padding: 18px;
+  border: 1px solid var(--pl-line);
+  border-radius: 10px;
+  background: var(--pl-paper);
+}
+
+.pdo-landing-empty p {
+  margin: 6px 0 0;
+  color: var(--pl-ink-2);
+}
+
+.pdo-landing-agent,
+.pdo-landing-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.pdo-landing-choice.is-on,
+.pdo-landing-agent:hover,
+.pdo-landing-choice:hover {
+  border-color: var(--pl-mark-bg);
+}
+
+.pdo-landing-agent span:first-child {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--pl-mark-bg) 18%, var(--pl-paper));
+  font-weight: 700;
+}
+
+.pdo-landing-agent span:nth-child(2) {
+  flex: 1;
+}
+
+.pdo-landing-agent strong,
+.pdo-landing-agent em,
+.pdo-landing-check b,
+.pdo-landing-check small,
+.pdo-landing-bubble small,
+.pdo-landing-bubble span {
+  display: block;
+}
+
+.pdo-landing-agent em,
+.pdo-landing-check small {
+  margin-top: 2px;
+  color: var(--pl-ink-2);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.pdo-landing-wizard {
+  display: flex;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.pdo-landing-wizard button {
+  flex: 1;
+  height: 32px;
+  border: 0;
+  border-bottom: 3px solid var(--pl-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--pl-ink-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.pdo-landing-wizard button.is-past,
+.pdo-landing-wizard button.is-on {
+  color: var(--pl-mark-bg);
+  border-color: var(--pl-mark-bg);
+}
+
+.pdo-landing-wizard button.is-on {
+  background: color-mix(in srgb, var(--pl-mark-bg) 12%, transparent);
+}
+
+.pdo-landing-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--pl-line);
+  border-radius: 8px;
+  background: var(--pl-paper);
+}
+
+.pdo-landing-bubble {
+  padding: 12px 14px;
+  border: 1px solid var(--pl-line);
+  border-radius: 10px;
+  background: var(--pl-paper);
+}
+
+.pdo-landing-bubble small {
+  color: var(--pl-mark-bg);
+  font-weight: 650;
+}
+
+.pdo-landing-close {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 1px solid var(--pl-line);
+}
+
+.pdo-landing-close p {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.pdo-landing-step:focus-visible,
+.pdo-landing-tab:focus-visible,
+.pdo-landing-rail button:focus-visible,
+.pdo-landing-reset:focus-visible,
+.pdo-landing-modes button:focus-visible,
+.pdo-landing-trace-tabs button:focus-visible,
+.pdo-landing-scope button:focus-visible,
+.pdo-landing-actions button:focus-visible,
+.pdo-landing-choice:focus-visible,
+.pdo-landing-agent:focus-visible,
+.pdo-landing-wizard button:focus-visible,
+.pdo-landing-field input:focus-visible,
+.pdo-landing-field select:focus-visible,
+.pdo-landing-field textarea:focus-visible,
+button.pdo-landing-markword:focus-visible {
+  outline: 2px solid var(--pl-focus);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .pdo-landing-opening .pdo-landing-inner {
+    padding: 0 20px 40px;
+  }
+
+  .pdo-landing-hero,
+  .pdo-landing-builder,
+  .pdo-landing-fields,
+  .pdo-landing-checks,
+  .pdo-landing-close {
+    grid-template-columns: 1fr;
+  }
+
+  .pdo-landing-hero {
+    min-height: calc(100svh - 56px);
+  }
+
+  .pdo-landing-builder {
+    min-height: 0;
+  }
+
+  .pdo-landing-rail {
+    flex-direction: row;
+    flex-wrap: wrap;
+    border-right: 0;
+    border-bottom: 1px solid var(--pl-line);
+  }
+
+  .pdo-landing-trace {
+    border-left: 0;
+    border-top: 1px solid var(--pl-line);
+  }
+
+  .pdo-landing-stagebar,
+  .pdo-landing-actions {
+    flex-wrap: wrap;
   }
 }
 
