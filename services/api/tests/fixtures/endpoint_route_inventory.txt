@@ -15,11 +15,9 @@ DELETE /api/o/{organization_public_id}/projects/{project_public_id}/skills/{skil
 DELETE /api/o/{organization_public_id}/projects/{project_public_id}/workspace/entry
 DELETE /api/o/{organization_public_id}/test-ids/{test_id_public_id}
 DELETE /api/organizations/{organization_public_id}/projects/{project_public_id}/local-runtime-bindings/{binding_public_id}
-DELETE /api/organizations/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/voice-sessions/{voice_session_public_id}
 DELETE /api/organizations/{organization_public_id}/provider-connections/{public_id}
 DELETE /api/organizations/{organization_public_id}/provider-connections/{public_id}/credential
 DELETE /api/organizations/{organization_public_id}/service-roles/{role_id}/assignment
-DELETE /api/organizations/{organization_public_id}/voice/profiles/{profile_public_id}
 DELETE /api/pins
 DELETE /api/pins/{message_id}
 DELETE /api/rules/{rule_id}
@@ -41,7 +39,6 @@ GET /api/local-runtime/local-environment/response-capture
 GET /api/local-runtime/local-repositories
 GET /api/local-runtime/room-invocation-options
 GET /api/local-runtime/visual-manifest
-GET /api/local-runtime/voice/config
 GET /api/locked
 GET /api/mcp/tools
 GET /api/messages
@@ -112,8 +109,6 @@ GET /api/organizations/{organization_public_id}/provider-connections
 GET /api/organizations/{organization_public_id}/provider-connections/{public_id}
 GET /api/organizations/{organization_public_id}/provider-connections/{public_id}/verifications
 GET /api/organizations/{organization_public_id}/service-roles
-GET /api/organizations/{organization_public_id}/voice/catalog/{capability}
-GET /api/organizations/{organization_public_id}/voice/profiles
 GET /api/pins
 GET /api/platform
 GET /api/repositories
@@ -143,7 +138,6 @@ GET /api/user/account
 GET /api/user/account/security
 GET /api/user/organizations
 GET /api/version_check
-GET /api/voice/status
 GET /api/workspace/changes
 GET /api/workspace/diff
 GET /api/workspace/diff-document
@@ -177,9 +171,7 @@ PATCH /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{ses
 PATCH /api/o/{organization_public_id}/projects/{project_public_id}/skills/{skill_id}
 PATCH /api/o/{organization_public_id}/projects/{project_public_id}/workspace/entry
 PATCH /api/o/{organization_public_id}/test-ids/{test_id_public_id}
-PATCH /api/organizations/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/voice-sessions/{voice_session_public_id}/offer
 PATCH /api/organizations/{organization_public_id}/provider-connections/{public_id}
-PATCH /api/organizations/{organization_public_id}/voice/profiles/{profile_public_id}
 PATCH /api/pins/{message_id}
 PATCH /api/rules/{rule_id}
 PATCH /api/schedules/{schedule_id}/toggle
@@ -256,14 +248,9 @@ POST /api/o/{organization_public_id}/projects/{project_public_id}/workspace/impo
 POST /api/o/{organization_public_id}/test-ids
 POST /api/open-path
 POST /api/organizations/{organization_public_id}/projects/{project_public_id}/local-runtime-enrollments
-POST /api/organizations/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/voice-sessions
-POST /api/organizations/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/voice-sessions/{voice_session_public_id}/offer
-POST /api/organizations/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/voice-sessions/{voice_session_public_id}/reconnect
 POST /api/organizations/{organization_public_id}/provider-connection-actions/{action_public_id}/cancel
 POST /api/organizations/{organization_public_id}/provider-connections
 POST /api/organizations/{organization_public_id}/provider-connections/{public_id}/actions
-POST /api/organizations/{organization_public_id}/voice/profiles
-POST /api/organizations/{organization_public_id}/voice/profiles/{profile_public_id}/verify
 POST /api/pins
 POST /api/register
 POST /api/roles/{agent_name}
@@ -296,8 +283,6 @@ POST /api/upload
 POST /api/user/account/password
 POST /api/user/account/recovery-key
 POST /api/user/organizations
-POST /api/voice/speak
-POST /api/voice/transcribe
 POST /auth/local-owner/setup
 POST /auth/local-session
 POST /auth/login
@@ -308,7 +293,6 @@ POST /auth/signup
 PUT /api/agents/{agent}/runtime-config
 PUT /api/local-runtime/local-environment/response-capture
 PUT /api/local-runtime/visual-manifest
-PUT /api/local-runtime/voice/config
 PUT /api/o/{organization_public_id}/harness-catalog/{harness_id}/{provider_key}
 PUT /api/o/{organization_public_id}/harness-catalog/{harness_id}/{provider_key}/setup
 PUT /api/o/{organization_public_id}/projects/{project_public_id}/agent-definitions/{agent_public_id}/build
@@ -320,5 +304,4 @@ PUT /api/o/{organization_public_id}/projects/{project_public_id}/workspace/file
 PUT /api/organizations/{organization_public_id}/provider-connections/{public_id}/credential
 PUT /api/organizations/{organization_public_id}/provider-target-policies
 PUT /api/organizations/{organization_public_id}/service-roles/{role_id}/assignment
-PUT /api/organizations/{organization_public_id}/voice/default-profile
 PUT /api/workspace/file
