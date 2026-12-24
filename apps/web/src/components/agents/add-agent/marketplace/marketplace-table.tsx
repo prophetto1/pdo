@@ -7,7 +7,7 @@ import { AgentIcon } from './agent-icon'
 import { describeEntry, runtimeOf, titleOf } from './entry-meta'
 import { AgentActionButton, AgentStatusBadge, MarketplaceTags, type MarketplaceActions } from './marketplace-grid'
 
-export function MarketplaceTable({ rows, onOpen, onAdd }: { rows: SetupPreset[] } & MarketplaceActions) {
+export function MarketplaceTable({ rows, onOpen, onAdd, readOnly }: { rows: SetupPreset[] } & MarketplaceActions) {
   return <div className="min-w-0 overflow-hidden rounded-xl border">
     <Table aria-label="Agent Marketplace results">
       <TableHeader><TableRow>
@@ -31,7 +31,7 @@ export function MarketplaceTable({ rows, onOpen, onAdd }: { rows: SetupPreset[] 
           </TableCell>
           <TableCell><AgentStatusBadge entry={entry} /></TableCell>
           <TableCell className="font-mono text-xs">{runtimeOf(entry)}</TableCell>
-          <TableCell><div className="flex justify-end"><AgentActionButton entry={entry} onOpen={onOpen} onAdd={onAdd} /></div></TableCell>
+          <TableCell><div className="flex justify-end"><AgentActionButton entry={entry} onOpen={onOpen} onAdd={onAdd} readOnly={readOnly} /></div></TableCell>
         </TableRow>
       ))}</TableBody>
     </Table>

@@ -11,13 +11,15 @@ import { MarketplaceHero } from './marketplace/marketplace-hero'
 import { MarketplaceTable } from './marketplace/marketplace-table'
 import { MarketplaceToolbar } from './marketplace/marketplace-toolbar'
 
-export function MarketGallery({ catalog, active, checking, onCancel, onPick, onRecheck }: {
+export function MarketGallery({ catalog, active, checking, onCancel, cancelLabel = 'Back to agents', onPick, onRecheck, readOnly = false }: {
   catalog: SetupPresets
   active: boolean
   checking: boolean
-  onCancel: () => void
+  onCancel?: () => void
+  cancelLabel?: string
   onPick: (entry: SetupPreset) => void
   onRecheck: () => void
+  readOnly?: boolean
 }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState<Category>('all')
@@ -65,7 +67,7 @@ export function MarketGallery({ catalog, active, checking, onCancel, onPick, onR
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-base font-semibold">Agent Marketplace</h1>
-            <Button type="button" size="sm" variant="ghost" onClick={onCancel}><ArrowLeft /> Back to agents</Button>
+            {onCancel && <Button type="button" size="sm" variant="ghost" onClick={onCancel}><ArrowLeft /> {cancelLabel}</Button>}
           </div>
           <div role="group" aria-label="Filter by runtime status" className="flex min-w-0 flex-wrap items-center gap-1">
             <Button type="button" size="sm" variant="ghost" aria-pressed={status === 'available'}
@@ -86,8 +88,8 @@ export function MarketGallery({ catalog, active, checking, onCancel, onPick, onR
         <MarketplaceToolbar entries={ranked} category={category} onCategoryChange={setCategory}
           search={search} onSearchChange={setSearch} sort={sort} onSortChange={setSort} view={view} onViewChange={setView} />
         {rows.length ? view === 'grid'
-          ? <MarketplaceGrid rows={rows} onOpen={open} onAdd={add} />
-          : <MarketplaceTable rows={rows} onOpen={open} onAdd={add} />
+          ? <MarketplaceGrid rows={rows} onOpen={open} onAdd={add} readOnly={readOnly} />
+          : <MarketplaceTable rows={rows} onOpen={open} onAdd={add} readOnly={readOnly} />
           : <div className="grid justify-items-center gap-2 rounded-xl border border-dashed px-4 py-8 text-sm" role="status">
             <Search className="size-5 text-muted-foreground" aria-hidden="true" />
             <p>{ranked.length ? 'No agents match these filters.' : 'No agents are available to browse.'}</p>
@@ -96,7 +98,7 @@ export function MarketGallery({ catalog, active, checking, onCancel, onPick, onR
           </div>}
       </div>
       {detail && <MarketplaceDetail entry={detail} checking={checking} onBack={backFromDetails}
-        onAdd={() => add(detail)} onRecheck={onRecheck} />}
+        onAdd={() => add(detail)} onRecheck={onRecheck} readOnly={readOnly} />}
     </section>
   )
 }

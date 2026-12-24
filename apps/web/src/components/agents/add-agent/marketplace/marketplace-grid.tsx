@@ -12,6 +12,7 @@ import { describeEntry, isAvailable, runtimeOf, statusOf, titleOf } from './entr
 export type MarketplaceActions = {
   onOpen: (entry: SetupPreset) => void
   onAdd: (entry: SetupPreset) => void
+  readOnly?: boolean
 }
 
 export function MarketplaceGrid({ rows, ...actions }: { rows: SetupPreset[] } & MarketplaceActions) {
@@ -20,7 +21,7 @@ export function MarketplaceGrid({ rows, ...actions }: { rows: SetupPreset[] } & 
   </div>
 }
 
-function AgentCard({ entry, onOpen, onAdd }: { entry: SetupPreset } & MarketplaceActions) {
+function AgentCard({ entry, onOpen, onAdd, readOnly }: { entry: SetupPreset } & MarketplaceActions) {
   const open = () => {
     if (isAvailable(entry) && entry.state !== 'install_required') onAdd(entry)
     else onOpen(entry)
@@ -45,7 +46,7 @@ function AgentCard({ entry, onOpen, onAdd }: { entry: SetupPreset } & Marketplac
       </CardContent>
       <CardFooter className="mt-auto justify-between gap-2 border-t px-3 py-2.5 [.border-t]:pt-2.5">
         <span className="min-w-0 truncate text-xs text-muted-foreground">{entry.marketplace?.vendor || entry.subtitle}</span>
-        <AgentActionButton entry={entry} onAdd={onAdd} onOpen={onOpen} />
+        <AgentActionButton entry={entry} onAdd={onAdd} onOpen={onOpen} readOnly={readOnly} />
       </CardFooter>
     </Card>
   )
@@ -66,15 +67,19 @@ export function AgentStatusBadge({ entry }: { entry: SetupPreset }) {
   </span>
 }
 
-export function AgentActionButton({ entry, onOpen, onAdd }: { entry: SetupPreset } & MarketplaceActions) {
+export function AgentActionButton({ entry, onOpen, onAdd, readOnly }: { entry: SetupPreset } & MarketplaceActions) {
+  if (readOnly) return null
   const installed = entry.state === 'detected'
   const available = isAvailable(entry)
   const install = entry.state === 'install_required'
+  const shared = entry.reason_code === 'pdo-shared'
+  const unshared = entry.reason_code === 'pdo-not-shared'
   const detailsLabel = install ? 'Install' : installed || entry.state === 'choose_model' ? 'Manage' : 'Details'
+  const primaryLabel = unshared ? 'Share' : shared ? 'Configure' : entry.state === 'connect_account' ? 'Set up' : 'Add'
   return <div className="flex shrink-0 items-center gap-1">
     {available && !install && <Button type="button" size="sm" variant={installed ? 'secondary' : 'outline'}
-      onClick={() => onAdd(entry)} aria-label={'Add ' + titleOf(entry)}>
-      {entry.state === 'connect_account' ? 'Set up' : 'Add'}<ArrowRight aria-hidden="true" />
+      onClick={() => onAdd(entry)} aria-label={primaryLabel + ' ' + titleOf(entry)}>
+      {primaryLabel}<ArrowRight aria-hidden="true" />
     </Button>}
     <Button type="button" size="sm" variant="outline" onClick={() => onOpen(entry)}
       aria-label={detailsLabel + ' ' + titleOf(entry)}>

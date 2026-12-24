@@ -37,7 +37,9 @@ export function useHarnessCatalog(organization: string, project?: string) {
     queryFn: ({ signal }) => pdoJson<HarnessCatalog>(catalogPath(organization, project), { signal }),
     enabled: Boolean(organization && account?.user.id),
     retry: false,
-    refetchOnMount: 'always',
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false,
   })
 }
 

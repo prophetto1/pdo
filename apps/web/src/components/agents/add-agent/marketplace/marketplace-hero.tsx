@@ -9,7 +9,7 @@ import type { SetupPreset } from '@/lib/agent-capabilities-api'
 import { cn } from '@/lib/cn'
 
 import { AgentIcon } from './agent-icon'
-import { describeEntry, runtimeOf, titleOf } from './entry-meta'
+import { describeEntry, isAvailable, runtimeOf, titleOf } from './entry-meta'
 import { useHeroCarousel } from './use-hero-carousel'
 
 const MAX_SLIDES = 5
@@ -24,8 +24,9 @@ export function MarketplaceHero({ catalog, active, onOpen }: {
   const [focused, setFocused] = useState(false)
   const [paused, setPaused] = useState(false)
   const slides = useMemo(() => {
-    const fresh = catalog.filter(entry => entry.state !== 'detected')
-    return (fresh.length ? fresh : catalog.slice(0, 1)).slice(0, MAX_SLIDES)
+    const fresh = catalog.filter(entry => isAvailable(entry) && entry.state !== 'detected')
+    const available = catalog.filter(isAvailable)
+    return (fresh.length ? fresh : available.slice(0, 1)).slice(0, MAX_SLIDES)
   }, [catalog])
   const { index, select, prev, next } = useHeroCarousel(slides.length, !active || hovered || focused || paused)
   const headingId = useId()

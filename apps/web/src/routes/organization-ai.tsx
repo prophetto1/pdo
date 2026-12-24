@@ -6,6 +6,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { PageFrame, PageHeader } from '@/components/layout/PageLayout'
 import { PdoContextSidebar } from '@/components/layout/PdoContextSidebar'
 import { HarnessSettings } from '@/components/organization-settings/HarnessSettings'
+import { OrganizationHarnessMarketplace } from '@/components/organization-settings/OrganizationHarnessMarketplace'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { useAiSettingsProject } from '@/hooks/use-ai-settings-project'
@@ -47,7 +48,7 @@ export function OrganizationAiPage() {
       <ScrollArea className="min-h-0 min-w-0 flex-1">
         <PageFrame pageId="harnesses">
           <PageHeader
-            title="Providers & harnesses"
+            title={project.state === 'unselected' ? 'AI' : 'Providers & harnesses'}
             description={projectName ?? account?.organization?.name}
             actions={<Button asChild variant="outline" size="sm">
               <Link to={destination.href} state={{ returnFromAiSettings: true }}>
@@ -58,7 +59,10 @@ export function OrganizationAiPage() {
           {origin?.projectPublicId && project.state === 'pending'
             ? <p role="status" className="text-sm text-muted-foreground">Checking project…</p>
             : null}
-          <HarnessSettings organizationPublicId={activeId} project={project} retryProject={() => void retryProject()} embedded />
+          {project.state === 'unselected'
+            ? <OrganizationHarnessMarketplace organizationPublicId={activeId} />
+            : <HarnessSettings organizationPublicId={activeId} project={project} pendingProjectId={origin?.projectPublicId}
+              retryProject={() => void retryProject()} embedded />}
         </PageFrame>
       </ScrollArea>
     </AppShell>

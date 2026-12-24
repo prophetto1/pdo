@@ -75,8 +75,9 @@ async function install(page: Page, opts: { shared?: boolean; readOnly?: boolean;
 test('Organization AI shares a setup without a local operator, then one project opts in', async ({ page }) => {
   const f = await install(page)
   await page.goto(catalog)
-  await expect(page.getByRole('heading', { name: 'Providers & harnesses' })).toBeVisible()
-  await page.getByRole('button', { name: /^Share with projects/ }).click()
+  await expect(page.getByRole('heading', { name: 'AI', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Agent Marketplace' })).toBeVisible()
+  await page.getByRole('button', { name: 'Share OpenAI Codex CLI', exact: true }).click()
   await page.getByRole('combobox', { name: 'Model' }).click()
   await page.getByRole('option', { name: 'Proof model' }).click()
   expect(f.writes).toEqual([])
@@ -84,9 +85,10 @@ test('Organization AI shares a setup without a local operator, then one project 
     path: process.env.PDO_RUNTIME_SETUP_IMAGES + '/organization-runtime-before-save.png',
   })
   await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(page.getByText('1 setup shared with projects')).toBeVisible()
+  await expect(page.getByRole('button', { name: '1 installed' })).toBeVisible()
+  await expect(page.getByText('Shared with projects').first()).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('button', { name: /^Stop sharing/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Configure OpenAI Codex CLI', exact: true })).toBeVisible()
   await page.goto(catalog + '?' + new URLSearchParams({ from: '/o/' + organization + '/p/project_a/agents' }))
   await page.getByRole('button', { name: /^Add to project/ }).click()
   await expect(page.getByText('1 setup in this project')).toBeVisible()
@@ -125,9 +127,10 @@ test('read-only scope, mobile search and empty results', async ({ page }) => {
   await page.goto(catalog)
   await expect(page.getByText('You have read-only access.')).toBeVisible()
   await expect(page.getByRole('button', { name: /^Share with/ })).toHaveCount(0)
-  await page.getByRole('searchbox').fill('unmatched')
-  await page.getByRole('button', { name: 'Clear search' }).click()
-  await expect(page.getByTestId('harness-codex')).toBeVisible()
+  await page.getByLabel('Search agents').fill('unmatched')
+  await expect(page.getByText('No agents match these filters.')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear filters', exact: true }).click()
+  await expect(page.getByTestId('agent-card-codex')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   expect(f.writes).toEqual([])
 })
@@ -135,11 +138,11 @@ test('read-only scope, mobile search and empty results', async ({ page }) => {
 test('conflicting edits do not show false success or retry silently', async ({ page }) => {
   const f = await install(page, { conflict: true })
   await page.goto(catalog)
-  await page.getByRole('button', { name: /^Share with projects/ }).click()
+  await page.getByRole('button', { name: 'Share OpenAI Codex CLI', exact: true }).click()
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('dialog').getByRole('alert')).toHaveText('Refresh')
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click()
-  await expect(page.getByText('0 setups shared with projects')).toBeVisible()
+  await expect(page.getByRole('button', { name: '0 installed' })).toBeVisible()
   expect(f.writes).toHaveLength(1)
 })
 
@@ -190,7 +193,7 @@ for (const kind of ['organization', 'project'] as const) {
     await rail.getByRole('link', { name: label, exact: true }).click()
     await expect(page).toHaveURL(new RegExp((isOrg ? catalog : orgBase + '/p/project_a/agents') + '(\\?.*)?$'))
     if (isOrg) {
-      await expect(page.getByRole('heading', { name: 'Providers & harnesses' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'AI', exact: true })).toBeVisible()
       await expect(rail.getByRole('link', { name: 'AI', exact: true })).toHaveAttribute('aria-current', 'page')
       await expect(rail.locator('a[aria-current=page]')).toHaveCount(1)
       await expect(page.locator('[data-admin-ai-settings-nav]')).toHaveCount(0)
@@ -205,7 +208,7 @@ test('retired bookmarks cannot open old settings or initiate operator checks', a
   const f = await install(page)
   await page.goto('/admin/ai/harnesses')
   await expect(page).toHaveURL(new RegExp(catalog + '$'))
-  await expect(page.getByRole('heading', { name: 'Providers & harnesses' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'AI', exact: true })).toBeVisible()
   for (const url of [
     '/admin', '/admin/ai', '/admin/ai/overview', '/admin/ai/catalog/', '/admin/ai/service-roles',
     '/local-environment',

@@ -52,6 +52,9 @@ export function isAvailable(entry: SetupPreset) {
 
 export function statusOf(entry: SetupPreset) {
   if (entry.reason_code === 'project_attachment_required') return 'Project attachment required'
+  if (entry.reason_code === 'pdo-shared') return 'Shared with projects'
+  if (entry.reason_code === 'pdo-not-shared') return 'Not shared'
+  if (entry.reason_code === 'pdo-coming-soon') return 'Coming soon'
   switch (entry.state) {
     case 'detected': return 'Installed'
     case 'install_required': return 'Not installed'

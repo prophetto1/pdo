@@ -21,15 +21,27 @@ type Props = {
   project: AiSettingsProject
   retryProject: () => void
   organizationPublicId: string
+  pendingProjectId?: string
   embedded?: boolean
 }
 
-export function HarnessSettings({ organizationPublicId, project, retryProject, embedded = false }: Props) {
+function CatalogPrefetch({ organization, project }: { organization: string; project: string }) {
+  // Start the project-scoped catalog read while the membership check runs; Choices mounts with the same key.
+  useHarnessCatalog(organization, project)
+  return null
+}
+
+export function HarnessSettings({ organizationPublicId, project, retryProject, pendingProjectId, embedded = false }: Props) {
   const { account } = useAuth()
   const current = project.state === 'ready' ? project.publicId : undefined
   // A membership or account change must never retain the previous project's actions.
   const content = project.state === 'pending'
-    ? <p role="status" className={embedded ? 'text-sm text-muted-foreground' : 'p-5'}>Loading project…</p>
+    ? <>
+      <p role="status" className={embedded ? 'text-sm text-muted-foreground' : 'p-5'}>Loading project…</p>
+      {pendingProjectId && account?.user.id
+        ? <CatalogPrefetch organization={organizationPublicId} project={pendingProjectId} />
+        : null}
+    </>
     : project.state === 'denied' || project.state === 'unavailable' ? (
       <Alert role="alert">
         <AlertTitle>Project unavailable</AlertTitle>
@@ -122,7 +134,7 @@ function Choices({ organization, project, embedded }: { organization: string; pr
   return embedded ? body : <ScrollArea className="min-h-0 flex-1">{body}</ScrollArea>
 }
 
-function OrganizationSetupDialog({ organization, choice, onClose, refresh }: {
+export function OrganizationSetupDialog({ organization, choice, onClose, refresh }: {
   organization: string
   choice: HarnessChoice
   onClose: () => void

@@ -1,0 +1,756 @@
+{
+  "source_commit": "4d8890c382ae0951ee29090ace8d292232099a3c",
+  "entries": [
+    {
+      "name": "claude",
+      "label": "Claude Code CLI",
+      "description": "Anthropic's official CLI agent for Claude",
+      "vendor": "Anthropic",
+      "homepage": "https://claude.ai/claude-code",
+      "tags": [
+        "coding",
+        "cli",
+        "anthropic"
+      ],
+      "featured": true,
+      "order": 1,
+      "logo": "claude",
+      "binary": "claude",
+      "dependencies": [
+        "nodejs",
+        "git"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "openclaw",
+      "label": "OpenClaw",
+      "description": "Open-source coding agent with multi-model support",
+      "vendor": "Open source",
+      "homepage": "https://github.com/openagents/openclaw",
+      "tags": [
+        "coding",
+        "open-source"
+      ],
+      "featured": true,
+      "order": 2,
+      "logo": "openclaw",
+      "binary": "openclaw",
+      "dependencies": [
+        "nodejs>=22",
+        "git"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "codex",
+      "label": "OpenAI Codex CLI",
+      "description": "OpenAI's coding agent for the terminal",
+      "vendor": "OpenAI",
+      "homepage": "https://github.com/openai/codex",
+      "tags": [
+        "coding",
+        "openai",
+        "cli"
+      ],
+      "featured": true,
+      "order": 3,
+      "logo": "codex",
+      "binary": "codex",
+      "dependencies": [
+        "nodejs"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "cursor",
+      "label": "Cursor",
+      "description": "AI-powered code editor with agent mode CLI",
+      "vendor": "Cursor",
+      "homepage": "https://cursor.com",
+      "tags": [
+        "coding",
+        "editor",
+        "cli",
+        "ai"
+      ],
+      "featured": true,
+      "order": 4,
+      "logo": "cursor",
+      "binary": "cursor-agent",
+      "dependencies": [],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": []
+    },
+    {
+      "name": "opencode",
+      "label": "OpenCode",
+      "description": "Open-source terminal-native AI coding agent",
+      "vendor": "Open source",
+      "homepage": "https://opencode.ai",
+      "tags": [
+        "coding",
+        "open-source",
+        "cli",
+        "terminal"
+      ],
+      "featured": true,
+      "order": 5,
+      "logo": "opencode",
+      "binary": "opencode",
+      "dependencies": [
+        "nodejs"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": []
+    },
+    {
+      "name": "hermes",
+      "label": "Hermes Agent",
+      "description": "Nous Hermes Agent — self-improving AI with tools, profiles, memory, and messaging",
+      "vendor": "Nous Research",
+      "homepage": "https://github.com/NousResearch/hermes-agent",
+      "tags": [
+        "coding",
+        "tools",
+        "orchestration",
+        "profiles"
+      ],
+      "featured": true,
+      "order": 6,
+      "logo": "hermes",
+      "binary": "hermes",
+      "dependencies": [
+        "python3",
+        "git"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "kimi",
+      "label": "Kimi Code CLI",
+      "description": "Kimi Code CLI — Moonshot AI's terminal coding agent.",
+      "vendor": "Moonshot AI",
+      "homepage": "https://moonshotai.github.io/kimi-code",
+      "tags": [
+        "coding",
+        "cli",
+        "moonshot",
+        "open-source"
+      ],
+      "featured": true,
+      "order": 7,
+      "logo": "kimi",
+      "binary": "kimi",
+      "dependencies": [
+        "nodejs"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "copilot",
+      "label": "GitHub Copilot CLI",
+      "description": "GitHub's official Copilot coding agent for the terminal (the `copilot` CLI, not the retired `gh copilot` extension)",
+      "vendor": "GitHub",
+      "homepage": "https://github.com/github/copilot-cli",
+      "tags": [
+        "coding",
+        "github",
+        "cli"
+      ],
+      "featured": false,
+      "order": 9,
+      "logo": "copilot",
+      "binary": "copilot",
+      "dependencies": [
+        "nodejs"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace"
+      ]
+    },
+    {
+      "name": "goose",
+      "label": "Goose",
+      "description": "An open-source AI developer agent by Block (CLI — Beta)",
+      "vendor": "Block",
+      "homepage": "https://github.com/block/goose",
+      "tags": [
+        "coding",
+        "developer",
+        "open-source",
+        "cli"
+      ],
+      "featured": false,
+      "order": 9,
+      "logo": "goose",
+      "binary": "goose",
+      "dependencies": [],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "aider",
+      "label": "Aider",
+      "description": "AI pair programming in your terminal",
+      "vendor": "Open source",
+      "homepage": "https://aider.chat",
+      "tags": [
+        "coding",
+        "pair-programming",
+        "open-source"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "aider",
+      "binary": "aider",
+      "dependencies": [],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "amp",
+      "label": "Amp (Sourcegraph)",
+      "description": "Sourcegraph's AI coding agent for CLI and VS Code",
+      "vendor": "Sourcegraph",
+      "homepage": "https://ampcode.com",
+      "tags": [
+        "coding",
+        "sourcegraph",
+        "cli",
+        "vscode"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "amp",
+      "binary": "amp",
+      "dependencies": [],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "cline",
+      "label": "Cline",
+      "description": "Autonomous coding agent CLI by Cline Bot",
+      "vendor": "Cline Bot",
+      "homepage": "https://github.com/cline/cline",
+      "tags": [
+        "coding",
+        "cli",
+        "autonomous"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "cline",
+      "binary": "cline",
+      "dependencies": [
+        "nodejs"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace"
+      ]
+    },
+    {
+      "name": "gemini",
+      "label": "Gemini CLI",
+      "description": "Google's Gemini CLI (legacy — superseded by Antigravity CLI; needs a Gemini API key or Code Assist license since June 2026)",
+      "vendor": "Google",
+      "homepage": "https://github.com/google-gemini/gemini-cli",
+      "tags": [
+        "coding",
+        "google",
+        "open-source",
+        "cli"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "gemini",
+      "binary": "gemini",
+      "dependencies": [
+        "nodejs"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "antigravity",
+      "label": "Antigravity CLI",
+      "description": "Google's agent-first CLI (agy) — the successor to Gemini CLI",
+      "vendor": "Google",
+      "homepage": "https://antigravity.google",
+      "tags": [
+        "coding",
+        "google",
+        "cli"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "antigravity",
+      "binary": "agy",
+      "dependencies": [],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "nanoclaw",
+      "label": "NanoClaw",
+      "description": "Containerized agent runtime — each Agent Group runs in its own Docker container (Claude Agent SDK). Bridged to the Workspace via a native OpenAgents channel.",
+      "vendor": "Open source",
+      "homepage": "https://github.com/nanocoai/nanoclaw",
+      "tags": [
+        "coding",
+        "container",
+        "docker",
+        "runtime",
+        "open-source"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "nanoclaw",
+      "binary": "ncl",
+      "dependencies": [
+        "nodejs",
+        "docker",
+        "git"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace"
+      ]
+    },
+    {
+      "name": "pi",
+      "label": "Pi",
+      "description": "Earendil's Pi coding agent for the terminal — headless RPC mode, many providers",
+      "vendor": "Earendil",
+      "homepage": "https://pi.dev",
+      "tags": [
+        "coding",
+        "cli",
+        "open-source",
+        "rpc"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "pi",
+      "binary": "pi",
+      "dependencies": [
+        "nodejs"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "deepseek",
+      "label": "DeepSeek Harness",
+      "description": "DeepSeek's open-source agent harness (dsh) driven in headless one-shot mode",
+      "vendor": "DeepSeek",
+      "homepage": "https://github.com/deepseek-ai/deepseek-harness",
+      "tags": [
+        "coding",
+        "cli",
+        "open-source",
+        "headless"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "deepseek",
+      "binary": "dsh",
+      "dependencies": [
+        "nodejs"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "commandcode",
+      "label": "Command Code",
+      "description": "Terminal coding agent that learns your coding taste, driven headlessly for workspace tasks",
+      "vendor": "Command Code",
+      "homepage": "https://commandcode.ai",
+      "tags": [
+        "coding",
+        "cli",
+        "terminal",
+        "headless"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "commandcode",
+      "binary": "command-code",
+      "dependencies": [
+        "nodejs"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "openworker",
+      "label": "OpenWorker",
+      "description": "Local-first agent coworker driven headlessly through its own server",
+      "vendor": "OpenWorker",
+      "homepage": "https://openworker.com",
+      "tags": [
+        "coding",
+        "local-first",
+        "byom",
+        "open-source"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "openworker",
+      "binary": "openworker-server",
+      "dependencies": [
+        "git",
+        "uv"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "codebuddy",
+      "label": "WorkBuddy (CodeBuddy)",
+      "description": "Tencent WorkBuddy's agent engine (the CodeBuddy Code CLI), driven headlessly — same account and credits as the WorkBuddy desktop app; its built-in office plugins are not included",
+      "vendor": "Tencent",
+      "homepage": "https://www.codebuddy.ai",
+      "tags": [
+        "workbuddy",
+        "coding",
+        "cli",
+        "tencent",
+        "headless"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "codebuddy",
+      "binary": "codebuddy",
+      "dependencies": [
+        "nodejs"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "codearts",
+      "label": "CodeArts Agent (码道)",
+      "description": "Huawei Cloud's CodeArts code agent CLI (码道), driven headlessly",
+      "vendor": "Huawei Cloud",
+      "homepage": "https://codearts.huaweicloud.com",
+      "tags": [
+        "huaweicloud",
+        "huawei",
+        "码道",
+        "coding",
+        "cli",
+        "headless"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "codearts",
+      "binary": "codearts",
+      "dependencies": [],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "mimo-code",
+      "label": "MiMo Code",
+      "description": "Xiaomi's terminal coding agent for MiMo models, driven headless",
+      "vendor": "Xiaomi MiMo",
+      "homepage": "https://github.com/XiaomiMiMo/MiMo-Code",
+      "tags": [
+        "xiaomi",
+        "mimo",
+        "coding",
+        "cli",
+        "headless"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "mimo-code",
+      "binary": "mimo",
+      "dependencies": [],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "qoder",
+      "label": "Qoder CLI",
+      "description": "Qoder's terminal coding agent (qoder.com), driven headless",
+      "vendor": "Qoder",
+      "homepage": "https://qoder.com/cli",
+      "tags": [
+        "coding",
+        "cli",
+        "headless"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "qoder",
+      "binary": "qodercli",
+      "dependencies": [],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "qoder-cn",
+      "label": "Qoder CLI CN",
+      "description": "Qoder's terminal coding agent, China edition (qoder.com.cn), driven headless",
+      "vendor": "Qoder",
+      "homepage": "https://qoder.com.cn/cli",
+      "tags": [
+        "coding",
+        "cli",
+        "headless",
+        "china"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "qoder-cn",
+      "binary": "qoderclicn",
+      "dependencies": [],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "qwen-code",
+      "label": "Qwen Code",
+      "description": "Alibaba's open-source terminal coding agent for Qwen models, driven headless",
+      "vendor": "Alibaba Qwen",
+      "homepage": "https://github.com/QwenLM/qwen-code",
+      "tags": [
+        "coding",
+        "cli",
+        "open-source",
+        "headless"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "qwen-code",
+      "binary": "qwen",
+      "dependencies": [
+        "nodejs"
+      ],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    },
+    {
+      "name": "kiro",
+      "label": "Kiro",
+      "description": "Kiro's terminal coding agent (kiro-cli), driven over the Agent Client Protocol",
+      "vendor": "Amazon",
+      "homepage": "https://kiro.dev/cli/",
+      "tags": [
+        "coding",
+        "cli",
+        "acp",
+        "headless"
+      ],
+      "featured": false,
+      "order": 999,
+      "logo": "kiro",
+      "binary": "kiro-cli",
+      "dependencies": [],
+      "platforms": [
+        "macOS",
+        "Linux",
+        "Windows"
+      ],
+      "support": [
+        "install",
+        "workspace",
+        "collaboration"
+      ]
+    }
+  ]
+}

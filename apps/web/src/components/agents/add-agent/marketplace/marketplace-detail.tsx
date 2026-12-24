@@ -9,12 +9,13 @@ import { AgentIcon } from './agent-icon'
 import { describeEntry, isAvailable, runtimeOf, titleOf } from './entry-meta'
 import { AgentStatusBadge, MarketplaceTags } from './marketplace-grid'
 
-export function MarketplaceDetail({ entry, checking, onBack, onRecheck, onAdd }: {
+export function MarketplaceDetail({ entry, checking, onBack, onRecheck, onAdd, readOnly = false }: {
   entry: SetupPreset
   checking: boolean
   onBack: () => void
   onRecheck: () => void
   onAdd: () => void
+  readOnly?: boolean
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
@@ -52,16 +53,18 @@ export function MarketplaceDetail({ entry, checking, onBack, onRecheck, onAdd }:
               {entry.id === 'codex' ? 'Official Codex install guide' : 'Provider website'}<ExternalLink />
             </a>
           </Button>}
-          {isAvailable(entry) && <Button type="button" variant="outline" size="sm" disabled={checking} onClick={onRecheck}>
+          {isAvailable(entry) && !readOnly && <Button type="button" variant="outline" size="sm" disabled={checking} onClick={onRecheck}>
             <RefreshCw />{checking ? 'Checking…' : 'Recheck this computer'}
           </Button>}
-          {isAvailable(entry) && !install && <Button size="sm" type="button" onClick={onAdd}>Add agent<ArrowRight /></Button>}
+          {isAvailable(entry) && !install && !readOnly && <Button size="sm" type="button" onClick={onAdd}>Add agent<ArrowRight /></Button>}
         </div>
         {install && <p className="text-sm text-muted-foreground">Install the CLI on this computer using its guide, then recheck to continue.</p>}
         {!isAvailable(entry) && <p className="text-sm text-muted-foreground">
           {entry.reason_code === 'project_attachment_required'
             ? 'Attach this project to the local PDO runtime to continue.'
-            : 'PDO setup for this runtime is unavailable. You can review the provider and its requirements here.'}
+            : entry.reason_code === 'pdo-coming-soon'
+              ? 'Coming soon. PDO does not support this harness yet.'
+              : 'PDO setup for this runtime is unavailable. You can review the provider and its requirements here.'}
         </p>}
       </CardContent>
     </Card>
