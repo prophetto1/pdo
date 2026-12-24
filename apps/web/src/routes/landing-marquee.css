@@ -1,0 +1,197 @@
+/* PDO public landing — "The Marquee" (Design #16 v6, candidate E).
+   Alternates with The Broadsheet on / for now; reuses the paper/Day and dark/Night
+   tokens and top bar from landing.css. Scoped to .pdo-marquee. */
+
+.pdo-marquee {
+  --pdo-marquee-field: #0e3a2b;
+  --pdo-marquee-field-ink: #f3f7f4;
+  --pdo-marquee-field-muted: #a9c4b7;
+  --pdo-marquee-slot-line: #5b8372;
+  --pdo-marquee-slot-bg: #0c3325;
+  --pdo-marquee-slot-ink: #a9c4b7;
+}
+
+.dark .pdo-marquee {
+  --pdo-marquee-field: #123326;
+  --pdo-marquee-field-ink: #f3f7f4;
+  --pdo-marquee-field-muted: #9db8ab;
+  --pdo-marquee-slot-line: #456b5b;
+  --pdo-marquee-slot-bg: #0f2c21;
+  --pdo-marquee-slot-ink: #9db8ab;
+}
+
+.pdo-marquee-hero {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 26px 44px 24px;
+}
+
+.pdo-marquee-display {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: clamp(48px, calc((100vw - 470px) / 10.2), 96px);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  color: var(--pl-ink);
+}
+
+.pdo-marquee-side {
+  width: 320px;
+  flex: 0 0 auto;
+  padding-bottom: 6px;
+}
+
+.pdo-marquee-sub {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--pl-ink-2);
+}
+
+.pdo-marquee-cta {
+  margin-top: 20px;
+}
+
+.pdo-marquee-band {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 600px;
+  gap: 36px;
+  align-items: center;
+  padding: 22px 44px 24px;
+  background: var(--pdo-marquee-field);
+  color: var(--pdo-marquee-field-ink);
+}
+
+.pdo-marquee-cap {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pdo-marquee-field-muted);
+}
+
+.pdo-marquee-ticker {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 34px;
+  font-weight: 750;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  color: var(--pdo-marquee-field-ink);
+}
+
+.pdo-marquee-line {
+  display: block;
+}
+
+.pdo-marquee-dot {
+  display: inline;
+  padding: 0 2px;
+  color: var(--pl-primary);
+}
+
+.pdo-marquee-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 192px;
+  padding: 14px;
+  border: 1.5px dashed var(--pdo-marquee-slot-line);
+  border-radius: 12px;
+  background: var(--pdo-marquee-slot-bg);
+  color: var(--pdo-marquee-slot-ink);
+  text-align: center;
+}
+
+.pdo-marquee-slot-icon {
+  flex: 0 0 auto;
+  opacity: 0.85;
+}
+
+.pdo-marquee-slot-k {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pdo-marquee-slot-t {
+  max-width: 310px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+@media (max-width: 1040px) {
+  .pdo-marquee-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    padding: 28px 28px 22px;
+  }
+
+  .pdo-marquee-display {
+    font-size: clamp(44px, 8vw, 78px);
+  }
+
+  .pdo-marquee-side {
+    width: auto;
+    max-width: 480px;
+    padding-bottom: 0;
+  }
+
+  .pdo-marquee-band {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding: 22px 28px 24px;
+  }
+
+  .pdo-marquee-slot {
+    height: 170px;
+  }
+}
+
+@media (max-width: 720px) {
+  .pdo-marquee-hero {
+    gap: 18px;
+    padding: 22px 20px 18px;
+  }
+
+  .pdo-marquee-display {
+    margin-top: 12px;
+    font-size: clamp(38px, 10.6vw, 58px);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+
+  .pdo-marquee-sub {
+    font-size: 14.5px;
+  }
+
+  .pdo-marquee-cta {
+    margin-top: 18px;
+  }
+
+  .pdo-marquee-band {
+    gap: 16px;
+    padding: 18px 20px 20px;
+  }
+
+  .pdo-marquee-ticker {
+    font-size: clamp(20px, 6.2vw, 30px);
+    line-height: 1.2;
+  }
+
+  .pdo-marquee-slot {
+    height: 150px;
+  }
+}

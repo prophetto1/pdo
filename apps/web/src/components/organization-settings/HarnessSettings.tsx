@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Building2, Folder, Search } from 'lucide-react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Search } from 'lucide-react'
 
 import { HarnessGrid } from '@/components/agents/add-agent/marketplace/harness-catalog'
 import { RuntimeModelField } from '@/components/agents/add-agent/RuntimeModelField'
@@ -11,88 +11,48 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { AiSettingsProject } from '@/hooks/use-ai-settings-project'
 import {
   harnessCatalogKey, saveRuntimeSetup, setHarnessChoice, useHarnessCatalog, type HarnessChoice, type RuntimeSetupSave,
 } from '@/lib/harness-catalog-api'
 import { PdoApiError } from '@/lib/pdo-api'
-import { listProjects } from '@/lib/projects-client'
-import { QUERY_KEYS } from '@/lib/query-policy'
 
 type Props = {
   project: AiSettingsProject
   retryProject: () => void
-  startAtOrganization?: boolean
   organizationPublicId: string
+  embedded?: boolean
 }
 
-export function HarnessSettings({ organizationPublicId, project, retryProject, startAtOrganization = false }: Props) {
+export function HarnessSettings({ organizationPublicId, project, retryProject, embedded = false }: Props) {
   const { account } = useAuth()
   const current = project.state === 'ready' ? project.publicId : undefined
   // A membership or account change must never retain the previous project's actions.
+  const content = project.state === 'pending'
+    ? <p role="status" className={embedded ? 'text-sm text-muted-foreground' : 'p-5'}>Loading project…</p>
+    : project.state === 'denied' || project.state === 'unavailable' ? (
+      <Alert role="alert">
+        <AlertTitle>Project unavailable</AlertTitle>
+        <AlertDescription>Check your project access and try again.</AlertDescription>
+        <Button size="sm" variant="outline" onClick={retryProject}>Try again</Button>
+      </Alert>
+    ) : <CatalogScope key={JSON.stringify([account?.user.id, organizationPublicId, current])}
+      organization={organizationPublicId} current={current} embedded={embedded} />
   return (
-    <section className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden" data-testid="harness-settings">
-      {project.state === 'pending' ? <p className="p-5" role="status">Loading project…</p>
-        : project.state === 'denied' || project.state === 'unavailable' ? (
-          <Alert role="alert">
-            <AlertTitle>Project unavailable</AlertTitle>
-            <AlertDescription>Check your project access and try again.</AlertDescription>
-            <Button size="sm" variant="outline" onClick={retryProject}>Try again</Button>
-          </Alert>
-        ) : <CatalogScope key={JSON.stringify([account?.user.id, organizationPublicId, current])}
-          organization={organizationPublicId} current={current} startAtOrganization={startAtOrganization}
-          currentName={project.state === 'ready' ? project.name : undefined} />}
+    <section className={embedded ? 'grid min-w-0 gap-4' : 'flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden'} data-testid="harness-settings">
+      {content}
     </section>
   )
 }
 
-function CatalogScope({ organization, current, currentName, startAtOrganization }: {
-  startAtOrganization: boolean
-  organization: string
-  current?: string
-  currentName?: string
-}) {
-  const { account } = useAuth()
-  const [project, setProject] = useState(startAtOrganization ? undefined : current)
-  const projects = useQuery({
-    queryKey: [...QUERY_KEYS.organization.projects(organization), 'harness-membership', account?.user.id],
-    queryFn: () => listProjects(organization),
-    enabled: !current && Boolean(account?.user.id),
-    retry: false,
-  })
-  const choices = current ? [{ project_id: current, name: currentName }]
-    : (projects.data?.items ?? []).filter(row => row.membership_role)
-  const name = choices.find(row => row.project_id === project)?.name
+function CatalogScope({ organization, current, embedded }: { organization: string; current?: string; embedded: boolean }) {
   return <>
-    <AiConfigurationPageHeader title="Providers & harnesses"
-      description={project ? 'Choose which shared setups this project uses.' : 'Share a setup once. Each project chooses whether to use it.'}
-      trailing={<div className="flex min-w-0 flex-wrap items-center gap-1" role="group" aria-label="Catalog scope">
-        <Button type="button" size="sm" variant={project ? 'ghost' : 'secondary'}
-          aria-pressed={!project} onClick={() => setProject(undefined)}>
-          <Building2 aria-hidden="true" /> Organization
-        </Button>
-        {current ? <Button type="button" size="sm" variant={project ? 'secondary' : 'ghost'}
-          className="max-w-52" aria-pressed={Boolean(project)} onClick={() => setProject(current)}>
-          <Folder aria-hidden="true" /><span className="truncate">{currentName}</span>
-        </Button> : <Select value={project ?? null} onValueChange={setProject}>
-          <SelectTrigger size="sm" aria-label="Choose a project" className="max-w-52">
-            <Folder aria-hidden="true" /><SelectValue placeholder="Choose a project">{name}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {choices.map(row => <SelectItem key={row.project_id} value={row.project_id}>{row.name}</SelectItem>)}
-            {!choices.length && <p role="status" className="p-2 text-sm">
-              {projects.isError ? 'Could not load projects.' : projects.isPending ? 'Loading projects…' : 'No projects yet.'}
-            </p>}
-          </SelectContent>
-        </Select>}
-      </div>} />
-    {!current && projects.isError && <Button variant="ghost" onClick={() => void projects.refetch()}>Reload project list</Button>}
-    <Choices key={project ?? 'organization'} organization={organization} project={project} />
+    {!embedded && <AiConfigurationPageHeader title="Providers & harnesses" />}
+    <Choices key={current ?? 'organization'} organization={organization} project={current} embedded={embedded} />
   </>
 }
 
-function Choices({ organization, project }: { organization: string; project?: string }) {
+function Choices({ organization, project, embedded }: { organization: string; project?: string; embedded: boolean }) {
   const { account } = useAuth()
   const [search, setSearch] = useState('')
   const [configure, setConfigure] = useState<HarnessChoice>()
@@ -119,9 +79,8 @@ function Choices({ organization, project }: { organization: string; project?: st
   const count = items.filter(row => row.enabled).length
   const setupChoice = configure && items.find(item =>
     item.harness_id === configure.harness_id && item.provider_key === configure.provider_key)
-  return (
-    <ScrollArea className="min-h-0 flex-1">
-      <div className="mx-auto grid w-full min-w-0 max-w-[1168px] gap-4 p-4 sm:px-6 sm:py-5">
+  const body = (
+      <div className={embedded ? 'grid min-w-0 gap-4' : 'mx-auto grid w-full min-w-0 max-w-[var(--shell-settings-content-max)] gap-4 p-6'}>
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-medium" role="status">
@@ -159,8 +118,8 @@ function Choices({ organization, project }: { organization: string; project?: st
           choice={setupChoice} onClose={() => setConfigure(undefined)}
           refresh={() => queryClient.invalidateQueries({ queryKey: harnessCatalogKey(organization, account?.user.id) })} />}
       </div>
-    </ScrollArea>
   )
+  return embedded ? body : <ScrollArea className="min-h-0 flex-1">{body}</ScrollArea>
 }
 
 function OrganizationSetupDialog({ organization, choice, onClose, refresh }: {

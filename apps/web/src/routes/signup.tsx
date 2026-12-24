@@ -2,11 +2,9 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 
 import { useAuth } from '@/components/auth/AuthProvider'
-import { AuthAlerts, AuthDivider, AuthFooter, AuthLoading, AuthShell } from '@/components/auth/auth-shell'
+import { AuthLoading } from '@/components/auth/auth-shell'
 import { OAuthButtons, useOAuthProviders } from '@/components/auth/oauth-buttons'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { PublicAuthAlerts, PublicAuthShell } from '@/components/auth/public-auth-shell'
 import { APP_ROUTES } from '@/lib/app-routes'
 import { AuthError, signup } from '@/lib/auth-api'
 import { authRedirectDestination, nextAuthRedirectParam } from '@/lib/auth-redirects'
@@ -40,14 +38,24 @@ export default function SignupPage() {
 
   if (created) {
     return (
-      <AuthShell title="Account created" subtitle="Your PDO account is ready.">
-        <p role="status" className="text-sm text-muted-foreground">
+      <PublicAuthShell
+        headline={
+          <>
+            <span className="pdo-login-line">Account</span>{' '}
+            <span className="pdo-login-line">
+              <mark className="pdo-landing-markword">created.</mark>
+            </span>
+          </>
+        }
+        subtitle="Your account is ready."
+      >
+        <p role="status" className="pdo-login-status">
           Sign in with the email and password you just chose to continue to your Projects.
         </p>
-        <Button asChild>
-          <Link to={signInPath}>Sign in</Link>
-        </Button>
-      </AuthShell>
+        <Link className="pdo-login-btn" to={signInPath}>
+          Sign in
+        </Link>
+      </PublicAuthShell>
     )
   }
 
@@ -78,7 +86,7 @@ export default function SignupPage() {
     } catch (caught) {
       setPassword('')
       if (caught instanceof AuthError && caught.status === 403) {
-        setError('Self-service signup is disabled for this PDO deployment. Sign in instead.')
+        setError('Self-service signup is disabled for this deployment. Sign in instead.')
       } else if (caught instanceof AuthError && caught.status === 409) {
         setError('That email is already registered. Sign in instead.')
       } else if (caught instanceof AuthError && caught.status === 422) {
@@ -94,21 +102,31 @@ export default function SignupPage() {
   }
 
   return (
-    <AuthShell
-      title="Create your PDO account"
+    <PublicAuthShell
+      headline={
+        <>
+          <span className="pdo-login-line">Create your</span>{' '}
+          <span className="pdo-login-line">
+            <mark className="pdo-landing-markword">account.</mark>
+          </span>
+        </>
+      }
       subtitle="Start with your own workspace and Projects list."
     >
-      <AuthAlerts error={error} />
+      <PublicAuthAlerts error={error} />
       {oauthProviders.length > 0 ? (
         <>
-          <OAuthButtons providers={oauthProviders} next={next} />
-          <AuthDivider label="or" />
+          <OAuthButtons providers={oauthProviders} next={next} appearance="tiles" />
+          <p className="pdo-login-or">or sign up with email</p>
         </>
       ) : null}
-      <form onSubmit={handleSubmit} className="grid gap-4">
-        <div className="grid gap-1.5">
-          <Label htmlFor="signup-display-name">Display name (optional)</Label>
-          <Input
+      <form onSubmit={handleSubmit} className="pdo-login-form">
+        <div className="pdo-login-field">
+          <label className="pdo-login-label" htmlFor="signup-display-name">
+            Display name (optional)
+          </label>
+          <input
+            className="pdo-login-input"
             id="signup-display-name"
             name="display_name"
             autoComplete="name"
@@ -117,22 +135,29 @@ export default function SignupPage() {
             onChange={(event) => setDisplayName(event.target.value)}
           />
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="signup-email">Email</Label>
-          <Input
+        <div className="pdo-login-field">
+          <label className="pdo-login-label" htmlFor="signup-email">
+            Email
+          </label>
+          <input
+            className="pdo-login-input"
             id="signup-email"
             name="email"
             type="email"
             autoComplete="email"
             maxLength={320}
+            placeholder="you@example.com"
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="signup-password">Password</Label>
-          <Input
+        <div className="pdo-login-field">
+          <label className="pdo-login-label" htmlFor="signup-password">
+            Password
+          </label>
+          <input
+            className="pdo-login-input"
             id="signup-password"
             name="password"
             type="password"
@@ -143,13 +168,18 @@ export default function SignupPage() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
           />
-          <p className="text-xs text-muted-foreground">At least eight characters.</p>
+          <p className="pdo-login-hint">At least eight characters.</p>
         </div>
-        <Button type="submit" disabled={submitting}>
+        <button type="submit" className="pdo-login-btn" disabled={submitting}>
           {submitting ? 'Creating account…' : 'Create account'}
-        </Button>
+        </button>
       </form>
-      <AuthFooter prompt="Already have an account?" linkTo={signInPath} linkLabel="Sign in" />
-    </AuthShell>
+      <p className="pdo-login-switch">
+        Already have an account?{' '}
+        <Link className="pdo-login-switch-link" to={signInPath}>
+          Sign in
+        </Link>
+      </p>
+    </PublicAuthShell>
   )
 }

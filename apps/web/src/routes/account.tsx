@@ -315,7 +315,7 @@ export default function AccountPage() {
                 {capabilities.password_enabled ? (
                   <RecoveryKeyForm keyExists={capabilities.recovery_key_enabled} onIssued={() => refreshRecoveryKeyStatus(true)} />
                 ) : (
-                  <p className="text-sm text-muted-foreground">Generating a recovery key requires a PDO password.</p>
+                  <p className="text-sm text-muted-foreground">Generating a recovery key requires your password.</p>
                 )}
               </AccountSection>
             </>

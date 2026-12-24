@@ -144,6 +144,14 @@
       "inventory": ["P01"],
       "status": "ready"
     },
+    "harnesses": {
+      "source": "src/routes/organization-ai.tsx",
+      "recipe": "settings",
+      "shell": "product",
+      "components": ["OrganizationAiPage"],
+      "inventory": ["A03"],
+      "status": "ready"
+    },
     "personal-account": {
       "source": "src/routes/account.tsx",
       "recipe": "settings",
@@ -272,18 +280,6 @@
         "P15"
       ],
       "reason": "Compact standalone context/recovery state."
-    },
-    "harnesses": {
-      "source": "src/components/organization-settings/HarnessSettings.tsx",
-      "shell": "product",
-      "components": [
-        "OrganizationAiPage"
-      ],
-      "inventory": [
-        "A03"
-      ],
-      "reason": "Providers and harnesses use a scrollable catalog inside the product shell.",
-      "routeSource": "src/routes/organization-ai.tsx"
     },
     "workbench": {
       "source": "src/routes/workbench.tsx",

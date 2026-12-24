@@ -7,7 +7,11 @@
   "scripts": {
     "dev": "node scripts/dev/start-pdo.mjs",
     "dev:runtime": "node scripts/dev/start-pdo.mjs",
+    "dev:stack:ensure": "node scripts/dev/ensure-dev-stack.mjs",
+    "dev:stack:status": "node scripts/dev/ensure-dev-stack.mjs --status",
     "web:dev": "pnpm --dir apps/web run dev",
+    "desktop:dev": "pnpm --dir apps/desktop start",
+    "desktop:verify": "pnpm --dir apps/desktop verify",
     "web:build": "pnpm --dir apps/web run build",
     "web:preview": "pnpm --dir apps/web run preview",
     "runtime:verify": "uv run --project services/local-runtime --frozen pytest -q services/local-runtime/tests",

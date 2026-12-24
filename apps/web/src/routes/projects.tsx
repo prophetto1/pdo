@@ -526,7 +526,7 @@ function RenameProjectDialog({
         <DialogHeader>
           <DialogTitle className="text-sm">Rename project</DialogTitle>
           <DialogDescription className="text-xs">
-            Update the project name shown in Product Development Operations.
+            Update the project name shown across the workspace.
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4" onSubmit={submitRename}>
@@ -584,7 +584,7 @@ function RemoveProjectDialog({
         <DialogHeader>
           <DialogTitle className="text-sm">Remove from registry</DialogTitle>
           <DialogDescription className="text-xs">
-            Remove {project?.name ?? 'this project'} from the PDO project registry.
+            Remove {project?.name ?? 'this project'} from the project registry.
             {path ? (
               <>
                 {' '}

@@ -2,11 +2,9 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { useAuth } from '@/components/auth/AuthProvider'
-import { AuthAlerts, AuthDivider, AuthFooter, AuthLoading, AuthShell } from '@/components/auth/auth-shell'
+import { AuthLoading } from '@/components/auth/auth-shell'
 import { OAuthButtons, useOAuthProviders } from '@/components/auth/oauth-buttons'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { PublicAuthAlerts, PublicAuthShell } from '@/components/auth/public-auth-shell'
 import { APP_ROUTES } from '@/lib/app-routes'
 import { clearHostedOwnerActivation, pendingHostedOwnerActivation, subscribeHostedOwnerActivation } from '@/lib/hosted-owner-activation'
 import { authRedirectDestination, nextAuthRedirectParam } from '@/lib/auth-redirects'
@@ -17,6 +15,8 @@ import {
   setupLocalOwner,
   shouldCheckLocalOwnerSetup,
 } from '@/lib/auth-api'
+import './landing.css'
+import './login.css'
 
 export default function LoginPage() {
   const [params] = useSearchParams()
@@ -96,14 +96,28 @@ export default function LoginPage() {
 
   if (isAuthenticated && account?.user) {
     return (
-      <AuthShell title="You're signed in" subtitle={`Signed in as ${account.user.email}.`}>
-        <AuthAlerts error={error} info={info} />
-        <Button type="button" onClick={() => navigate(continueDestination, { replace: true })}>
-          Continue
-        </Button>
-        <Button
+      <PublicAuthShell
+        headline={
+          <>
+            <span className="pdo-login-line">You&#39;re</span>{' '}
+            <span className="pdo-login-line">
+              <mark className="pdo-landing-markword">signed in.</mark>
+            </span>
+          </>
+        }
+        subtitle={`Signed in as ${account.user.email}.`}
+      >
+        <PublicAuthAlerts error={error} info={info} />
+        <button
           type="button"
-          variant="outline"
+          className="pdo-login-btn"
+          onClick={() => navigate(continueDestination, { replace: true })}
+        >
+          Continue
+        </button>
+        <button
+          type="button"
+          className="pdo-login-btn pdo-login-btn-outline"
           onClick={async () => {
             setError(null)
             try {
@@ -114,8 +128,8 @@ export default function LoginPage() {
           }}
         >
           Log out or switch account
-        </Button>
-      </AuthShell>
+        </button>
+      </PublicAuthShell>
     )
   }
 
@@ -125,12 +139,12 @@ export default function LoginPage() {
     }
 
     return (
-      <AuthShell title="Sign in" subtitle="Owner access could not be checked.">
-        <AuthAlerts error={error} />
-        <Button type="button" onClick={() => setStatusAttempt((attempt) => attempt + 1)}>
+      <PublicAuthShell headline={<span className="pdo-login-line">Sign in.</span>} subtitle="Owner access could not be checked.">
+        <PublicAuthAlerts error={error} />
+        <button type="button" className="pdo-login-btn" onClick={() => setStatusAttempt((attempt) => attempt + 1)}>
           Retry
-        </Button>
-      </AuthShell>
+        </button>
+      </PublicAuthShell>
     )
   }
 
@@ -182,29 +196,51 @@ export default function LoginPage() {
     }
   }
 
+  const headline = hostedGrant ? (
+    <>
+      <span className="pdo-login-line">Activate your</span>{' '}
+      <span className="pdo-login-line">
+        <mark className="pdo-landing-markword">account.</mark>
+      </span>
+    </>
+  ) : setupRequired ? (
+    <>
+      <span className="pdo-login-line">Set up owner</span>{' '}
+      <span className="pdo-login-line">
+        <mark className="pdo-landing-markword">account.</mark>
+      </span>
+    </>
+  ) : (
+    <>
+      <span className="pdo-login-line">Welcome</span>{' '}
+      <span className="pdo-login-line">
+        <mark className="pdo-landing-markword">back.</mark>
+      </span>
+    </>
+  )
+  const subtitle = hostedGrant
+    ? 'Enter your email and choose a new password.'
+    : setupRequired
+      ? 'Create the credentials for this local installation.'
+      : 'Sign in to continue.'
+
   return (
-    <AuthShell
-      title={hostedGrant ? 'Activate your PDO account' : setupRequired ? 'Set up owner account' : 'Welcome back'}
-      subtitle={
-        hostedGrant
-          ? 'Enter your email and choose a new PDO password.'
-          : setupRequired
-          ? 'Create the credentials for this local PDO installation.'
-          : 'Sign in to continue to PDO.'
-      }
-    >
-      <AuthAlerts error={displayedError} info={info} />
+    <PublicAuthShell headline={headline} subtitle={subtitle}>
+      <PublicAuthAlerts error={displayedError} info={info} />
       {!choosingPassword && oauthProviders.length > 0 ? (
         <>
-          <OAuthButtons providers={oauthProviders} next={next} />
-          <AuthDivider label="or" />
+          <OAuthButtons providers={oauthProviders} next={next} appearance="tiles" />
+          <p className="pdo-login-or">or sign in with email</p>
         </>
       ) : null}
-      <form onSubmit={handleSubmit} className="grid gap-4">
+      <form onSubmit={handleSubmit} className="pdo-login-form">
         {setupRequired ? (
-          <div className="grid gap-1.5">
-            <Label htmlFor="owner-display-name">Display name (optional)</Label>
-            <Input
+          <div className="pdo-login-field">
+            <label className="pdo-login-label" htmlFor="owner-display-name">
+              Display name (optional)
+            </label>
+            <input
+              className="pdo-login-input"
               id="owner-display-name"
               autoComplete="name"
               value={displayName}
@@ -212,20 +248,34 @@ export default function LoginPage() {
             />
           </div>
         ) : null}
-        <div className="grid gap-1.5">
-          <Label htmlFor="owner-email">Email</Label>
-          <Input
+        <div className="pdo-login-field">
+          <label className="pdo-login-label" htmlFor="owner-email">
+            Email
+          </label>
+          <input
+            className="pdo-login-input"
             id="owner-email"
             type="email"
             autoComplete="email"
+            placeholder="you@example.com"
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="owner-password">{hostedGrant ? 'Choose a new PDO password' : 'Password'}</Label>
-          <Input
+        <div className="pdo-login-field">
+          <div className={choosingPassword ? undefined : 'pdo-login-labelrow'}>
+            <label className="pdo-login-label" htmlFor="owner-password">
+              {hostedGrant ? 'Choose a new password' : 'Password'}
+            </label>
+            {!choosingPassword ? (
+              <Link className="pdo-login-forgot" to={APP_ROUTES.recoverPassword}>
+                Forgot password?
+              </Link>
+            ) : null}
+          </div>
+          <input
+            className="pdo-login-input"
             id="owner-password"
             type="password"
             autoComplete={choosingPassword ? 'new-password' : 'current-password'}
@@ -235,10 +285,13 @@ export default function LoginPage() {
             onChange={(event) => setPassword(event.target.value)}
           />
         </div>
-        {hostedGrant && (
-          <div className="grid gap-1.5">
-            <Label htmlFor="owner-password-confirmation">Confirm new password</Label>
-            <Input
+        {hostedGrant ? (
+          <div className="pdo-login-field">
+            <label className="pdo-login-label" htmlFor="owner-password-confirmation">
+              Confirm new password
+            </label>
+            <input
+              className="pdo-login-input"
               id="owner-password-confirmation"
               type="password"
               autoComplete="new-password"
@@ -247,35 +300,42 @@ export default function LoginPage() {
               onChange={(event) => setConfirmation(event.target.value)}
             />
           </div>
-        )}
-        <Button type="submit" disabled={submitting}>
+        ) : null}
+        <button type="submit" className="pdo-login-btn" disabled={submitting}>
           {submitting
             ? choosingPassword
               ? 'Setting up…'
               : 'Signing in…'
-            : hostedGrant ? 'Activate and sign in' : setupRequired
-              ? 'Set up owner'
-              : 'Sign in'}
-        </Button>
+            : hostedGrant
+              ? 'Activate and sign in'
+              : setupRequired
+                ? 'Set up owner'
+                : 'Sign in'}
+        </button>
       </form>
-      {!choosingPassword && (
-        <Link className="justify-self-center text-sm underline underline-offset-4" to={APP_ROUTES.recoverPassword}>
-          Forgot password?
-        </Link>
-      )}
-      {!choosingPassword && (
-        <AuthFooter prompt="New to PDO?" linkTo={signupPath} linkLabel="Create an account" />
-      )}
-      {hostedGrant && (
-        <Button type="button" variant="outline" disabled={submitting} onClick={() => {
-          clearHostedOwnerActivation()
-          setPassword('')
-          setConfirmation('')
-          setError(null)
-        }}>
+      {hostedGrant ? (
+        <button
+          type="button"
+          className="pdo-login-btn pdo-login-btn-outline"
+          disabled={submitting}
+          onClick={() => {
+            clearHostedOwnerActivation()
+            setPassword('')
+            setConfirmation('')
+            setError(null)
+          }}
+        >
           Use password sign-in
-        </Button>
-      )}
-    </AuthShell>
+        </button>
+      ) : null}
+      {!choosingPassword ? (
+        <p className="pdo-login-switch">
+          New here?{' '}
+          <Link className="pdo-login-switch-link" to={signupPath}>
+            Create an account
+          </Link>
+        </p>
+      ) : null}
+    </PublicAuthShell>
   )
 }

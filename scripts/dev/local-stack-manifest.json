@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "description": "Single source of truth for PDO local services that must stay alive. Machine owner is the PDO Localhost Delivery scheduled task.",
+  "deliveryTask": "PDO Localhost Delivery",
+  "services": [
+    {
+      "id": "gateway",
+      "name": "PDO local runtime gateway",
+      "port": 7110,
+      "dependsOn": [],
+      "health": { "type": "listen", "port": 7110 }
+    },
+    {
+      "id": "api",
+      "name": "PDO API",
+      "port": 8840,
+      "dependsOn": ["gateway"],
+      "health": {
+        "type": "http-json",
+        "url": "http://127.0.0.1:8840/healthz",
+        "expectStatus": 200,
+        "expectJson": { "ok": true, "database_ready": true }
+      }
+    },
+    {
+      "id": "mcp-http",
+      "name": "PDO MCP HTTP",
+      "port": 8841,
+      "dependsOn": ["api"],
+      "ownedBy": "api",
+      "health": { "type": "listen", "port": 8841 }
+    },
+    {
+      "id": "mcp-sse",
+      "name": "PDO MCP SSE",
+      "port": 8842,
+      "dependsOn": ["api"],
+      "ownedBy": "api",
+      "health": { "type": "listen", "port": 8842 }
+    },
+    {
+      "id": "web",
+      "name": "PDO web",
+      "port": 8800,
+      "dependsOn": ["api"],
+      "health": {
+        "type": "http",
+        "url": "http://127.0.0.1:8800/",
+        "expectStatus": 200
+      }
+    }
+  ]
+}

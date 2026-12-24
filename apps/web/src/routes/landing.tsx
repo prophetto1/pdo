@@ -1,61 +1,144 @@
-import { ArrowRight } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 
 import { useAuth } from '@/components/auth/AuthProvider'
-import { Button } from '@/components/ui/button'
 import { APP_ROUTES } from '@/lib/app-routes'
 import { authRedirectDestination } from '@/lib/auth-redirects'
+import { LandingMarquee } from './landing-marquee'
+import './landing.css'
 
-export default function LandingPage() {
-  const { account, isAuthenticated } = useAuth()
+const BEATS = [
+  {
+    n: '01',
+    title: 'In the thread.',
+    body: 'People and agents decide what gets done, and who does it.',
+  },
+  {
+    n: '02',
+    title: 'In the project files.',
+    body: 'The brief, the sources, and the work in progress.',
+  },
+  {
+    n: '03',
+    title: 'In review.',
+    body: 'What the agent did, what changed, and who picks up the next step.',
+  },
+]
 
-  if (isAuthenticated && account) {
-    return <Navigate to={authRedirectDestination(account)} replace />
-  }
-
+function BroadsheetLanding() {
   return (
-    <main className="min-h-svh bg-background px-6 text-foreground sm:px-10 lg:px-16">
-      <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col">
-        <header className="flex items-center gap-2.5 border-b border-border py-5 sm:py-7">
-          <img src="/favicon.svg" alt="" width="32" height="32" />
-          <span className="text-lg font-semibold tracking-tight">PDO</span>
+    <main className="pdo-landing">
+      <div className="pdo-landing-inner">
+        <header className="pdo-landing-nav">
+          <span className="pdo-landing-brand">
+            <img className="pdo-landing-mark" src="/favicon.svg" alt="" width={28} height={28} />
+          </span>
+          <Link className="pdo-landing-login" to={APP_ROUTES.login}>
+            Log in
+          </Link>
         </header>
 
-        <div className="grid flex-1 content-center items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-          <section aria-labelledby="landing-title">
-            <h1
-              id="landing-title"
-              className="max-w-[12ch] text-[clamp(2.5rem,6.3vw,5.75rem)] leading-[0.99] font-semibold tracking-[-0.055em] text-balance"
-            >
-              Product Development Operations
+        <div className="pdo-landing-body">
+          <section aria-labelledby="landing-title" className="pdo-landing-copy">
+            <h1 id="landing-title" className="pdo-landing-display">
+              <span className="pdo-landing-line">Your project can</span>{' '}
+              <span className="pdo-landing-line">
+                have <mark className="pdo-landing-markword">agents</mark>
+              </span>{' '}
+              <span className="pdo-landing-line">on its team.</span>
             </h1>
-            <p className="mt-6 max-w-sm text-base leading-relaxed text-muted-foreground sm:text-lg">
-              A workspace for your project conversations, files, and agents.
+            <p className="pdo-landing-sub">
+              Named agents with their own memory and their own job work your project’s threads and
+              files alongside the people on it, with every step on the record.
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Button asChild size="lg" className="min-h-11 gap-3 px-6">
-                <Link to={APP_ROUTES.login}>
-                  Log in <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="min-h-11 px-6">
-                <Link to={APP_ROUTES.signup}>Create account</Link>
-              </Button>
+            <div className="pdo-landing-cta">
+              <Link className="pdo-landing-button" to={APP_ROUTES.signup}>
+                Create account
+              </Link>
             </div>
           </section>
 
+          <aside className="pdo-landing-aside" aria-label="What happens in a project">
+            {BEATS.map((beat) => (
+              <div key={beat.n} className="pdo-landing-beat">
+                <span className="pdo-landing-n">{beat.n}</span>
+                <h2 className="pdo-landing-beat-title">{beat.title}</h2>
+                <p className="pdo-landing-beat-body">{beat.body}</p>
+              </div>
+            ))}
+          </aside>
+        </div>
+
+        <div className="pdo-landing-slotwrap">
           <div
-            aria-hidden="true"
-            className="relative isolate grid h-36 place-items-center overflow-hidden rounded-2xl bg-[#111827] sm:h-52 lg:h-auto lg:aspect-[5/4]"
+            className="pdo-landing-slot"
+            role="img"
+            aria-label="Reserved space for a capture of the real workspace"
           >
-            <div className="absolute inset-0 bg-[linear-gradient(#8bd5ca14_1px,transparent_1px),linear-gradient(90deg,#8bd5ca14_1px,transparent_1px)] bg-size-[2rem_2rem] bg-center" />
-            <div className="absolute aspect-square w-[82%] rounded-full border border-[#8bd5ca40]" />
-            <div className="absolute aspect-square w-[58%] rounded-full border border-[#8bd5ca55]" />
-            <div className="absolute aspect-square w-[35%] rounded-full border border-[#8bd5ca70]" />
-            <img src="/favicon.svg" alt="" width="88" height="88" className="relative w-16 sm:w-20 lg:w-24" />
+            <svg
+              className="pdo-landing-slot-icon"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="14" rx="2" />
+              <path d="M3 15l5-4 4 3 3-2 6 4" />
+              <circle cx="9" cy="9" r="1.2" />
+            </svg>
+            <span className="pdo-landing-slot-k">Product visual — reserved</span>
+            <span className="pdo-landing-slot-t">
+              A capture of the real workspace goes here once its pages are settled.
+            </span>
           </div>
         </div>
       </div>
     </main>
   )
+}
+
+type LandingVariant = 'broadsheet' | 'marquee'
+
+const LANDING_NEXT_KEY = 'pdo-landing-next'
+
+/**
+ * For now the public landing alternates on every visit: first visit shows
+ * The Broadsheet, the next The Marquee, then back again. The stored value is
+ * the variant the next visit should show; a fresh browser defaults to The
+ * Broadsheet (the chosen design).
+ */
+function useAlternatingLandingVariant(): LandingVariant {
+  const [variant, setVariant] = useState<LandingVariant>('broadsheet')
+  const chosen = useRef(false)
+
+  useLayoutEffect(() => {
+    if (chosen.current) return
+    chosen.current = true
+    try {
+      const next: LandingVariant =
+        window.localStorage.getItem(LANDING_NEXT_KEY) === 'marquee' ? 'marquee' : 'broadsheet'
+      window.localStorage.setItem(LANDING_NEXT_KEY, next === 'marquee' ? 'broadsheet' : 'marquee')
+      setVariant(next)
+    } catch {
+      setVariant('broadsheet')
+    }
+  }, [])
+
+  return variant
+}
+
+export default function LandingPage() {
+  const { account, isAuthenticated } = useAuth()
+  const variant = useAlternatingLandingVariant()
+
+  if (isAuthenticated && account) {
+    return <Navigate to={authRedirectDestination(account)} replace />
+  }
+
+  return variant === 'marquee' ? <LandingMarquee /> : <BroadsheetLanding />
 }

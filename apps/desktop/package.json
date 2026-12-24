@@ -1,0 +1,13 @@
+{
+  "name": "@product-development-operations/desktop",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "verify": "electron . --verify"
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  }
+}

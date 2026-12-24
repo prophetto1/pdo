@@ -1,0 +1,335 @@
+/* PDO sign-in page — minimal centred door (Design #543 v2, simplified by Jon):
+   no top bar, no rules, just "Welcome back." and the form, on the landing's
+   paper/Day and dark/Night tokens from landing.css. Scoped to .pdo-login. */
+
+.pdo-login {
+  --pdo-login-input: #ffffff;
+  --pdo-login-input-line: #c9c3b5;
+  --pdo-login-placeholder: #9a9488;
+  --pdo-login-error-bg: #fbeee9;
+  --pdo-login-error-line: #e7b7a6;
+  --pdo-login-error-ink: #8a2c16;
+
+  flex: 1;
+  min-height: 100svh;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.dark .pdo-login {
+  --pdo-login-input: #111110;
+  --pdo-login-input-line: #3d3a35;
+  --pdo-login-placeholder: #6f6a60;
+  --pdo-login-error-bg: #2a1714;
+  --pdo-login-error-line: #6b3126;
+  --pdo-login-error-ink: #f3b6a4;
+}
+
+.pdo-login-panel {
+  width: 100%;
+  max-width: 416px;
+  min-width: 0;
+}
+
+.pdo-login-display {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: clamp(42px, 8vw, 60px);
+  font-weight: 750;
+  line-height: 0.98;
+  letter-spacing: -0.048em;
+  color: var(--pl-ink);
+}
+
+.pdo-login-line {
+  display: block;
+}
+
+.pdo-login-sub {
+  margin: 14px 0 24px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--pl-ink-2);
+}
+
+.pdo-login-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Alerts */
+.pdo-login-alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pdo-login-alert {
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--pdo-login-error-line);
+  border-radius: 8px;
+  background: var(--pdo-login-error-bg);
+  color: var(--pdo-login-error-ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.pdo-login-alert-info {
+  border-color: var(--pdo-login-input-line);
+  background: var(--pl-paper);
+  color: var(--pl-ink-2);
+}
+
+/* OAuth provider block (tiles appearance, rendered only when providers exist) */
+.pdo-login-oauth {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pdo-login-oauth-k {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pl-ink-2);
+}
+
+.pdo-login-oauth-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pdo-login-oauth-row-single {
+  grid-template-columns: 1fr;
+}
+
+.pdo-login-oauth-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--pdo-login-input-line);
+  border-radius: 9px;
+  background: var(--pdo-login-input);
+  color: var(--pl-ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.pdo-login-oauth-btn:hover:not(:disabled) {
+  border-color: var(--pl-ink-2);
+}
+
+.pdo-login-oauth-btn:focus-visible {
+  outline: 2px solid var(--pl-focus);
+  outline-offset: 2px;
+}
+
+.pdo-login-oauth-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.pdo-login-oauth-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+/* "or sign in with email" — text only, no rule lines */
+.pdo-login-or {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pl-ink-2);
+}
+
+/* Form */
+.pdo-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pdo-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pdo-login-labelrow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pdo-login-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pl-ink);
+}
+
+.pdo-login-forgot {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--pl-ink-2) !important;
+  border-bottom: 1px solid var(--pl-line);
+  padding-bottom: 1px;
+  white-space: nowrap;
+}
+
+.pdo-login-forgot:hover {
+  color: var(--pl-ink) !important;
+}
+
+.pdo-login-forgot:focus-visible {
+  outline: 2px solid var(--pl-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.pdo-login-input {
+  width: 100%;
+  height: 44px;
+  min-width: 0;
+  padding: 0 13px;
+  border: 1px solid var(--pdo-login-input-line);
+  border-radius: 9px;
+  background: var(--pdo-login-input);
+  color: var(--pl-ink);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.pdo-login-input::placeholder {
+  color: var(--pdo-login-placeholder);
+  opacity: 1;
+}
+
+.pdo-login-input:focus-visible {
+  outline: 2px solid var(--pl-focus);
+  outline-offset: 1px;
+  border-color: var(--pl-focus);
+}
+
+.pdo-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--pl-primary);
+  color: var(--pl-on-primary);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.pdo-login-btn:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.pdo-login-btn:focus-visible {
+  outline: 2px solid var(--pl-focus);
+  outline-offset: 2px;
+}
+
+.pdo-login-btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.pdo-login-btn-outline {
+  border: 1px solid var(--pdo-login-input-line);
+  background: var(--pl-paper);
+  color: var(--pl-ink);
+}
+
+.pdo-login-btn-outline:hover:not(:disabled) {
+  border-color: var(--pl-ink-2);
+  filter: none;
+}
+
+.pdo-login-hint {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--pl-ink-2);
+}
+
+.pdo-login-status {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--pl-ink-2);
+}
+
+.pdo-login a.pdo-login-btn {
+  color: var(--pl-on-primary);
+  text-decoration: none;
+}
+
+.pdo-login-switch {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--pl-ink-2);
+}
+
+.pdo-login-switch-link {
+  color: var(--pl-ink) !important;
+  font-weight: 600;
+  border-bottom: 1px solid var(--pl-line);
+  padding-bottom: 1px;
+}
+
+.pdo-login-switch-link:hover {
+  border-bottom-color: var(--pl-ink);
+}
+
+.pdo-login-switch-link:focus-visible {
+  outline: 2px solid var(--pl-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (max-width: 520px) {
+  .pdo-login {
+    padding: 28px 20px;
+    justify-content: flex-start;
+  }
+
+  .pdo-login-display {
+    font-size: clamp(40px, 11vw, 56px);
+  }
+
+  .pdo-login-sub {
+    margin: 12px 0 20px;
+    font-size: 14.5px;
+  }
+}

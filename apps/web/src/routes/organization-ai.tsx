@@ -3,9 +3,11 @@ import { Link, Navigate, useLocation, useParams } from 'react-router'
 
 import { useAuth } from '@/components/auth/AuthProvider'
 import { AppShell } from '@/components/layout/AppShell'
+import { PageFrame, PageHeader } from '@/components/layout/PageLayout'
 import { PdoContextSidebar } from '@/components/layout/PdoContextSidebar'
 import { HarnessSettings } from '@/components/organization-settings/HarnessSettings'
 import { Button } from '@/components/ui/button'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { useAiSettingsProject } from '@/hooks/use-ai-settings-project'
 import { APP_ROUTES } from '@/lib/app-routes'
 import { aiSettingsReturn, readAiSettingsOrigin } from '@/lib/harness-setup'
@@ -31,6 +33,7 @@ export function OrganizationAiPage() {
   }
 
   const destination = aiSettingsReturn(origin?.kind === 'projects' || project.state === 'ready' ? origin : null)
+  const projectName = project.state === 'ready' ? project.name : undefined
   const rail = project.state === 'ready' ? (
     <PdoContextSidebar
       scope={{ organizationPublicId: activeId, projectPublicId: project.publicId }}
@@ -40,22 +43,24 @@ export function OrganizationAiPage() {
   ) : undefined
 
   return (
-    <AppShell stageVariant="workbench-columns" rail={rail}>
-      <section aria-label="AI" className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
-        {origin?.projectPublicId && project.state === 'pending'
-          ? <span role="status" className="px-4 py-2 text-sm text-muted-foreground">Checking project</span>
-          : <div className="flex shrink-0 items-center gap-3 border-b px-3 py-2">
-              <Button asChild variant="ghost" size="sm">
-                <Link to={destination.href} state={{ returnFromAiSettings: true }}>
-                  <ArrowLeft aria-hidden="true" />{destination.label}
-                </Link>
-              </Button>
-              <span className="truncate text-sm text-muted-foreground">
-                {project.state === 'ready' ? project.name : account?.organization?.name}
-              </span>
-            </div>}
-        <HarnessSettings organizationPublicId={activeId} project={project} retryProject={() => void retryProject()} />
-      </section>
+    <AppShell rail={rail}>
+      <ScrollArea className="min-h-0 min-w-0 flex-1">
+        <PageFrame pageId="harnesses">
+          <PageHeader
+            title="Providers & harnesses"
+            description={projectName ?? account?.organization?.name}
+            actions={<Button asChild variant="outline" size="sm">
+              <Link to={destination.href} state={{ returnFromAiSettings: true }}>
+                <ArrowLeft aria-hidden="true" />{destination.label}
+              </Link>
+            </Button>}
+          />
+          {origin?.projectPublicId && project.state === 'pending'
+            ? <p role="status" className="text-sm text-muted-foreground">Checking project…</p>
+            : null}
+          <HarnessSettings organizationPublicId={activeId} project={project} retryProject={() => void retryProject()} embedded />
+        </PageFrame>
+      </ScrollArea>
     </AppShell>
   )
 }

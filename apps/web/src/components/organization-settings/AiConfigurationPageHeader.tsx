@@ -7,14 +7,14 @@ export function AiConfigurationPageHeader({
   trailing,
   embedded = false,
 }: {
-  description: string
+  description?: string
   title: string
   trailing?: ReactNode
   embedded?: boolean
 }) {
   const header = <PageHeader title={title} description={description} actions={trailing} />
   return embedded ? header : (
-    <div className="shrink-0 border-b border-border px-4 py-4 sm:px-6" data-admin-ai-page-header="">
+    <div className="shrink-0 px-4 py-4 sm:px-6" data-admin-ai-page-header="">
       {header}
     </div>
   )

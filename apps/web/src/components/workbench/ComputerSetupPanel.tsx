@@ -30,7 +30,7 @@ export function ComputerSetupPanel({ organizationPublicId, projectPublicId, onRe
       {state === 'denied' && <p role="alert" className="p-6">Organization unavailable</p>}
       {state === 'allowed' && (
         <HarnessSettings organizationPublicId={organizationPublicId} project={project}
-          startAtOrganization retryProject={() => void retryProject()} />
+          retryProject={() => void retryProject()} />
       )}
     </section>
   )
