@@ -1,21 +1,29 @@
 /**
  * Project Skill Hub surface.
  *
- * Layout follows the JWC Library Skills page: a compact title row, a fixed
- * search/tag/sort/per-page filter bar, category chips with counts, a paged
- * dense list of skill rows, and the skill detail dialog on selection.
+ * Look and feel follows Lia's project Skills hub (Lia's rendition of the JWC
+ * Library Skills index): compact title row, one filter card (search, labelled
+ * selects, pill category chips with counts), paged dense row list with mono
+ * pills, and the Library-style skill detail view on selection.
  *
- * Built from PDO's shared shadcn primitives (InputGroup, ToggleGroup, Select,
- * Item, Badge, Button, Pagination, Empty, Skeleton, Alert). The underlying
+ * Built from PDO's shared shadcn primitives (InputGroup, Select, Popover,
+ * Checkbox, Item, Badge, Button, Pagination, Empty, Skeleton, Alert). The
  * project-skills API is unchanged; tag filtering, sorting and paging are
- * presentation state over the fetched project catalogue.
+ * presentation state over the fetched catalogue. Tags are multi-valued and
+ * filter with OR within tags, AND with the single category shelf.
  */
-import { ArrowRight, Sparkles, Upload } from 'lucide-react'
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
+  Upload,
+} from 'lucide-react'
 import { Fragment, useDeferredValue, useMemo, useState } from 'react'
 
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import {
   Empty,
   EmptyContent,
@@ -39,6 +47,7 @@ import {
   PaginationEllipsis,
   PaginationItem,
 } from '@/components/ui/pagination'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   Select,
   SelectContent,
@@ -48,16 +57,19 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { projectSkillCategories, useProjectSkills } from '@/hooks/use-project-skills'
+import { cn } from '@/lib/cn'
 import { errorMessage } from '@/lib/pdo-api'
 import type { ProjectSkill } from '@/lib/project-skills-api'
 
-import { ProjectSkillUploadDialog } from './ProjectSkillUploadDialog'
 import { ProjectSkillDetailDialog } from './ProjectSkillDetailDialog'
+import { ProjectSkillUploadDialog } from './ProjectSkillUploadDialog'
 import {
+  formatSkillSize,
   SkillCategoryFilter,
   skillCategoryLabel,
   SkillSearch,
 } from './SkillFilters'
+import { SkillCategoryPill, SkillTagPill } from './skill-pills'
 
 const PER_PAGE_OPTIONS = ['24', '48', '96'] as const
 
@@ -69,14 +81,6 @@ const SORT_OPTIONS: { value: SortMode; label: string }[] = [
   { value: 'updated-desc', label: 'Recently updated' },
   { value: 'category-asc', label: 'Category' },
 ]
-
-function formatSize(skill: ProjectSkill) {
-  const content = skill.latest_version?.content
-  if (!content) return '—'
-  const bytes = new TextEncoder().encode(content).length
-  if (bytes < 1024) return `${bytes} B`
-  return `${(bytes / 1024).toFixed(1)} KB`
-}
 
 function pageList(current: number, count: number): (number | 'ellipsis')[] {
   if (count <= 7) return Array.from({ length: count }, (_, index) => index + 1)
@@ -101,7 +105,7 @@ export function ProjectSkillsHub({
 }) {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
-  const [tag, setTag] = useState('all')
+  const [selectedTags, setSelectedTags] = useState<string[]>([])
   const [sort, setSort] = useState<SortMode>('name-asc')
   const [perPageValue, setPerPageValue] = useState<string>(PER_PAGE_OPTIONS[0])
   const [page, setPage] = useState(1)
@@ -119,21 +123,39 @@ export function ProjectSkillsHub({
     () => [...new Set(skills.flatMap((skill) => skill.tags))].sort((a, b) => a.localeCompare(b)),
     [skills],
   )
-  const activeTag = tag === 'all' || tags.includes(tag) ? tag : 'all'
-
-  const categoryCounts = useMemo<Record<string, number>>(() => {
-    const counts: Record<string, number> = { all: skills.length }
+  const activeTags = useMemo(
+    () => selectedTags.filter((tag) => tags.includes(tag)),
+    [selectedTags, tags],
+  )
+  const tagCounts = useMemo<Record<string, number>>(() => {
+    const counts: Record<string, number> = {}
     for (const skill of skills) {
-      counts[skill.category] = (counts[skill.category] ?? 0) + 1
+      for (const tag of new Set(skill.tags)) {
+        counts[tag] = (counts[tag] ?? 0) + 1
+      }
     }
     return counts
   }, [skills])
 
+  const tagFiltered = useMemo(
+    () =>
+      activeTags.length === 0
+        ? skills
+        : skills.filter((skill) => activeTags.some((tag) => skill.tags.includes(tag))),
+    [skills, activeTags],
+  )
+
+  const categoryCounts = useMemo<Record<string, number>>(() => {
+    const counts: Record<string, number> = { all: tagFiltered.length }
+    for (const skill of tagFiltered) {
+      counts[skill.category] = (counts[skill.category] ?? 0) + 1
+    }
+    return counts
+  }, [tagFiltered])
+
   const visible = useMemo(() => {
-    const filtered = skills.filter(
-      (skill) =>
-        (activeCategory === 'all' || skill.category === activeCategory) &&
-        (activeTag === 'all' || skill.tags.includes(activeTag)),
+    const filtered = tagFiltered.filter(
+      (skill) => activeCategory === 'all' || skill.category === activeCategory,
     )
     return filtered.sort((a, b) => {
       switch (sort) {
@@ -150,41 +172,44 @@ export function ProjectSkillsHub({
           return a.name.localeCompare(b.name)
       }
     })
-  }, [skills, activeCategory, activeTag, sort])
+  }, [tagFiltered, activeCategory, sort])
 
   const perPage = Number(perPageValue) || 24
   const pageCount = Math.max(1, Math.ceil(visible.length / perPage))
   const activePage = Math.min(page, pageCount)
   const start = (activePage - 1) * perPage
   const pageRows = visible.slice(start, start + perPage)
-  const hasActiveFilters = search.trim() !== '' || activeCategory !== 'all' || activeTag !== 'all'
+  const hasActiveFilters =
+    search.trim() !== '' || activeCategory !== 'all' || activeTags.length > 0
 
   const clearFilters = () => {
     setSearch('')
     setCategory('all')
-    setTag('all')
+    setSelectedTags([])
     setPage(1)
   }
 
   return (
     <section
       aria-label="Project Skill Hub"
-      className="@container/skills flex h-full min-h-0 min-w-0 flex-col bg-background"
+      className="@container/skills flex h-full min-h-0 min-w-0 flex-col overflow-hidden"
     >
-      <header className="flex shrink-0 items-end justify-between gap-3 border-b px-4 py-3">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">Skills</h1>
+      <header className="flex shrink-0 items-center justify-between gap-3 px-5 pt-4 pb-3">
+        <div className="flex min-w-0 items-baseline gap-2.5">
+          <h1 className="m-0 text-[26px] leading-tight font-bold tracking-[-0.025em]">
+            Skills
+          </h1>
           <span className="text-xs text-muted-foreground tabular-nums">
             {skills.length} {skills.length === 1 ? 'skill' : 'skills'}
           </span>
         </div>
-        <Button size="sm" className="shrink-0" onClick={() => setCreateOpen(true)}>
+        <Button size="sm" type="button" className="shrink-0" onClick={() => setCreateOpen(true)}>
           <Upload aria-hidden />
           Upload skill
         </Button>
       </header>
 
-      <div className="shrink-0 space-y-2 border-b bg-background px-4 py-2.5">
+      <div className="mx-5 shrink-0 space-y-2.5 rounded-xl border bg-card p-3">
         <div className="flex flex-wrap items-center gap-2">
           <SkillSearch
             value={search}
@@ -192,68 +217,115 @@ export function ProjectSkillsHub({
               setSearch(next)
               setPage(1)
             }}
-            className="w-full sm:w-64"
+            className="w-full min-w-[200px] flex-1 sm:max-w-[300px]"
           />
-          <Select
-            value={activeTag}
-            onValueChange={(next) => {
-              setTag(next)
-              setPage(1)
-            }}
-          >
-            <SelectTrigger size="sm" aria-label="Filter by tag">
-              <SelectValue>{activeTag === 'all' ? 'All tags' : activeTag}</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All tags</SelectItem>
-              {tags.map((name) => (
-                <SelectItem key={name} value={name}>
-                  {name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            value={sort}
-            onValueChange={(next) => {
-              setSort(next as SortMode)
-              setPage(1)
-            }}
-          >
-            <SelectTrigger size="sm" aria-label="Sort skills">
-              <SelectValue>
-                {SORT_OPTIONS.find((option) => option.value === sort)?.label ?? 'Sort'}
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {SORT_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select
-            value={perPageValue}
-            onValueChange={(next) => {
-              setPerPageValue(next)
-              setPage(1)
-            }}
-          >
-            <SelectTrigger size="sm" aria-label="Skills per page">
-              <SelectValue>{perPageValue} per page</SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              {PER_PAGE_OPTIONS.map((option) => (
-                <SelectItem key={option} value={option}>
-                  {option} per page
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <span className="ms-auto text-xs text-muted-foreground tabular-nums">
-            Showing {visible.length === 0 ? 0 : start + 1}–{Math.min(start + perPage, visible.length)} of{' '}
-            {visible.length} {visible.length === 1 ? 'skill' : 'skills'}
+          <div className="flex items-center gap-1.5">
+            <span className="shrink-0 text-xs text-muted-foreground">Tags</span>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-label="Filter by tags"
+                  className="min-w-[108px] justify-between gap-1.5"
+                >
+                  {activeTags.length === 0 ? 'All tags' : `Tags (${activeTags.length})`}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-64 p-2">
+                <div className="flex items-center justify-between gap-2 px-1 pb-1.5">
+                  <span className="text-xs font-medium">Related tags</span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 px-2 text-xs"
+                    disabled={activeTags.length === 0}
+                    onClick={() => {
+                      setSelectedTags([])
+                      setPage(1)
+                    }}
+                  >
+                    Clear
+                  </Button>
+                </div>
+                <div className="max-h-64 space-y-0.5 overflow-y-auto">
+                  {tags.map((name) => (
+                    <label
+                      key={name}
+                      className="flex cursor-pointer items-center gap-2 rounded-sm px-1.5 py-1 text-xs hover:bg-accent"
+                    >
+                      <Checkbox
+                        checked={activeTags.includes(name)}
+                        onCheckedChange={(checked) => {
+                          setSelectedTags((current) => {
+                            const base = current.filter((tag) => tags.includes(tag))
+                            if (checked) {
+                              return [...new Set([...base, name])].sort((a, b) =>
+                                a.localeCompare(b),
+                              )
+                            }
+                            return base.filter((tag) => tag !== name)
+                          })
+                          setPage(1)
+                        }}
+                      />
+                      <span className="min-w-0 flex-1 truncate">{name}</span>
+                      <span className="text-muted-foreground tabular-nums">
+                        {tagCounts[name] ?? 0}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="shrink-0 text-xs text-muted-foreground">Sort</span>
+            <Select
+              value={sort}
+              onValueChange={(next) => {
+                setSort(next as SortMode)
+                setPage(1)
+              }}
+            >
+              <SelectTrigger size="sm" aria-label="Sort skills" className="min-w-[130px]">
+                <SelectValue>
+                  {SORT_OPTIONS.find((option) => option.value === sort)?.label ?? 'Sort'}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {SORT_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="shrink-0 text-xs text-muted-foreground">Per page</span>
+            <Select
+              value={perPageValue}
+              onValueChange={(next) => {
+                setPerPageValue(next)
+                setPage(1)
+              }}
+            >
+              <SelectTrigger size="sm" aria-label="Skills per page" className="min-w-[84px]">
+                <SelectValue>{perPageValue}</SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {PER_PAGE_OPTIONS.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <span className="ms-auto text-[11.5px] text-muted-foreground tabular-nums">
+            Showing {visible.length === 0 ? 0 : start + 1}–{Math.min(start + perPage, visible.length)}{' '}
+            of {visible.length} {visible.length === 1 ? 'skill' : 'skills'}
           </span>
         </div>
         {categories.length > 0 ? (
@@ -270,7 +342,7 @@ export function ProjectSkillsHub({
       </div>
 
       {visible.length > 0 ? (
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 py-2">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-5 py-2.5">
           <nav aria-label="Skill pages">
             <Pagination>
               <PaginationContent>
@@ -281,7 +353,8 @@ export function ProjectSkillsHub({
                     disabled={activePage <= 1}
                     onClick={() => setPage((current) => Math.max(1, current - 1))}
                   >
-                    ← Prev
+                    <ChevronLeft aria-hidden />
+                    Prev
                   </Button>
                 </PaginationItem>
                 {pageList(activePage, pageCount).map((entry, index) =>
@@ -292,9 +365,14 @@ export function ProjectSkillsHub({
                   ) : (
                     <PaginationItem key={entry}>
                       <Button
-                        variant={entry === activePage ? 'secondary' : 'ghost'}
+                        variant="ghost"
                         size="sm"
-                        className="tabular-nums"
+                        className={cn(
+                          'h-7 min-w-7 rounded-md px-2 text-xs tabular-nums',
+                          entry === activePage
+                            ? 'bg-foreground font-semibold text-background hover:bg-foreground'
+                            : 'border bg-card text-muted-foreground hover:text-foreground',
+                        )}
                         aria-current={entry === activePage ? 'page' : undefined}
                         onClick={() => setPage(entry)}
                       >
@@ -310,19 +388,20 @@ export function ProjectSkillsHub({
                     disabled={activePage >= pageCount}
                     onClick={() => setPage((current) => Math.min(pageCount, current + 1))}
                   >
-                    Next →
+                    Next
+                    <ChevronRight aria-hidden />
                   </Button>
                 </PaginationItem>
               </PaginationContent>
             </Pagination>
           </nav>
-          <span className="text-xs text-muted-foreground tabular-nums">
+          <span className="text-[11.5px] text-muted-foreground tabular-nums">
             Page {activePage} of {pageCount}
           </span>
         </div>
       ) : null}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
         {query.isPending ? (
           <div className="space-y-2">
             {Array.from({ length: 6 }).map((_, index) => (
@@ -336,7 +415,7 @@ export function ProjectSkillsHub({
             <AlertDescription>{errorMessage(query.error)}</AlertDescription>
           </Alert>
         ) : visible.length === 0 ? (
-          <Empty>
+          <Empty className="min-h-0 rounded-none py-10">
             <EmptyHeader>
               <EmptyMedia variant="icon">
                 <Sparkles aria-hidden />
@@ -350,7 +429,7 @@ export function ProjectSkillsHub({
             </EmptyHeader>
             {skills.length > 0 && hasActiveFilters ? (
               <EmptyContent>
-                <Button variant="link" size="sm" onClick={clearFilters}>
+                <Button variant="outline" size="sm" onClick={clearFilters}>
                   Clear filters
                 </Button>
               </EmptyContent>
@@ -372,35 +451,33 @@ export function ProjectSkillsHub({
                         }}
                       />
                     }
-                    className="flex-nowrap items-start rounded-none border-0 px-4 py-3 text-left hover:bg-muted focus-visible:bg-muted"
+                    className="group flex-nowrap items-start rounded-none border-0 px-4 py-3.5 text-left hover:bg-muted focus-visible:bg-muted"
                   >
-                    <span className="w-6 shrink-0 pt-0.5 text-center font-mono text-[11px] text-muted-foreground tabular-nums">
+                    <span className="w-7 shrink-0 pt-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
                       {String(start + index + 1).padStart(2, '0')}
                     </span>
-                    <ItemContent className="min-w-0 gap-1">
-                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                        <ItemTitle className="text-sm font-semibold">{skill.name}</ItemTitle>
-                        <span className="font-mono text-[11px] text-muted-foreground">
-                          {skill.slug}
-                        </span>
-                      </div>
-                      <ItemDescription className="line-clamp-2 text-xs leading-relaxed">
+                    <ItemContent className="min-w-0 gap-0">
+                      <ItemTitle className="text-[15px] leading-snug font-bold tracking-tight">
+                        {skill.name}
+                      </ItemTitle>
+                      <ItemDescription className="mt-0.5 line-clamp-2 text-[13px] leading-5">
                         {skill.summary || 'No summary yet.'}
                       </ItemDescription>
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        <Badge variant="secondary" className="font-normal">
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        <SkillCategoryPill>
                           {skillCategoryLabel(skill.category)}
-                        </Badge>
+                        </SkillCategoryPill>
                         {skill.tags.map((name) => (
-                          <Badge key={name} variant="outline" className="font-normal">
-                            {name}
-                          </Badge>
+                          <SkillTagPill key={name}>{name}</SkillTagPill>
                         ))}
                       </div>
                     </ItemContent>
-                    <ItemActions className="shrink-0 self-start gap-2 pt-0.5 text-xs text-muted-foreground tabular-nums">
-                      <span>{formatSize(skill)}</span>
-                      <ArrowRight className="size-3.5" aria-hidden />
+                    <ItemActions className="shrink-0 items-start gap-2 pt-0.5 text-[11.5px] text-muted-foreground tabular-nums">
+                      <span>{formatSkillSize(skill.latest_version?.content)}</span>
+                      <ArrowRight
+                        aria-hidden
+                        className="mt-0.5 size-3.5 transition-transform group-hover:translate-x-0.5"
+                      />
                     </ItemActions>
                   </Item>
                 </Fragment>

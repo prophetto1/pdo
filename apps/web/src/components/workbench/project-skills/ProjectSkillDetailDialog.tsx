@@ -1,32 +1,30 @@
 /**
- * Skill detail dialog.
+ * Skill detail view.
  *
- * Port of OpenAgents `workspace/frontend/components/skills/skill-detail-dialog.tsx`,
- * `skill-facts.tsx` and `skill-agent-installs.tsx` (Apache-2.0, commit
- * 4d8890c382ae0951ee29090ace8d292232099a3c). Same shape as the donor: a header
- * with the logo, name, description and tags, then the body in donor order —
- * "Add to agent" first, the details card second, version history last.
+ * Behaviour adapted from OpenAgents `workspace/frontend/components/skills/`
+ * (Apache-2.0, commit 4d8890c382ae0951ee29090ace8d292232099a3c): per-agent
+ * assignment pinned to a version, assignment retry states, version history
+ * and the "Assigned" wording PDO uses while assignments are records.
  *
- * Absent by design, because PDO has no public registry and no upstream packages:
- * author, namespace, license, source repo, "compatible with", the CLI install
- * block, publish, fork and unlist. The donor renders those rows because its
- * catalogue is a registry; inventing placeholder values would be worse than
- * omitting them.
+ * Presentation follows Lia's project Skills detail view (its rendition of the
+ * JWC Library skill page): a quiet document layout with a mono identity line,
+ * title, summary, category + tag pills, a meta line with a raw toggle, and
+ * the rendered SKILL.md on a bordered reading card. The agent assignment list
+ * and version history sit as clean divided sections using PDO's shared
+ * shadcn primitives and MarkdownContent.
  *
- * Wording: the donor reports "Installed" because its launcher writes the skill
- * into the agent's skills directory and reports back. PDO records an assignment
- * row and writes nothing yet, so this dialog says "Assigned".
- *
- * Skill assignment and the Agents pages use the same cloud revision roster.
+ * Absent by design, because PDO has no public registry and no upstream
+ * packages: author, namespace, license, source repo, CLI install, publish,
+ * fork and unlist.
  */
 import { Check, FileText } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
+import { MarkdownContent } from '@/components/library/project-files/markdown-content'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Dialog,
   DialogContent,
@@ -35,7 +33,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   useAssignProjectSkill,
@@ -47,7 +52,34 @@ import { useAgentRoster } from '@/lib/agent-builds-api'
 import { errorMessage } from '@/lib/pdo-api'
 import type { ProjectSkill, ProjectSkillInstallation } from '@/lib/project-skills-api'
 
-import { ProjectSkillLogo } from './ProjectSkillCard'
+import {
+  formatSkillDate,
+  formatSkillSize,
+  skillCategoryLabel,
+} from './SkillFilters'
+import { SkillCategoryPill, SkillTagPill } from './skill-pills'
+
+/** JWC Library-style prose rules for the rendered SKILL.md reading card. */
+const DOC_PROSE_CLASS = [
+  '[&>*:first-child]:mt-0 [&>*:last-child]:mb-0',
+  '[&_h1]:mt-5 [&_h1]:mb-2 [&_h1]:text-[20px] [&_h1]:leading-tight [&_h1]:font-bold [&_h1]:tracking-[-0.015em]',
+  '[&_h2]:mt-5 [&_h2]:mb-2 [&_h2]:border-t [&_h2]:pt-3.5 [&_h2]:text-[17px] [&_h2]:leading-tight [&_h2]:font-semibold [&_h2]:tracking-[-0.015em]',
+  '[&_h3]:mt-4 [&_h3]:mb-1.5 [&_h3]:text-[15px] [&_h3]:font-semibold',
+  '[&_p]:m-0 [&_p]:mb-3 [&_p]:text-sm [&_p]:leading-6 [&_p]:text-foreground',
+  '[&_ul]:m-0 [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:pl-5',
+  '[&_ol]:m-0 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5',
+  '[&_li]:mb-1.5 [&_li]:text-sm [&_li]:leading-6 [&_li]:text-foreground',
+  '[&_code]:rounded [&_code]:border [&_code]:bg-muted [&_code]:px-1 [&_code]:py-px [&_code]:font-mono [&_code]:text-xs',
+  '[&_pre]:m-0 [&_pre]:mb-3 [&_pre]:overflow-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-3 [&_pre]:font-mono [&_pre]:text-xs',
+  '[&_pre_code]:border-0 [&_pre_code]:bg-transparent [&_pre_code]:p-0',
+  '[&_hr]:my-5 [&_hr]:border-border',
+  '[&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2',
+  '[&_strong]:font-semibold [&_strong]:text-foreground',
+  '[&_blockquote]:m-0 [&_blockquote]:mb-3 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground',
+  '[&_table]:mb-3 [&_table]:w-full [&_table]:border-collapse [&_table]:text-[12.5px]',
+  '[&_th]:border-b [&_th]:bg-muted [&_th]:px-2.5 [&_th]:py-2 [&_th]:text-left [&_th]:font-mono [&_th]:text-[10px] [&_th]:uppercase',
+  '[&_td]:border-b [&_td]:px-2.5 [&_td]:py-2 [&_td]:align-top',
+].join(' ')
 
 type RosterScope = { organizationPublicId: string; projectPublicId: string }
 
@@ -111,7 +143,10 @@ export function ProjectSkillDetailDialog({
 }) {
   return (
     <Dialog open={Boolean(skill)} onOpenChange={(open) => (open ? undefined : onClose())}>
-      <DialogContent className="flex max-h-[85dvh] flex-col sm:max-w-3xl">
+      <DialogContent
+        className="flex max-h-[88dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl"
+        data-project-skill-detail=""
+      >
         {skill ? (
           <SkillDetailBody
             organizationPublicId={organizationPublicId}
@@ -136,12 +171,17 @@ function SkillDetailBody({
   skill: ProjectSkill
   onClose: () => void
 }) {
+  const [showRaw, setShowRaw] = useState(false)
   const detail = useProjectSkillDetail(organizationPublicId, projectPublicId, skill.id)
   const versions = useProjectSkillVersions(organizationPublicId, projectPublicId, skill.id)
   const roster = useHostedRoster({ organizationPublicId, projectPublicId })
   const assign = useAssignProjectSkill(organizationPublicId, projectPublicId, skill.id)
   const unassign = useUnassignProjectSkill(organizationPublicId, projectPublicId, skill.id)
   const [pendingAgent, setPendingAgent] = useState<string | null>(null)
+
+  useEffect(() => {
+    setShowRaw(false)
+  }, [skill.id])
 
   const installations = detail.data?.installations ?? []
   const assignedByAgent = new Map(
@@ -171,50 +211,56 @@ function SkillDetailBody({
     unassign.mutate(agentPublicId, { onSettled: () => setPendingAgent(null) })
   }
 
-  const facts: Array<{ label: string; value: string }> = [
-    { label: 'Category', value: skill.category },
-    { label: 'Skill id', value: skill.slug },
-    { label: 'Latest version', value: latest ? `v${latest.version}` : '—' },
-    { label: 'Created', value: skill.created_at.slice(0, 10) },
-  ]
-
   return (
-    <>
-      <DialogHeader className="pr-6 text-left">
-        <div className="flex items-start gap-4">
-          <ProjectSkillLogo size="lg" />
-          <div className="flex min-w-0 flex-col gap-2">
-            <DialogTitle className="break-words">{skill.name}</DialogTitle>
-            <DialogDescription className="leading-relaxed">
-              {skill.summary || 'No summary yet.'}
-            </DialogDescription>
-            {skill.tags.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5">
-                {skill.tags.map((tag) => (
-                  <Badge key={tag} variant="secondary">
-                    {tag}
-                  </Badge>
-                ))}
-              </div>
-            ) : null}
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+        <DialogHeader className="m-0 gap-0 text-left">
+          <div className="mb-1.5 flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
+            <span className="font-semibold text-foreground">Skill</span>
+            <span className="break-all">{skill.slug}</span>
           </div>
+          <DialogTitle className="m-0 text-[24px] leading-tight font-bold tracking-[-0.025em] break-words text-foreground">
+            {skill.name}
+          </DialogTitle>
+          <DialogDescription className="m-0 mt-2 max-w-[760px] text-sm leading-6">
+            {skill.summary || 'No summary yet.'}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <SkillCategoryPill>{skillCategoryLabel(skill.category)}</SkillCategoryPill>
+          {skill.tags.map((tag) => (
+            <SkillTagPill key={tag}>{tag}</SkillTagPill>
+          ))}
         </div>
-      </DialogHeader>
 
-      {mutationError ? (
-        <Alert variant="destructive">
-          <AlertTitle>Could not change the assignment</AlertTitle>
-          <AlertDescription>{errorMessage(mutationError)}</AlertDescription>
-        </Alert>
-      ) : null}
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 font-mono text-[11px] text-muted-foreground">
+          <span>skills/{skill.slug}/SKILL.md</span>
+          <span>Updated {formatSkillDate(skill.updated_at)}</span>
+          <span>{latest ? formatSkillSize(latest.content) : '—'}</span>
+          {latest?.content ? (
+            <Button
+              variant="link"
+              size="sm"
+              type="button"
+              className="h-auto p-0 font-mono text-[11px] font-semibold"
+              onClick={() => setShowRaw((current) => !current)}
+            >
+              {showRaw ? 'View rendered SKILL.md' : 'View raw SKILL.md'}
+            </Button>
+          ) : null}
+        </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1">
-        {/* 1 — Add to agent, directly under the header, exactly where the donor puts it. */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Add to agent</CardTitle>
-          </CardHeader>
-          <CardContent>
+        {mutationError ? (
+          <Alert variant="destructive" className="mt-4">
+            <AlertTitle>Could not change the assignment</AlertTitle>
+            <AlertDescription>{errorMessage(mutationError)}</AlertDescription>
+          </Alert>
+        ) : null}
+
+        <section className="mt-5 border-t pt-4">
+          <h3 className="text-sm font-medium">Add to agent</h3>
+          <div className="mt-2">
             {detail.isError ? (
               <div className="mb-3 flex flex-col items-start gap-2">
                 <Alert variant="destructive" className="w-full">
@@ -242,7 +288,9 @@ function SkillDetailBody({
                 )
               }
               if (roster.agents.length === 0) {
-                return <p className="text-muted-foreground">This project has no agents yet.</p>
+                return (
+                  <p className="text-sm text-muted-foreground">This project has no agents yet.</p>
+                )
               }
               return (
                 <>
@@ -252,91 +300,92 @@ function SkillDetailBody({
                     </p>
                   ) : null}
                   <ItemGroup className="gap-1.5">
-                  {roster.agents.map((agent) => {
-                    const assigned = assignedByAgent.get(agent.publicId)
-                    const pending = pendingAgent === agent.publicId
-                    return (
-                      <Item key={agent.publicId} variant="outline" size="xs">
-                        <ItemMedia>
-                          <Avatar className="size-6">
-                            <AvatarFallback className="text-[10px]">
-                              {(agent.label || agent.name).slice(0, 2).toUpperCase()}
-                            </AvatarFallback>
-                          </Avatar>
-                        </ItemMedia>
-                        <ItemContent>
-                          <ItemTitle className="truncate">
-                            {agent.label || agent.name}
-                            <span className="ml-2 text-xs font-normal text-muted-foreground">
-                              {agent.runtime}
-                            </span>
-                          </ItemTitle>
-                        </ItemContent>
-                        <ItemActions>
-                          {!assignmentKnown ? (
-                            detail.isPending ? (
-                              <Skeleton className="h-5 w-16" />
-                            ) : null
-                          ) : assigned ? (
-                            <>
-                              <Badge variant="secondary">
-                                <Check aria-hidden />
-                                {assignedVersionLabel(assigned, versionNumberById)}
-                              </Badge>
-                              {roster.canManage ? (
-                                <Button
-                                  size="xs"
-                                  variant="destructive"
-                                  disabled={pending}
-                                  onClick={() => runUnassign(agent.publicId)}
-                                >
-                                  Remove
-                                </Button>
-                              ) : null}
-                            </>
-                          ) : roster.canManage ? (
-                            <Button
-                              size="xs"
-                              disabled={pending || !hasVersionToAssign}
-                              onClick={() => runAssign(agent.publicId)}
-                            >
-                              Add
-                            </Button>
-                          ) : null}
-                        </ItemActions>
-                      </Item>
-                    )
-                  })}
+                    {roster.agents.map((agent) => {
+                      const assigned = assignedByAgent.get(agent.publicId)
+                      const pending = pendingAgent === agent.publicId
+                      return (
+                        <Item key={agent.publicId} variant="outline" size="xs">
+                          <ItemMedia>
+                            <Avatar className="size-6">
+                              <AvatarFallback className="text-[10px]">
+                                {(agent.label || agent.name).slice(0, 2).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                          </ItemMedia>
+                          <ItemContent>
+                            <ItemTitle className="truncate">
+                              {agent.label || agent.name}
+                              <span className="ml-2 text-xs font-normal text-muted-foreground">
+                                {agent.runtime}
+                              </span>
+                            </ItemTitle>
+                          </ItemContent>
+                          <ItemActions>
+                            {!assignmentKnown ? (
+                              detail.isPending ? (
+                                <Skeleton className="h-5 w-16" />
+                              ) : null
+                            ) : assigned ? (
+                              <>
+                                <Badge variant="secondary">
+                                  <Check aria-hidden />
+                                  {assignedVersionLabel(assigned, versionNumberById)}
+                                </Badge>
+                                {roster.canManage ? (
+                                  <Button
+                                    size="xs"
+                                    variant="destructive"
+                                    disabled={pending}
+                                    onClick={() => runUnassign(agent.publicId)}
+                                  >
+                                    Remove
+                                  </Button>
+                                ) : null}
+                              </>
+                            ) : roster.canManage ? (
+                              <Button
+                                size="xs"
+                                disabled={pending || !hasVersionToAssign}
+                                onClick={() => runAssign(agent.publicId)}
+                              >
+                                Add
+                              </Button>
+                            ) : null}
+                          </ItemActions>
+                        </Item>
+                      )
+                    })}
                   </ItemGroup>
                 </>
               )
             })()}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
-        {/* 2 — Details, one labelled list with row dividers. */}
-        <Card>
-          <CardContent>
-            <dl className="flex flex-col divide-y">
-              {facts.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-start justify-between gap-6 py-2.5 first:pt-0 last:pb-0"
-                >
-                  <dt className="shrink-0 text-muted-foreground">{row.label}</dt>
-                  <dd className="min-w-0 text-right">{row.value}</dd>
+        <section className="mt-4">
+          {latest?.content ? (
+            <div
+              className="rounded-[14px] border bg-card px-4 py-4 sm:px-6 sm:py-5"
+              data-project-skill-doc=""
+            >
+              {showRaw ? (
+                <pre className="m-0 overflow-auto font-mono text-xs leading-5 break-words whitespace-pre-wrap text-foreground">
+                  {latest.content}
+                </pre>
+              ) : (
+                <div className={DOC_PROSE_CLASS}>
+                  <MarkdownContent content={latest.content} />
                 </div>
-              ))}
-            </dl>
-          </CardContent>
-        </Card>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">This skill has no content yet.</p>
+          )}
+        </section>
 
-        {/* 3 — Version history. */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Version history</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <section className="mt-5 border-t pt-4">
+          <h3 className="text-sm font-medium">Version history</h3>
+          <div className="mt-2">
             {versions.isPending ? (
               <Skeleton className="h-16 w-full" />
             ) : versions.isError ? (
@@ -345,11 +394,14 @@ function SkillDetailBody({
                 <AlertDescription>{errorMessage(versions.error)}</AlertDescription>
               </Alert>
             ) : (versions.data?.items ?? []).length === 0 ? (
-              <p className="text-muted-foreground">No versions recorded.</p>
+              <p className="text-sm text-muted-foreground">No versions recorded.</p>
             ) : (
               <ol className="flex flex-col divide-y">
                 {(versions.data?.items ?? []).map((version) => (
-                  <li key={version.id} className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0">
+                  <li
+                    key={version.id}
+                    className="flex items-start gap-3 py-2.5 first:pt-0 last:pb-0"
+                  >
                     <FileText aria-hidden className="mt-0.5 size-4 text-muted-foreground" />
                     <div className="min-w-0 flex-1">
                       <p className="flex items-center gap-2 text-sm font-medium">
@@ -369,15 +421,15 @@ function SkillDetailBody({
                 ))}
               </ol>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       </div>
 
-      <DialogFooter>
-        <Button variant="outline" onClick={onClose}>
+      <DialogFooter className="shrink-0 border-t px-5 py-3 sm:px-6">
+        <Button variant="outline" size="sm" onClick={onClose}>
           Close
         </Button>
       </DialogFooter>
-    </>
+    </div>
   )
 }
