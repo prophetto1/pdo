@@ -9,7 +9,6 @@ import {
   useState,
 } from 'react'
 import { IconX } from '@tabler/icons-react'
-import { ThreadBrowserPane } from '@/components/workbench/ThreadBrowserPane'
 
 import { Sheet } from '@/components/layout/Sheet'
 import { Button } from '@/components/ui/button'
@@ -60,7 +59,6 @@ const dockSurfaceContent: Record<DockTabId, {
   source?: string
   title: string
 }> = {
-  browser: { path: 'Native iframe', title: 'Browser' },
   imageViewer: { path: 'Image inventory', source: 'image inventory', title: 'Image Viewer' },
   jsonEditor: { path: 'JSON editor', source: 'JSON editor', title: 'JSON' },
   notes: { path: 'Excalidraw bringover', source: 'Excalidraw', title: 'Notes' },
@@ -112,7 +110,7 @@ function DockTabStrip({
 
   return (
     <>
-      {presentation === 'embedded' ? <span className="min-w-0 flex-1 truncate px-2 text-sm">{activeTab === 'browser' ? 'Browser preview' : activeFeature.label}</span> : <TabsList
+      {presentation === 'embedded' ? <span className="min-w-0 flex-1 truncate px-2 text-sm">{activeFeature.label}</span> : <TabsList
         aria-label="Workspace panels"
         className={dockTabListClassName}
         variant="default"
@@ -198,146 +196,6 @@ function DockTabStrip({
   )
 }
 
-function normalizeBrowserAddress(rawAddress: string) {
-  const value = rawAddress.trim()
-  if (!value) return ''
-  if (/^(about|blob|data):/i.test(value)) return value
-  if (/^(localhost|127(?:\.\d{1,3}){3})(?::|\/|$)/i.test(value)) {
-    return `http://${value}`
-  }
-  return /^[a-z][a-z\d+.-]*:/i.test(value) ? value : `https://${value}`
-}
-
-function BrowserNavIcon({
-  className,
-  path,
-}: {
-  className?: string
-  path: string
-}) {
-  return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      fill="#FFFFFF"
-      height="16"
-      viewBox="0 0 256 256"
-      width="16"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path d={path} />
-    </svg>
-  )
-}
-
-const BROWSER_BACK_ICON_PATH =
-  'M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z'
-const BROWSER_FORWARD_ICON_PATH =
-  'M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z'
-const BROWSER_RELOAD_ICON_PATH =
-  'M244,56v48a12,12,0,0,1-12,12H184a12,12,0,1,1,0-24H201.1l-19-17.38c-.13-.12-.26-.24-.38-.37A76,76,0,1,0,127,204h1a75.53,75.53,0,0,0,52.15-20.72,12,12,0,0,1,16.49,17.45A99.45,99.45,0,0,1,128,228h-1.37A100,100,0,1,1,198.51,57.06L220,76.72V56a12,12,0,0,1,24,0Z'
-
-function BrowserPreviewPane() {
-  const iframeRef = useRef<HTMLIFrameElement | null>(null)
-  const [address, setAddress] = useState('')
-  const [browserUrl, setBrowserUrl] = useState('')
-  const [reloadKey, setReloadKey] = useState(0)
-
-  const navigateToAddress = useCallback(() => {
-    const nextUrl = normalizeBrowserAddress(address)
-    if (!nextUrl) return
-    setAddress(nextUrl)
-    setBrowserUrl(nextUrl)
-  }, [address])
-
-  const navigateHistory = useCallback((direction: 'back' | 'forward') => {
-    try {
-      const history = iframeRef.current?.contentWindow?.history
-      if (!history) return
-      direction === 'back' ? history.back() : history.forward()
-    } catch {
-      // Cross-origin frames may block history access. The control remains harmless.
-    }
-  }, [])
-
-  const reloadBrowser = useCallback(() => {
-    try {
-      iframeRef.current?.contentWindow?.location.reload()
-    } catch {
-      setReloadKey((key) => key + 1)
-    }
-  }, [])
-
-  return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col bg-background">
-      <form
-        className="flex shrink-0 items-center gap-1 border-b border-border bg-background px-1.5"
-        data-workbench-column-chrome-row=""
-        onSubmit={(event) => {
-          event.preventDefault()
-          navigateToAddress()
-        }}
-        style={{ height: 'var(--shell-chrome-header, 36px)' }}
-      >
-        <IconTooltip label="Back">
-          <button
-            aria-label="Back"
-            disabled={!browserUrl}
-            className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-transform hover:bg-muted hover:text-foreground active:scale-95"
-            onClick={() => navigateHistory('back')}
-            type="button"
-          >
-            <BrowserNavIcon className="size-4" path={BROWSER_BACK_ICON_PATH} />
-          </button>
-        </IconTooltip>
-        <IconTooltip label="Forward">
-          <button
-            aria-label="Forward"
-            disabled={!browserUrl}
-            className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-transform hover:bg-muted hover:text-foreground active:scale-95"
-            onClick={() => navigateHistory('forward')}
-            type="button"
-          >
-            <BrowserNavIcon className="size-4" path={BROWSER_FORWARD_ICON_PATH} />
-          </button>
-        </IconTooltip>
-        <IconTooltip label="Reload">
-          <button
-            aria-label="Reload"
-            disabled={!browserUrl}
-            className="inline-flex size-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-transform hover:bg-muted hover:text-foreground active:scale-95"
-            onClick={reloadBrowser}
-            type="button"
-          >
-            <BrowserNavIcon className="size-4" path={BROWSER_RELOAD_ICON_PATH} />
-          </button>
-        </IconTooltip>
-        <input
-          aria-label="Browser URL"
-          placeholder="Enter a website address"
-          className="h-7 min-w-0 flex-1 rounded-sm border border-border/70 bg-muted/35 px-2 font-mono text-[11px] text-foreground outline-none transition-[border-color,background-color] placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:bg-background"
-          onChange={(event) => setAddress(event.target.value)}
-          spellCheck={false}
-          value={address}
-        />
-      </form>
-      {browserUrl ? <iframe
-        className="min-h-0 min-w-0 flex-1 bg-background"
-        key={`${browserUrl}:${reloadKey}`}
-        ref={iframeRef}
-        sandbox="allow-downloads allow-forms allow-modals allow-popups allow-presentation allow-same-origin allow-scripts"
-        src={browserUrl}
-        title="Browser"
-      /> : (
-        <div className="grid flex-1 place-content-center gap-2 p-6 text-center">
-          <h2 className="font-medium">Browser preview</h2>
-          <p className="text-sm text-muted-foreground">Enter a website address above and press Enter to open it.</p>
-        </div>
-      )}
-    </div>
-  )
-}
-
 function ReservedDockPane({ label, source }: { label: string; source: string }) {
   const testId = `reserved-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-dock`
   return (
@@ -395,9 +253,7 @@ export function SessionDockSurface(props: SessionDockSurfaceProps) {
               headerClassName="bg-black"
               headerNavigation={<DockTabStrip {...props} />}
               main={
-                activeTab === 'browser'
-                  ? <ThreadBrowserPane scope={scope}><BrowserPreviewPane /></ThreadBrowserPane>
-                  : <ReservedDockPane label={content.title} source={content.source ?? content.title} />
+                <ReservedDockPane label={content.title} source={content.source ?? content.title} />
               }
               path={content.path}
               title={content.title}

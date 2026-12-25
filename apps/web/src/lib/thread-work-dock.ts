@@ -83,14 +83,12 @@ export function threadDockDragState(workspaceWidth: number, requestedWidth: numb
 }
 
 type WorkDockLink =
-  | { kind: 'browser' }
   | { kind: 'file'; assetId: string }
   | { kind: 'canvas'; canvasId: string }
 
 export type ThreadDockLinkContext = {
   origin: string
   filesPath: string
-  browserPath: string
   chatPath: string
   chatHash: string
   canvasIds: readonly string[]
@@ -108,10 +106,6 @@ export function threadDockLink(href: string, context: ThreadDockLinkContext): Wo
   if (pathname === context.filesPath) {
     const assetId = url.searchParams.get('asset')?.trim()
     return assetId ? { kind: 'file', assetId } : null
-  }
-  if (pathname === context.browserPath) {
-    const chat = url.searchParams.get('chat')
-    return !chat || chat === context.chatHash ? { kind: 'browser' } : null
   }
   if (pathname === context.chatPath) {
     const canvasId = url.searchParams.get('canvas')

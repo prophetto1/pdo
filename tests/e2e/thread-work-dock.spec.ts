@@ -86,19 +86,6 @@ test('Threads starts with a chooser, opens useful work, and restores the same co
   await expect(pane(page).getByText(notesText, { exact: true })).toBeVisible()
   expect(fileReads).toBeGreaterThan(0)
   await page.screenshot({ path: testInfo.outputPath('threads-work-dock-night.png') })
-  await chat(page).getByRole('link', { name: 'Open the shared browser', exact: true }).click()
-  await expect(pane(page).getByRole('tab', { name: 'Review tab', exact: true })).toBeVisible()
-
-  const browserWidth = (await pane(page).boundingBox())!.width
-  const dockOptions = pane(page).getByRole('button', { name: 'Work Dock options', exact: true })
-  await dockOptions.click()
-  await page.getByRole('menuitem', { name: 'Full screen', exact: true }).click()
-  await expect(page).toHaveURL(projectRoute + '/session/room_fixture/browser?chat=chat_fixture')
-  await page.getByRole('button', { name: 'Close Browser fullscreen', exact: true }).click()
-  await expect(page).toHaveURL(roomRoute)
-  await expect(dockOptions).toBeFocused()
-  await expect(pane(page).getByRole('tab', { name: 'Browser', exact: true })).toHaveAttribute('aria-selected', 'true')
-  await expect.poll(async () => (await pane(page).boundingBox())?.width ?? 0).toBeCloseTo(browserWidth, 0)
 
   await pane(page).getByRole('button', { name: 'Take over' }).click()
   await expect.poll(() => control.includes('claim')).toBe(true)

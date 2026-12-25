@@ -9,14 +9,12 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 from app.pdo_chat_bundles import PdoChatBundleWriter
 from app.pdo_repository import PdoRepositoryError
-from app.routes.thread_browser import router as thread_browser_router
 from app.session_scope import SessionScope, resolve_session_scope
 from app.stores.session_chats_db import SessionChatError
 from app.runtime.chat_scope import RuntimeChatScopeError
 
 
 router = APIRouter(tags=["session-chats"])
-router.include_router(thread_browser_router)
 
 ChatHash = Annotated[
     str,

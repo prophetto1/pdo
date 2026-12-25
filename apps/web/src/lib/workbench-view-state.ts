@@ -15,7 +15,7 @@ export type WorkbenchScope = Readonly<{
 
 export type WorkbenchMode = 'workspace' | 'computer'
 export type WorkDestination = 'none' | 'files' | 'agents' | 'activity'
-  | 'browser' | 'image' | 'tasker' | 'notes' | 'terminal' | 'reactFlow' | 'jsonEditor'
+  | 'image' | 'tasker' | 'notes' | 'terminal' | 'reactFlow' | 'jsonEditor'
   | 'projectFiles' | 'canvas'
 
 export type ThreadCanvas = { id: string; number: number; notes: string; x: number; y: number }

@@ -90,16 +90,13 @@ test('only explicit work links in the current scope open the dock', () => {
   const context = {
     origin: 'https://pdo.test',
     filesPath: '/o/org/p/this/project-files',
-    browserPath: '/o/org/p/this/session/room/browser',
     chatPath: '/o/org/p/this/session/room/chat/current',
     chatHash: 'current',
     canvasIds: ['mine'],
   }
   assert.deepEqual(threadDockLink(context.filesPath + '?asset=report', context), { kind: 'file', assetId: 'report' })
-  assert.deepEqual(threadDockLink(context.browserPath + '?chat=current', context), { kind: 'browser' })
   assert.deepEqual(threadDockLink(context.chatPath + '?canvas=mine', context), { kind: 'canvas', canvasId: 'mine' })
   assert.equal(threadDockLink(context.chatPath + '?canvas=other', context), null)
-  assert.equal(threadDockLink(context.browserPath + '?chat=other', context), null)
   assert.equal(threadDockLink('https://other.test' + context.filesPath + '?asset=report', context), null)
   assert.equal(threadDockLink('/o/org/p/other/project-files?asset=report', context), null)
   assert.equal(threadDockLink('javascript:alert(0)', context), null)

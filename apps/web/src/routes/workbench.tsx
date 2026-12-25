@@ -2340,7 +2340,6 @@ function WorkbenchShell({
   const linkScope = useMemo(() => ({
     origin: window.location.origin,
     filesPath: projectProjectFilesRoute(scope),
-    browserPath: projectSessionActivityRoute({ ...scope, activity: 'browser' }),
     chatPath: activeChatHash ? projectSessionChatRoute({ ...scope, chatHash: activeChatHash }) : '',
     chatHash: activeChatHash,
     canvasIds: currentCanvasIds ? currentCanvasIds.split(',') : [],
@@ -2399,7 +2398,7 @@ function WorkbenchShell({
   }
   const activeDockTab: DockTabId = routeDockFeature ? dockTabForFeature(routeDockFeature)
     : view.destination === 'image' ? 'imageViewer'
-      : ['browser', 'tasker', 'notes', 'terminal', 'reactFlow', 'jsonEditor'].includes(view.destination)
+      : ['tasker', 'notes', 'terminal', 'reactFlow', 'jsonEditor'].includes(view.destination)
         ? view.destination as DockTabId : 'tasker'
   const selectDestination = useCallback((destination: WorkDestination) => {
     resultReader.current?.abort()
@@ -2887,7 +2886,7 @@ function WorkbenchShell({
     const canvas = view.canvases.find((item) => item.id === tab)
     if (canvas) {
       updateView({ destination: 'canvas', activeCanvasId: canvas.id, focus: 'work' })
-    } else if (['projectFiles', 'browser', 'activity', 'files', 'image'].includes(tab)) {
+    } else if (['projectFiles', 'activity', 'files', 'image'].includes(tab)) {
       openThreadTool(tab as WorkDestination)
     }
   }
@@ -2918,7 +2917,6 @@ function WorkbenchShell({
     event.stopPropagation()
     if (target.kind === 'canvas') selectWorkTab(target.canvasId)
     else if (target.kind === 'file') updateView({ destination: 'projectFiles', projectFileId: target.assetId, focus: 'work' })
-    else openThreadTool('browser')
   }
   const [workspaceFilesTarget, setWorkspaceFilesTarget] = useState('')
   const workspaceDocumentsRef = useRef<ProjectWorkspaceDocumentController | null>(null)
@@ -3815,7 +3813,7 @@ function WorkbenchShell({
   const threadHref = activeChatHash ? projectSessionChatRoute({ ...scope, chatHash: activeChatHash }) : location.pathname
   const visibleCanvas = view.destination === 'canvas' ? view.canvases.find((canvas) => canvas.id === view.activeCanvasId) : undefined
   const standardDockTabs: Array<{ id: string; label: string }> = [
-    { id: 'projectFiles', label: 'Files' }, { id: 'browser', label: 'Browser' }, { id: 'activity', label: 'Activity' },
+    { id: 'projectFiles', label: 'Files' }, { id: 'activity', label: 'Activity' },
   ]
   const extraDockLabels: Partial<Record<WorkDestination, string>> = {
     files: 'Working folder', agents: 'Members', image: 'Images',
@@ -3887,8 +3885,8 @@ function WorkbenchShell({
         onAddCanvas={addWorkCanvas}
         onCloseCanvas={closeWorkCanvas}
         onClose={closeWorkDock}
-        onFullscreen={view.destination === 'browser' || view.destination === 'image' ? expandDock : undefined}
-        onOpenWindow={view.destination === 'browser' || view.destination === 'image' ? openDockWindow : undefined}
+        onFullscreen={view.destination === 'image' ? expandDock : undefined}
+        onOpenWindow={view.destination === 'image' ? openDockWindow : undefined}
         dockOptionsRef={expandDockButtonRef}
         onWiden={() => view.dockRestorePercent === null
           ? updateView({ dockRestorePercent: view.dockPercent, dockPercent: THREAD_DOCK_MAX_PERCENT })
@@ -4459,7 +4457,7 @@ function WorkbenchShell({
                   {openResultNotice && <p role="alert" className="text-sm">{openResultNotice}</p>}
                   {inspection?.capability?.snapshot_supported && <Button type="button" variant="ghost" size="sm" onClick={() => activeRoomConnection?.checkFileInspections()}>Refresh result history</Button>}
                 </AdjacentWorkPane>}
-                {(isDockFullscreen || ['image', 'browser', 'tasker', 'notes', 'terminal', 'reactFlow', 'jsonEditor'].includes(view.destination)) && (
+                {(isDockFullscreen || ['image', 'tasker', 'notes', 'terminal', 'reactFlow', 'jsonEditor'].includes(view.destination)) && (
                   <SessionDockSurface activeTab={activeDockTab} onCloseFullscreen={closeDockFullscreen}
                     onExpand={expandDock} onOpenWindow={openDockWindow} onTabChange={openDockTab}
                     presentation={isDockFullscreen ? 'fullscreen' : 'embedded'} scope={activeDockScope} />

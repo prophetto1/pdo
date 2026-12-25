@@ -6,7 +6,6 @@ export const SESSION_DOCK_FEATURES = [
   { label: 'Image', slug: 'image', tabId: 'imageViewer' },
   { label: 'Flow', slug: 'flow', tabId: 'reactFlow' },
   { label: 'JSON', slug: 'json', tabId: 'jsonEditor' },
-  { label: 'Browser', slug: 'browser', tabId: 'browser' },
   { label: 'Terminal', slug: 'terminal', tabId: 'terminal' },
 ] as const
 
