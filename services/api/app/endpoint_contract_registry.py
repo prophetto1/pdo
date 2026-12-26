@@ -2246,17 +2246,6 @@ _c(
     req="SessionChatUpdateRequest",
     res="SessionChatResponse",
 )
-_THREAD_TABS = "/api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/chats/{chat_hash}/browser-tabs"
-for _method, _suffix, _auth, _req, _res in (
-    ("GET", "", "user-session", "none", "BrowserListResponse"),
-    ("GET", "/{tab_id}/frame", "user-session", "none", "BrowserFrameResponse"),
-    ("POST", "/{tab_id}/control", "platform-operator", "ControlRequest", "BrowserTabResponse"),
-    ("POST", "/{tab_id}/click", "platform-operator", "PointerRequest", "none"),
-):
-    _c(_method, _THREAD_TABS + _suffix, _auth, "session-chats", "organization_project_session", "canonical",
-       "local runtime tab bound to the open project conversation",
-       tenant="organization_public_id", project="project_public_id", session="session_hash", req=_req, res=_res)
-
 _c("GET", "/api/git/branches/search", "user-session", "home-start", "global", "legacy", "host git")
 _c(
     "GET",

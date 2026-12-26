@@ -84,8 +84,6 @@ GET /api/o/{organization_public_id}/projects/{project_public_id}/routines
 GET /api/o/{organization_public_id}/projects/{project_public_id}/routines/{routine_id}
 GET /api/o/{organization_public_id}/projects/{project_public_id}/routines/{routine_id}/runs
 GET /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/chats
-GET /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/chats/{chat_hash}/browser-tabs
-GET /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/chats/{chat_hash}/browser-tabs/{tab_id}/frame
 GET /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/image/items
 GET /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/image/items/{image_id}/content
 GET /api/o/{organization_public_id}/projects/{project_public_id}/skills
@@ -236,8 +234,6 @@ POST /api/o/{organization_public_id}/projects/{project_public_id}/routines
 POST /api/o/{organization_public_id}/projects/{project_public_id}/routines/{routine_id}/run
 POST /api/o/{organization_public_id}/projects/{project_public_id}/routines/{routine_id}/runs/{run_id}/decisions
 POST /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/chats
-POST /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/chats/{chat_hash}/browser-tabs/{tab_id}/click
-POST /api/o/{organization_public_id}/projects/{project_public_id}/sessions/{session_hash}/chats/{chat_hash}/browser-tabs/{tab_id}/control
 POST /api/o/{organization_public_id}/projects/{project_public_id}/skills
 POST /api/o/{organization_public_id}/projects/{project_public_id}/skills/{skill_id}/install
 POST /api/o/{organization_public_id}/projects/{project_public_id}/skills/{skill_id}/versions
